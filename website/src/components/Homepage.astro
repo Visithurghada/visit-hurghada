@@ -1,0 +1,164 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: 'en' | 'de';
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const categories = [
+  { icon: '☀️', en: 'Things to Do', de: 'Aktivitäten', path: 'activities' },
+  { icon: '⛵', en: 'Tours & Excursions', de: 'Touren & Ausflüge', path: 'tours' },
+  { icon: '🏨', en: 'Hotels & Resorts', de: 'Hotels & Resorts', path: 'hotels' },
+  { icon: '🚐', en: 'Airport Transfers', de: 'Flughafentransfer', path: 'transfers' },
+  { icon: '🤿', en: 'Diving & Snorkelling', de: 'Tauchen & Schnorcheln', path: 'diving' },
+  { icon: '🗺️', en: 'Travel Guide', de: 'Reiseführer', path: 'guide' },
+];
+---
+
+<BaseLayout title={t('hero.title')} lang={lang} description={t('hero.subtitle')}>
+
+  <section class="hero">
+    <div class="container hero-content">
+      <span class="eyebrow">EGYPT · RED SEA</span>
+      <h1>{t('hero.title')}</h1>
+      <p>{t('hero.subtitle')}</p>
+
+      <a href="#experiences" class="btn-primary">
+        {t('hero.button')}
+      </a>
+    </div>
+  </section>
+
+  <section id="experiences" class="container experiences">
+    <h2>
+      {lang === 'en'
+        ? 'Your next adventure starts here'
+        : 'Dein nächstes Abenteuer beginnt hier'}
+    </h2>
+
+    <p class="intro">
+      {lang === 'en'
+        ? 'Explore the best experiences, destinations and travel options around Hurghada.'
+        : 'Entdecke die schönsten Erlebnisse, Reiseziele und Reiseangebote rund um Hurghada.'}
+    </p>
+
+    <div class="category-grid">
+      {categories.map(category => (
+        <a class="card category"
+           href={`/${lang}/${category.path}/`}>
+          <span class="icon">{category.icon}</span>
+          <h3>{category[lang]}</h3>
+          <span class="explore">
+            {t('common.explore')} →
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+</BaseLayout>
+
+<style>
+  .hero {
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+    color: white;
+    background: linear-gradient(
+      120deg,
+      #073B4C,
+      #007F8C,
+      #00A8A8
+    );
+  }
+
+  .hero-content {
+    padding-block: 70px;
+  }
+
+  .eyebrow {
+    letter-spacing: 5px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  h1 {
+    font-size: clamp(48px, 8vw, 88px);
+    line-height: 1.05;
+    margin: 20px 0;
+    max-width: 900px;
+  }
+
+  .hero p {
+    font-size: 22px;
+    max-width: 650px;
+    margin-bottom: 32px;
+  }
+
+  .hero .btn-primary {
+    background: white;
+    color: var(--primary);
+  }
+
+  .experiences {
+    padding-block: 65px;
+  }
+
+  h2 {
+    font-size: clamp(28px, 4vw, 42px);
+    margin-bottom: 10px;
+  }
+
+  .intro {
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .category {
+    padding: 28px;
+    transition: transform 0.2s;
+  }
+
+  .category:hover {
+    transform: translateY(-5px);
+  }
+
+  .icon {
+    font-size: 36px;
+  }
+
+  .category h3 {
+    font-size: 20px;
+    margin: 14px 0;
+  }
+
+  .explore {
+    color: #007A80;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  @media (max-width: 700px) {
+    .category-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .category {
+      padding: 18px;
+    }
+
+    .hero {
+      min-height: 420px;
+    }
+  }
+</style>

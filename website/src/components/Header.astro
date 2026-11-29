@@ -1,0 +1,119 @@
+---
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: 'en' | 'de';
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const home = lang === 'en' ? '/en/' : '/de/';
+---
+
+<header class="header">
+  <div class="container header-inner">
+
+    <a href={home} class="logo">
+      Visit<span>Hurghada</span>
+      <small>EGYPT · RED SEA</small>
+    </a>
+
+    <nav aria-label={lang === 'en' ? 'Main navigation' : 'Hauptnavigation'}>
+      <a href={`${home}activities/`}>{t('nav.activities')}</a>
+      <a href={`${home}tours/`}>{t('nav.tours')}</a>
+      <a href={`${home}hotels/`}>{t('nav.hotels')}</a>
+      <a href={`${home}transfers/`}>{t('nav.transfers')}</a>
+      <a href={`${home}guide/`}>{t('nav.guide')}</a>
+    </nav>
+
+    <div class="languages">
+      <a href="/en/" class:list={[{ active: lang === 'en' }]}>EN</a>
+      <a href="/de/" class:list={[{ active: lang === 'de' }]}>DE</a>
+    </div>
+
+  </div>
+</header>
+
+<style>
+  .header {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 82px;
+    gap: 24px;
+  }
+
+  .logo {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .logo span {
+    color: var(--secondary);
+  }
+
+  .logo small {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-top: 6px;
+  }
+
+  nav {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+  }
+
+  nav a {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  nav a:hover {
+    color: var(--secondary);
+  }
+
+  .languages {
+    display: flex;
+    gap: 8px;
+  }
+
+  .languages a {
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .languages .active {
+    background: var(--primary);
+    color: white;
+  }
+
+  @media (max-width: 1000px) {
+    .header-inner {
+      flex-wrap: wrap;
+      padding-block: 16px;
+    }
+
+    nav {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      white-space: nowrap;
+    }
+  }
+</style>
