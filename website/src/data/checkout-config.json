@@ -1,0 +1,110 @@
+{
+  "checkoutEnabled": false,
+  "bookingConfirmation": "manual",
+  "timezone": "Africa/Cairo",
+  "currency": {
+    "baseCurrency": "EUR",
+    "paymentCurrencies": [
+      "EUR",
+      "USD",
+      "GBP"
+    ],
+    "lockExchangeRateOnApproval": true
+  },
+  "payment": {
+    "online": {
+      "enabled": true,
+      "collectAfterApproval": true,
+      "provider": null
+    },
+    "cash": {
+      "enabled": true,
+      "collectOnExperienceDay": true
+    }
+  },
+  "customer": {
+    "guestCheckoutEnabled": true,
+    "accountsOptional": true,
+    "requiredFields": [
+      "firstName",
+      "lastName",
+      "email",
+      "phone"
+    ],
+    "optionalFields": [
+      "country",
+      "specialRequests"
+    ]
+  },
+  "pickup": {
+    "pricingModel": "zone",
+    "hotelNameRequiredWhenPickupApplies": true,
+    "roomNumberRequired": false,
+    "roomNumberCanBeProvidedLater": true,
+    "zonePricingConfirmed": true,
+    "surchargeBasis": "per-person",
+    "currency": "EUR",
+    "unknownZonePolicy": "inquiry",
+    "participantCategories": {
+      "adults": true,
+      "children": true,
+      "infants": false
+    },
+    "zones": [
+      {
+        "id": "hurghada",
+        "name": "Hurghada",
+        "surcharge": 0
+      },
+      {
+        "id": "el-gouna",
+        "name": "El Gouna",
+        "surcharge": 5
+      },
+      {
+        "id": "sahl-hasheesh",
+        "name": "Sahl Hasheesh",
+        "surcharge": 5
+      },
+      {
+        "id": "makadi-bay",
+        "name": "Makadi Bay",
+        "surcharge": 5
+      },
+      {
+        "id": "soma-bay",
+        "name": "Soma Bay",
+        "surcharge": 10
+      },
+      {
+        "id": "safaga",
+        "name": "Safaga",
+        "surcharge": 15
+      }
+    ],
+    "pricingScope": "per-tour",
+    "participantMultipliers": {
+      "adults": 1.0,
+      "children": 0.5,
+      "infants": 0.0
+    },
+    "allowTourOverrides": true,
+    "unconfiguredTourPolicy": "inquiry"
+  },
+  "cancellation": {
+    "freeCancellationEnabled": true,
+    "freeCancellationDeadlineHours": 48,
+    "lateCancellationFeePercent": 50,
+    "noShowFeePercent": 100,
+    "refundProcessingDays": null,
+    "feeCalculationBasis": "total"
+  },
+  "notifications": {
+    "bookingRequestAcknowledgement": true,
+    "bookingApprovalEmail": true,
+    "paymentRequestEmail": true,
+    "bookingConfirmationEmail": true,
+    "cancellationConfirmationEmail": true,
+    "bookingVoucherEnabled": true
+  }
+}

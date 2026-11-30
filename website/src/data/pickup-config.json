@@ -1,0 +1,297 @@
+{
+  "3072": {
+    "title": "Your Luxor Escape: Ultimate Private Day Trip Out of Hurghada",
+    "confirmed": true,
+    "model": "custom",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null,
+    "surchargeBasis": "per-person",
+    "modeOverrides": {
+      "private": {
+        "model": "custom",
+        "customZoneRates": {
+          "hurghada": 0,
+          "el-gouna": 0,
+          "sahl-hasheesh": 0,
+          "makadi-bay": 0,
+          "soma-bay": 0,
+          "safaga": 0
+        }
+      },
+      "shared": {
+        "model": "custom",
+        "customZoneRates": {
+          "hurghada": 0,
+          "el-gouna": 5,
+          "sahl-hasheesh": 5,
+          "makadi-bay": 0,
+          "soma-bay": 5,
+          "safaga": 0
+        }
+      }
+    }
+  },
+  "11464": {
+    "title": "Explore Hurghada: Unforgettable City Tour with Stunning Sights & Local Secrets",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11535": {
+    "title": "Discover El Gouna: Authentic Tour Of Hidden Gems and Life",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11636": {
+    "title": "Cairo Private Tour – Luxury Sightseeing With The Pyramids, Sphinx & More",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11683": {
+    "title": "Abu Dabbab Snorkeling Adventure – Discover Hidden Marine Life & Vibrant Reefs",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11714": {
+    "title": "Sail to Stunning Orange Island – A Luxury Snorkeling Tour",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11728": {
+    "title": "Dive into the Stunning Underwater World of Paradise Island",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11809": {
+    "title": "Soar High & Dive Deep – The Best Parasailing & Water Games",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11821": {
+    "title": "Experience the Magic of the Ultimate Mega Safari",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11851": {
+    "title": "Adventure Begins at Sunrise: Join the Ultimate Moto Safari",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11857": {
+    "title": "Adventure Begins at Sunset: Join the Ultimate Moto Safari",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11882": {
+    "title": "A One-of-a-Kind Adventure – Ride & Swim with Beautiful Horses!",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11911": {
+    "title": "Topaz Floating Resort",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "11917": {
+    "title": "Mini Egypt Park – Explore Egypt’s Greatest Sites In One Place",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "12718": {
+    "title": "Private Dolphin Trip with Speed Boat",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  }
+}
