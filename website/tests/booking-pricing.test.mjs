@@ -394,7 +394,7 @@ test("Dolphin Speedboat configuration", () => {
   );
 
   assert.deepEqual(tour.availability.departureTimes, []);
-  assert.deepEqual(tour.availability.operatingDays, []);
+  assert.deepEqual(tour.availability.operatingDays, ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]);
 });
 
 test("Cairo departure configuration", () => {

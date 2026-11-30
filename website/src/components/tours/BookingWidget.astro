@@ -45,6 +45,23 @@ const available = config &&
       <input type="date" data-date />
     </label>
 
+    <label data-departure-field hidden>
+      {de ? 'Abfahrtszeit' : 'Departure time'}
+      <select data-departure></select>
+    </label>
+
+    <div class="availability-message"
+         data-availability
+         role="status"
+         aria-live="polite">
+    </div>
+
+    <small class="timezone-note">
+      {de
+        ? 'Alle Abfahrtszeiten entsprechen der ägyptischen Ortszeit.'
+        : 'All departure times are in Egyptian local time.'}
+    </small>
+
     <div class="participants">
       {[
         ['adults', de ? 'Erwachsene' : 'Adults', 1],
@@ -101,6 +118,15 @@ const available = config &&
 
 <script>
   import { calculatePrice } from '../../lib/booking-pricing';
+
+  import {
+    checkAvailability,
+    getLocalDate,
+    getSchedule,
+    addCalendarDays
+  } from '../../lib/booking-availability';
+
+  import policies from '../../data/booking-policies.json';
   import { convertPrice, formatPrice, getSelectedCurrency } from '../../lib/currency';
 
 
@@ -118,12 +144,154 @@ const available = config &&
       '[data-date]'
     )!;
 
-    date.min = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Africa/Cairo',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).format(new Date());
+    const departure =
+      widget.querySelector<HTMLSelectElement>(
+        '[data-departure]'
+      )!;
+
+    const departureField =
+      widget.querySelector<HTMLElement>(
+        '[data-departure-field]'
+      )!;
+
+    const availabilityMessage =
+      widget.querySelector<HTMLElement>(
+        '[data-availability]'
+      )!;
+
+    function updateDateLimits() {
+      date.min = getLocalDate(
+        new Date(),
+        policies.timezone
+      );
+
+      date.max = addCalendarDays(
+        date.min,
+        policies.maximumAdvanceBookingDays
+      );
+    }
+
+    updateDateLimits();
+
+    function updateDepartures() {
+      const previous = departure.value;
+
+      const schedule = getSchedule(
+        config,
+        mode.value as 'private' | 'shared'
+      );
+
+      const times = schedule?.departureTimes ?? [];
+      const periods = schedule?.departurePeriods ?? [];
+      const options = [...times, ...periods];
+
+      departure.replaceChildren();
+
+      departureField.hidden = options.length === 0;
+      departure.disabled = options.length === 0;
+
+      if (!options.length) return;
+
+      if (options.length > 1) {
+        departure.add(new Option(
+          de ? 'Bitte auswählen' : 'Select departure',
+          ''
+        ));
+      }
+
+      for (const value of options) {
+        const label =
+          value === 'morning'
+            ? (de ? 'Vormittags' : 'Morning')
+            : value === 'afternoon'
+              ? (de ? 'Nachmittags' : 'Afternoon')
+              : value;
+
+        departure.add(new Option(label, value));
+      }
+
+      if (options.includes(previous)) {
+        departure.value = previous;
+      } else if (options.length === 1) {
+        departure.value = options[0];
+      } else {
+        departure.value = '';
+      }
+    }
+
+    function updateAvailability() {
+      updateDateLimits();
+
+      if (!date.value) {
+        availabilityMessage.dataset.status = 'neutral';
+
+        availabilityMessage.textContent = de
+          ? 'Bitte wählen Sie Ihr Reisedatum.'
+          : 'Please select your travel date.';
+
+        return;
+      }
+
+      const result = checkAvailability(
+        config,
+        policies,
+        mode.value as 'private' | 'shared',
+        date.value,
+        departure.value || undefined
+      );
+
+      const messages = {
+        scheduled: [
+          'Scheduled departure. Capacity not yet confirmed.',
+          'Geplante Abfahrt. Kapazität noch nicht bestätigt.'
+        ],
+        inquiry: [
+          'Departure requires individual confirmation.',
+          'Abfahrt muss individuell bestätigt werden.'
+        ],
+        inquiry_only: [
+          'Please request an individual offer.',
+          'Bitte fragen Sie ein individuelles Angebot an.'
+        ],
+        closed: [
+          'This experience does not operate on this day.',
+          'Diese Tour findet an diesem Tag nicht statt.'
+        ],
+        past_date: [
+          'Please select a future travel date.',
+          'Bitte wählen Sie ein zukünftiges Reisedatum.'
+        ],
+        too_far: [
+          'Bookings are limited to 365 days in advance.',
+          'Buchungen sind maximal 365 Tage im Voraus möglich.'
+        ],
+        deadline_passed: [
+          'The booking deadline for this departure has passed.',
+          'Die Buchungsfrist für diese Abfahrt ist abgelaufen.'
+        ],
+        invalid_date: [
+          'Please select a valid travel date.',
+          'Bitte wählen Sie ein gültiges Reisedatum.'
+        ],
+        invalid_departure: [
+          'Please select a valid departure.',
+          'Bitte wählen Sie eine gültige Abfahrt.'
+        ],
+        mode_unavailable: [
+          'This booking option is unavailable.',
+          'Diese Buchungsoption ist nicht verfügbar.'
+        ],
+        select_departure: [
+          'Please select your departure time.',
+          'Bitte wählen Sie Ihre Abfahrtszeit.'
+        ]
+      };
+
+      availabilityMessage.dataset.status = result.status;
+
+      availabilityMessage.textContent =
+        messages[result.status][de ? 1 : 0];
+    }
 
     const getInput = (key: string) =>
       widget.querySelector<HTMLInputElement>(
@@ -258,9 +426,31 @@ const available = config &&
       });
     });
 
-    mode.addEventListener('change', update);
-    window.addEventListener('vh:currency-change', update);
+    mode.addEventListener('change', () => {
+      updateDepartures();
+      updateAvailability();
+      update();
+    });
 
+    date.addEventListener('change', updateAvailability);
+
+    departure.addEventListener(
+      'change',
+      updateAvailability
+    );
+
+    window.addEventListener(
+      'vh:currency-change',
+      update
+    );
+
+    window.addEventListener(
+      'focus',
+      updateAvailability
+    );
+
+    updateDepartures();
+    updateAvailability();
     update();
   });
 </script>
@@ -290,6 +480,46 @@ const available = config &&
     background: white;
     color: #101B38;
     font: inherit;
+  }
+
+  [data-departure-field][hidden] {
+    display: none;
+  }
+
+  .availability-message {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f3f6ff;
+    color: #101B38;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .availability-message[data-status="scheduled"] {
+    background: #edf8ef;
+    color: #166534;
+  }
+
+  .availability-message[data-status="inquiry"],
+  .availability-message[data-status="inquiry_only"] {
+    background: #fff5df;
+    color: #92400e;
+  }
+
+  .availability-message[data-status="closed"],
+  .availability-message[data-status="past_date"],
+  .availability-message[data-status="too_far"],
+  .availability-message[data-status="deadline_passed"],
+  .availability-message[data-status="invalid_date"],
+  .availability-message[data-status="invalid_departure"],
+  .availability-message[data-status="mode_unavailable"] {
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  .timezone-note {
+    text-align: left;
+    margin-top: -10px;
   }
 
   .participants {

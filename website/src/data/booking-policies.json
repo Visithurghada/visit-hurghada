@@ -1,0 +1,8 @@
+{
+  "timezone": "Africa/Cairo",
+  "minimumAdvanceBookingHours": 24,
+  "maximumAdvanceBookingDays": 365,
+  "sameDayBookingPolicy": "inquiry",
+  "unconfirmedSchedulePolicy": "inquiry",
+  "liveReservationsEnabled": false
+}

@@ -57,7 +57,40 @@
       "3077",
       "3078",
       "11446"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [],
+      "departureTimes": [],
+      "departurePeriods": [],
+      "private": {
+        "timezone": "Africa/Cairo",
+        "operatingDays": [
+          "MO",
+          "TU",
+          "WE",
+          "TH",
+          "FR",
+          "SA",
+          "SU"
+        ],
+        "departureTimes": [
+          "05:00"
+        ],
+        "departurePeriods": []
+      },
+      "shared": {
+        "timezone": "Africa/Cairo",
+        "operatingDays": [
+          "MO",
+          "WE"
+        ],
+        "departureTimes": [
+          "05:00"
+        ],
+        "departurePeriods": []
+      }
+    }
   },
   "11464": {
     "title": "Explore Hurghada: Unforgettable City Tour with Stunning Sights & Local Secrets",
@@ -108,7 +141,27 @@
     },
     "sourcePackageIds": [
       "11465"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": [
+        "10:00",
+        "13:00",
+        "15:00",
+        "17:00",
+        "19:00"
+      ],
+      "departurePeriods": []
+    }
   },
   "11535": {
     "title": "Discover El Gouna: Authentic Tour Of Hidden Gems and Life",
@@ -161,7 +214,25 @@
       "11536",
       "11544",
       "11545"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": [
+        "10:00",
+        "13:00",
+        "15:00"
+      ],
+      "departurePeriods": []
+    }
   },
   "11636": {
     "title": "Cairo Private Tour – Luxury Sightseeing With The Pyramids, Sphinx & More",
@@ -229,7 +300,8 @@
       ],
       "departureTimes": [
         "01:00"
-      ]
+      ],
+      "departurePeriods": []
     }
   },
   "11683": {
@@ -304,7 +376,8 @@
       ],
       "departureTimes": [
         "05:00"
-      ]
+      ],
+      "departurePeriods": []
     }
   },
   "11714": {
@@ -342,7 +415,8 @@
       ],
       "departureTimes": [
         "08:00"
-      ]
+      ],
+      "departurePeriods": []
     }
   },
   "11728": {
@@ -380,7 +454,8 @@
       ],
       "departureTimes": [
         "08:00"
-      ]
+      ],
+      "departurePeriods": []
     }
   },
   "11809": {
@@ -418,7 +493,8 @@
       ],
       "departureTimes": [
         "09:00"
-      ]
+      ],
+      "departurePeriods": []
     }
   },
   "11821": {
@@ -456,7 +532,8 @@
       ],
       "departureTimes": [
         "12:00"
-      ]
+      ],
+      "departurePeriods": []
     }
   },
   "11851": {
@@ -494,7 +571,8 @@
       ],
       "departureTimes": [
         "05:00"
-      ]
+      ],
+      "departurePeriods": []
     },
     "participantRules": {
       "pricingUnit": "person",
@@ -539,7 +617,8 @@
       ],
       "departureTimes": [
         "15:00"
-      ]
+      ],
+      "departurePeriods": []
     },
     "participantRules": {
       "pricingUnit": "person",
@@ -582,7 +661,8 @@
         "SA",
         "SU"
       ],
-      "departureTimes": []
+      "departureTimes": [],
+      "departurePeriods": []
     },
     "participantRules": {
       "pricingUnit": "rider",
@@ -621,7 +701,8 @@
     "availability": {
       "timezone": "Africa/Cairo",
       "operatingDays": [],
-      "departureTimes": []
+      "departureTimes": [],
+      "departurePeriods": []
     }
   },
   "11917": {
@@ -664,7 +745,8 @@
         "SA",
         "SU"
       ],
-      "departureTimes": []
+      "departureTimes": [],
+      "departurePeriods": []
     },
     "participantRules": {
       "pricingUnit": "person",
@@ -711,7 +793,15 @@
     "inquiryOnly": false,
     "availability": {
       "timezone": "Africa/Cairo",
-      "operatingDays": [],
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
       "departureTimes": [],
       "departurePeriods": [
         "morning",
