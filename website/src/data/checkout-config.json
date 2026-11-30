@@ -110,7 +110,13 @@
       "enabled": true,
       "freeBeforeHours": 48,
       "subjectToAvailability": true,
-      "lateReschedulingPolicy": "manual-review"
+      "lateReschedulingPolicy": "manual-review",
+      "higherPricePolicy": "charge",
+      "lowerPricePolicy": "preserve",
+      "approval": "manual",
+      "currencyPolicy": "original-booking-currency",
+      "preserveOriginalBookingUntilApproval": true,
+      "requireInventoryConfirmation": true
     }
   },
   "notifications": {

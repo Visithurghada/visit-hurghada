@@ -13,10 +13,11 @@
     "test:pricing": "node --experimental-strip-types --test tests/booking-pricing.test.mjs",
     "validate": "npm test && npm run build",
     "test:availability": "node --experimental-strip-types --test tests/booking-availability.test.mjs",
-    "test": "npm run test:pricing && npm run test:availability && npm run test:calendar && npm run test:pickup && npm run test:cancellation",
+    "test": "npm run test:pricing && npm run test:availability && npm run test:calendar && npm run test:pickup && npm run test:cancellation && npm run test:rescheduling",
     "test:calendar": "node --experimental-strip-types --test tests/booking-calendar.test.mjs",
     "test:pickup": "node --experimental-strip-types --test tests/booking-pickup.test.mjs",
-    "test:cancellation": "node --experimental-strip-types --test tests/booking-cancellation.test.mjs"
+    "test:cancellation": "node --experimental-strip-types --test tests/booking-cancellation.test.mjs",
+    "test:rescheduling": "node --experimental-strip-types --test tests/booking-rescheduling.test.mjs"
   },
   "dependencies": {
     "astro": "^7.4.13"
