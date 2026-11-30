@@ -1,0 +1,232 @@
+---
+interface Props {
+  lang?: 'en' | 'de';
+}
+
+const { lang = 'en' } = Astro.props;
+const de = lang === 'de';
+
+const weekdays = de
+  ? ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+  : ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+---
+
+<div class="vh-calendar" data-booking-calendar>
+
+  <div class="calendar-heading">
+    <strong>
+      {de ? 'Reisedatum auswählen' : 'Select your travel date'}
+    </strong>
+  </div>
+
+  <div class="calendar-navigation">
+    <button
+      type="button"
+      data-calendar-prev
+      aria-label={de ? 'Vorheriger Monat' : 'Previous month'}
+    >‹</button>
+
+    <strong data-calendar-month aria-live="polite"></strong>
+
+    <button
+      type="button"
+      data-calendar-next
+      aria-label={de ? 'Nächster Monat' : 'Next month'}
+    >›</button>
+  </div>
+
+  <div class="calendar-weekdays">
+    {weekdays.map(day => <span>{day}</span>)}
+  </div>
+
+  <div
+    class="calendar-days"
+    data-calendar-days
+    role="group"
+    aria-label={de ? 'Reisetage' : 'Travel dates'}
+  ></div>
+
+  <div class="calendar-legend">
+    <span>
+      <i class="legend-scheduled"></i>
+      {de ? 'Geplant' : 'Scheduled'}
+    </span>
+
+    <span>
+      <i class="legend-inquiry"></i>
+      {de ? 'Auf Anfrage' : 'On request'}
+    </span>
+
+    <span>
+      <i class="legend-unavailable"></i>
+      {de ? 'Nicht verfügbar' : 'Unavailable'}
+    </span>
+  </div>
+
+  <div class="calendar-selection"
+       data-calendar-selection
+       aria-live="polite">
+    {de ? 'Kein Datum ausgewählt' : 'No date selected'}
+  </div>
+
+  <small>
+    {de
+      ? 'Kapazität vorbehaltlich Bestätigung.'
+      : 'Capacity subject to confirmation.'}
+  </small>
+
+</div>
+
+<style>
+  .vh-calendar {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    color: #101B38;
+  }
+
+  .calendar-heading {
+    font-size: 14px;
+  }
+
+  .calendar-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .calendar-navigation strong {
+    font-size: 15px;
+    text-align: center;
+  }
+
+  .calendar-navigation button {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #dce1ea;
+    border-radius: 10px;
+    background: white;
+    color: #0038E5;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  .calendar-navigation button:disabled {
+    opacity: .3;
+    cursor: not-allowed;
+  }
+
+  .calendar-weekdays,
+  .calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .calendar-weekdays span {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    padding: 4px 0;
+  }
+
+  .calendar-days :global(.calendar-day) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+
+  .calendar-days :global(.calendar-day[data-status="scheduled"]) {
+    background: #edf8ef;
+    color: #166534;
+  }
+
+  .calendar-days :global(.calendar-day[data-status="inquiry"]) {
+    background: #fff5df;
+    color: #92400e;
+  }
+
+  .calendar-days :global(.calendar-day:disabled) {
+    background: #f3f4f6;
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+
+  .calendar-days :global(.calendar-day[aria-pressed="true"]) {
+    background: #0038E5;
+    color: white;
+    border-color: #0038E5;
+  }
+
+  .calendar-days :global(.calendar-day:not(:disabled):hover) {
+    border-color: #0038E5;
+  }
+
+  .calendar-days :global(.calendar-day:focus-visible),
+  .calendar-navigation button:focus-visible {
+    outline: 2px solid #FF7900;
+    outline-offset: 2px;
+  }
+
+  .calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    font-size: 10px;
+    color: #64748b;
+  }
+
+  .calendar-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .calendar-legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .legend-scheduled {
+    background: #edf8ef;
+    border: 1px solid #86b994;
+  }
+
+  .legend-inquiry {
+    background: #fff5df;
+    border: 1px solid #e8c47d;
+  }
+
+  .legend-unavailable {
+    background: #e5e7eb;
+  }
+
+  .calendar-selection {
+    padding: 12px;
+    border: 1px solid #dce1ea;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  small {
+    color: #64748b;
+    font-size: 10px;
+    text-align: center;
+  }
+</style>

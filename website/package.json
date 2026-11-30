@@ -13,7 +13,8 @@
     "test:pricing": "node --experimental-strip-types --test tests/booking-pricing.test.mjs",
     "validate": "npm test && npm run build",
     "test:availability": "node --experimental-strip-types --test tests/booking-availability.test.mjs",
-    "test": "npm run test:pricing && npm run test:availability"
+    "test": "npm run test:pricing && npm run test:availability && npm run test:calendar",
+    "test:calendar": "node --experimental-strip-types --test tests/booking-calendar.test.mjs"
   },
   "dependencies": {
     "astro": "^7.4.13"

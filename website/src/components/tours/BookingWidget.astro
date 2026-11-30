@@ -1,5 +1,6 @@
 ---
 import catalogue from '../../data/booking-config.json';
+import BookingCalendar from '../booking/BookingCalendar.astro';
 import type { BookingConfig } from '../../lib/booking-pricing';
 
 interface Props {
@@ -40,10 +41,16 @@ const available = config &&
       </select>
     </label>
 
-    <label>
-      {de ? 'Reisedatum' : 'Travel date'}
-      <input type="date" data-date />
-    </label>
+    <div data-native-date>
+      <label>
+        {de ? 'Reisedatum' : 'Travel date'}
+        <input type="date" data-date />
+      </label>
+    </div>
+
+    <div data-custom-calendar hidden>
+      <BookingCalendar lang={lang} />
+    </div>
 
     <label data-departure-field hidden>
       {de ? 'Abfahrtszeit' : 'Departure time'}
@@ -127,6 +134,14 @@ const available = config &&
   } from '../../lib/booking-availability';
 
   import policies from '../../data/booking-policies.json';
+
+  import {
+    createBookingCalendar
+  } from '../../lib/booking-calendar-controller';
+
+  import {
+    classifyCalendarDate
+  } from '../../lib/booking-calendar';
   import { convertPrice, formatPrice, getSelectedCurrency } from '../../lib/currency';
 
 
@@ -183,7 +198,14 @@ const available = config &&
 
       const times = schedule?.departureTimes ?? [];
       const periods = schedule?.departurePeriods ?? [];
-      const options = [...times, ...periods];
+      const options = date.value
+        ? classifyCalendarDate(
+            config,
+            policies,
+            mode.value as 'private' | 'shared',
+            date.value
+          ).departures
+        : [];
 
       departure.replaceChildren();
 
@@ -426,13 +448,49 @@ const available = config &&
       });
     });
 
+    const calendarRoot =
+      widget.querySelector<HTMLElement>(
+        '[data-booking-calendar]'
+      )!;
+
+    const calendar = createBookingCalendar({
+      root: calendarRoot,
+      config,
+      policies,
+      lang: de ? 'de' : 'en',
+
+      getMode: () =>
+        mode.value as 'private' | 'shared',
+
+      getSelectedDate: () => date.value,
+
+      onSelect: (selectedDate) => {
+        date.value = selectedDate;
+        updateDepartures();
+        updateAvailability();
+      }
+    });
+
+    widget.querySelector<HTMLElement>(
+      '[data-native-date]'
+    )!.hidden = true;
+
+    widget.querySelector<HTMLElement>(
+      '[data-custom-calendar]'
+    )!.hidden = false;
+
     mode.addEventListener('change', () => {
+      calendar.refresh();
       updateDepartures();
       updateAvailability();
       update();
     });
 
-    date.addEventListener('change', updateAvailability);
+    date.addEventListener('change', () => {
+      calendar.refresh();
+      updateDepartures();
+      updateAvailability();
+    });
 
     departure.addEventListener(
       'change',
@@ -444,10 +502,11 @@ const available = config &&
       update
     );
 
-    window.addEventListener(
-      'focus',
-      updateAvailability
-    );
+    window.addEventListener('focus', () => {
+      calendar.refresh();
+      updateDepartures();
+      updateAvailability();
+    });
 
     updateDepartures();
     updateAvailability();
@@ -480,6 +539,11 @@ const available = config &&
     background: white;
     color: #101B38;
     font: inherit;
+  }
+
+  [data-native-date][hidden],
+  [data-custom-calendar][hidden] {
+    display: none;
   }
 
   [data-departure-field][hidden] {
