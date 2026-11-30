@@ -96,8 +96,22 @@
     "freeCancellationDeadlineHours": 48,
     "lateCancellationFeePercent": 50,
     "noShowFeePercent": 100,
-    "refundProcessingDays": null,
-    "feeCalculationBasis": "total"
+    "refundProcessingDays": 14,
+    "feeCalculationBasis": "total",
+    "operatorCancellationFeePercent": 0,
+    "pendingApprovalCancellationFeePercent": 0,
+    "unpaidFeePolicy": "manual-collection",
+    "refundProcessingDayType": "calendar",
+    "refundApproval": "manual",
+    "refundCurrencyPolicy": "original-booking-currency",
+    "unconfirmedDeparturePolicy": "manual-review",
+    "noShowVerificationRequired": true,
+    "rescheduling": {
+      "enabled": true,
+      "freeBeforeHours": 48,
+      "subjectToAvailability": true,
+      "lateReschedulingPolicy": "manual-review"
+    }
   },
   "notifications": {
     "bookingRequestAcknowledgement": true,
