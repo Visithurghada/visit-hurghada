@@ -1,0 +1,163 @@
+---
+interface Props {
+  lang: 'en' | 'de';
+}
+
+const { lang } = Astro.props;
+const isDE = lang === 'de';
+---
+
+<div class="search-wrapper">
+  <form id="experience-search" role="search">
+    <span class="search-icon" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="10.5" cy="10.5" r="7"/>
+        <path d="m16 16 5 5"/>
+      </svg>
+    </span>
+
+    <input
+      id="search-input"
+      type="search"
+      aria-label={isDE ? 'Erlebnisse suchen' : 'Search experiences'}
+      placeholder={isDE
+        ? 'Was möchtest du erleben?'
+        : 'What would you like to experience?'}
+    />
+
+    <button type="submit">
+      {isDE ? 'Suchen' : 'Search'}
+    </button>
+  </form>
+
+  <div class="popular">
+    <span>{isDE ? 'Beliebt:' : 'Popular:'}</span>
+    <button data-query="Diving">{isDE ? 'Tauchen' : 'Diving'}</button>
+    <button data-query="Tours">{isDE ? 'Ausflüge' : 'Excursions'}</button>
+    <button data-query="Hotels">Hotels</button>
+    <button data-query="Transfers">Transfers</button>
+  </div>
+</div>
+
+<script>
+  const form = document.querySelector('#experience-search');
+  const input = document.querySelector<HTMLInputElement>('#search-input');
+
+  function searchCategories(query: string) {
+    const cards = document.querySelectorAll<HTMLElement>('.category');
+    const term = query.toLowerCase().trim();
+
+    cards.forEach(card => {
+      const content = (
+        (card.textContent || '') + ' ' +
+        (card.getAttribute('href') || '')
+      ).toLowerCase();
+
+      card.hidden = !content.includes(term);
+    });
+
+    document.querySelector('#experiences')
+      ?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  form?.addEventListener('submit', event => {
+    event.preventDefault();
+    searchCategories(input?.value || '');
+  });
+
+  input?.addEventListener('input', () => {
+    if (!input.value) {
+      document.querySelectorAll<HTMLElement>('.category')
+        .forEach(card => card.hidden = false);
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-query]')
+    .forEach(button => {
+      button.addEventListener('click', () => {
+        if (input) input.value = button.textContent?.trim() || '';
+        searchCategories(button.dataset.query || '');
+      });
+    });
+</script>
+
+<style>
+  .search-wrapper {
+    max-width: 760px;
+    margin-top: 32px;
+  }
+
+  form {
+    display: flex;
+    align-items: center;
+    background: white;
+    padding: 8px;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.18);
+    gap: 12px;
+  }
+
+  .search-icon {
+    color: var(--primary);
+    margin-left: 12px;
+    display: flex;
+  }
+
+  input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    padding: 16px 4px;
+    font-size: 16px;
+    color: var(--text);
+    background: transparent;
+  }
+
+  input:focus-visible {
+    outline: 2px solid var(--primary);
+  }
+
+  form button {
+    background: var(--accent);
+    color: var(--text);
+    border: 0;
+    padding: 16px 30px;
+    border-radius: 10px;
+    font-weight: 800;
+  }
+
+  .popular {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    font-size: 13px;
+  }
+
+  .popular button {
+    border: 1px solid rgba(255,255,255,.6);
+    border-radius: 30px;
+    padding: 6px 15px;
+    background: rgba(0,0,0,.25);
+    color: white;
+  }
+
+  .popular button:hover {
+    background: white;
+    color: var(--primary);
+  }
+
+  @media(max-width: 600px) {
+    form button {
+      padding: 14px;
+    }
+
+    input {
+      font-size: 14px;
+    }
+  }
+</style>

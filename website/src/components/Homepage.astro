@@ -1,5 +1,7 @@
 ---
+import FeaturedExperiences from './tours/FeaturedExperiences.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SearchBar from './SearchBar.astro';
 import { useTranslations } from '../i18n/utils';
 
 interface Props {
@@ -23,13 +25,11 @@ const categories = [
 
   <section class="hero">
     <div class="container hero-content">
-      <span class="eyebrow">EGYPT · RED SEA</span>
+      <span class="eyebrow">LESS SCROLLING. MORE EXPLORING.</span>
       <h1>{t('hero.title')}</h1>
       <p>{t('hero.subtitle')}</p>
 
-      <a href="#experiences" class="btn-primary">
-        {t('hero.button')}
-      </a>
+      <SearchBar lang={lang} />
     </div>
   </section>
 
@@ -50,7 +50,14 @@ const categories = [
       {categories.map(category => (
         <a class="card category"
            href={`/${lang}/${category.path}/`}>
-          <span class="icon">{category.icon}</span>
+          <img
+      class="category-image"
+      src={`/images/${category.path}.jpg`}
+      alt={category[lang]}
+      loading="lazy"
+      width="800"
+      height="600"
+    />
           <h3>{category[lang]}</h3>
           <span class="explore">
             {t('common.explore')} →
@@ -61,6 +68,9 @@ const categories = [
   </section>
 
 </BaseLayout>
+
+
+<FeaturedExperiences lang={lang} />
 
 <style>
   .hero {
@@ -161,4 +171,169 @@ const categories = [
       min-height: 420px;
     }
   }
+
+  .hero {
+    min-height: 640px;
+    min-height: clamp(480px, 72vh, 760px);
+    background:
+      linear-gradient(
+        90deg,
+        rgba(10, 20, 45, 0.78),
+        rgba(10, 20, 45, 0.35) 55%,
+        rgba(10, 20, 45, 0.05)
+      ),
+      url('/images/hurghada-hero.jpg');
+    background-size: cover;
+    background-position: center;
+  }
+
+  .hero h1 {
+    font-weight: 900;
+    letter-spacing: -3px;
+  }
+
+  .hero .btn-primary {
+    background: var(--accent);
+    color: var(--text);
+    padding: 18px 30px;
+  }
+
+  .eyebrow {
+    color: var(--cream);
+  }
+
+  .explore {
+    color: var(--primary);
+  }
+
+  @media (max-width: 700px) {
+    .hero {
+      min-height: 560px;
+      background-position: 45% center;
+    }
+
+    .hero h1 {
+      letter-spacing: -1px;
+    }
+  }
+
+  /* Premium photographic categories */
+
+  .category-grid {
+    gap: 24px;
+  }
+
+  .category {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--primary);
+    box-shadow: 0 8px 24px rgba(16,27,56,.12);
+  }
+
+  .category[hidden] {
+    display: none !important;
+  }
+
+  .category-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s ease;
+    z-index: -2;
+  }
+
+  .category::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(5,15,35,.85),
+      rgba(5,15,35,.15) 55%,
+      transparent
+    );
+    z-index: -1;
+  }
+
+  .category h3 {
+    position: absolute;
+    bottom: 42px;
+    left: 24px;
+    right: 20px;
+    color: white;
+    font-size: clamp(18px, 2vw, 26px);
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .category .explore {
+    position: absolute;
+    bottom: 18px;
+    left: 24px;
+    color: white;
+    font-size: 13px;
+  }
+
+  .category:hover {
+    transform: translateY(-4px);
+  }
+
+  .category:hover .category-image {
+    transform: scale(1.07);
+  }
+
+  .category:hover .explore {
+    color: #FFB366;
+  }
+
+  @media (max-width: 900px) {
+    .category-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .category-grid {
+      gap: 12px;
+    }
+
+    .category {
+      border-radius: 14px;
+    }
+
+    .category h3 {
+      left: 12px;
+      right: 12px;
+      bottom: 34px;
+      font-size: 16px;
+    }
+
+    .category .explore {
+      left: 12px;
+      bottom: 12px;
+      font-size: 11px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .category,
+    .category-image {
+      transition: none;
+    }
+
+    .category:hover,
+    .category:hover .category-image {
+      transform: none;
+    }
+  }
+
 </style>

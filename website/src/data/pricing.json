@@ -1,0 +1,1972 @@
+{
+  "3072": [
+    {
+      "id": "3076",
+      "title": "Private solo tour (Pax 1x)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 315.0,
+          "salePrice": 269.0,
+          "saleEnabled": true,
+          "effectivePrice": 269.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    },
+    {
+      "id": "3077",
+      "title": "Private tour for couples (Pax 2)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 169.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 169.0,
+          "pricingType": "per-person",
+          "minimum": 2,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    },
+    {
+      "id": "3078",
+      "title": "Private tour ( Pax 3 – 5 )",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 130.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 130.0,
+          "pricingType": "per-person",
+          "minimum": 3,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 50.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 50.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    },
+    {
+      "id": "11446",
+      "title": "Small Private Group (Pax 6-8)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 99.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 99.0,
+          "pricingType": "per-person",
+          "minimum": 6,
+          "maximum": 8
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 50.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 50.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": 2
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    }
+  ],
+  "11464": [
+    {
+      "id": "11465",
+      "title": "City Group Tour",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 20.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 20.0,
+          "pricingType": "per-person",
+          "minimum": 3,
+          "maximum": ""
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 13.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 13.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "531",
+          "label": "Senior",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "536",
+          "label": "Youth",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {},
+        "531": {},
+        "536": {}
+      },
+      "weekDays": {
+        "MO": true,
+        "TU": true,
+        "WE": true,
+        "TH": true,
+        "FR": true,
+        "SA": true,
+        "SU": true
+      },
+      "dates": {},
+      "timeSlots": {
+        "1": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "2": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "3": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "4": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "5": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "6": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "7": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        }
+      }
+    }
+  ],
+  "11535": [
+    {
+      "id": "11536",
+      "title": "Private Couple Tour ( Pax 2)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 40.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 40.0,
+          "pricingType": "per-person",
+          "minimum": 2,
+          "maximum": 2
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": true,
+        "TU": true,
+        "WE": true,
+        "TH": true,
+        "FR": true,
+        "SA": true,
+        "SU": true
+      },
+      "dates": {},
+      "timeSlots": {
+        "1": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "2": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "3": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "4": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "5": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "6": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        },
+        "7": {
+          "0": "10:00",
+          "1": "13:00",
+          "2": "15:00",
+          "3": "17:00",
+          "4": "19:00"
+        }
+      }
+    },
+    {
+      "id": "11544",
+      "title": "Private Family size Group ( Pax 3-4)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 20.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 20.0,
+          "pricingType": "per-person",
+          "minimum": 3,
+          "maximum": 4
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 5.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 5.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": 5
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": 1
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    },
+    {
+      "id": "11545",
+      "title": "Private Group ( Pax 5-8)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 15.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 15.0,
+          "pricingType": "per-person",
+          "minimum": 5,
+          "maximum": 8
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 5.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 5.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": 3
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": 3
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {
+        "1": {
+          "0": "20:33",
+          "1": "20:33",
+          "2": "20:33",
+          "3": "20:33"
+        },
+        "2": {
+          "0": "20:33",
+          "1": "20:33",
+          "2": "20:33",
+          "3": "20:33",
+          "4": "20:33"
+        }
+      }
+    }
+  ],
+  "11636": [
+    {
+      "id": "11646",
+      "title": "Solo Adventure Escape (1 Pax) 🌍",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 315.0,
+          "salePrice": 269.0,
+          "saleEnabled": true,
+          "effectivePrice": 269.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    },
+    {
+      "id": "11647",
+      "title": "Private Tour 2 Persons",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 159.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 159.0,
+          "pricingType": "per-person",
+          "minimum": 2,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    },
+    {
+      "id": "11648",
+      "title": "Private Tour  (3-5 Pax)👨‍👩‍👧",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 110.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 110.0,
+          "pricingType": "per-person",
+          "minimum": 3,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 50.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 50.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    },
+    {
+      "id": "12272",
+      "title": "Ultimate Group Getaway (6-8 Pax)🎉",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 99.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 99.0,
+          "pricingType": "per-person",
+          "minimum": 6,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 60.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 60.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    }
+  ],
+  "11683": [
+    {
+      "id": "11684",
+      "title": "Solo Explorer (Pax 1)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 169.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 169.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": ""
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": true,
+        "WE": true,
+        "TH": false,
+        "FR": true,
+        "SA": true,
+        "SU": true
+      },
+      "dates": {},
+      "timeSlots": {
+        "1": {
+          "0": "05:00"
+        },
+        "2": {
+          "0": "17:00"
+        },
+        "3": {
+          "0": "05:00"
+        },
+        "4": {
+          "0": "17:00"
+        },
+        "5": {
+          "0": "05:00"
+        },
+        "6": {
+          "0": "05:00"
+        },
+        "7": {
+          "0": "05:00"
+        }
+      }
+    },
+    {
+      "id": "11685",
+      "title": "Luxury Duo Experience (Pax 2)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 79.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 79.0,
+          "pricingType": "per-person",
+          "minimum": 2,
+          "maximum": ""
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 24.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 24.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": true,
+        "WE": true,
+        "TH": false,
+        "FR": true,
+        "SA": true,
+        "SU": true
+      },
+      "dates": {},
+      "timeSlots": {
+        "1": {
+          "0": "05:00"
+        },
+        "2": {
+          "0": "05:49"
+        },
+        "3": {
+          "0": "05:00"
+        },
+        "4": {
+          "0": "05:00"
+        },
+        "5": {
+          "0": "05:00"
+        },
+        "6": {
+          "0": "05:00"
+        },
+        "7": {
+          "0": "05:00"
+        }
+      }
+    },
+    {
+      "id": "11686",
+      "title": "Friends Group Adventure (Pax3-4)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 67.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 67.0,
+          "pricingType": "per-person",
+          "minimum": 4,
+          "maximum": ""
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 24.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 24.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": true,
+        "WE": true,
+        "TH": false,
+        "FR": true,
+        "SA": true,
+        "SU": true
+      },
+      "dates": {},
+      "timeSlots": {
+        "2": {
+          "0": "05:00"
+        },
+        "3": {
+          "0": "05:00"
+        },
+        "5": {
+          "0": "05:00"
+        },
+        "6": {
+          "0": "05:00"
+        },
+        "7": {
+          "0": "05:00"
+        }
+      }
+    },
+    {
+      "id": "11687",
+      "title": "Elite Family Tour (Pax 5-6)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 59.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 59.0,
+          "pricingType": "per-person",
+          "minimum": 5,
+          "maximum": ""
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 24.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 24.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": true,
+        "WE": true,
+        "TH": false,
+        "FR": true,
+        "SA": true,
+        "SU": true
+      },
+      "dates": {},
+      "timeSlots": {
+        "2": {
+          "0": "05:00"
+        },
+        "3": {
+          "0": "05:00"
+        },
+        "5": {
+          "0": "05:00"
+        },
+        "6": {
+          "0": "05:00"
+        },
+        "7": {
+          "0": "05:00"
+        }
+      }
+    },
+    {
+      "id": "11688",
+      "title": "Ultimate Private Group Tour (Pax 7-8 ) only Mon or Fri",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 55.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 55.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": 8
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 24.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 24.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": true,
+        "TU": false,
+        "WE": false,
+        "TH": true,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {
+        "1": {
+          "0": "05:00"
+        },
+        "3": {
+          "0": "05:00"
+        },
+        "4": {
+          "0": "05:00"
+        }
+      }
+    }
+  ],
+  "11714": [
+    {
+      "id": "11727",
+      "title": "Ultimate Orange Island Sea Trip",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 30.0,
+          "salePrice": 25.0,
+          "saleEnabled": true,
+          "effectivePrice": 25.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 30.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 30.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    }
+  ],
+  "11728": [
+    {
+      "id": "11736",
+      "title": "Exotic Island Adventure – Paradise Island Escape",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 49.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 49.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": ""
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 24.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 24.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": 0.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 0.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "531",
+          "label": "Senior",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "536",
+          "label": "Youth",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {},
+        "531": {},
+        "536": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    }
+  ],
+  "11809": [
+    {
+      "id": "11811",
+      "title": "Luxury Experience",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 49.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 49.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": ""
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "531",
+          "label": "Senior",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "536",
+          "label": "Youth",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {},
+        "531": {},
+        "536": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    }
+  ],
+  "11821": [
+    {
+      "id": "11834",
+      "title": "Mega safari adventure",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 45.0,
+          "salePrice": 29.0,
+          "saleEnabled": true,
+          "effectivePrice": 29.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 30.0,
+          "salePrice": 25.0,
+          "saleEnabled": true,
+          "effectivePrice": 25.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    }
+  ],
+  "11851": [
+    {
+      "id": "11867",
+      "title": "Morning Moto Safari",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 49.0,
+          "salePrice": 29.0,
+          "saleEnabled": true,
+          "effectivePrice": 29.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 30.0,
+          "salePrice": 19.0,
+          "saleEnabled": true,
+          "effectivePrice": 19.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    }
+  ],
+  "11857": [
+    {
+      "id": "11868",
+      "title": "Evening Moto Safari",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 49.0,
+          "salePrice": 29.0,
+          "saleEnabled": true,
+          "effectivePrice": 29.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": 29.0,
+          "salePrice": 19.0,
+          "saleEnabled": true,
+          "effectivePrice": 19.0,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    }
+  ],
+  "11882": [
+    {
+      "id": "11896",
+      "title": "2 Hours Riding Package – Desert + beach Ride",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 59.0,
+          "salePrice": 49.0,
+          "saleEnabled": true,
+          "effectivePrice": 49.0,
+          "pricingType": "per-person",
+          "minimum": 1,
+          "maximum": ""
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    }
+  ],
+  "11911": [
+    {
+      "id": "11912",
+      "title": "Solo Explorer (Pax 1)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "531",
+          "label": "Senior",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "536",
+          "label": "Youth",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {
+          "0": {
+            "from": 1,
+            "to": "",
+            "price": 0
+          }
+        },
+        "535": {
+          "0": {
+            "from": 1,
+            "to": "",
+            "price": 0
+          }
+        },
+        "534": {
+          "0": {
+            "from": 1,
+            "to": "",
+            "price": 0
+          }
+        },
+        "531": {
+          "0": {
+            "from": 1,
+            "to": "",
+            "price": 0
+          }
+        },
+        "536": {
+          "0": {
+            "from": 1,
+            "to": "",
+            "price": 0
+          }
+        }
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    },
+    {
+      "id": "11913",
+      "title": "Luxury Duo Experience (Pax 2)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "531",
+          "label": "Senior",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "536",
+          "label": "Youth",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {},
+        "531": {},
+        "536": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    },
+    {
+      "id": "11914",
+      "title": "Friends Group Adventure (Pax3-4)",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "531",
+          "label": "Senior",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        },
+        {
+          "categoryId": "536",
+          "label": "Youth",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": ""
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {},
+        "531": {},
+        "536": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    }
+  ],
+  "12718": [
+    {
+      "id": "12737",
+      "title": "Private Group 2 persons",
+      "bookingType": "unclassified",
+      "rates": [
+        {
+          "categoryId": "530",
+          "label": "Adult",
+          "regularPrice": 60.0,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": 60.0,
+          "pricingType": "per-person",
+          "minimum": 2,
+          "maximum": null
+        },
+        {
+          "categoryId": "535",
+          "label": "Child",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        },
+        {
+          "categoryId": "534",
+          "label": "Infant",
+          "regularPrice": null,
+          "salePrice": null,
+          "saleEnabled": false,
+          "effectivePrice": null,
+          "pricingType": "per-person",
+          "minimum": 0,
+          "maximum": null
+        }
+      ],
+      "groupPricing": {
+        "530": {},
+        "535": {},
+        "534": {}
+      },
+      "weekDays": {
+        "MO": false,
+        "TU": false,
+        "WE": false,
+        "TH": false,
+        "FR": false,
+        "SA": false,
+        "SU": false
+      },
+      "dates": {},
+      "timeSlots": {}
+    }
+  ]
+}

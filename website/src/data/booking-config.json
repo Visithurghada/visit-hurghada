@@ -1,0 +1,365 @@
+{
+  "3072": {
+    "title": "Your Luxor Escape: Ultimate Private Day Trip Out of Hurghada",
+    "currency": "EUR",
+    "bookingEnabled": false,
+    "private": {
+      "enabled": true,
+      "minimumGuests": 1,
+      "maximumGuests": 8,
+      "pricingTiers": [
+        {
+          "minAdults": 1,
+          "maxAdults": 1,
+          "adultPrice": 269,
+          "childPrice": null,
+          "infantPrice": null
+        },
+        {
+          "minAdults": 2,
+          "maxAdults": 2,
+          "adultPrice": 169,
+          "childPrice": 0,
+          "infantPrice": null
+        },
+        {
+          "minAdults": 3,
+          "maxAdults": 5,
+          "adultPrice": 130,
+          "childPrice": 50,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 6,
+          "maxAdults": 8,
+          "adultPrice": 99,
+          "childPrice": 50,
+          "infantPrice": 0,
+          "maximumChildren": 2
+        }
+      ]
+    },
+    "shared": {
+      "enabled": true,
+      "adultPrice": 99,
+      "childPrice": 60,
+      "infantPrice": 0,
+      "capacity": null,
+      "minimumGuests": 1,
+      "maximumGuests": 8,
+      "availableWeekdays": [
+        1,
+        3
+      ]
+    },
+    "sourcePackageIds": [
+      "3076",
+      "3077",
+      "3078",
+      "11446"
+    ]
+  },
+  "11464": {
+    "title": "Explore Hurghada: Unforgettable City Tour with Stunning Sights & Local Secrets",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11465"
+    ]
+  },
+  "11535": {
+    "title": "Discover El Gouna: Authentic Tour Of Hidden Gems and Life",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11536",
+      "11544",
+      "11545"
+    ]
+  },
+  "11636": {
+    "title": "Cairo Private Tour – Luxury Sightseeing With The Pyramids, Sphinx & More",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11646",
+      "11647",
+      "11648",
+      "12272"
+    ]
+  },
+  "11683": {
+    "title": "Abu Dabbab Snorkeling Adventure – Discover Hidden Marine Life & Vibrant Reefs",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11684",
+      "11685",
+      "11686",
+      "11687",
+      "11688"
+    ]
+  },
+  "11714": {
+    "title": "Sail to Stunning Orange Island – A Luxury Snorkeling Tour",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11727"
+    ]
+  },
+  "11728": {
+    "title": "Dive into the Stunning Underwater World of Paradise Island",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11736"
+    ]
+  },
+  "11809": {
+    "title": "Soar High & Dive Deep – The Best Parasailing & Water Games",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11811"
+    ]
+  },
+  "11821": {
+    "title": "Experience the Magic of the Ultimate Mega Safari",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11834"
+    ]
+  },
+  "11851": {
+    "title": "Adventure Begins at Sunrise: Join the Ultimate Moto Safari",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11867"
+    ]
+  },
+  "11857": {
+    "title": "Adventure Begins at Sunset: Join the Ultimate Moto Safari",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11868"
+    ]
+  },
+  "11882": {
+    "title": "A One-of-a-Kind Adventure – Ride & Swim with Beautiful Horses!",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11896"
+    ]
+  },
+  "11911": {
+    "title": "Topaz Floating Resort",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "11912",
+      "11913",
+      "11914"
+    ]
+  },
+  "11917": {
+    "title": "Mini Egypt Park – Explore Egypt’s Greatest Sites In One Place",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": []
+  },
+  "12718": {
+    "title": "Private Dolphin Trip with Speed Boat",
+    "currency": null,
+    "bookingEnabled": false,
+    "private": {
+      "enabled": false,
+      "minimumGuests": null,
+      "maximumGuests": null,
+      "pricingTiers": []
+    },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [
+      "12737"
+    ]
+  }
+}

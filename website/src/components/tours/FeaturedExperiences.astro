@@ -1,0 +1,300 @@
+---
+import tours from '../../data/tours.json';
+
+const { lang = 'en' } = Astro.props;
+const de = lang === 'de';
+
+const selection = [
+  ['orange island', 'Orange Bay Island', 'Orange Bay Insel'],
+  ['paradise island', 'Paradise Island', 'Paradise Island'],
+  ['mega safari', 'Mega Safari', 'Mega Safari'],
+  ['luxor', 'Luxor Day Trip', 'Luxor Tagesausflug'],
+  ['cairo private', 'Private Cairo Tour', 'Private Kairo Tour'],
+  ['liveaboard', 'Red Sea Diving Liveaboard', 'Tauchsafari im Roten Meer'],
+  ['abu dabbab', 'Abu Dabbab Snorkelling', 'Abu Dabbab Schnorcheln'],
+  ['beautiful horses', 'Horse Riding & Swimming', 'Reiten & Schwimmen'],
+  ['explore hurghada', 'Hurghada City Tour', 'Hurghada Stadtrundfahrt'],
+  ['private dolphin', 'Private Dolphin Speedboat', 'Private Delfin Speedboot-Tour'],
+  ['discover el gouna', 'El Gouna Tour', 'El Gouna Tour'],
+  ['parasailing', 'Parasailing & Water Sports', 'Parasailing & Wassersport']
+];
+
+const featured = selection.map(([keyword, en, german]) => {
+  const tour = tours.find(t =>
+    t.title.toLowerCase().includes(keyword)
+  );
+
+  return {
+    title: de ? german : en,
+    image: tour?.localImage || '',
+    duration: tour?.durationUnit === 'hours'
+      ? `${tour.duration} ${de ? 'Std.' : 'hours'}`
+      : '',
+    url: keyword === 'liveaboard'
+      ? 'https://seapiratesegypt.com/'
+      : tour?.originalUrl ? new URL(tour.originalUrl).pathname : '',
+    keyword
+  };
+});
+---
+
+<section class="featured-section" id="featured-experiences">
+  <div class="featured-container">
+
+    <div class="featured-heading">
+      <span class="featured-eyebrow">
+        {de ? 'ENTDECKE MEHR' : 'EXPLORE MORE'}
+      </span>
+
+      <h2>
+        {de ? 'Besondere Erlebnisse' : 'Featured Experiences'}
+      </h2>
+
+      <p>
+        {de
+          ? 'Entdecke das Beste von Hurghada und darüber hinaus.'
+          : 'Discover the best of Hurghada and beyond.'}
+      </p>
+    </div>
+
+    <div class="featured-grid">
+      {featured.map(tour => (
+        <article class="experience-card">
+
+          <div class="experience-photo">
+            {tour.image ? (
+              <img
+                src={tour.image}
+                alt={tour.title}
+                loading="lazy"
+                width="600"
+                height="400"
+              />
+            ) : (
+              <div class="photo-placeholder">
+                VISIT HURGHADA
+              </div>
+            )}
+
+            {tour.keyword === 'liveaboard' && (
+              <span class="experience-badge">
+                {de ? 'Premium Erlebnis' : 'Premium Experience'}
+              </span>
+            )}
+          </div>
+
+          <div class="experience-content">
+            <div class="experience-location">
+              {tour.keyword === 'luxor'
+                ? 'Luxor, Egypt'
+                : tour.keyword === 'cairo private'
+                ? 'Cairo, Egypt'
+                : tour.keyword === 'liveaboard'
+                ? 'Red Sea, Egypt'
+                : 'Hurghada, Egypt'}
+            </div>
+
+            <h3>{tour.title}</h3>
+
+            <div class="experience-duration">
+              {tour.duration || (
+                tour.keyword === 'liveaboard'
+                  ? (de ? 'Mehrtägig' : 'Multi-day experience')
+                  : ''
+              )}
+            </div>
+
+            <div class="experience-bottom">
+              {tour.url ? (
+                <a href={tour.url} class="experience-button">
+                  {de ? 'Entdecken' : 'Explore experience'} →
+                </a>
+              ) : (
+                <span class="experience-pending">
+                  {de ? 'In Vorbereitung' : 'Coming soon'}
+                </span>
+              )}
+            </div>
+          </div>
+
+        </article>
+      ))}
+    </div>
+
+  </div>
+</section>
+
+<style>
+.featured-section {
+  padding: 80px 24px;
+  background: #FFFDF8;
+}
+
+.featured-container {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.featured-heading {
+  margin-bottom: 32px;
+}
+
+.featured-eyebrow {
+  color: #0038E5;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.featured-heading h2 {
+  color: #101B38;
+  font-size: clamp(30px, 4vw, 46px);
+  margin: 10px 0;
+  line-height: 1.15;
+}
+
+.featured-heading p {
+  color: #64748b;
+  font-size: 17px;
+}
+
+.featured-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.experience-card {
+  background: white;
+  border: 1px solid #e8e8e8;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .25s, box-shadow .25s;
+}
+
+.experience-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px #101b381a;
+}
+
+.experience-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #0038E5;
+}
+
+.experience-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s;
+}
+
+.experience-card:hover img {
+  transform: scale(1.05);
+}
+
+.photo-placeholder {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-weight: 800;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #0038E5, #00C4C7);
+}
+
+.experience-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: #FF7900;
+  color: #101B38;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.experience-content {
+  padding: 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.experience-location {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.experience-content h3 {
+  color: #101B38;
+  font-size: 19px;
+  line-height: 1.3;
+  margin: 10px 0;
+}
+
+.experience-duration {
+  color: #64748b;
+  font-size: 14px;
+  min-height: 22px;
+}
+
+.experience-bottom {
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.experience-button {
+  display: block;
+  background: #0038E5;
+  color: white;
+  text-align: center;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.experience-button:hover {
+  background: #FF7900;
+  color: #101B38;
+}
+
+.experience-pending {
+  color: #64748b;
+  font-size: 14px;
+}
+
+@media (max-width: 1000px) {
+  .featured-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .featured-section {
+    padding: 48px 16px;
+  }
+
+  .featured-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 82%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 20px;
+    gap: 16px;
+  }
+
+  .experience-card {
+    scroll-snap-align: start;
+  }
+}
+</style>

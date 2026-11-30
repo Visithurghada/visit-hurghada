@@ -1,0 +1,58 @@
+{
+  "currency": {
+    "default": "EUR",
+    "base": "EUR",
+    "supported": [
+      {
+        "code": "EUR",
+        "symbol": "€",
+        "name": "Euro",
+        "enabled": true,
+        "exchangeRate": 1.0
+      },
+      {
+        "code": "USD",
+        "symbol": "$",
+        "name": "US Dollar",
+        "enabled": true,
+        "exchangeRate": 1.09350105
+      },
+      {
+        "code": "GBP",
+        "symbol": "£",
+        "name": "British Pound",
+        "enabled": true,
+        "exchangeRate": 0.83479632
+      }
+    ],
+    "conversionMode": "automatic",
+    "manualOverrides": {},
+    "lastUpdated": "2026-11-30T12:25:21.908803+00:00",
+    "lockRateOnConfirmation": true,
+    "rateDate": "2026-11-29",
+    "rateSource": "Central Bank of Egypt",
+    "rateProvider": "AllRatesToday",
+    "rateMethod": "midpoint"
+  },
+  "payments": {
+    "online": {
+      "enabled": false,
+      "provider": null
+    },
+    "arrival": {
+      "enabled": false,
+      "acceptedCurrencies": [
+        "EUR",
+        "USD",
+        "GBP"
+      ]
+    },
+    "deposit": {
+      "enabled": false,
+      "percentage": null
+    }
+  },
+  "reservations": {
+    "enabled": false
+  }
+}

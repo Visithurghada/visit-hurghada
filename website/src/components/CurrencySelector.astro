@@ -1,0 +1,87 @@
+---
+import settings from '../data/platform-settings.json';
+
+const { lang = 'en' } = Astro.props;
+const currencies = settings.currency.supported.filter(
+  currency => currency.enabled
+);
+---
+
+<select
+  id="currency-selector"
+  aria-label={lang === 'de' ? 'Währung auswählen' : 'Select currency'}
+  data-default={settings.currency.default}
+>
+  {currencies.map(currency => (
+    <option
+      value={currency.code}
+      selected={currency.code === settings.currency.default}
+    >
+      {currency.symbol} {currency.code}
+    </option>
+  ))}
+</select>
+
+<script>
+  const selector = document.querySelector<HTMLSelectElement>(
+    '#currency-selector'
+  );
+
+  if (selector) {
+    let saved = selector.dataset.default || 'EUR';
+
+    try {
+      saved = localStorage.getItem('vh-currency') || saved;
+    } catch {}
+
+    if (Array.from(selector.options).some(o => o.value === saved)) {
+      selector.value = saved;
+    }
+
+    document.documentElement.dataset.currency = selector.value;
+
+    selector.addEventListener('change', () => {
+      const currency = selector.value;
+
+      try {
+        localStorage.setItem('vh-currency', currency);
+      } catch {}
+
+      document.documentElement.dataset.currency = currency;
+
+      window.dispatchEvent(
+        new CustomEvent('vh:currency-change', {
+          detail: { currency }
+        })
+      );
+    });
+  }
+</script>
+
+<style>
+  select {
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 36px;
+  }
+
+  select option {
+    background: white;
+    color: #101B38;
+  }
+
+  select:hover {
+    border-color: white;
+  }
+
+  select:focus-visible {
+    outline: 2px solid #FF7900;
+    outline-offset: 3px;
+  }
+</style>

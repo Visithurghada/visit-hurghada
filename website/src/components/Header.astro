@@ -1,4 +1,5 @@
 ---
+import CurrencySelector from './CurrencySelector.astro';
 import { useTranslations } from '../i18n/utils';
 
 interface Props {
@@ -14,8 +15,7 @@ const home = lang === 'en' ? '/en/' : '/de/';
   <div class="container header-inner">
 
     <a href={home} class="logo">
-      Visit<span>Hurghada</span>
-      <small>EGYPT · RED SEA</small>
+      <img src="/images/logo-white.jpg" alt="Visit Hurghada" width="160" height="160" />
     </a>
 
     <nav aria-label={lang === 'en' ? 'Main navigation' : 'Hauptnavigation'}>
@@ -27,6 +27,7 @@ const home = lang === 'en' ? '/en/' : '/de/';
     </nav>
 
     <div class="languages">
+      <CurrencySelector lang={lang} />
       <a href="/en/" class:list={[{ active: lang === 'en' }]}>EN</a>
       <a href="/de/" class:list={[{ active: lang === 'de' }]}>DE</a>
     </div>
@@ -115,5 +116,27 @@ const home = lang === 'en' ? '/en/' : '/de/';
       padding-bottom: 8px;
       white-space: nowrap;
     }
+  }
+
+  .header {
+    background: var(--primary);
+    color: white;
+    border-bottom: none;
+  }
+
+  .logo img {
+    width: 140px;
+    height: 76px;
+    object-fit: cover;
+    mix-blend-mode: screen;
+  }
+
+  .languages .active {
+    background: white;
+    color: var(--primary);
+  }
+
+  nav a:hover {
+    color: var(--cream);
   }
 </style>
