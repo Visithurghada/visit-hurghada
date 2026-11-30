@@ -1,4 +1,4 @@
-import settings from '../data/platform-settings.json';
+import settings from '../data/platform-settings.json' with { type: 'json' };
 
 export function getSupportedCurrencies() {
   return settings.currency.supported.filter(
