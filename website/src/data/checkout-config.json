@@ -89,7 +89,10 @@
       "infants": 0.0
     },
     "allowTourOverrides": true,
-    "unconfiguredTourPolicy": "inquiry"
+    "unconfiguredTourPolicy": "inquiry",
+    "required": true,
+    "selfArrivalAllowed": false,
+    "selectionRequired": true
   },
   "cancellation": {
     "freeCancellationEnabled": true,
@@ -126,5 +129,43 @@
     "bookingConfirmationEmail": true,
     "cancellationConfirmationEmail": true,
     "bookingVoucherEnabled": true
+  },
+  "extras": {
+    "supported": true,
+    "pricingScope": "per-tour",
+    "optional": true,
+    "allowUnconfirmedPrices": false,
+    "activationRequiresConfirmation": true
+  },
+  "discounts": {
+    "supported": true,
+    "enabled": false,
+    "supportedTypes": [
+      "percentage",
+      "fixed"
+    ],
+    "currency": "EUR",
+    "calculationBasis": "tour-subtotal",
+    "stackingAllowed": false,
+    "allowNegativeTotal": false,
+    "serverValidationRequired": true
+  },
+  "taxes": {
+    "pricingModel": "tax-inclusive",
+    "mandatoryTaxesIncluded": true,
+    "addTaxAtCheckout": false
+  },
+  "bookingStructure": {
+    "type": "single-experience",
+    "maximumExperiencesPerBooking": 1,
+    "shoppingCartEnabled": false
+  },
+  "quotation": {
+    "baseCurrency": "EUR",
+    "unconfirmedPricingPolicy": "inquiry",
+    "guaranteedPriceRequiresConfirmation": true,
+    "inventoryConfirmationRequired": true,
+    "serverRecalculationRequired": true,
+    "allowNegativeTotal": false
   }
 }
