@@ -61,13 +61,43 @@
   },
   "11464": {
     "title": "Explore Hurghada: Unforgettable City Tour with Stunning Sights & Local Secrets",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
-      "enabled": false,
-      "minimumGuests": null,
-      "maximumGuests": null,
-      "pricingTiers": []
+      "enabled": true,
+      "minimumGuests": 1,
+      "maximumGuests": 16,
+      "pricingTiers": [
+        {
+          "minAdults": 1,
+          "maxAdults": 1,
+          "adultPrice": 80,
+          "childPrice": 20,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 2,
+          "maxAdults": 2,
+          "adultPrice": 40,
+          "childPrice": 20,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 3,
+          "maxAdults": 4,
+          "adultPrice": 30,
+          "childPrice": 20,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 5,
+          "maxAdults": 16,
+          "adultPrice": 20,
+          "childPrice": 20,
+          "infantPrice": 0
+        }
+      ],
+      "pricingBasis": "payingGuests"
     },
     "shared": {
       "enabled": false,
@@ -82,13 +112,43 @@
   },
   "11535": {
     "title": "Discover El Gouna: Authentic Tour Of Hidden Gems and Life",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
-      "enabled": false,
-      "minimumGuests": null,
-      "maximumGuests": null,
-      "pricingTiers": []
+      "enabled": true,
+      "minimumGuests": 1,
+      "maximumGuests": 16,
+      "pricingTiers": [
+        {
+          "minAdults": 1,
+          "maxAdults": 1,
+          "adultPrice": 80,
+          "childPrice": 20,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 2,
+          "maxAdults": 2,
+          "adultPrice": 40,
+          "childPrice": 20,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 3,
+          "maxAdults": 4,
+          "adultPrice": 30,
+          "childPrice": 20,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 5,
+          "maxAdults": 16,
+          "adultPrice": 20,
+          "childPrice": 20,
+          "infantPrice": 0
+        }
+      ],
+      "pricingBasis": "payingGuests"
     },
     "shared": {
       "enabled": false,
@@ -105,13 +165,43 @@
   },
   "11636": {
     "title": "Cairo Private Tour – Luxury Sightseeing With The Pyramids, Sphinx & More",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
-      "enabled": false,
-      "minimumGuests": null,
-      "maximumGuests": null,
-      "pricingTiers": []
+      "enabled": true,
+      "minimumGuests": 1,
+      "maximumGuests": 8,
+      "pricingTiers": [
+        {
+          "minAdults": 1,
+          "maxAdults": 1,
+          "adultPrice": 269,
+          "childPrice": 50,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 2,
+          "maxAdults": 2,
+          "adultPrice": 159,
+          "childPrice": 50,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 3,
+          "maxAdults": 5,
+          "adultPrice": 110,
+          "childPrice": 50,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 6,
+          "maxAdults": 8,
+          "adultPrice": 99,
+          "childPrice": 50,
+          "infantPrice": 0
+        }
+      ],
+      "pricingBasis": "payingGuests"
     },
     "shared": {
       "enabled": false,
@@ -125,17 +215,69 @@
       "11647",
       "11648",
       "12272"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": [
+        "01:00"
+      ]
+    }
   },
   "11683": {
     "title": "Abu Dabbab Snorkeling Adventure – Discover Hidden Marine Life & Vibrant Reefs",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
-      "enabled": false,
-      "minimumGuests": null,
-      "maximumGuests": null,
-      "pricingTiers": []
+      "enabled": true,
+      "minimumGuests": 1,
+      "maximumGuests": 8,
+      "pricingTiers": [
+        {
+          "minAdults": 1,
+          "maxAdults": 1,
+          "adultPrice": 169,
+          "childPrice": 24,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 2,
+          "maxAdults": 2,
+          "adultPrice": 79,
+          "childPrice": 24,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 3,
+          "maxAdults": 4,
+          "adultPrice": 67,
+          "childPrice": 24,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 5,
+          "maxAdults": 6,
+          "adultPrice": 59,
+          "childPrice": 24,
+          "infantPrice": 0
+        },
+        {
+          "minAdults": 7,
+          "maxAdults": 8,
+          "adultPrice": 55,
+          "childPrice": 24,
+          "infantPrice": 0
+        }
+      ],
+      "pricingBasis": "payingGuests"
     },
     "shared": {
       "enabled": false,
@@ -150,11 +292,24 @@
       "11686",
       "11687",
       "11688"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "TU",
+        "WE",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": [
+        "05:00"
+      ]
+    }
   },
   "11714": {
     "title": "Sail to Stunning Orange Island – A Luxury Snorkeling Tour",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
       "enabled": false,
@@ -163,19 +318,36 @@
       "pricingTiers": []
     },
     "shared": {
-      "enabled": false,
-      "adultPrice": null,
-      "childPrice": null,
-      "infantPrice": null,
-      "capacity": null
+      "enabled": true,
+      "adultPrice": 30,
+      "childPrice": 30,
+      "infantPrice": 0,
+      "capacity": null,
+      "minimumGuests": 1,
+      "maximumGuests": 16
     },
     "sourcePackageIds": [
       "11727"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": [
+        "08:00"
+      ]
+    }
   },
   "11728": {
     "title": "Dive into the Stunning Underwater World of Paradise Island",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
       "enabled": false,
@@ -184,19 +356,36 @@
       "pricingTiers": []
     },
     "shared": {
-      "enabled": false,
-      "adultPrice": null,
-      "childPrice": null,
-      "infantPrice": null,
-      "capacity": null
+      "enabled": true,
+      "adultPrice": 49,
+      "childPrice": 24,
+      "infantPrice": 0,
+      "capacity": null,
+      "minimumGuests": 1,
+      "maximumGuests": 16
     },
     "sourcePackageIds": [
       "11736"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": [
+        "08:00"
+      ]
+    }
   },
   "11809": {
     "title": "Soar High & Dive Deep – The Best Parasailing & Water Games",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
       "enabled": false,
@@ -205,19 +394,36 @@
       "pricingTiers": []
     },
     "shared": {
-      "enabled": false,
-      "adultPrice": null,
-      "childPrice": null,
+      "enabled": true,
+      "adultPrice": 49,
+      "childPrice": 49,
       "infantPrice": null,
-      "capacity": null
+      "capacity": null,
+      "minimumGuests": 1,
+      "maximumGuests": 16
     },
     "sourcePackageIds": [
       "11811"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": [
+        "09:00"
+      ]
+    }
   },
   "11821": {
     "title": "Experience the Magic of the Ultimate Mega Safari",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
       "enabled": false,
@@ -226,19 +432,36 @@
       "pricingTiers": []
     },
     "shared": {
-      "enabled": false,
-      "adultPrice": null,
-      "childPrice": null,
+      "enabled": true,
+      "adultPrice": 29,
+      "childPrice": 25,
       "infantPrice": null,
-      "capacity": null
+      "capacity": null,
+      "minimumGuests": 1,
+      "maximumGuests": 16
     },
     "sourcePackageIds": [
       "11834"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": [
+        "12:00"
+      ]
+    }
   },
   "11851": {
     "title": "Adventure Begins at Sunrise: Join the Ultimate Moto Safari",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
       "enabled": false,
@@ -247,19 +470,43 @@
       "pricingTiers": []
     },
     "shared": {
-      "enabled": false,
-      "adultPrice": null,
-      "childPrice": null,
+      "enabled": true,
+      "adultPrice": 29,
+      "childPrice": 19,
       "infantPrice": null,
-      "capacity": null
+      "capacity": null,
+      "minimumGuests": 1,
+      "maximumGuests": 16
     },
     "sourcePackageIds": [
       "11867"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": [
+        "05:00"
+      ]
+    },
+    "participantRules": {
+      "pricingUnit": "person",
+      "minimumAdults": 1,
+      "minimumChildren": 0,
+      "infantsAllowed": false,
+      "childParticipation": "passengerOnly"
+    }
   },
   "11857": {
     "title": "Adventure Begins at Sunset: Join the Ultimate Moto Safari",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
       "enabled": false,
@@ -268,19 +515,43 @@
       "pricingTiers": []
     },
     "shared": {
-      "enabled": false,
-      "adultPrice": null,
-      "childPrice": null,
+      "enabled": true,
+      "adultPrice": 29,
+      "childPrice": 19,
       "infantPrice": null,
-      "capacity": null
+      "capacity": null,
+      "minimumGuests": 1,
+      "maximumGuests": 16
     },
     "sourcePackageIds": [
       "11868"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": [
+        "15:00"
+      ]
+    },
+    "participantRules": {
+      "pricingUnit": "person",
+      "minimumAdults": 1,
+      "minimumChildren": 0,
+      "infantsAllowed": false,
+      "childParticipation": "passengerOnly"
+    }
   },
   "11882": {
     "title": "A One-of-a-Kind Adventure – Ride & Swim with Beautiful Horses!",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
       "enabled": false,
@@ -289,19 +560,42 @@
       "pricingTiers": []
     },
     "shared": {
-      "enabled": false,
-      "adultPrice": null,
+      "enabled": true,
+      "adultPrice": 49,
       "childPrice": null,
       "infantPrice": null,
-      "capacity": null
+      "capacity": null,
+      "minimumGuests": 1,
+      "maximumGuests": 16
     },
     "sourcePackageIds": [
       "11896"
-    ]
+    ],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": []
+    },
+    "participantRules": {
+      "pricingUnit": "rider",
+      "minimumAdults": 1,
+      "childrenAllowed": false,
+      "infantsAllowed": false,
+      "minimumRidingAge": null,
+      "maximumRiderWeightKg": null
+    }
   },
   "11911": {
     "title": "Topaz Floating Resort",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
       "enabled": false,
@@ -314,52 +608,122 @@
       "adultPrice": null,
       "childPrice": null,
       "infantPrice": null,
-      "capacity": null
+      "capacity": null,
+      "minimumGuests": null,
+      "maximumGuests": null
     },
     "sourcePackageIds": [
       "11912",
       "11913",
       "11914"
-    ]
+    ],
+    "inquiryOnly": true,
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [],
+      "departureTimes": []
+    }
   },
   "11917": {
     "title": "Mini Egypt Park – Explore Egypt’s Greatest Sites In One Place",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
-      "enabled": false,
-      "minimumGuests": null,
-      "maximumGuests": null,
-      "pricingTiers": []
+      "enabled": true,
+      "minimumGuests": 1,
+      "maximumGuests": 16,
+      "pricingTiers": [
+        {
+          "minAdults": 1,
+          "maxAdults": 16,
+          "adultPrice": 40,
+          "childPrice": 40,
+          "infantPrice": null
+        }
+      ],
+      "pricingBasis": "payingGuests"
     },
     "shared": {
       "enabled": false,
       "adultPrice": null,
       "childPrice": null,
       "infantPrice": null,
-      "capacity": null
+      "capacity": null,
+      "minimumGuests": null,
+      "maximumGuests": null
     },
-    "sourcePackageIds": []
+    "sourcePackageIds": [],
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": []
+    },
+    "participantRules": {
+      "pricingUnit": "person",
+      "minimumAdults": 1,
+      "childrenAllowed": true,
+      "infantsAllowed": false
+    },
+    "confirmedInclusions": [
+      "Hotel pickup and drop-off",
+      "Air-conditioned transportation"
+    ]
   },
   "12718": {
     "title": "Private Dolphin Trip with Speed Boat",
-    "currency": null,
+    "currency": "EUR",
     "bookingEnabled": false,
     "private": {
-      "enabled": false,
-      "minimumGuests": null,
-      "maximumGuests": null,
-      "pricingTiers": []
+      "enabled": true,
+      "minimumGuests": 2,
+      "maximumGuests": 6,
+      "pricingTiers": [
+        {
+          "minAdults": 2,
+          "maxAdults": 6,
+          "adultPrice": 60,
+          "childPrice": 60,
+          "infantPrice": 0
+        }
+      ],
+      "pricingBasis": "adults"
     },
     "shared": {
       "enabled": false,
       "adultPrice": null,
       "childPrice": null,
       "infantPrice": null,
-      "capacity": null
+      "capacity": null,
+      "minimumGuests": null,
+      "maximumGuests": null
     },
     "sourcePackageIds": [
       "12737"
-    ]
+    ],
+    "inquiryOnly": false,
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [],
+      "departureTimes": [],
+      "departurePeriods": [
+        "morning",
+        "afternoon"
+      ]
+    },
+    "participantRules": {
+      "pricingUnit": "person",
+      "minimumAdults": 2,
+      "childrenAllowed": true,
+      "infantsAllowed": true
+    },
+    "durationMinutes": 240
   }
 }

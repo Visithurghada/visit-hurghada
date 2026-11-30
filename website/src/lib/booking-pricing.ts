@@ -24,6 +24,7 @@ export interface BookingConfig {
     enabled: boolean;
     minimumGuests: number | null;
     maximumGuests: number | null;
+    pricingBasis?: "adults" | "payingGuests" | "allGuests";
     pricingTiers: PrivateTier[];
   };
   shared: Rates & {
@@ -78,11 +79,20 @@ export function calculatePrice(
     return fail("Maximum capacity exceeded");
   }
 
+  const pricingBasis = config.private.pricingBasis ?? "adults";
+
+  const tierGuestCount =
+    pricingBasis === "payingGuests"
+      ? adults + children
+      : pricingBasis === "allGuests"
+        ? totalGuests
+        : adults;
+
   const rates = mode === "private"
     ? config.private.pricingTiers.find(
         tier =>
-          adults >= tier.minAdults &&
-          adults <= tier.maxAdults
+          tierGuestCount >= tier.minAdults &&
+          tierGuestCount <= tier.maxAdults
       )
     : config.shared;
 
