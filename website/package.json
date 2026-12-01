@@ -13,7 +13,7 @@
     "test:pricing": "node --experimental-strip-types --test tests/booking-pricing.test.mjs",
     "validate": "npm test && npm run build",
     "test:availability": "node --experimental-strip-types --test tests/booking-availability.test.mjs",
-    "test": "npm run test:pricing && npm run test:availability && npm run test:calendar && npm run test:pickup && npm run test:cancellation && npm run test:rescheduling && npm run test:extras && npm run test:discounts && npm run test:checkout && npm run test:draft",
+    "test": "npm run test:pricing && npm run test:availability && npm run test:calendar && npm run test:pickup && npm run test:cancellation && npm run test:rescheduling && npm run test:extras && npm run test:discounts && npm run test:checkout && npm run test:draft && npm run test:consent && npm run test:consent-controller && npm run test:currency-preferences && npm run test:external-services && npm run test:legal-acceptance && npm run test:checkout-selection && npm run test:checkout-quotation && npm run test:booking-request",
     "test:calendar": "node --experimental-strip-types --test tests/booking-calendar.test.mjs",
     "test:pickup": "node --experimental-strip-types --test tests/booking-pickup.test.mjs",
     "test:cancellation": "node --experimental-strip-types --test tests/booking-cancellation.test.mjs",
@@ -21,9 +21,20 @@
     "test:extras": "node --experimental-strip-types --test tests/booking-extras.test.mjs",
     "test:discounts": "node --experimental-strip-types --test tests/booking-discounts.test.mjs",
     "test:checkout": "node --experimental-strip-types --test tests/booking-checkout.test.mjs",
-    "test:draft": "node --experimental-strip-types --test tests/booking-draft.test.mjs"
+    "test:draft": "node --experimental-strip-types --test tests/booking-draft.test.mjs",
+    "test:consent": "node --experimental-strip-types --test tests/cookie-consent.test.mjs",
+    "test:consent-controller": "node --experimental-strip-types --test tests/cookie-consent-controller.test.mjs",
+    "test:currency-preferences": "node --experimental-strip-types --test tests/currency-preferences.test.mjs",
+    "test:external-services": "node --experimental-strip-types --test tests/external-service-consent.test.mjs",
+    "test:legal-acceptance": "node --experimental-strip-types --test tests/legal-acceptance.test.mjs",
+    "test:checkout-selection": "node --experimental-strip-types --test tests/checkout-selection.test.mjs",
+    "test:checkout-quotation": "node --experimental-strip-types --test tests/checkout-quotation.test.mjs",
+    "test:booking-request": "node --experimental-strip-types --test tests/booking-request.test.mjs"
   },
   "dependencies": {
     "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
   }
 }

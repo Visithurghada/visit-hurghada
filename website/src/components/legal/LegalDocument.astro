@@ -1,0 +1,138 @@
+---
+interface LegalSection {
+  id: string;
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+}
+
+interface Props {
+  lang: 'en' | 'de';
+  sections: LegalSection[];
+}
+
+const { lang, sections } = Astro.props;
+const de = lang === 'de';
+---
+
+{sections.length > 1 && (
+  <nav class="document-toc" aria-label={de ? 'Inhaltsverzeichnis' : 'Table of contents'}>
+    <h2>{de ? 'Inhaltsverzeichnis' : 'Table of contents'}</h2>
+
+    <ol>
+      {sections.map(section => (
+        <li>
+          <a href={`#${section.id}`}>
+            {section.heading}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<div class="document-sections">
+  {sections.map((section, index) => (
+    <section
+      id={section.id}
+      class="document-section"
+      aria-labelledby={`${section.id}-heading`}
+    >
+      <h2 id={`${section.id}-heading`}>
+        {index + 1}. {section.heading}
+      </h2>
+
+      {section.paragraphs?.map(paragraph => (
+        <p>{paragraph}</p>
+      ))}
+
+      {section.bullets && section.bullets.length > 0 && (
+        <ul>
+          {section.bullets.map(bullet => (
+            <li>{bullet}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  ))}
+</div>
+
+<style>
+  .document-toc {
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 36px;
+  }
+
+  .document-toc h2 {
+    margin: 0 0 14px;
+    font-size: 17px;
+  }
+
+  .document-toc ol {
+    margin: 0;
+    padding-left: 22px;
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .document-toc a {
+    color: var(--primary);
+  }
+
+  .document-toc a:hover {
+    text-decoration: underline;
+  }
+
+  .document-section {
+    scroll-margin-top: 120px;
+    padding-bottom: 28px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .document-section:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+
+  .document-section h2 {
+    font-size: clamp(20px, 3vw, 25px);
+    line-height: 1.4;
+    margin: 0 0 18px;
+    color: var(--text);
+  }
+
+  .document-section p,
+  .document-section li {
+    font-size: 15px;
+    line-height: 1.85;
+    color: #334155;
+  }
+
+  .document-section p {
+    margin: 0 0 16px;
+  }
+
+  .document-section p:last-child {
+    margin-bottom: 0;
+  }
+
+  .document-section ul {
+    padding-left: 22px;
+    margin: 16px 0;
+  }
+
+  .document-section li {
+    padding-left: 4px;
+    margin-bottom: 8px;
+  }
+
+  .document-section li::marker {
+    color: var(--primary);
+  }
+</style>

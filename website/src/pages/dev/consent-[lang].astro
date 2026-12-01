@@ -1,0 +1,97 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ConsentBanner from "../../components/privacy/ConsentBanner.astro";
+
+export function getStaticPaths() {
+
+  if (!import.meta.env.DEV) {
+    return [];
+  }
+
+  return [
+    { params: { lang: "en" } },
+    { params: { lang: "de" } }
+  ];
+}
+
+const lang = Astro.params.lang === "de"
+  ? "de"
+  : "en";
+---
+
+<BaseLayout
+  title="Consent Preview"
+  lang={lang}
+  noindex={true}
+>
+  <section class="preview-content">
+    <div class="container">
+
+      <span class="preview-label">
+        VISIT HURGHADA DEVELOPMENT
+      </span>
+
+      <h1>
+        {lang === "en"
+          ? "Privacy interface preview"
+          : "Vorschau der Datenschutzeinstellungen"}
+      </h1>
+
+      <p>
+        {lang === "en"
+          ? "Test the consent interface without activating tracking or saving actual consent."
+          : "Teste die Datenschutzeinstellungen, ohne Tracking zu aktivieren oder eine echte Einwilligung zu speichern."}
+      </p>
+
+      <div class="preview-links">
+        <a href="/dev/consent-en/">English</a>
+        <a href="/dev/consent-de/">Deutsch</a>
+      </div>
+
+    </div>
+  </section>
+
+  <ConsentBanner
+    lang={lang}
+    preview={true}
+  />
+</BaseLayout>
+
+<style>
+  .preview-content {
+    padding: 80px 0;
+    min-height: 65vh;
+    background: #FFF5DF;
+  }
+
+  .preview-label {
+    color: #0038E5;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 48px);
+    color: #101B38;
+    margin: 14px 0;
+  }
+
+  p {
+    max-width: 620px;
+  }
+
+  .preview-links {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .preview-links a {
+    padding: 12px 20px;
+    border-radius: 10px;
+    background: #0038E5;
+    color: white;
+    font-weight: 700;
+  }
+</style>

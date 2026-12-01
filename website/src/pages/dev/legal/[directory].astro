@@ -1,0 +1,136 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+
+import {
+  getLegalRoutes,
+  getLegalDocument
+} from "../../../lib/legal-documents";
+
+export function getStaticPaths() {
+  return import.meta.env.DEV
+    ? [{ params: { directory: "preview" } }]
+    : [];
+}
+
+if (!import.meta.env.DEV) {
+  return new Response(null, { status: 404 });
+}
+
+const routes = getLegalRoutes(true);
+---
+
+<BaseLayout
+  title="Legal Document Preview"
+  lang="en"
+  noindex={true}
+>
+  <section class="container preview-directory">
+
+    <span class="eyebrow">
+      DEVELOPMENT PREVIEW
+    </span>
+
+    <h1>Legal document centre</h1>
+
+    <p>
+      Review the English and German legal documents.
+      These drafts are not approved for publication.
+    </p>
+
+    <div class="document-grid">
+
+      {routes.map(route => {
+        const document = getLegalDocument(
+          route.documentId,
+          route.lang
+        );
+
+        return (
+          <a
+            class="document-card"
+            href={route.previewPath}
+          >
+            <span class="language">
+              {route.lang.toUpperCase()}
+            </span>
+
+            <h2>{document.localized.title}</h2>
+
+            <p>
+              {document.localized.description}
+            </p>
+
+            <small>
+              Version {document.metadata.version}
+              · {document.content.sections.length} sections
+              · Draft
+            </small>
+          </a>
+        );
+      })}
+
+    </div>
+
+  </section>
+</BaseLayout>
+
+<style>
+  .preview-directory {
+    padding-block: 48px 80px;
+  }
+
+  .eyebrow {
+    color: #0038E5;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+  }
+
+  .document-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 32px;
+  }
+
+  .document-card {
+    display: block;
+    padding: 28px;
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    transition: border-color .2s;
+  }
+
+  .document-card:hover {
+    border-color: #0038E5;
+  }
+
+  .language {
+    color: #0038E5;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .document-card h2 {
+    font-size: 22px;
+    line-height: 1.3;
+    margin-block: 12px;
+  }
+
+  .document-card p {
+    color: #64748B;
+    font-size: 14px;
+  }
+
+  .document-card small {
+    color: #92400E;
+    font-size: 12px;
+  }
+
+  @media (max-width: 700px) {
+    .document-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

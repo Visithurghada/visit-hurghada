@@ -1,0 +1,131 @@
+{
+  "documentId": "cancellation",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "effectiveDate": null,
+  "sections": [
+    {
+      "id": "scope",
+      "heading": "Scope of this policy",
+      "paragraphs": [
+        "This policy explains the standard cancellation, refund and rescheduling conditions for tourism experiences booked through Visit Hurghada.",
+        "It supplements our Terms and Conditions. Mandatory statutory consumer rights remain unaffected."
+      ]
+    },
+    {
+      "id": "unconfirmed-requests",
+      "heading": "Unconfirmed booking requests",
+      "paragraphs": [
+        "An initial booking request does not create a binding reservation.",
+        "Customers may withdraw an unconfirmed booking request without cancellation charges."
+      ]
+    },
+    {
+      "id": "free-cancellation",
+      "heading": "Free cancellation",
+      "paragraphs": [
+        "Confirmed reservations may be cancelled free of charge at least 48 hours before the confirmed experience departure.",
+        "Where payment has already been received, the refundable amount will be returned in accordance with this policy."
+      ]
+    },
+    {
+      "id": "late-cancellation",
+      "heading": "Late cancellation",
+      "paragraphs": [
+        "For customer cancellations received less than 48 hours before departure, the standard cancellation fee is 50 percent of the confirmed booking total.",
+        "Requests received after the confirmed departure time require individual review.",
+        "Where legally required, avoided expenses, alternative use of reserved capacity and evidence of lower actual losses will be taken into account."
+      ]
+    },
+    {
+      "id": "no-show",
+      "heading": "No-show",
+      "paragraphs": [
+        "A verified no-show is subject to a standard fee of 100 percent of the confirmed booking total, subject to applicable law.",
+        "Nonattendance must be verified before a no-show fee is applied.",
+        "Circumstances attributable to the operator must be considered before determining whether a customer has failed to attend."
+      ]
+    },
+    {
+      "id": "fee-calculation",
+      "heading": "Calculation of cancellation fees",
+      "paragraphs": [
+        "Cancellation fees are calculated using the confirmed total booking price, including agreed transportation charges and selected extras after applicable discounts.",
+        "Payments already received and previous refunds are taken into account when determining the remaining refundable amount or outstanding fee.",
+        "For unpaid bookings, legally permissible outstanding cancellation fees may be recorded for individual collection."
+      ]
+    },
+    {
+      "id": "operator-cancellation",
+      "heading": "Cancellation by the operator",
+      "paragraphs": [
+        "If the operator cancels an experience, the customer is entitled to a full refund of payments received for the cancelled reservation unless the customer voluntarily accepts an alternative arrangement.",
+        "No customer cancellation fee applies when the operator cancels the experience.",
+        "Mandatory statutory rights remain unaffected."
+      ]
+    },
+    {
+      "id": "weather-and-safety",
+      "heading": "Weather and safety-related changes",
+      "paragraphs": [
+        "Reasonable itinerary adjustments may be necessary due to weather, sea conditions, safety requirements or official restrictions.",
+        "Where a change materially affects the agreed experience, an appropriate alternative, price reduction or refund will be offered as required by the circumstances and applicable law."
+      ]
+    },
+    {
+      "id": "refund-processing",
+      "heading": "Refund processing",
+      "paragraphs": [
+        "Refunds are processed within 14 calendar days after the refund entitlement arises, or sooner where required by applicable law.",
+        "Refunds are calculated in the original booking currency and normally returned through the original payment method where possible.",
+        "Refund requests are reviewed individually. Internal approval procedures do not restrict statutory refund rights or extend mandatory deadlines."
+      ]
+    },
+    {
+      "id": "rescheduling",
+      "heading": "Rescheduling and date changes",
+      "paragraphs": [
+        "Customers may request a date change without an amendment fee at least 48 hours before the original confirmed departure.",
+        "All changes remain subject to availability, capacity confirmation and manual approval.",
+        "Requests received less than 48 hours before departure are reviewed individually.",
+        "The original reservation remains unchanged until the proposed amendment has been accepted and explicitly confirmed."
+      ]
+    },
+    {
+      "id": "rescheduling-price",
+      "heading": "Price differences when rescheduling",
+      "paragraphs": [
+        "If the replacement departure or experience is more expensive, the customer must accept and pay the applicable price difference.",
+        "If the replacement is less expensive, the original booking price is maintained under the standard voluntary rescheduling policy, subject to mandatory legal rights.",
+        "Any revised price will be communicated before the amendment is accepted."
+      ]
+    },
+    {
+      "id": "deadlines",
+      "heading": "Cancellation deadlines and time zone",
+      "paragraphs": [
+        "Cancellation deadlines are calculated using the confirmed experience departure in the Africa/Cairo time zone.",
+        "Where the confirmed departure time is unavailable or unclear, the cancellation request requires individual review."
+      ]
+    },
+    {
+      "id": "request-cancellation",
+      "heading": "How to request a cancellation or amendment",
+      "paragraphs": [
+        "Customers may submit cancellation and amendment requests by email to info@visit-hurghada.de.",
+        "Please include your booking reference, booking name and relevant experience date so that we can identify your reservation.",
+        "For assistance, contact our customer service team on +20 112 848 0153.",
+        "Customers should retain a copy of their request. Internal processing delays do not automatically change the time at which a valid cancellation notice was received."
+      ]
+    },
+    {
+      "id": "consumer-rights",
+      "heading": "Mandatory consumer rights",
+      "paragraphs": [
+        "This policy does not exclude or restrict mandatory statutory cancellation, withdrawal, refund or compensation rights.",
+        "Where mandatory legal provisions provide greater protection than the standard contractual conditions, those legal provisions take precedence."
+      ]
+    }
+  ]
+}

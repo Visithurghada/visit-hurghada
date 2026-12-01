@@ -1,0 +1,71 @@
+{
+  "documentId": "legal-notice",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "effectiveDate": null,
+  "sections": [
+    {
+      "id": "website-operator",
+      "heading": "Website operator",
+      "paragraphs": [
+        "The Visit Hurghada website is operated by Visit Hurghada Tours."
+      ],
+      "bullets": [
+        "Company name: Visit Hurghada Tours",
+        "Brand: Visit Hurghada",
+        "Registered address: 5RVH+JF8, Touristic Villages, Hurghada 1, Red Sea Governorate 1962743, Egypt"
+      ]
+    },
+    {
+      "id": "legal-representation",
+      "heading": "Legal representation",
+      "bullets": [
+        "Legal representative: Adham Mohamed"
+      ]
+    },
+    {
+      "id": "registration",
+      "heading": "Company registration",
+      "bullets": [
+        "Country of registration: Egypt",
+        "Commercial registration number: 72449",
+        "Tax registration number: 781643554"
+      ]
+    },
+    {
+      "id": "contact",
+      "heading": "Contact information",
+      "bullets": [
+        "E-Mail: info@visit-hurghada.de",
+        "Telephone: +20 112 848 0153",
+        "Website: https://visit-hurghada.de"
+      ]
+    },
+    {
+      "id": "business-activities",
+      "heading": "Business activities",
+      "paragraphs": [
+        "Visit Hurghada is an international tourism and booking platform.",
+        "The company provides tourism services directly and arranges services delivered by independent third-party operators.",
+        "The identity of the actual operator and the contractual role of Visit Hurghada are disclosed before contract formation."
+      ]
+    },
+    {
+      "id": "consumer-complaints",
+      "heading": "Consumer complaints and dispute resolution",
+      "paragraphs": [
+        "Customers may submit complaints using the published contact information.",
+        "Mandatory consumer rights and access to competent courts and authorities remain unaffected."
+      ]
+    },
+    {
+      "id": "copyright",
+      "heading": "Copyright and website content",
+      "paragraphs": [
+        "Content published on this website may be protected by copyright.",
+        "Third-party rights and uses permitted by applicable law remain unaffected."
+      ]
+    }
+  ]
+}

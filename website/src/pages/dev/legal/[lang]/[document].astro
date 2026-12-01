@@ -1,0 +1,43 @@
+---
+import LegalLayout from "../../../../layouts/LegalLayout.astro";
+import LegalDocument from "../../../../components/legal/LegalDocument.astro";
+
+import {
+  getLegalRoutes
+} from "../../../../lib/legal-documents";
+
+export function getStaticPaths() {
+
+  if (!import.meta.env.DEV) {
+    return [];
+  }
+
+  return getLegalRoutes(true).map(route => ({
+    params: {
+      lang: route.lang,
+      document: route.documentId
+    },
+    props: {
+      lang: route.lang,
+      documentId: route.documentId,
+      sections: route.sections
+    }
+  }));
+}
+
+const {
+  lang,
+  documentId,
+  sections
+} = Astro.props;
+---
+
+<LegalLayout
+  lang={lang}
+  documentId={documentId}
+>
+  <LegalDocument
+    lang={lang}
+    sections={sections}
+  />
+</LegalLayout>

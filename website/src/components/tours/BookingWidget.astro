@@ -125,6 +125,7 @@ const available = config &&
 )}
 
 <script>
+  import { CHECKOUT_STORAGE_KEY } from "../../lib/checkout-selection";
   import { calculatePrice } from '../../lib/booking-pricing';
 
   import {
@@ -404,7 +405,7 @@ const available = config &&
 
       try {
         sessionStorage.setItem(
-          'vh-checkout-selection',
+          CHECKOUT_STORAGE_KEY,
           JSON.stringify(selection)
         );
 

@@ -1,3 +1,13 @@
+import { renderCheckoutReview } from "./checkout-review";
+
+import {
+  getCheckoutQuotation,
+  refreshCheckoutQuotation,
+  CHECKOUT_QUOTATION_EVENT
+} from "./checkout-quotation-browser";
+
+import { readCheckoutSelection } from "./checkout-selection";
+
 export function initializeCheckoutNavigation() {
   const de = window.location.pathname.startsWith("/de/");
 
@@ -41,26 +51,7 @@ export function initializeCheckoutNavigation() {
     field(id)?.value.trim() || "";
 
   function hasSelection(): boolean {
-    try {
-      const selection = JSON.parse(
-        sessionStorage.getItem(
-          "vh-checkout-selection"
-        ) || "null"
-      );
-
-      return Boolean(
-        selection &&
-        selection.version === 1 &&
-        selection.tourId &&
-        selection.date &&
-        selection.participants &&
-        ["private", "shared"].includes(
-          selection.mode
-        )
-      );
-    } catch {
-      return false;
-    }
+    return readCheckoutSelection() !== null;
   }
 
   function validateDetails(): boolean {
@@ -84,6 +75,7 @@ export function initializeCheckoutNavigation() {
 
     return (
       hasSelection() &&
+      getCheckoutQuotation().canReview &&
       validName(firstName) &&
       validName(lastName) &&
       email.length <= 254 &&
@@ -156,103 +148,22 @@ export function initializeCheckoutNavigation() {
     });
   }
 
-  function renderReviewPreview() {
-    const container = document.getElementById(
-      "checkout-review-content"
-    );
-
-    if (!container) return;
-
-    container.replaceChildren();
-
-    const heading = document.createElement("h3");
-
-    heading.textContent = t(
-      "Your booking details",
-      "Deine Buchungsdaten"
-    );
-
-    container.append(heading);
-
-    const rows = [
-      [
-        t("Name", "Name"),
-        value("customer-first-name") + " " +
-        value("customer-last-name")
-      ],
-      [
-        t("Email", "E-Mail"),
-        value("customer-email")
-      ],
-      [
-        t("Phone", "Telefon"),
-        value("customer-phone")
-      ],
-      [
-        t("Hotel", "Hotel"),
-        value("pickup-hotel")
-      ],
-      [
-        t("Pickup area", "Abholregion"),
-        (field("pickup-zone") as HTMLSelectElement)
-          ?.selectedOptions[0]?.textContent || ""
-      ],
-      [
-        t("Payment method", "Zahlungsart"),
-        selectedPayment() === "online"
-          ? t("Online after approval",
-              "Online nach Bestätigung")
-          : t("Cash on experience day",
-              "Bar am Ausflugstag")
-      ]
-    ];
-
-    if (value("pickup-room")) {
-      rows.push([
-        t("Room number", "Zimmernummer"),
-        value("pickup-room")
-      ]);
-    }
-
-    rows.forEach(([label, content]) => {
-      const row = document.createElement("div");
-      row.className = "checkout-summary-row";
-
-      const left = document.createElement("span");
-      const right = document.createElement("strong");
-
-      left.textContent = label;
-      right.textContent = content;
-
-      row.append(left, right);
-      container.append(row);
-    });
-
-    const notice = document.createElement("p");
-
-    notice.className = "preview-notice";
-
-    notice.textContent = t(
-      "Preview only. Your booking has not been submitted.",
-      "Nur Vorschau. Deine Buchung wurde nicht übermittelt."
-    );
-
-    container.append(notice);
-  }
-
   panels[0]?.addEventListener("input", updateButtons);
   panels[0]?.addEventListener("change", updateButtons);
   panels[1]?.addEventListener("change", updateButtons);
 
   paymentButton.addEventListener("click", () => {
+    refreshCheckoutQuotation();
+
     if (validateDetails()) showStage(1);
   });
 
   reviewButton.addEventListener("click", () => {
+    refreshCheckoutQuotation();
     updateButtons();
 
     if (!reviewButton.disabled) {
-      renderReviewPreview();
+      renderCheckoutReview();
       showStage(2);
     }
   });
@@ -264,6 +175,17 @@ export function initializeCheckoutNavigation() {
     ?.addEventListener("click", () => showStage(1));
 
   window.addEventListener("pageshow", updateButtons);
+
+  window.addEventListener(
+    CHECKOUT_QUOTATION_EVENT,
+    () => {
+      updateButtons();
+
+      if (panels[2] && !panels[2].hidden) {
+        renderCheckoutReview();
+      }
+    }
+  );
 
   updateButtons();
 }

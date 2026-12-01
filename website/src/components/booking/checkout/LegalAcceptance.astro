@@ -1,0 +1,393 @@
+---
+import fingerprints from '../../../data/legal/fingerprints.json';
+import checkout from '../../../data/checkout-config.json';
+
+import {
+  getLegalDocuments,
+  isLegalDocumentPublished
+} from '../../../lib/legal-documents';
+
+interface Props {
+  lang: 'en' | 'de';
+}
+
+const { lang } = Astro.props;
+
+const de = lang === 'de';
+const cancellationPolicy = checkout.cancellation;
+const preview = import.meta.env.DEV;
+
+const requiredIds = [
+  'terms',
+  'privacy',
+  'cancellation'
+] as const;
+
+const documents = requiredIds.map(id => {
+
+  const document = getLegalDocuments().find(
+    item => item.id === id
+  );
+
+  if (!document) {
+    throw new Error(`Missing legal document: ${id}`);
+  }
+
+  const published = isLegalDocumentPublished(id);
+
+  return {
+    id,
+    title: document[lang].title,
+    path: published
+      ? document[lang].path
+      : preview
+        ? `/dev/legal/${lang}/${id}/`
+        : null,
+    published,
+    fingerprint: fingerprints.documents[id][lang],
+    action: checkout.legalAcceptance.documents[id].action
+  };
+});
+
+const available =
+  preview || documents.every(
+    document => document.published
+  );
+
+const metadata = available
+  ? documents.map(document => ({
+      documentId: document.id,
+      language: lang,
+      version: document.fingerprint.version,
+      effectiveDate: document.fingerprint.effectiveDate,
+      contentHash: document.fingerprint.contentHash,
+      action: document.action
+    }))
+  : [];
+
+const terms = documents.find(
+  document => document.id === 'terms'
+)!;
+
+const privacy = documents.find(
+  document => document.id === 'privacy'
+)!;
+
+const cancellation = documents.find(
+  document => document.id === 'cancellation'
+)!;
+
+const copy = {
+  title: de
+    ? 'Rechtliche Informationen'
+    : 'Legal information',
+
+  cancellationTitle: de
+    ? 'Stornierungsbedingungen'
+    : 'Cancellation conditions',
+
+  freeCancellation: cancellationPolicy.freeCancellationEnabled
+    ? de
+      ? `Kostenlose Stornierung mindestens ${cancellationPolicy.freeCancellationDeadlineHours} Stunden vor Abfahrt.`
+      : `Free cancellation at least ${cancellationPolicy.freeCancellationDeadlineHours} hours before departure.`
+    : de
+      ? 'Es gelten die Stornierungsbedingungen.'
+      : 'Cancellation conditions apply.',
+
+  lateCancellation: de
+    ? `Spätere Stornierung: ${cancellationPolicy.lateCancellationFeePercent} %. Nichterscheinen: ${cancellationPolicy.noShowFeePercent} %.`
+    : `Late cancellation: ${cancellationPolicy.lateCancellationFeePercent}%. No-show: ${cancellationPolicy.noShowFeePercent}%.`,
+
+  pendingCancellation: de
+    ? 'Eine noch nicht bestätigte Buchungsanfrage kann kostenlos zurückgezogen werden.'
+    : 'A booking request awaiting approval can be withdrawn free of charge.',
+
+  feeBasis: de
+    ? 'Die Gebühren beziehen sich auf den Gesamtbuchungspreis.'
+    : 'Fees are calculated on the total booking price.',
+
+  confirmedBooking: de
+    ? 'Für bestätigte Buchungen:'
+    : 'For confirmed bookings:',
+
+  termsBefore: de
+    ? 'Ich habe die '
+    : 'I have read and accept the ',
+
+  termsAfter: de
+    ? ' gelesen und akzeptiere diese.'
+    : '.',
+
+  privacyBefore: de
+    ? 'Ich habe die '
+    : 'I acknowledge that I have read the ',
+
+  privacyAfter: de
+    ? ' zur Kenntnis genommen.'
+    : '.',
+
+  preview: de
+    ? 'Entwicklungsvorschau: Die rechtlichen Dokumente sind noch nicht freigegeben.'
+    : 'Development preview: Legal documents have not yet been approved.',
+
+  unavailable: de
+    ? 'Buchungsanfragen sind derzeit noch nicht verfügbar.'
+    : 'Booking requests are not yet available.',
+
+  version: de ? 'Version' : 'Version',
+
+  draft: de ? 'Entwurf' : 'Draft'
+};
+---
+
+<section
+  id="checkout-legal"
+  class="checkout-legal"
+  data-preview={String(preview)}
+  data-available={String(available)}
+  data-legal-metadata={JSON.stringify(metadata)}
+>
+  <h2>{copy.title}</h2>
+
+  <div
+    id="checkout-cancellation-summary"
+    class="cancellation-summary"
+  >
+    <h3>{copy.cancellationTitle}</h3>
+
+    {cancellationPolicy.pendingApprovalCancellationFeePercent === 0 && (
+      <p>{copy.pendingCancellation}</p>
+    )}
+
+    <p><strong>{copy.confirmedBooking}</strong></p>
+
+    <p class="free-cancellation">
+      {copy.freeCancellation}
+    </p>
+
+    <p>{copy.lateCancellation}</p>
+
+    {cancellationPolicy.feeCalculationBasis === 'total' && (
+      <p>{copy.feeBasis}</p>
+    )}
+
+    {cancellation.path && (
+      <a
+        href={cancellation.path}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {cancellation.title} ↗
+      </a>
+    )}
+  </div>
+
+  {available ? (
+    <div class="legal-checkboxes">
+
+      <label class="legal-checkbox">
+        <input
+          id="checkout-terms-accepted"
+          type="checkbox"
+          required
+        />
+
+        <span>
+          {copy.termsBefore}
+          <a
+            href={terms.path ?? undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {de ? 'Allgemeinen Geschäftsbedingungen' : terms.title}
+          </a>
+          {copy.termsAfter}
+
+          <small>
+            {copy.version} {terms.fingerprint.version}
+            {!terms.published && ` · ${copy.draft}`}
+          </small>
+        </span>
+      </label>
+
+      <label class="legal-checkbox">
+        <input
+          id="checkout-privacy-acknowledged"
+          type="checkbox"
+          required
+        />
+
+        <span>
+          {copy.privacyBefore}
+          <a
+            href={privacy.path ?? undefined}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {privacy.title}
+          </a>
+          {copy.privacyAfter}
+
+          <small>
+            {copy.version} {privacy.fingerprint.version}
+            {!privacy.published && ` · ${copy.draft}`}
+          </small>
+        </span>
+      </label>
+
+    </div>
+  ) : (
+    <p class="legal-notice">
+      {copy.unavailable}
+    </p>
+  )}
+
+  {preview && documents.some(
+    document => !document.published
+  ) && (
+    <p class="legal-notice">
+      {copy.preview}
+    </p>
+  )}
+
+  {preview && available && (
+    <button
+      id="validate-booking-request"
+      type="button"
+      disabled
+    >
+      {de
+        ? 'Buchungsanfrage prüfen'
+        : 'Validate booking request'}
+    </button>
+  )}
+
+  <div
+    id="checkout-legal-validation"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+</section>
+
+<style>
+  .checkout-legal {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .checkout-legal h2 {
+    font-size: 22px;
+    margin: 0 0 20px;
+    color: var(--text);
+  }
+
+  .cancellation-summary {
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 24px;
+  }
+
+  .cancellation-summary h3 {
+    font-size: 16px;
+    margin: 0 0 10px;
+  }
+
+  .cancellation-summary p {
+    font-size: 14px;
+    margin: 6px 0;
+  }
+
+  .free-cancellation {
+    color: #166534;
+    font-weight: 700;
+  }
+
+  .legal-checkboxes {
+    display: grid;
+    gap: 18px;
+  }
+
+  .legal-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .legal-checkbox input {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin-top: 3px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .legal-checkbox small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  .checkout-legal a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 600;
+  }
+
+  .legal-notice {
+    background: var(--cream);
+    color: var(--text);
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    margin-top: 20px;
+  }
+
+  #checkout-legal-validation {
+    font-size: 14px;
+    margin-top: 16px;
+  }
+
+  #validate-booking-request {
+    width: 100%;
+    margin-top: 24px;
+    padding: 16px 20px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--primary);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #validate-booking-request:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  #checkout-legal-validation[data-state="success"] {
+    padding: 16px;
+    border-radius: 12px;
+    background: #F0FDF4;
+    color: #166534;
+    border: 1px solid #BBF7D0;
+  }
+
+  #checkout-legal-validation[data-state="error"] {
+    padding: 16px;
+    border-radius: 12px;
+    background: #FEF2F2;
+    color: #991B1B;
+    border: 1px solid #FECACA;
+  }
+
+</style>

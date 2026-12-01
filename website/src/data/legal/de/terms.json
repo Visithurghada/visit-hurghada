@@ -1,0 +1,224 @@
+{
+  "documentId": "terms",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "effectiveDate": null,
+  "sections": [
+    {
+      "id": "company-and-scope",
+      "heading": "Unternehmensangaben und Geltungsbereich",
+      "paragraphs": [
+        "Visit Hurghada ist eine internationale Tourismus- und Buchungsplattform, die von Visit Hurghada Tours, einem in Ägypten unter der Handelsregisternummer 72449 registrierten Unternehmen, betrieben wird.",
+        "Diese Allgemeinen Geschäftsbedingungen gelten für Buchungsanfragen, bestätigte Buchungen sowie touristische Leistungen, die über Visit Hurghada vermittelt oder erbracht werden.",
+        "Zwingende gesetzliche Verbraucherschutzbestimmungen haben Vorrang vor diesen Allgemeinen Geschäftsbedingungen."
+      ]
+    },
+    {
+      "id": "definitions",
+      "heading": "Begriffsbestimmungen",
+      "bullets": [
+        "Kunde bezeichnet die Person, die eine Buchungsanfrage stellt oder einen Buchungsvertrag abschließt.",
+        "Teilnehmer bezeichnet jede Person, die an einer gebuchten Aktivität teilnimmt.",
+        "Erlebnis bezeichnet eine Tour, einen Ausflug, eine Aktivität oder eine sonstige touristische Leistung.",
+        "Leistungserbringer bezeichnet das Unternehmen, das für die Durchführung des Erlebnisses verantwortlich ist.",
+        "Endgültiges Angebot bezeichnet das individuell freigegebene Buchungsangebot mit dem maßgeblichen Preis, den Leistungen und den Buchungsbedingungen.",
+        "Bestätigte Buchung bezeichnet eine Reservierung, die nach Annahme des endgültigen Angebots ausdrücklich bestätigt wurde."
+      ]
+    },
+    {
+      "id": "operator-responsibilities",
+      "heading": "Eigene Leistungen und Vermittlungsleistungen",
+      "paragraphs": [
+        "Visit Hurghada kann touristische Leistungen selbst erbringen oder Leistungen unabhängiger Drittanbieter vermitteln.",
+        "Die Identität des tatsächlichen Leistungserbringers sowie die vertragliche Rolle von Visit Hurghada werden dem Kunden vor Abschluss eines verbindlichen Vertrags mitgeteilt.",
+        "Visit Hurghada bleibt für die Erfüllung seiner eigenen vertraglichen und gesetzlichen Verpflichtungen verantwortlich. Dies gilt gegebenenfalls auch für Verpflichtungen aus der Vermittlungstätigkeit."
+      ]
+    },
+    {
+      "id": "eligibility",
+      "heading": "Buchungsberechtigung",
+      "paragraphs": [
+        "Der buchende Kunde muss mindestens 18 Jahre alt sein.",
+        "Die buchende Person muss berechtigt sein, die erforderlichen Angaben für sämtliche Teilnehmer zu übermitteln, und hat diese über die maßgeblichen Teilnahmebedingungen zu informieren.",
+        "Für einzelne Erlebnisse können zusätzliche Altersgrenzen, Qualifikationsanforderungen sowie gesundheitliche oder sicherheitsbezogene Voraussetzungen gelten."
+      ]
+    },
+    {
+      "id": "booking-process",
+      "heading": "Buchungsablauf und Vertragsschluss",
+      "paragraphs": [
+        "Die Übermittlung einer ersten Buchungsanfrage begründet weder eine verbindliche Reservierung noch eine Zahlungsverpflichtung.",
+        "Buchungsanfragen unterliegen einer individuellen Prüfung der Verfügbarkeit, Kapazität und des maßgeblichen Preises.",
+        "Nach Freigabe erhält der Kunde ein endgültiges Angebot mit den relevanten Leistungsdetails, der Identität des Leistungserbringers, dem Gesamtpreis und den geltenden Bedingungen.",
+        "Ein verbindlicher Buchungsvertrag kommt zustande, wenn der Kunde das endgültige Angebot annimmt und der zuständige Vertragspartner anschließend eine ausdrückliche Buchungsbestätigung erteilt.",
+        "Reguläre Buchungsanfragen können zwischen 24 Stunden und 365 Tagen vor Leistungsbeginn gestellt werden. Anfragen außerhalb dieses Zeitraums bedürfen einer individuellen Prüfung."
+      ]
+    },
+    {
+      "id": "prices-and-currencies",
+      "heading": "Preise, Währungen und Steuern",
+      "paragraphs": [
+        "Die Preisberechnung erfolgt auf Grundlage des Euro als Basiswährung der Plattform. Preise können zusätzlich in US-Dollar und Britischen Pfund angezeigt werden.",
+        "Vor der Buchungsfreigabe angezeigte umgerechnete Preise dienen der Orientierung und können sich aufgrund von Wechselkursschwankungen ändern.",
+        "Der maßgebliche Wechselkurs und der endgültige Preis werden bei der Buchungsfreigabe festgelegt und im endgültigen Angebot mitgeteilt.",
+        "Alle obligatorischen Steuern sind enthalten. Anfallende Transferzuschläge, ausgewählte Zusatzleistungen und Rabatte werden vor Vertragsschluss im endgültigen Gesamtpreis ausgewiesen."
+      ]
+    },
+    {
+      "id": "payments",
+      "heading": "Zahlungsarten und Zahlungsfristen",
+      "paragraphs": [
+        "Soweit verfügbar, können Kunden zwischen Onlinezahlung und Barzahlung wählen.",
+        "Bei Übermittlung einer ersten Buchungsanfrage wird keine Zahlung erhoben.",
+        "Die Onlinezahlung wird gemäß den Bedingungen und der individuell festgelegten Zahlungsfrist des angenommenen endgültigen Angebots fällig.",
+        "Barzahlungen erfolgen am Tag der Leistungserbringung in EUR, USD, GBP oder EGP, sofern die maßgebliche Währung und der zu zahlende Betrag zuvor bestätigt wurden.",
+        "Etwaige Folgen einer nicht fristgerechten Zahlung müssen in den maßgeblichen Buchungsbedingungen mitgeteilt werden und unterliegen den zwingenden gesetzlichen Vorschriften."
+      ]
+    },
+    {
+      "id": "confirmation-and-vouchers",
+      "heading": "Buchungsbestätigung und Buchungsgutscheine",
+      "paragraphs": [
+        "Nach Abschluss des Buchungsvertrags erhält der Kunde eine ausdrückliche Buchungsbestätigung.",
+        "Buchungsbestätigungen und Buchungsgutscheine enthalten die relevanten Reservierungsdaten und Teilnahmehinweise.",
+        "Kunden sollten ihre Buchungsbestätigung überprüfen und Visit Hurghada unverzüglich über fehlerhafte Angaben informieren.",
+        "Eine reine Eingangsbestätigung einer Buchungsanfrage stellt keine verbindliche Buchungsbestätigung dar."
+      ]
+    },
+    {
+      "id": "pickup-and-transportation",
+      "heading": "Hotelabholung und Beförderung",
+      "paragraphs": [
+        "Die Hotelabholung ist Bestandteil des regulären Buchungsablaufs. Anfallende Transferkosten richten sich nach dem ausgewählten Erlebnis, der Buchungsart und dem Abholgebiet.",
+        "Kunden müssen zutreffende Angaben zu ihrer Unterkunft machen. Ist die Zimmernummer zum Zeitpunkt der Buchung noch nicht bekannt, kann diese nachgereicht werden.",
+        "Der bestätigte Abholort und die Abholzeit werden vor Beginn des Erlebnisses mitgeteilt.",
+        "Kunden wird empfohlen, sich mindestens 15 Minuten vor der vereinbarten Abholzeit am vorgesehenen Abholort bereitzuhalten.",
+        "Verkehrs-, wetter- oder betriebsbedingte Verzögerungen werden angemessen gehandhabt und nach Möglichkeit mitgeteilt."
+      ]
+    },
+    {
+      "id": "customer-responsibilities",
+      "heading": "Mitwirkungspflichten der Kunden",
+      "paragraphs": [
+        "Kunden müssen zutreffende Buchungs- und Kontaktdaten angeben und Visit Hurghada über relevante Änderungen informieren.",
+        "Teilnehmer haben angemessene Sicherheitsanweisungen zu befolgen, örtliche Gesetze einzuhalten, die Umwelt zu schützen und sich gegenüber Mitarbeitern sowie anderen Teilnehmern respektvoll zu verhalten.",
+        "Teilnehmer müssen über die für das ausgewählte Erlebnis erforderlichen Ausweisdokumente, Qualifikationen und sonstigen Nachweise verfügen.",
+        "Bei schwerwiegendem Fehlverhalten oder Missachtung wesentlicher Sicherheitsanforderungen kann die Teilnahme verweigert oder beendet werden, soweit dies angemessen und erforderlich ist. Etwaige finanzielle Folgen richten sich nach den Umständen des Einzelfalls und dem anwendbaren Recht."
+      ]
+    },
+    {
+      "id": "health-and-safety",
+      "heading": "Gesundheit, Sicherheit und Teilnahmevoraussetzungen",
+      "paragraphs": [
+        "Einige Erlebnisse beinhalten körperliche Aktivitäten, Aufenthalte im Meer, Wüstenbedingungen oder sonstige damit verbundene Risiken.",
+        "Kunden sollten die erlebnisspezifischen Teilnahmevoraussetzungen prüfen und bei Bedarf geeigneten medizinischen Rat einholen.",
+        "Relevante Einschränkungen oder Unterstützungsbedürfnisse sollten über einen geeigneten vertraulichen Kommunikationsweg mitgeteilt werden.",
+        "Leistungserbringer können die Teilnahme einschränken, wenn dies aus objektiven Sicherheitsgründen oder zur Einhaltung geltender Vorschriften erforderlich ist.",
+        "Diese Bestimmungen schließen eine Haftung wegen Verletzung gesetzlicher oder sicherheitsbezogener Verpflichtungen nicht aus."
+      ]
+    },
+    {
+      "id": "children-and-minors",
+      "heading": "Kinder und Minderjährige",
+      "paragraphs": [
+        "Teilnehmer unter 18 Jahren müssen von einer verantwortlichen erwachsenen Person begleitet werden.",
+        "Es gelten die vor Buchungsbestätigung mitgeteilten erlebnisspezifischen Altersgrenzen, Kinderpreise, Aufsichtspflichten und Teilnahmebeschränkungen.",
+        "Die begleitende erwachsene Person ist für eine angemessene Beaufsichtigung der Minderjährigen verantwortlich. Die eigenen Sicherheitsverpflichtungen des Leistungserbringers bleiben hiervon unberührt."
+      ]
+    },
+    {
+      "id": "travel-insurance",
+      "heading": "Reiseversicherung",
+      "paragraphs": [
+        "Allen Kunden wird der Abschluss einer persönlichen Reiseversicherung ausdrücklich empfohlen.",
+        "Kunden sollten insbesondere einen angemessenen Versicherungsschutz für medizinische Behandlungen, Notfallhilfe, Reiserücktritt und die im ausgewählten Erlebnis enthaltenen Aktivitäten berücksichtigen.",
+        "Etwaige verpflichtende erlebnisspezifische Versicherungsanforderungen werden vor Vertragsschluss mitgeteilt."
+      ]
+    },
+    {
+      "id": "itinerary-changes",
+      "heading": "Wetterbedingungen, Sicherheit und Programmänderungen",
+      "paragraphs": [
+        "Angemessene Änderungen von Abfahrtszeiten, Routen, Programmabläufen oder Veranstaltungsorten können aufgrund von Wetterbedingungen, Seegang, Sicherheitsanforderungen, behördlichen Anordnungen oder sonstigen betrieblichen Umständen erforderlich werden.",
+        "Kunden werden über relevante Änderungen so früh wie unter den gegebenen Umständen möglich informiert.",
+        "Beeinträchtigt eine Änderung die vereinbarte Leistung wesentlich, wird entsprechend den Umständen und dem anwendbaren Recht eine angemessene Alternative, Preisminderung oder Erstattung angeboten.",
+        "Zwingende gesetzliche Kundenrechte bleiben unberührt."
+      ]
+    },
+    {
+      "id": "customer-cancellations",
+      "heading": "Stornierung durch den Kunden und Nichterscheinen",
+      "paragraphs": [
+        "Noch nicht bestätigte Buchungsanfragen können kostenfrei zurückgezogen werden.",
+        "Bestätigte Buchungen können bis mindestens 48 Stunden vor dem bestätigten Leistungsbeginn kostenfrei storniert werden.",
+        "Bei einer Stornierung durch den Kunden weniger als 48 Stunden vor Leistungsbeginn beträgt die reguläre Stornierungsgebühr 50 Prozent des bestätigten Gesamtbuchungspreises.",
+        "Bei nachgewiesenem Nichterscheinen beträgt die reguläre Gebühr 100 Prozent des bestätigten Gesamtbuchungspreises.",
+        "Der Gesamtbuchungspreis umfasst den vereinbarten Erlebnispreis, Transferkosten und ausgewählte Zusatzleistungen abzüglich anwendbarer Rabatte.",
+        "Stornierungsfristen werden anhand des bestätigten Leistungsbeginns in der Zeitzone Africa/Cairo berechnet.",
+        "Stornierungsgebühren unterliegen dem anwendbaren Recht. Soweit gesetzlich erforderlich, werden ersparte Aufwendungen, eine anderweitige Verwendung reservierter Kapazitäten und der Nachweis eines geringeren tatsächlichen Schadens berücksichtigt.",
+        "Bei noch nicht bezahlten Buchungen können rechtlich zulässige Stornierungsgebühren zur individuellen Einziehung erfasst werden."
+      ]
+    },
+    {
+      "id": "operator-cancellations",
+      "heading": "Absage durch den Leistungserbringer und Erstattungen",
+      "paragraphs": [
+        "Wird ein Erlebnis durch den Leistungserbringer abgesagt, hat der Kunde Anspruch auf vollständige Erstattung der für die abgesagte Buchung erhaltenen Zahlungen, sofern er nicht freiwillig einer alternativen Vereinbarung zustimmt.",
+        "Erstattungen werden innerhalb von 14 Kalendertagen nach Entstehung des Erstattungsanspruchs bearbeitet, sofern gesetzlich keine kürzere Frist vorgeschrieben ist.",
+        "Erstattungen werden in der ursprünglichen Buchungswährung berechnet und nach Möglichkeit über die ursprünglich verwendete Zahlungsmethode abgewickelt.",
+        "Erstattungen werden durch die zuständige Verwaltung geprüft. Interne Freigabeverfahren schränken gesetzliche Erstattungsansprüche nicht ein und verlängern keine zwingenden gesetzlichen Fristen."
+      ]
+    },
+    {
+      "id": "rescheduling",
+      "heading": "Umbuchungen und Buchungsänderungen",
+      "paragraphs": [
+        "Kunden können mindestens 48 Stunden vor dem ursprünglich bestätigten Leistungsbeginn eine Terminänderung ohne Umbuchungsgebühr beantragen.",
+        "Sämtliche Änderungen unterliegen der Verfügbarkeit, der Bestätigung ausreichender Kapazitäten und einer individuellen Freigabe.",
+        "Ist das alternative Erlebnis oder der neue Termin teurer, muss der Kunde die entsprechende Preisdifferenz akzeptieren und bezahlen.",
+        "Ist die alternative Leistung günstiger, bleibt bei einer freiwilligen Umbuchung nach der regulären Umbuchungsregelung der ursprüngliche Buchungspreis bestehen. Zwingende gesetzliche Ansprüche bleiben unberührt.",
+        "Umbuchungsanfragen weniger als 48 Stunden vor Leistungsbeginn werden individuell geprüft.",
+        "Die ursprüngliche Buchung bleibt unverändert bestehen, bis die vorgeschlagene Änderung angenommen und ausdrücklich bestätigt wurde."
+      ]
+    },
+    {
+      "id": "liability-and-consumer-rights",
+      "heading": "Haftung und zwingende Verbraucherrechte",
+      "paragraphs": [
+        "Visit Hurghada und der zuständige Leistungserbringer haften für ihre jeweiligen Verpflichtungen nach Maßgabe des anwendbaren Rechts.",
+        "Diese Allgemeinen Geschäftsbedingungen schließen eine Haftung weder aus noch beschränken sie diese, soweit ein solcher Ausschluss oder eine solche Beschränkung gesetzlich unzulässig ist.",
+        "Zwingende Rechte im Zusammenhang mit Personenschäden, Fahrlässigkeit, mangelhaften Leistungen, irreführenden Angaben, Erstattungen und Verbraucherschutz bleiben unberührt.",
+        "Soweit für bestimmte Reise- oder Freizeitdienstleistungen gesetzliche Ausnahmen vom Widerrufsrecht bestehen, gelten diese ausschließlich im gesetzlich zulässigen Umfang.",
+        "Die in diesen Bedingungen vorgesehenen vertraglichen Stornierungsrechte bestehen unabhängig von einem gegebenenfalls anwendbaren gesetzlichen Widerrufsrecht."
+      ]
+    },
+    {
+      "id": "complaints",
+      "heading": "Beschwerden und Streitbeilegung",
+      "paragraphs": [
+        "Kunden wird empfohlen, Beanstandungen möglichst frühzeitig, vorzugsweise während des Erlebnisses, mitzuteilen, damit das zuständige Team Gelegenheit zur Abhilfe erhält.",
+        "Beschwerden können über die veröffentlichten Kundenservice-Kontaktdaten an Visit Hurghada gerichtet werden.",
+        "Eine unterlassene Beanstandung während des Erlebnisses führt nicht automatisch zum Verlust gesetzlicher oder vertraglicher Ansprüche.",
+        "Visit Hurghada prüft Beschwerden und bemüht sich entsprechend den Umständen und den geltenden Verpflichtungen um eine angemessene Lösung."
+      ]
+    },
+    {
+      "id": "applicable-law-and-contact",
+      "heading": "Anwendbares Recht und Kontaktinformationen",
+      "paragraphs": [
+        "Die Anwendung ägyptischen Rechts sowie etwaiger vertraglicher Gerichtsstandsvereinbarungen steht unter dem Vorbehalt zwingender Verbraucherschutzbestimmungen und anwendbarer internationaler Vorschriften.",
+        "Zwingende Rechte der Kunden, Ansprüche vor zuständigen Gerichten oder Behörden geltend zu machen, bleiben unberührt.",
+        "Für die jeweilige Buchung gilt die bei Vertragsschluss angenommene Fassung dieser Allgemeinen Geschäftsbedingungen, vorbehaltlich zwingender gesetzlicher Vorschriften und einvernehmlich vereinbarter Änderungen."
+      ],
+      "bullets": [
+        "Rechtlicher Unternehmensname: Visit Hurghada Tours",
+        "Handelsregisternummer: 72449",
+        "Steuerregistrierungsnummer: 781643554",
+        "Registrierte Geschäftsanschrift: 5RVH+JF8, Touristic Villages, Hurghada 1, Red Sea Governorate 1962743, Ägypten",
+        "E-Mail: info@visit-hurghada.de",
+        "Telefon: +20 112 848 0153"
+      ]
+    }
+  ]
+}

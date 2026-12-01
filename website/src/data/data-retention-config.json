@@ -1,0 +1,81 @@
+{
+  "version": "1.0.0",
+  "operationalPolicyApproved": true,
+  "legalReviewCompleted": false,
+  "statutoryRequirementsTakePrecedence": true,
+  "automaticDeletionEnabled": false,
+  "timezone": "Africa/Cairo",
+  "categories": {
+    "abandonedCheckout": {
+      "storage": "sessionStorage",
+      "retention": "browser-session",
+      "serverStorage": false
+    },
+    "unconfirmedBookingRequests": {
+      "retentionDays": 90,
+      "startEvent": "request-closed"
+    },
+    "completedReservations": {
+      "retentionYears": 3,
+      "startEvent": "experience-completed"
+    },
+    "financialRecords": {
+      "retention": "statutory",
+      "retentionYears": null,
+      "automaticDeletionAllowed": false,
+      "legalVerificationRequired": true
+    },
+    "customerAccounts": {
+      "inactivityRetentionYears": 3,
+      "startEvent": "last-account-activity",
+      "deletionRequestSupported": true
+    },
+    "customerSupport": {
+      "retentionMonths": 12,
+      "startEvent": "case-resolved"
+    },
+    "marketingSubscriptions": {
+      "retention": "until-consent-withdrawal",
+      "unsubscribeSupported": true,
+      "stopMarketingOnWithdrawal": true
+    },
+    "securityLogs": {
+      "retentionDays": 90,
+      "startEvent": "log-created"
+    },
+    "cookieConsentRecords": {
+      "retentionYears": 3,
+      "startEvents": [
+        "consent-expired",
+        "consent-withdrawn"
+      ]
+    },
+    "databaseBackups": {
+      "retentionDays": 30,
+      "startEvent": "backup-created"
+    }
+  },
+  "exceptions": {
+    "legalHoldSupported": true,
+    "activeDisputes": true,
+    "statutoryAccountingObligations": true,
+    "fraudInvestigations": true,
+    "mandatoryRecordKeeping": true
+  },
+  "deletion": {
+    "permanentDeletionSupported": true,
+    "anonymizationSupported": true,
+    "auditTrailRequired": true,
+    "administratorReviewRequired": true,
+    "scheduledCleanupEnabled": false
+  },
+  "customerRights": {
+    "accessRequestSupported": true,
+    "correctionRequestSupported": true,
+    "deletionRequestSupported": true,
+    "dataExportSupported": true,
+    "consentWithdrawalSupported": true,
+    "processingRestrictionSupported": true,
+    "objectionSupported": true
+  }
+}

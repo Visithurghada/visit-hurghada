@@ -1,0 +1,143 @@
+{
+  "documentId": "cookies",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "effectiveDate": null,
+  "sections": [
+    {
+      "id": "scope",
+      "heading": "Über diese Cookie-Richtlinie",
+      "paragraphs": [
+        "Diese Cookie-Richtlinie erläutert, wie Visit Hurghada Cookies, Browserspeicher und vergleichbare Technologien verwendet.",
+        "Sie ergänzt unsere Datenschutzerklärung und beschreibt die Zwecke, Kategorien und Speicherdauer dieser Technologien.",
+        "Dieser Entwurf unterscheidet zwischen bereits implementierten Funktionen und geplanten Integrationen."
+      ]
+    },
+    {
+      "id": "storage-technologies",
+      "heading": "Cookies und Browserspeicher",
+      "paragraphs": [
+        "Cookies sind kleine Datensätze, die auf dem Endgerät eines Nutzers gespeichert werden können.",
+        "Auch Browserspeichertechnologien wie localStorage und sessionStorage können Informationen auf dem Endgerät eines Nutzers speichern.",
+        "Diese Technologien können für notwendige Website-Funktionen, Nutzereinstellungen und optionale externe Dienste eingesetzt werden."
+      ]
+    },
+    {
+      "id": "necessary",
+      "heading": "Unbedingt erforderliche Technologien",
+      "paragraphs": [
+        "Unbedingt erforderliche Technologien unterstützen ausdrücklich vom Nutzer angeforderte Funktionen oder andere notwendige Website-Funktionen.",
+        "Diese Technologien erfordern keine optionale Einwilligung, soweit die maßgebliche gesetzliche Ausnahme anwendbar ist.",
+        "Die Ablehnung optionaler Kategorien darf Kunden nicht an der Nutzung notwendiger Buchungsfunktionen hindern."
+      ]
+    },
+    {
+      "id": "preferences",
+      "heading": "Präferenztechnologien",
+      "paragraphs": [
+        "Präferenztechnologien können optionale Einstellungen über einzelne Websitebesuche hinaus speichern.",
+        "Visit Hurghada hat eine einwilligungsabhängige Speicherung der ausgewählten Währung mittels localStorage implementiert.",
+        "Dauerhafte Währungseinstellungen dürfen nur bei gültiger Präferenzeinwilligung gespeichert und wiederhergestellt werden.",
+        "Kunden können eine Währung zur unmittelbaren Nutzung auswählen, ohne einer dauerhaften optionalen Speicherung zuzustimmen."
+      ]
+    },
+    {
+      "id": "marketing",
+      "heading": "Marketingtechnologien",
+      "paragraphs": [
+        "Meta Pixel und Google Ads Conversion-Tracking sind zur Messung der Werbewirkung vorgesehen.",
+        "Diese Dienste sind derzeit deaktiviert und dürfen erst nach Erteilung der entsprechenden Marketingeinwilligung aktiviert werden.",
+        "Erweiterter Datenabgleich, erweiterte Conversions, Uploads von Kundenlisten und serverseitiges Werbetracking sind von der freigegebenen Implementierung ausgeschlossen.",
+        "Anbieterspezifische Speicherschlüssel, Verarbeitungszwecke und Speicherfristen müssen vor Aktivierung überprüft werden."
+      ]
+    },
+    {
+      "id": "external-media",
+      "heading": "Externe Medien",
+      "paragraphs": [
+        "Google Maps ist zur Darstellung geografischer Informationen und relevanter Standorte vorgesehen.",
+        "Eingebettete externe Inhalte bleiben deaktiviert, bis die entsprechende Einwilligung für externe Medien erteilt wurde.",
+        "Externe Anbieter können bei Aktivierung ihrer Dienste Verbindungsinformationen verarbeiten und eigene Speichertechnologien einsetzen."
+      ]
+    },
+    {
+      "id": "analytics",
+      "heading": "Website-Analyse",
+      "paragraphs": [
+        "Die freigegebene Plattformkonfiguration von Visit Hurghada enthält derzeit weder Google Analytics noch einen anderen eigenständigen Website-Analysedienst.",
+        "Eine zukünftige Integration von Analysediensten würde eine gesonderte Prüfung und Aktualisierung der maßgeblichen Datenschutzinformationen erfordern."
+      ]
+    },
+    {
+      "id": "storage-inventory",
+      "heading": "Verzeichnis der Browserspeicher",
+      "paragraphs": [
+        "vh-checkout-selection: sessionStorage zur Übertragung des ausgewählten Erlebnisses, Abfahrtstermins, der Teilnehmeranzahl und Währung in den Buchungsprozess. Die vorgesehene Speicherdauer entspricht der Browsersitzung.",
+        "vh-currency: einwilligungsabhängiger localStorage-Eintrag mit ausgewählter Währung, Erstellungsdatum und Ablaufdatum.",
+        "Dauerhafte Währungseinstellungen sind höchstens 12 Monate und nicht über den Ablauf der maßgeblichen Einwilligung hinaus gültig. Ungültige oder abgelaufene Einstellungen werden bei der Prüfung zurückgewiesen.",
+        "vh-consent: implementierter localStorage-Eintrag zur Speicherung von Einwilligungsentscheidungen mit einer Gültigkeit von höchstens 12 Monaten. Die Aktivierung im Produktivbetrieb steht noch aus.",
+        "Das Verzeichnis muss vor der Veröffentlichung im Produktivbetrieb durch Laufzeittests überprüft werden."
+      ]
+    },
+    {
+      "id": "legal-bases",
+      "heading": "Rechtsgrundlagen",
+      "paragraphs": [
+        "Die Speicherung von Informationen auf Endgeräten und der Zugriff auf gespeicherte Informationen unterliegen den anwendbaren Vorschriften zum Endgeräteschutz und zur elektronischen Privatsphäre.",
+        "Soweit anwendbar, kann für unbedingt erforderliche Speichertechnologien eine gesetzliche Ausnahme von der Einwilligungspflicht bestehen.",
+        "Optionale Speicher- und Trackingtechnologien erfordern nach der freigegebenen Implementierung eine Einwilligung.",
+        "Bei der Verarbeitung personenbezogener Daten ist zusätzlich eine geeignete Rechtsgrundlage nach den anwendbaren Datenschutzvorschriften erforderlich."
+      ]
+    },
+    {
+      "id": "consent-management",
+      "heading": "Verwaltung Ihrer Einwilligung",
+      "paragraphs": [
+        "Die implementierte Einwilligungsverwaltung unterstützt die Annahme, Ablehnung und individuelle Auswahl optionaler Kategorien. Die Aktivierung im Produktivbetrieb steht noch aus.",
+        "Optionale Kategorien sind standardmäßig deaktiviert.",
+        "Die Möglichkeiten zur Annahme und Ablehnung werden vergleichbar hervorgehoben dargestellt.",
+        "Eine Einwilligung ist keine Voraussetzung für den Zugang zu notwendigen Website- und Buchungsfunktionen."
+      ]
+    },
+    {
+      "id": "consent-duration",
+      "heading": "Gültigkeit und Erneuerung der Einwilligung",
+      "paragraphs": [
+        "Einwilligungseinstellungen sollen höchstens 12 Monate gültig bleiben.",
+        "Bei relevanten Änderungen der Verarbeitungszwecke, Anbieter oder Einwilligungsbedingungen kann eine frühere Erneuerung erforderlich sein.",
+        "Abgelaufene Einwilligungen dürfen nicht zur Freigabe optionaler Technologien verwendet werden.",
+        "Einwilligungsnachweise können gesondert gespeichert werden, soweit dies zum Nachweis der Einhaltung anwendbarer gesetzlicher Anforderungen erforderlich ist."
+      ]
+    },
+    {
+      "id": "withdrawal",
+      "heading": "Änderung oder Widerruf der Einwilligung",
+      "paragraphs": [
+        "Nach Aktivierung der Einwilligungsverwaltung können Nutzer ihre Einwilligung über die implementierten Cookie-Einstellungen ändern oder widerrufen.",
+        "Der Widerruf muss ebenso einfach sein wie die Erteilung der Einwilligung.",
+        "Nach einem Widerruf muss die betroffene optionale Verarbeitung beendet und der entsprechende optionale Erstanbieterspeicher gegebenenfalls entfernt werden.",
+        "Der Widerruf berührt nicht die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung.",
+        "Bereits an externe Anbieter übermittelte Informationen können deren eigenen Speicher- und Löschverfahren unterliegen."
+      ]
+    },
+    {
+      "id": "browser-controls",
+      "heading": "Browsereinstellungen",
+      "paragraphs": [
+        "Nutzer können Cookies und Browserspeicher auch über ihre Browsereinstellungen verwalten oder löschen.",
+        "Das Löschen notwendiger Browserspeicher kann einen laufenden Buchungsvorgang unterbrechen.",
+        "Das Löschen von Einwilligungseinstellungen kann eine erneute Auswahl der Einwilligungspräferenzen erforderlich machen."
+      ]
+    },
+    {
+      "id": "contact-and-updates",
+      "heading": "Kontakt und Aktualisierungen",
+      "paragraphs": [
+        "Fragen zu Cookies, Browserspeichern und Datenschutz können an info@visit-hurghada.de gerichtet werden.",
+        "Diese Richtlinie wird bei relevanten Änderungen der Speichertechnologien, Dienstleister oder Verarbeitungszwecke aktualisiert.",
+        "Weitere Informationen zur Verarbeitung personenbezogener Daten und zu Datenschutzrechten enthält unsere Datenschutzerklärung."
+      ]
+    }
+  ]
+}

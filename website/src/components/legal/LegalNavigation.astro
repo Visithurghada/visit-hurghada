@@ -1,0 +1,119 @@
+---
+import manifest from '../../data/legal/manifest.json';
+import { isLegalDocumentPublished } from '../../lib/legal-documents';
+
+interface Props {
+  lang: 'en' | 'de';
+  activeDocument: string;
+  preview?: boolean;
+}
+
+const {
+  lang,
+  activeDocument,
+  preview = false
+} = Astro.props;
+
+const isPreview =
+  import.meta.env.DEV && preview;
+const de = lang === 'de';
+---
+
+<nav
+  class="legal-navigation"
+  aria-label={de ? 'Rechtliche Informationen' : 'Legal information'}
+>
+  <h2>{de ? 'Rechtliche Informationen' : 'Legal centre'}</h2>
+
+  <ul>
+    {manifest.documents.map(document => (
+      <li>
+        {document.id === activeDocument ? (
+          <span class="legal-link active" aria-current="page">
+            {document[lang].title}
+          </span>
+        ) : isPreview || isLegalDocumentPublished(document.id) ? (
+          <a class="legal-link" href={isPreview
+              ? `/dev/legal/${lang}/${document.id}/`
+              : document[lang].path}>
+            {document[lang].title}
+          </a>
+        ) : (
+          <span class="legal-link unavailable">
+            {document[lang].title}
+            <small>{de ? 'In Vorbereitung' : 'Coming soon'}</small>
+          </span>
+        )}
+      </li>
+    ))}
+  </ul>
+  {isPreview && (
+    <a class="legal-link" href="/dev/legal/preview/">
+      {de ? 'Alle Dokumente' : 'All documents'}
+    </a>
+  )}
+</nav>
+
+<style>
+  .legal-navigation {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+  }
+
+  h2 {
+    margin: 0 0 20px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .legal-link {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  a.legal-link:hover {
+    background: var(--cream);
+    color: var(--primary);
+  }
+
+  .legal-link.active {
+    background: var(--primary);
+    color: var(--white);
+  }
+
+  .legal-link.unavailable {
+    color: var(--muted);
+  }
+
+  small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    margin-top: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .legal-link {
+      transition: none;
+    }
+  }
+</style>

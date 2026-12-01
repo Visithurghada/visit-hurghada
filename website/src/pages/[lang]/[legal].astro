@@ -1,0 +1,55 @@
+---
+import LegalLayout from "../../layouts/LegalLayout.astro";
+import LegalDocument from "../../components/legal/LegalDocument.astro";
+
+import {
+  getLegalRoutes
+} from "../../lib/legal-documents";
+
+export function getStaticPaths() {
+
+  return getLegalRoutes(false).map(route => {
+
+    const segments = route.path
+      .split("/")
+      .filter(Boolean);
+
+    if (
+      segments.length !== 2 ||
+      segments[0] !== route.lang
+    ) {
+      throw new Error(
+        `Invalid legal route: ${route.path}`
+      );
+    }
+
+    return {
+      params: {
+        lang: route.lang,
+        legal: segments[1]
+      },
+      props: {
+        lang: route.lang,
+        documentId: route.documentId,
+        sections: route.sections
+      }
+    };
+  });
+}
+
+const {
+  lang,
+  documentId,
+  sections
+} = Astro.props;
+---
+
+<LegalLayout
+  lang={lang}
+  documentId={documentId}
+>
+  <LegalDocument
+    lang={lang}
+    sections={sections}
+  />
+</LegalLayout>

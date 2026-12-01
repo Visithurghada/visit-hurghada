@@ -1,0 +1,46 @@
+---
+import LegalLayout from '../../layouts/LegalLayout.astro';
+import LegalDocument from '../../components/legal/LegalDocument.astro';
+
+export function getStaticPaths() {
+  if (!import.meta.env.DEV) {
+    return [];
+  }
+
+  return [
+    { params: { lang: 'en' } },
+    { params: { lang: 'de' } }
+  ];
+}
+
+const lang = Astro.params.lang === 'de' ? 'de' : 'en';
+const de = lang === 'de';
+
+const sections = [
+  {
+    id: 'about',
+    heading: de ? 'Über Visit Hurghada' : 'About Visit Hurghada',
+    paragraphs: [
+      de
+        ? 'Dies ist eine technische Vorschau unseres neuen rechtlichen Informationsbereichs.'
+        : 'This is a technical preview of our new legal information centre.'
+    ]
+  },
+  {
+    id: 'booking',
+    heading: de ? 'Buchung und Bestätigung' : 'Booking and confirmation',
+    paragraphs: [
+      de
+        ? 'Dieser Abschnitt dient ausschließlich zur Überprüfung des Layouts.'
+        : 'This section is provided exclusively for layout testing.'
+    ],
+    bullets: de
+      ? ['Responsive Darstellung', 'Mehrsprachige Inhalte', 'Dokumentversionierung']
+      : ['Responsive design', 'Multilingual content', 'Document versioning']
+  }
+];
+---
+
+<LegalLayout lang={lang} documentId="terms">
+  <LegalDocument lang={lang} sections={sections} />
+</LegalLayout>

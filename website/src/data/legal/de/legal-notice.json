@@ -1,0 +1,71 @@
+{
+  "documentId": "legal-notice",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "effectiveDate": null,
+  "sections": [
+    {
+      "id": "website-operator",
+      "heading": "Websitebetreiber",
+      "paragraphs": [
+        "Die Website Visit Hurghada wird von Visit Hurghada Tours betrieben."
+      ],
+      "bullets": [
+        "Unternehmensname: Visit Hurghada Tours",
+        "Marke: Visit Hurghada",
+        "Geschäftsanschrift: 5RVH+JF8, Touristic Villages, Hurghada 1, Red Sea Governorate 1962743, Ägypten"
+      ]
+    },
+    {
+      "id": "legal-representation",
+      "heading": "Gesetzliche Vertretung",
+      "bullets": [
+        "Gesetzlicher Vertreter: Adham Mohamed"
+      ]
+    },
+    {
+      "id": "registration",
+      "heading": "Unternehmensregistrierung",
+      "bullets": [
+        "Registrierungsland: Ägypten",
+        "Handelsregisternummer: 72449",
+        "Steuerregistrierungsnummer: 781643554"
+      ]
+    },
+    {
+      "id": "contact",
+      "heading": "Kontakt",
+      "bullets": [
+        "E-Mail: info@visit-hurghada.de",
+        "Telefon: +20 112 848 0153",
+        "Website: https://visit-hurghada.de"
+      ]
+    },
+    {
+      "id": "business-activities",
+      "heading": "Geschäftstätigkeit",
+      "paragraphs": [
+        "Visit Hurghada ist eine internationale Tourismus- und Buchungsplattform.",
+        "Das Unternehmen erbringt touristische Leistungen selbst und vermittelt Leistungen unabhängiger Drittanbieter.",
+        "Die Identität des tatsächlichen Leistungserbringers und die vertragliche Rolle von Visit Hurghada werden vor Vertragsschluss mitgeteilt."
+      ]
+    },
+    {
+      "id": "consumer-complaints",
+      "heading": "Verbraucherbeschwerden und Streitbeilegung",
+      "paragraphs": [
+        "Kunden können Beschwerden über die angegebenen Kontaktdaten einreichen.",
+        "Zwingende gesetzliche Verbraucherrechte und der Zugang zu zuständigen Gerichten und Behörden bleiben unberührt."
+      ]
+    },
+    {
+      "id": "copyright",
+      "heading": "Urheberrecht und Inhalte",
+      "paragraphs": [
+        "Die auf dieser Website veröffentlichten Inhalte können urheberrechtlich geschützt sein.",
+        "Rechte Dritter sowie gesetzlich erlaubte Nutzungen bleiben unberührt."
+      ]
+    }
+  ]
+}

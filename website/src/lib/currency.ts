@@ -75,22 +75,24 @@ export function formatPrice(
 }
 
 export function getSelectedCurrency(): string {
+
   const fallback = settings.currency.default;
 
-  if (typeof window === 'undefined') {
+  if (typeof document === "undefined") {
     return fallback;
   }
 
-  try {
-    const saved = localStorage.getItem('vh-currency');
+  const selected =
+    document.documentElement.dataset.currency;
 
-    if (
-      saved &&
-      getSupportedCurrencies().some(c => c.code === saved)
-    ) {
-      return saved;
-    }
-  } catch {}
+  if (
+    selected &&
+    getSupportedCurrencies().some(
+      currency => currency.code === selected
+    )
+  ) {
+    return selected;
+  }
 
   return fallback;
 }

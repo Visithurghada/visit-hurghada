@@ -1,0 +1,43 @@
+{
+  "brandName": "Visit Hurghada",
+  "legalName": "Visit Hurghada Tours",
+  "website": "https://visit-hurghada.de",
+  "registration": {
+    "country": "Egypt",
+    "countryCode": "EG",
+    "commercialRegistrationNumber": "72449",
+    "taxRegistrationNumber": "781643554",
+    "legalRepresentative": "Adham Mohamed"
+  },
+  "address": {
+    "streetAddress": "5RVH+JF8, Touristic Villages",
+    "city": "Hurghada",
+    "district": "Hurghada 1",
+    "region": "Red Sea Governorate",
+    "postalCode": "1962743",
+    "country": "Egypt",
+    "countryCode": "EG"
+  },
+  "contact": {
+    "email": "info@visit-hurghada.de",
+    "telephone": "+201128480153",
+    "telephoneDisplay": "+20 112 848 0153"
+  },
+  "businessModel": {
+    "directOperator": true,
+    "intermediary": true
+  },
+  "localization": {
+    "defaultLanguage": "en",
+    "supportedLanguages": ["en", "de"],
+    "timezone": "Africa/Cairo",
+    "baseCurrency": "EUR"
+  },
+  "legal": {
+    "documentsApproved": false,
+    "termsVersion": null,
+    "privacyVersion": null,
+    "cancellationPolicyVersion": null,
+    "effectiveDate": null
+  }
+}

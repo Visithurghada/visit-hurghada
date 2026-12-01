@@ -23,38 +23,40 @@ const currencies = settings.currency.supported.filter(
 </select>
 
 <script>
-  const selector = document.querySelector<HTMLSelectElement>(
-    '#currency-selector'
-  );
+  import {
+    initializeCurrency,
+    setSelectedCurrency
+  } from "../lib/currency-browser";
+
+  const selector =
+    document.querySelector<HTMLSelectElement>(
+      "#currency-selector"
+    );
 
   if (selector) {
-    let saved = selector.dataset.default || 'EUR';
 
-    try {
-      saved = localStorage.getItem('vh-currency') || saved;
-    } catch {}
+    selector.value = initializeCurrency();
 
-    if (Array.from(selector.options).some(o => o.value === saved)) {
-      selector.value = saved;
-    }
-
-    document.documentElement.dataset.currency = selector.value;
-
-    selector.addEventListener('change', () => {
-      const currency = selector.value;
-
-      try {
-        localStorage.setItem('vh-currency', currency);
-      } catch {}
-
-      document.documentElement.dataset.currency = currency;
-
-      window.dispatchEvent(
-        new CustomEvent('vh:currency-change', {
-          detail: { currency }
-        })
-      );
+    selector.addEventListener("change", () => {
+      setSelectedCurrency(selector.value);
     });
+
+    window.addEventListener(
+      "vh:currency-change",
+      event => {
+
+        const currency =
+          (event as CustomEvent).detail?.currency;
+
+        if (
+          Array.from(selector.options).some(
+            option => option.value === currency
+          )
+        ) {
+          selector.value = currency;
+        }
+      }
+    );
   }
 </script>
 

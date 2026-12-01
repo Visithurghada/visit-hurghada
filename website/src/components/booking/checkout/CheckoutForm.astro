@@ -1,4 +1,5 @@
 ---
+import LegalAcceptance from './LegalAcceptance.astro';
 import ContactDetails from "./ContactDetails.astro";
 import PickupDetails from "./PickupDetails.astro";
 import PaymentDetails from "./PaymentDetails.astro";
@@ -127,6 +128,8 @@ const t = {
         <h2>{t.review}</h2>
 
         <div id="checkout-review-content"></div>
+
+<LegalAcceptance lang={lang} />
 
         <div class="checkout-actions">
           <button
@@ -439,30 +442,17 @@ const t = {
 </style>
 
 <script>
+  import { readCheckoutSelection } from "../../../lib/checkout-selection";
   import { initializeCheckoutNavigation } from "../../../lib/checkout-navigation";
   import {
-    calculateCheckout,
-    type CheckoutDependencies
-  } from "../../../lib/booking-checkout";
+    checkoutDependencies as dependencies,
+    initializeCheckoutQuotation,
+    getCheckoutQuotation,
+    CHECKOUT_QUOTATION_EVENT
+  } from "../../../lib/checkout-quotation-browser";
 
   import { calculatePrice } from "../../../lib/booking-pricing";
   import { formatPrice } from "../../../lib/currency";
-
-  import checkout from "../../../data/checkout-config.json";
-  import policies from "../../../data/booking-policies.json";
-  import tours from "../../../data/booking-config.json";
-  import pickup from "../../../data/pickup-config.json";
-  import extras from "../../../data/extras-config.json";
-  import promotions from "../../../data/promotions-config.json";
-
-  const dependencies = {
-    checkout,
-    policies,
-    tours,
-    pickup,
-    extras,
-    promotions
-  } as unknown as CheckoutDependencies;
 
   function initializeCheckoutSummary() {
     const summary = document.getElementById("checkout-summary");
@@ -481,17 +471,9 @@ const t = {
     const t = (en: string, german: string) =>
       de ? german : en;
 
-    let selection;
+    const selection = readCheckoutSelection();
 
-    try {
-      selection = JSON.parse(
-        sessionStorage.getItem("vh-checkout-selection") || "null"
-      );
-    } catch {
-      return;
-    }
-
-    if (!selection || selection.version !== 1) return;
+    if (!selection) return;
 
     const tour = dependencies.tours[selection.tourId];
 
@@ -606,25 +588,9 @@ const t = {
         return;
       }
 
-      const result = calculateCheckout(
-        dependencies,
-        {
-          tourId: String(selection.tourId),
-          mode: selection.mode,
-          date: selection.date,
-          departure: selection.departure || undefined,
-          participants: selection.participants,
-          pickupZoneId: zone.value,
-          extras: [],
-          promotionalCode: null,
-          currency:
-            document.documentElement.dataset.currency ||
-            selection.currency ||
-            "EUR"
-        }
-      );
+      const result = getCheckoutQuotation().result;
 
-      if (!result.valid || !result.breakdown) {
+      if (!result || !result.valid || !result.breakdown) {
         addRow(
           t("Total price", "Gesamtpreis"),
           t("Requires confirmation", "Bestätigung erforderlich"),
@@ -700,20 +666,24 @@ const t = {
       }
     }
 
-    zone.addEventListener("change", render);
-
-    const observer = new MutationObserver(render);
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-currency"]
-    });
+    window.addEventListener(
+      CHECKOUT_QUOTATION_EVENT,
+      render
+    );
 
     render();
   }
 
+  initializeCheckoutQuotation();
   initializeCheckoutSummary();
   initializeCheckoutNavigation();
+
+  if (import.meta.env.DEV) {
+    import("../../../lib/checkout-request-browser")
+      .then(({ initializeCheckoutRequest }) => {
+        initializeCheckoutRequest();
+      });
+  }
 </script>
 
 <style is:global>
@@ -754,5 +724,51 @@ const t = {
   .checkout-summary-total strong {
     color: #0038E5;
     font-size: 20px;
+  }
+</style>
+
+
+<style is:global>
+  .checkout-review-section {
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--white);
+  }
+
+  .checkout-review-section h3 {
+    font-size: 17px;
+    color: var(--primary);
+    margin: 0 0 16px;
+  }
+
+  .checkout-review-section .checkout-summary-row {
+    align-items: flex-start;
+    gap: 16px;
+    padding: 8px 0;
+  }
+
+  .checkout-review-section .checkout-summary-row strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
+
+  .checkout-review-requests {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+  }
+
+  @media (max-width: 600px) {
+    .checkout-review-section {
+      padding: 15px;
+    }
+
+    .checkout-review-section .checkout-summary-row {
+      font-size: 13px;
+      gap: 10px;
+    }
   }
 </style>

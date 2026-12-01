@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "defaultLanguage": "en",
+  "supportedLanguages": ["en", "de"],
+  "documentsApproved": false,
+  "documents": [
+    {
+      "id": "terms",
+      "version": "1.0.0",
+      "status": "draft",
+      "effectiveDate": null,
+      "requiredForBooking": true,
+      "en": {
+        "title": "Terms and Conditions",
+        "path": "/en/terms/",
+        "description": "Terms governing bookings, payments and travel experiences with Visit Hurghada."
+      },
+      "de": {
+        "title": "Allgemeine Geschäftsbedingungen",
+        "path": "/de/agb/",
+        "description": "Bedingungen für Buchungen, Zahlungen und Reiseerlebnisse mit Visit Hurghada."
+      }
+    },
+    {
+      "id": "privacy",
+      "version": "1.0.0",
+      "status": "draft",
+      "effectiveDate": null,
+      "requiredForBooking": true,
+      "en": {
+        "title": "Privacy Policy",
+        "path": "/en/privacy/",
+        "description": "Information about personal data processing and your privacy rights."
+      },
+      "de": {
+        "title": "Datenschutzerklärung",
+        "path": "/de/datenschutz/",
+        "description": "Informationen zur Verarbeitung personenbezogener Daten und Ihren Datenschutzrechten."
+      }
+    },
+    {
+      "id": "cancellation",
+      "version": "1.0.0",
+      "status": "draft",
+      "effectiveDate": null,
+      "requiredForBooking": false,
+      "en": {
+        "title": "Cancellation and Refunds",
+        "path": "/en/cancellation-policy/",
+        "description": "Information about cancellations, refunds and booking changes."
+      },
+      "de": {
+        "title": "Stornierung und Erstattung",
+        "path": "/de/stornierungsbedingungen/",
+        "description": "Informationen zu Stornierungen, Erstattungen und Buchungsänderungen."
+      }
+    },
+    {
+      "id": "legal-notice",
+      "version": "1.0.0",
+      "status": "draft",
+      "effectiveDate": null,
+      "requiredForBooking": false,
+      "en": {
+        "title": "Legal Notice",
+        "path": "/en/legal-notice/",
+        "description": "Company registration and legal contact information."
+      },
+      "de": {
+        "title": "Impressum",
+        "path": "/de/impressum/",
+        "description": "Unternehmensangaben und rechtliche Kontaktinformationen."
+      }
+    },
+    {
+      "id": "cookies",
+      "version": "1.0.0",
+      "status": "draft",
+      "effectiveDate": null,
+      "requiredForBooking": false,
+      "en": {
+        "title": "Cookie Policy",
+        "path": "/en/cookies/",
+        "description": "Information about cookies, browser storage and privacy preferences."
+      },
+      "de": {
+        "title": "Cookie-Richtlinie",
+        "path": "/de/cookies/",
+        "description": "Informationen zu Cookies, Browserspeicherung und Datenschutzeinstellungen."
+      }
+    }
+  ]
+}

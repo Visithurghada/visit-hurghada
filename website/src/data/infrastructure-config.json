@@ -1,0 +1,111 @@
+{
+  "hosting": {
+    "provider": "Hostinger",
+    "deploymentEnabled": false,
+    "serverLocation": null,
+    "httpsRequired": true,
+    "region": "EU",
+    "exactLocationVerified": false
+  },
+  "frontend": {
+    "framework": "Astro",
+    "rendering": "static",
+    "languages": [
+      "en",
+      "de"
+    ]
+  },
+  "backend": {
+    "technology": "PHP",
+    "architecture": "REST API",
+    "enabled": false,
+    "serverSideValidation": true
+  },
+  "database": {
+    "provider": "Hostinger",
+    "engine": "MySQL",
+    "enabled": false,
+    "publicAccess": false,
+    "serverSideAccessOnly": true,
+    "region": null
+  },
+  "payments": {
+    "multipleProvidersSupported": true,
+    "enabled": false,
+    "providers": [],
+    "collectAfterApproval": true,
+    "storeCardDetails": false,
+    "webhookVerificationRequired": true
+  },
+  "analytics": {
+    "enabled": false,
+    "provider": null
+  },
+  "advertising": {
+    "meta": {
+      "planned": true,
+      "enabled": false,
+      "consentRequired": true
+    },
+    "googleAds": {
+      "planned": true,
+      "enabled": false,
+      "consentRequired": true
+    }
+  },
+  "emailMarketing": {
+    "provider": "Hostinger Reach",
+    "enabled": false,
+    "separateConsentRequired": true,
+    "doubleOptIn": true,
+    "unsubscribeRequired": true
+  },
+  "communication": {
+    "whatsapp": {
+      "planned": true,
+      "enabled": false,
+      "automaticDataSharing": false,
+      "integration": "click-to-chat"
+    },
+    "transactionalEmail": {
+      "provider": "Hostinger Business Email",
+      "enabled": false,
+      "transport": "SMTP"
+    }
+  },
+  "maps": {
+    "provider": "Google Maps",
+    "planned": true,
+    "enabled": false,
+    "loadAfterConsent": true
+  },
+  "privacy": {
+    "consentManagementRequired": true,
+    "nonEssentialTrackingDefault": false,
+    "marketingConsentDefault": false,
+    "photographyConsentDefault": false,
+    "internationalTransferReviewRequired": true,
+    "dataProcessingAgreementsReviewRequired": true,
+    "retentionPolicyConfirmed": true,
+    "privacyPolicyApproved": false,
+    "retentionPolicyVersion": "1.0.0",
+    "retentionLegalReviewCompleted": false,
+    "automaticDeletionEnabled": false,
+    "privacyContactEmail": "info@visit-hurghada.de",
+    "cookieConsentValidityMonths": 12,
+    "advancedMatchingEnabled": false,
+    "customerListUploadsEnabled": false,
+    "standardCheckoutMedicalDataCollection": false,
+    "standardCheckoutIdentityDocumentCollection": false,
+    "privacyConfigurationVersion": "1.0.0"
+  },
+  "security": {
+    "secretsServerSideOnly": true,
+    "roleBasedAccessRequired": true,
+    "adminTwoFactorRequired": true,
+    "auditLoggingRequired": true,
+    "rateLimitingRequired": true,
+    "databaseBackupsRequired": true,
+    "preparedStatementsRequired": true
+  }
+}

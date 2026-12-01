@@ -1,0 +1,143 @@
+{
+  "documentId": "cookies",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "effectiveDate": null,
+  "sections": [
+    {
+      "id": "scope",
+      "heading": "About this cookie policy",
+      "paragraphs": [
+        "This cookie policy explains how Visit Hurghada uses cookies, browser storage and comparable technologies.",
+        "It supplements our Privacy Policy and describes the purposes, categories and retention of these technologies.",
+        "This draft distinguishes currently implemented functionality from planned integrations."
+      ]
+    },
+    {
+      "id": "storage-technologies",
+      "heading": "Cookies and browser storage",
+      "paragraphs": [
+        "Cookies are small data records that may be stored on a user's device.",
+        "Browser storage technologies, including localStorage and sessionStorage, can also store information on a user's device.",
+        "These technologies may be used for essential website functionality, user preferences and optional external services."
+      ]
+    },
+    {
+      "id": "necessary",
+      "heading": "Strictly necessary technologies",
+      "paragraphs": [
+        "Strictly necessary technologies support functionality explicitly requested by the user or other essential website operations.",
+        "These technologies do not require optional consent where the applicable statutory exemption applies.",
+        "Rejecting optional categories must not prevent customers from using essential booking functionality."
+      ]
+    },
+    {
+      "id": "preferences",
+      "heading": "Preference technologies",
+      "paragraphs": [
+        "Preference technologies may remember optional settings across website visits.",
+        "Visit Hurghada has implemented consent-controlled localStorage for remembering the selected currency.",
+        "Persistent currency preferences may only be stored and restored when valid preference consent exists.",
+        "Customers can select a currency for immediate use without consenting to persistent optional storage."
+      ]
+    },
+    {
+      "id": "marketing",
+      "heading": "Marketing technologies",
+      "paragraphs": [
+        "Meta Pixel and Google Ads conversion tracking are planned for measuring advertising performance.",
+        "These services are currently disabled and must not be activated before the applicable marketing consent has been granted.",
+        "Advanced matching, enhanced conversions, customer-list uploads and server-side advertising tracking are excluded from the approved implementation.",
+        "Provider-specific storage keys, purposes and retention periods must be verified before activation."
+      ]
+    },
+    {
+      "id": "external-media",
+      "heading": "External media",
+      "paragraphs": [
+        "Google Maps is planned for displaying geographical information and relevant locations.",
+        "Embedded external content must remain inactive until the applicable external media consent has been granted.",
+        "External providers may process connection information and use their own storage technologies when their services are activated."
+      ]
+    },
+    {
+      "id": "analytics",
+      "heading": "Website analytics",
+      "paragraphs": [
+        "Visit Hurghada does not currently include Google Analytics or another dedicated website analytics service in its approved platform configuration.",
+        "Any future analytics integration would require a separate assessment and an update to the applicable privacy documentation."
+      ]
+    },
+    {
+      "id": "storage-inventory",
+      "heading": "Browser storage inventory",
+      "paragraphs": [
+        "vh-checkout-selection: sessionStorage used to transfer the selected experience, departure, participant numbers and currency to checkout. Intended retention is the browser session.",
+        "vh-currency: consent-controlled localStorage containing the selected currency, creation date and expiration date.",
+        "Persistent currency preferences have a maximum validity of 12 months and cannot remain valid beyond the applicable consent expiry. Invalid or expired preferences are rejected when checked.",
+        "vh-consent: implemented localStorage record used to remember consent decisions with a maximum validity of 12 months. Production activation remains pending.",
+        "The inventory must be verified through runtime testing before production publication."
+      ]
+    },
+    {
+      "id": "legal-bases",
+      "heading": "Legal bases",
+      "paragraphs": [
+        "Storage of information on a user's device and access to stored information are subject to applicable electronic privacy and device-storage requirements.",
+        "Where applicable, strictly necessary storage may qualify for a statutory exemption from consent requirements.",
+        "Optional storage and tracking technologies will require consent under the approved implementation.",
+        "Where personal data is processed, an appropriate additional legal basis under applicable data protection legislation is required."
+      ]
+    },
+    {
+      "id": "consent-management",
+      "heading": "Managing your consent",
+      "paragraphs": [
+        "The implemented consent manager supports acceptance, rejection and individual selection of optional categories. Production activation remains pending.",
+        "Optional categories will be disabled by default.",
+        "Acceptance and rejection options will be presented with comparable prominence.",
+        "Consent will not be a condition of accessing essential website and booking functionality."
+      ]
+    },
+    {
+      "id": "consent-duration",
+      "heading": "Consent validity and renewal",
+      "paragraphs": [
+        "Consent preferences are intended to remain valid for a maximum of 12 months.",
+        "Consent may need to be renewed earlier when relevant processing purposes, providers or consent conditions change.",
+        "Expired consent must not be used to authorize optional technologies.",
+        "Consent records may be retained separately where necessary to demonstrate compliance with applicable legal requirements."
+      ]
+    },
+    {
+      "id": "withdrawal",
+      "heading": "Changing or withdrawing consent",
+      "paragraphs": [
+        "The implemented cookie settings allow users to change or withdraw consent once the consent manager is activated.",
+        "Withdrawal must be as easy as granting consent.",
+        "After withdrawal, the affected optional processing must cease and relevant first-party optional storage must be removed where appropriate.",
+        "Withdrawal does not affect the lawfulness of processing carried out before withdrawal.",
+        "Information previously transferred to external providers may be subject to their own retention and deletion procedures."
+      ]
+    },
+    {
+      "id": "browser-controls",
+      "heading": "Browser settings",
+      "paragraphs": [
+        "Users may also manage or delete cookies and browser storage through their browser settings.",
+        "Deleting essential browser storage may interrupt an active checkout session.",
+        "Deleting consent preferences may require users to make a new consent selection."
+      ]
+    },
+    {
+      "id": "contact-and-updates",
+      "heading": "Contact and policy updates",
+      "paragraphs": [
+        "Questions concerning cookies, browser storage and privacy may be directed to info@visit-hurghada.de.",
+        "This policy will be updated when relevant storage technologies, service providers or processing purposes change.",
+        "Additional information about personal data processing and privacy rights is provided in our Privacy Policy."
+      ]
+    }
+  ]
+}

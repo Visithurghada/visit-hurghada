@@ -1,0 +1,224 @@
+{
+  "documentId": "terms",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "effectiveDate": null,
+  "sections": [
+    {
+      "id": "company-and-scope",
+      "heading": "Company identity and scope",
+      "paragraphs": [
+        "Visit Hurghada is an international tourism and booking platform operated by Visit Hurghada Tours, a company registered in Egypt under commercial registration number 72449.",
+        "These terms govern booking requests, confirmed reservations and tourism services arranged or provided through Visit Hurghada.",
+        "Mandatory statutory consumer protections take precedence over these terms."
+      ]
+    },
+    {
+      "id": "definitions",
+      "heading": "Definitions",
+      "bullets": [
+        "Customer means the person submitting a booking request or entering into a booking contract.",
+        "Participant means any person taking part in a booked experience.",
+        "Experience means a tour, excursion, activity or other tourism service.",
+        "Operator means the company responsible for delivering the experience.",
+        "Final offer means the individually approved booking proposal containing the applicable price, services and booking conditions.",
+        "Confirmed booking means a reservation explicitly confirmed after acceptance of the final offer."
+      ]
+    },
+    {
+      "id": "operator-responsibilities",
+      "heading": "Direct operation and intermediary services",
+      "paragraphs": [
+        "Visit Hurghada may provide experiences directly or arrange experiences delivered by independent third-party operators.",
+        "The identity of the actual operator and the contractual role of Visit Hurghada will be communicated before the customer enters into a binding contract.",
+        "Visit Hurghada remains responsible for its own contractual and statutory obligations, including those arising from its intermediary activities where applicable."
+      ]
+    },
+    {
+      "id": "eligibility",
+      "heading": "Booking eligibility",
+      "paragraphs": [
+        "Customers must be at least 18 years old to make a booking.",
+        "The person making the booking must be authorized to provide the necessary information for all participants and must communicate the relevant participation requirements to them.",
+        "Individual experiences may have additional age, qualification, health or safety requirements."
+      ]
+    },
+    {
+      "id": "booking-process",
+      "heading": "Booking process and contract formation",
+      "paragraphs": [
+        "Submitting an initial booking request does not create a binding reservation or payment obligation.",
+        "Booking requests are subject to manual review, availability, capacity and confirmation of the applicable price.",
+        "Following approval, the customer receives a final offer containing the relevant experience details, operator identity, total price and applicable conditions.",
+        "A binding booking contract is formed when the customer accepts the final offer and the responsible contracting party subsequently issues explicit booking confirmation.",
+        "Standard booking requests may be submitted between 24 hours and 365 days before departure. Requests outside the standard booking window require individual consideration."
+      ]
+    },
+    {
+      "id": "prices-and-currencies",
+      "heading": "Prices, currencies and taxes",
+      "paragraphs": [
+        "Prices are calculated using EUR as the platform base currency. Prices may also be displayed in USD and GBP.",
+        "Converted prices displayed before approval are indicative and may change with exchange rates.",
+        "The applicable exchange rate and final price are established during booking approval and communicated in the final offer.",
+        "Mandatory taxes are included. Applicable pickup surcharges, selected extras and discounts are identified in the final price before contract formation."
+      ]
+    },
+    {
+      "id": "payments",
+      "heading": "Payment methods and deadlines",
+      "paragraphs": [
+        "Customers may select online payment or cash payment where available.",
+        "No payment is collected when an initial booking request is submitted.",
+        "Online payment becomes payable according to the conditions and individual payment deadline communicated in the accepted final offer.",
+        "Cash payments are collected on the experience day in EUR, USD, GBP or EGP, subject to prior confirmation of the applicable currency and amount.",
+        "Any consequences of missed payment deadlines must be communicated in the applicable booking conditions and remain subject to mandatory legal requirements."
+      ]
+    },
+    {
+      "id": "confirmation-and-vouchers",
+      "heading": "Booking confirmation and vouchers",
+      "paragraphs": [
+        "Customers receive explicit confirmation once the booking contract has been concluded.",
+        "Booking confirmations and vouchers contain the relevant reservation details and participation instructions.",
+        "Customers should review their confirmation and notify Visit Hurghada promptly of any incorrect information.",
+        "A booking request acknowledgement alone does not constitute a confirmed reservation."
+      ]
+    },
+    {
+      "id": "pickup-and-transportation",
+      "heading": "Hotel pickup and transportation",
+      "paragraphs": [
+        "Hotel pickup forms part of the standard booking process. Applicable transportation charges depend on the selected experience, booking type and pickup area.",
+        "Customers must provide accurate accommodation information. Room numbers may be provided later when not available at the time of booking.",
+        "The confirmed pickup location and time will be communicated before the experience.",
+        "Customers are advised to be ready at the designated pickup location at least 15 minutes before the scheduled pickup time.",
+        "Delays caused by traffic, weather or operational circumstances will be managed reasonably and communicated where possible."
+      ]
+    },
+    {
+      "id": "customer-responsibilities",
+      "heading": "Customer responsibilities",
+      "paragraphs": [
+        "Customers must provide accurate booking and contact information and notify Visit Hurghada of relevant changes.",
+        "Participants must follow reasonable safety instructions, respect local laws, protect the environment and behave respectfully towards staff and other participants.",
+        "Participants must possess any identification, qualifications or documents required for their selected experience.",
+        "Serious misconduct or failure to comply with essential safety requirements may result in refusal or termination of participation where reasonably necessary. Any financial consequences remain subject to the circumstances and applicable law."
+      ]
+    },
+    {
+      "id": "health-and-safety",
+      "heading": "Health, safety and participation requirements",
+      "paragraphs": [
+        "Some experiences involve physical activity, marine environments, desert conditions or other inherent risks.",
+        "Customers should review the experience-specific requirements and seek appropriate medical advice where necessary.",
+        "Participants should communicate relevant limitations or assistance requirements through an appropriate confidential communication channel.",
+        "Operators may restrict participation where objectively necessary for safety or compliance with applicable requirements.",
+        "Nothing in this section excludes liability for a failure to meet applicable safety or legal obligations."
+      ]
+    },
+    {
+      "id": "children-and-minors",
+      "heading": "Children and minors",
+      "paragraphs": [
+        "Participants under 18 years of age must be accompanied by a responsible adult.",
+        "Experience-specific age limits, child pricing, supervision requirements and participation restrictions apply as communicated before booking confirmation.",
+        "The accompanying adult is responsible for appropriate supervision of minors without limiting the operator's own safety obligations."
+      ]
+    },
+    {
+      "id": "travel-insurance",
+      "heading": "Travel insurance",
+      "paragraphs": [
+        "Personal travel insurance is strongly recommended for all customers.",
+        "Customers should consider appropriate coverage for medical treatment, emergency assistance, cancellation and the activities included in their selected experience.",
+        "Any mandatory experience-specific insurance requirements will be communicated before contract formation."
+      ]
+    },
+    {
+      "id": "itinerary-changes",
+      "heading": "Weather, safety and itinerary changes",
+      "paragraphs": [
+        "Reasonable changes to departure times, routes, activity sequences or locations may be necessary due to weather, sea conditions, safety requirements, official restrictions or other operational circumstances.",
+        "Customers will be informed of relevant changes as soon as reasonably possible.",
+        "Where a change materially affects the agreed experience, an appropriate alternative, price reduction or refund will be offered as required by the circumstances and applicable law.",
+        "These provisions do not restrict mandatory customer rights."
+      ]
+    },
+    {
+      "id": "customer-cancellations",
+      "heading": "Customer cancellations and no-shows",
+      "paragraphs": [
+        "Unconfirmed booking requests may be withdrawn without cancellation charges.",
+        "Confirmed reservations may be cancelled free of charge at least 48 hours before the confirmed experience departure.",
+        "For customer cancellations received less than 48 hours before departure, the standard cancellation fee is 50 percent of the confirmed booking total.",
+        "A verified no-show is subject to a standard fee of 100 percent of the confirmed booking total.",
+        "The booking total includes the agreed experience price, pickup charges and selected extras after applicable discounts.",
+        "Cancellation deadlines are calculated using the confirmed departure time in the Africa/Cairo time zone.",
+        "Cancellation fees remain subject to applicable law. Where legally required, avoided expenses, alternative use of reserved capacity and evidence of lower actual losses will be taken into account.",
+        "For unpaid bookings, any applicable cancellation fee may be recorded for individual collection, subject to applicable legal requirements."
+      ]
+    },
+    {
+      "id": "operator-cancellations",
+      "heading": "Operator cancellations and refunds",
+      "paragraphs": [
+        "If the operator cancels an experience, the customer is entitled to a full refund of payments received for the cancelled booking unless the customer voluntarily accepts an alternative arrangement.",
+        "Refunds are processed within 14 calendar days of the refund entitlement arising, or sooner where required by applicable law.",
+        "Refunds are calculated in the original booking currency and normally returned through the original payment method where possible.",
+        "Refunds are reviewed by the responsible administrator. Internal approval procedures do not restrict statutory refund rights or extend mandatory deadlines."
+      ]
+    },
+    {
+      "id": "rescheduling",
+      "heading": "Rescheduling and booking amendments",
+      "paragraphs": [
+        "Customers may request a date change without an amendment fee at least 48 hours before the original confirmed departure.",
+        "All changes remain subject to availability, capacity confirmation and manual approval.",
+        "If the replacement experience or departure has a higher price, the customer must accept and pay the applicable difference.",
+        "If the replacement has a lower price, the original booking price is maintained under the standard voluntary rescheduling policy, subject to mandatory legal rights.",
+        "Requests made less than 48 hours before departure are reviewed individually.",
+        "The original reservation remains unchanged until the proposed amendment has been accepted and explicitly confirmed."
+      ]
+    },
+    {
+      "id": "liability-and-consumer-rights",
+      "heading": "Liability and mandatory consumer rights",
+      "paragraphs": [
+        "Visit Hurghada and the responsible operator are liable for their respective obligations in accordance with applicable law.",
+        "Nothing in these terms excludes or limits liability where such exclusion or limitation is prohibited by law.",
+        "Mandatory rights relating to personal injury, negligence, defective services, misrepresentation, refunds and consumer protection remain unaffected.",
+        "Where specific travel or leisure services are subject to statutory exceptions from withdrawal rights, those exceptions apply only to the extent permitted by applicable law.",
+        "Contractual cancellation rights described in these terms remain available independently of any applicable statutory withdrawal rights."
+      ]
+    },
+    {
+      "id": "complaints",
+      "heading": "Complaints and dispute resolution",
+      "paragraphs": [
+        "Customers are encouraged to report concerns promptly, preferably during the experience, so that the responsible team has an opportunity to resolve the issue.",
+        "Complaints may be submitted to Visit Hurghada using the published customer support contact details.",
+        "Failure to report a complaint during the experience does not automatically remove statutory or contractual rights.",
+        "Visit Hurghada will review complaints and seek an appropriate resolution according to the circumstances and applicable obligations."
+      ]
+    },
+    {
+      "id": "applicable-law-and-contact",
+      "heading": "Applicable law and contact information",
+      "paragraphs": [
+        "The application of Egyptian law and any contractual jurisdiction provisions remains subject to mandatory consumer protections and applicable international rules.",
+        "Customers retain any mandatory rights to bring claims before competent courts or authorities.",
+        "The version of the terms accepted during contract formation applies to the relevant reservation, subject to mandatory legal requirements and mutually agreed amendments."
+      ],
+      "bullets": [
+        "Legal company name: Visit Hurghada Tours",
+        "Commercial registration number: 72449",
+        "Tax registration number: 781643554",
+        "Registered address: 5RVH+JF8, Touristic Villages, Hurghada 1, Red Sea Governorate 1962743, Egypt",
+        "Email: info@visit-hurghada.de",
+        "Telephone: +20 112 848 0153"
+      ]
+    }
+  ]
+}

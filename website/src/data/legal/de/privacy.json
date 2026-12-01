@@ -1,0 +1,286 @@
+{
+  "documentId": "privacy",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "effectiveDate": null,
+  "sections": [
+    {
+      "id": "data-controller",
+      "heading": "Verantwortlicher für die Datenverarbeitung",
+      "paragraphs": [
+        "Visit Hurghada Tours betreibt die Tourismus- und Buchungsplattform Visit Hurghada und ist Verantwortlicher für die Verarbeitung personenbezogener Daten im Rahmen seiner eigenen Geschäftstätigkeit.",
+        "Fragen zur Verarbeitung personenbezogener Daten und zur Ausübung von Datenschutzrechten können an unseren Datenschutzkontakt gerichtet werden."
+      ],
+      "bullets": [
+        "Unternehmensname: Visit Hurghada Tours",
+        "Handelsregisternummer: 72449",
+        "Geschäftsanschrift: 5RVH+JF8, Touristic Villages, Hurghada 1, Red Sea Governorate 1962743, Ägypten",
+        "E-Mail: info@visit-hurghada.de",
+        "Telefon: +20 112 848 0153"
+      ]
+    },
+    {
+      "id": "scope",
+      "heading": "Geltungsbereich dieser Datenschutzerklärung",
+      "paragraphs": [
+        "Diese Datenschutzerklärung beschreibt die Verarbeitung personenbezogener Daten im Zusammenhang mit unserer Website, touristischen Leistungen, Buchungsanfragen, Reservierungen, Kundenkommunikation und Marketingaktivitäten.",
+        "Einige in diesem Entwurf beschriebene Dienste sind geplante Integrationen. Die entsprechenden Bestimmungen werden erst relevant, wenn die jeweilige Funktion aktiviert wurde und die erforderlichen datenschutzrechtlichen Voraussetzungen erfüllt sind."
+      ]
+    },
+    {
+      "id": "legal-framework",
+      "heading": "Anwendbare Datenschutzvorschriften",
+      "paragraphs": [
+        "Die Verarbeitung personenbezogener Daten unterliegt den anwendbaren ägyptischen Datenschutzvorschriften sowie, soweit anwendbar, der Datenschutz-Grundverordnung der Europäischen Union und weiteren einschlägigen Datenschutzgesetzen.",
+        "Die maßgeblichen rechtlichen Anforderungen richten sich nach der Art der Verarbeitung, den erbrachten Leistungen und den Umständen des jeweiligen Kunden."
+      ]
+    },
+    {
+      "id": "hosting",
+      "heading": "Website-Hosting und Serverprotokolle",
+      "paragraphs": [
+        "Hostinger ist der ausgewählte Hosting-Anbieter für die Plattform Visit Hurghada. Das Hosting innerhalb der Europäischen Union ist vorgesehen.",
+        "Im Rahmen des Website-Hostings können IP-Adressen, Browserinformationen, Zugriffszeitpunkte, aufgerufene Ressourcen und technische Fehlerinformationen verarbeitet werden.",
+        "Diese Informationen können für die Bereitstellung der Website, technische Wartung, Sicherheit und Missbrauchsprävention erforderlich sein.",
+        "Der genaue Serverstandort, die Vereinbarungen zur Auftragsverarbeitung und die anbieterspezifischen Speicherfristen für Serverprotokolle müssen vor der Veröffentlichung im Produktivbetrieb überprüft werden."
+      ]
+    },
+    {
+      "id": "booking-data",
+      "heading": "Buchungsanfragen und Reservierungen",
+      "paragraphs": [
+        "Nach Aktivierung der Buchungsfunktion verarbeiten wir die Informationen, die zur Prüfung von Buchungsanfragen, Erstellung von Angeboten, Bestätigung von Reservierungen und Erbringung der ausgewählten touristischen Leistungen erforderlich sind.",
+        "Der reguläre Buchungsprozess ist darauf ausgelegt, ausschließlich die für diese Zwecke angemessenen und erforderlichen Informationen zu erfassen.",
+        "Die Übermittlung einer ersten Buchungsanfrage führt nicht automatisch zu einer verbindlichen Reservierung."
+      ],
+      "bullets": [
+        "Vorname und Nachname",
+        "E-Mail-Adresse und Telefonnummer",
+        "Land, sofern freiwillig angegeben",
+        "Ausgewähltes Erlebnis und Abfahrtsdatum",
+        "Teilnehmerkategorien und Teilnehmeranzahl",
+        "Unterkunfts- und Abholinformationen",
+        "Bevorzugte Zahlungsart",
+        "Optionale besondere Wünsche"
+      ]
+    },
+    {
+      "id": "customer-accounts",
+      "heading": "Kundenkonten",
+      "paragraphs": [
+        "Kundenkonten sind als freiwilliger Service vorgesehen. Für die Übermittlung einer Buchungsanfrage ist die Erstellung eines Kundenkontos nicht erforderlich.",
+        "Nach Aktivierung der Kontofunktion können Kontodaten zur Authentifizierung, Anzeige bisheriger Reservierungen und Kontoverwaltung verarbeitet werden.",
+        "Authentifizierungsdaten müssen durch geeignete Sicherheitsmaßnahmen geschützt werden."
+      ]
+    },
+    {
+      "id": "accommodation-and-pickup",
+      "heading": "Unterkunfts- und Transferinformationen",
+      "paragraphs": [
+        "Unterkunftsnamen, Abholgebiete und Zimmernummern können zur Organisation von Transfers und zur Koordination gebuchter Erlebnisse verarbeitet werden.",
+        "Zimmernummern können nachgereicht werden, wenn diese zum Zeitpunkt der Buchung noch nicht bekannt sind.",
+        "Soweit zur Erbringung der vereinbarten Leistungen erforderlich, können relevante Informationen an autorisierte Fahrer, Transportunternehmen und Leistungserbringer weitergegeben werden."
+      ]
+    },
+    {
+      "id": "payment-processing",
+      "heading": "Zahlungsabwicklung",
+      "paragraphs": [
+        "Visit Hurghada plant die Unterstützung von Onlinezahlungen und Barzahlungen.",
+        "Onlinezahlungen werden über ausgewählte Zahlungsdienstleister abgewickelt. Deren Identität und einschlägige Datenschutzinformationen müssen vor Aktivierung offengelegt werden.",
+        "Zahlungsbezogene Informationen können Transaktionsreferenzen, Zahlungsbeträge, Währungen, Zahlungsstatus und Erstattungsinformationen umfassen.",
+        "Visit Hurghada beabsichtigt nicht, vollständige Zahlungskartennummern oder Kartenprüfnummern in seiner Reservierungsdatenbank zu speichern.",
+        "Zahlungsinformationen können außerdem gespeichert werden, soweit dies für die Buchhaltung, Betrugsprävention und Erfüllung gesetzlicher Verpflichtungen erforderlich ist."
+      ]
+    },
+    {
+      "id": "third-party-operators",
+      "heading": "Externe touristische Leistungserbringer",
+      "paragraphs": [
+        "Visit Hurghada kann touristische Leistungen selbst erbringen oder Leistungen unabhängiger Drittanbieter vermitteln.",
+        "Relevante Buchungs- und Teilnehmerinformationen können an Leistungserbringer weitergegeben werden, soweit dies zur Organisation und Durchführung des ausgewählten Erlebnisses erforderlich ist.",
+        "Der tatsächliche Leistungserbringer und die vertragliche Rolle von Visit Hurghada werden vor Vertragsschluss offengelegt.",
+        "Unabhängige Leistungserbringer können personenbezogene Daten abhängig von ihrer Tätigkeit in eigener datenschutzrechtlicher Verantwortung verarbeiten."
+      ]
+    },
+    {
+      "id": "customer-support",
+      "heading": "Kundenservice und WhatsApp",
+      "paragraphs": [
+        "Wir verarbeiten Informationen aus Kundenanfragen, E-Mail-Korrespondenz und sonstiger Kundenkommunikation zur Bearbeitung von Anliegen und Pflege von Kundenbeziehungen.",
+        "Hostinger Business Email über SMTP ist die ausgewählte Lösung für zukünftige transaktionsbezogene Buchungsmitteilungen.",
+        "Ein WhatsApp-Kontaktlink ist vorgesehen. Dieser wird weder automatisch Buchungsinformationen übermitteln noch ein eingebettetes WhatsApp-Widget laden.",
+        "Wenn Kunden WhatsApp freiwillig öffnen, können personenbezogene Daten durch den WhatsApp-Dienst nach dessen eigenen Datenschutzbestimmungen verarbeitet werden."
+      ]
+    },
+    {
+      "id": "email-marketing",
+      "heading": "E-Mail-Marketing und Newsletter",
+      "paragraphs": [
+        "Hostinger Reach ist der ausgewählte Anbieter für geplante E-Mail-Marketingaktivitäten.",
+        "Newsletter-Anmeldungen erfordern eine gesonderte freiwillige Einwilligung und eine Bestätigung mittels Double-Opt-in-Verfahren.",
+        "Die verarbeiteten Anmeldedaten können E-Mail-Adresse, Abonnementstatus, Einwilligungsnachweise und relevante Kommunikationseinstellungen umfassen.",
+        "Kunden können Marketingmitteilungen jederzeit abbestellen, ohne dass dies Auswirkungen auf ihre Reservierungen oder notwendige Buchungsmitteilungen hat.",
+        "Eine Einwilligung in Marketingmaßnahmen ist keine Voraussetzung für eine Buchung."
+      ]
+    },
+    {
+      "id": "meta-advertising",
+      "heading": "Meta-Werbetechnologien",
+      "paragraphs": [
+        "Visit Hurghada plant den Einsatz einwilligungsbasierter browserseitiger Werbetechnologien von Meta zur Messung der Werbewirkung und relevanter Website-Interaktionen.",
+        "Diese Technologien dürfen erst nach Erteilung der entsprechenden Marketingeinwilligung aktiviert werden.",
+        "Erweiterter Datenabgleich, Uploads von Kundenlisten und serverseitiges Werbetracking sind von der freigegebenen Implementierung ausgeschlossen.",
+        "Anbieteridentität, Verarbeitungszwecke, Datenkategorien, Speicherfristen und internationale Datenübermittlungen müssen vor Aktivierung überprüft werden."
+      ]
+    },
+    {
+      "id": "google-advertising",
+      "heading": "Google Ads Conversion-Tracking",
+      "paragraphs": [
+        "Google Ads Conversion-Tracking ist zur Messung der Wirksamkeit von Werbekampagnen vorgesehen.",
+        "Werbe-Tags bleiben bis zur Erteilung der entsprechenden Marketingeinwilligung deaktiviert.",
+        "Erweiterte Conversions, Uploads von Kundenlisten und serverseitiges Werbetracking sind nicht Bestandteil der freigegebenen Implementierung.",
+        "Google Analytics ist nicht Bestandteil der aktuellen Plattformkonfiguration."
+      ]
+    },
+    {
+      "id": "google-maps",
+      "heading": "Google Maps und externe Inhalte",
+      "paragraphs": [
+        "Google Maps ist zur Darstellung geografischer Informationen, Reiseziele und relevanter Abholorte vorgesehen.",
+        "Eingebettete Google-Maps-Inhalte bleiben deaktiviert, bis der Kunde die entsprechende Einwilligung für externe Medien erteilt.",
+        "Bei Aktivierung externer Inhalte kann der jeweilige Anbieter technische Verbindungsinformationen und weitere mit der Nutzung seiner Dienste verbundene Daten erhalten.",
+        "Anbieterspezifische Datenschutzinformationen und internationale Datenübermittlungen müssen vor Aktivierung überprüft werden."
+      ]
+    },
+    {
+      "id": "cookies-and-storage",
+      "heading": "Cookies und Browserspeicherung",
+      "paragraphs": [
+        "Die Website verwendet Browserspeicher zur Unterstützung ausgewählter Funktionen.",
+        "Der sessionStorage-Schlüssel vh-checkout-selection speichert vorübergehend das ausgewählte Erlebnis, den Abfahrtstermin, die Teilnehmeranzahl und die Währung zur Übertragung der Auswahl in den Buchungsprozess.",
+        "Der implementierte localStorage-Schlüssel vh-currency darf die ausgewählte Währung nur bei gültiger Präferenzeinwilligung über einzelne Websitebesuche hinaus speichern.",
+        "Dauerhafte Währungseinstellungen sind höchstens 12 Monate und nicht über den Ablauf der maßgeblichen Einwilligung hinaus gültig. Die Währungsauswahl bleibt auch ohne dauerhafte Speicherung verfügbar.",
+        "Die implementierte Einwilligungsverwaltung unterstützt die Annahme, Ablehnung, individuelle Auswahl und den Widerruf optionaler Einwilligungen. Der localStorage-Schlüssel vh-consent speichert diese Entscheidungen. Die Aktivierung im Produktivbetrieb steht noch aus.",
+        "Einwilligungsentscheidungen sind höchstens 12 Monate gültig und können bei relevanten Änderungen eine frühere Erneuerung erfordern. Der Widerruf der Präferenzeinwilligung löst die Entfernung der gespeicherten Währungseinstellung aus."
+      ]
+    },
+    {
+      "id": "legal-bases",
+      "heading": "Verarbeitungszwecke und Rechtsgrundlagen",
+      "paragraphs": [
+        "Soweit die DSGVO anwendbar ist, muss die Verarbeitung personenbezogener Daten auf einer geeigneten Rechtsgrundlage beruhen.",
+        "Die maßgebliche Rechtsgrundlage richtet sich nach der jeweiligen Verarbeitungstätigkeit und den anwendbaren rechtlichen Anforderungen."
+      ],
+      "bullets": [
+        "Art. 6 Abs. 1 lit. b DSGVO: Verarbeitung zur Vertragserfüllung oder Durchführung angefragter vorvertraglicher Maßnahmen.",
+        "Art. 6 Abs. 1 lit. c DSGVO: Verarbeitung zur Erfüllung anwendbarer rechtlicher Verpflichtungen.",
+        "Art. 6 Abs. 1 lit. f DSGVO: Verarbeitung zur Wahrung berechtigter Interessen unter Berücksichtigung der erforderlichen Interessenabwägung.",
+        "Art. 6 Abs. 1 lit. a DSGVO: Verarbeitung auf Grundlage einer freiwilligen und informierten Einwilligung.",
+        "Die Speicherung von Informationen auf Endgeräten oder der Zugriff darauf unterliegen zusätzlich den anwendbaren Vorschriften zum Endgeräteschutz und zur elektronischen Privatsphäre."
+      ]
+    },
+    {
+      "id": "international-transfers",
+      "heading": "Internationale Datenübermittlungen",
+      "paragraphs": [
+        "Visit Hurghada Tours ist in Ägypten tätig und erbringt touristische Leistungen in Ägypten.",
+        "Personenbezogene Daten können daher auch dann in Ägypten verarbeitet oder von dort abgerufen werden, wenn die Website-Infrastruktur innerhalb der Europäischen Union betrieben wird.",
+        "Internationale Datenübermittlungen können außerdem durch den Einsatz von Zahlungs-, Kommunikations-, Werbe- und sonstigen Dienstleistern entstehen.",
+        "Soweit anwendbar, müssen internationale Datenübermittlungen den maßgeblichen gesetzlichen Anforderungen entsprechen und durch geeignete Garantien abgesichert sein.",
+        "Erforderliche Transferprüfungen, vertragliche Garantien und Vereinbarungen zur Auftragsverarbeitung müssen vor Aktivierung der jeweiligen Produktivdienste abgeschlossen werden."
+      ]
+    },
+    {
+      "id": "data-retention",
+      "heading": "Speicherdauer und Löschung",
+      "paragraphs": [
+        "Personenbezogene Daten werden nur so lange gespeichert, wie dies für die jeweiligen Verarbeitungszwecke angemessen und erforderlich ist. Gesetzliche Aufbewahrungspflichten und begründete Löschungssperren bleiben unberührt.",
+        "Für die Reservierungsplattform sind folgende betriebliche Speicherfristen vorgesehen."
+      ],
+      "bullets": [
+        "Abgebrochene Buchungsauswahl: ausschließlich für die Browsersitzung.",
+        "Unbestätigte Buchungsanfragen: 90 Tage nach Abschluss der Bearbeitung.",
+        "Abgeschlossene Reservierungen: 3 Jahre nach Leistungserbringung.",
+        "Rechnungen und Buchhaltungsunterlagen: maßgebliche gesetzliche Aufbewahrungsfrist.",
+        "Inaktive Kundenkonten: 3 Jahre Inaktivität.",
+        "Kundenservice-Unterlagen: 12 Monate nach abschließender Bearbeitung.",
+        "Marketing-Abonnements: bis zum Widerruf der Einwilligung oder anderweitigen Beendigung des Abonnements.",
+        "Anwendungsbezogene Sicherheitsprotokolle: 90 Tage.",
+        "Einwilligungsnachweise: 3 Jahre nach Ablauf oder Widerruf.",
+        "Betriebliche Datensicherungen: 30 Tage."
+      ]
+    },
+    {
+      "id": "data-security",
+      "heading": "Datensicherheit",
+      "paragraphs": [
+        "Visit Hurghada beabsichtigt, geeignete technische und organisatorische Maßnahmen zum Schutz personenbezogener Daten vor unbefugtem Zugriff, Veränderung, Offenlegung und Verlust umzusetzen.",
+        "Die geplante Produktivarchitektur umfasst verschlüsselte Verbindungen, beschränkte Datenbankzugriffe, serverseitige Validierung, administrative Zugriffskontrollen, Audit-Protokollierung und sichere Datensicherungen.",
+        "Vertrauliche Zugangsdaten dürfen nicht im öffentlich zugänglichen Website-Code offengelegt werden.",
+        "Gesundheitsinformationen und Ausweisdokumente erfordern, soweit ihre Verarbeitung notwendig ist, eine gesonderte Handhabung und geeignete Zugriffsbeschränkungen."
+      ]
+    },
+    {
+      "id": "privacy-rights",
+      "heading": "Ihre Datenschutzrechte",
+      "paragraphs": [
+        "Abhängig von den anwendbaren Datenschutzvorschriften und den Umständen der Verarbeitung können Kunden folgende Rechte ausüben."
+      ],
+      "bullets": [
+        "Recht auf Auskunft über personenbezogene Daten.",
+        "Recht auf Berichtigung unrichtiger oder unvollständiger personenbezogener Daten.",
+        "Recht auf Löschung personenbezogener Daten, soweit anwendbar.",
+        "Recht auf Einschränkung der Verarbeitung.",
+        "Recht auf Datenübertragbarkeit, soweit anwendbar.",
+        "Recht auf Widerspruch gegen bestimmte Verarbeitungstätigkeiten.",
+        "Recht auf Widerruf einer Einwilligung, ohne dass die Rechtmäßigkeit der vorherigen einwilligungsbasierten Verarbeitung berührt wird.",
+        "Recht auf Beschwerde bei einer zuständigen Datenschutzaufsichtsbehörde."
+      ]
+    },
+    {
+      "id": "children-and-sensitive-data",
+      "heading": "Minderjährige und sensible personenbezogene Daten",
+      "paragraphs": [
+        "Kunden müssen mindestens 18 Jahre alt sein, um eine Buchung vorzunehmen.",
+        "Informationen über Minderjährige können verarbeitet werden, soweit dies zur Organisation ihrer Teilnahme an einem durch einen berechtigten Erwachsenen gebuchten Erlebnis erforderlich ist.",
+        "Medizinische Informationen und Gesundheitsdaten sollen nicht über reguläre Buchungsfelder erhoben werden.",
+        "Soweit Gesundheitsinformationen erforderlich sind, müssen diese gesondert auf einer geeigneten Rechtsgrundlage und unter Anwendung angemessener Schutzmaßnahmen verarbeitet werden.",
+        "Reisepass- und Ausweisinformationen werden nur angefordert, soweit dies aufgrund konkreter gesetzlicher oder betrieblicher Anforderungen erforderlich ist.",
+        "Kunden sollten keine medizinischen Unterlagen, Reisepassnummern oder sonstigen sensiblen Informationen in allgemeine Freitextfelder für besondere Wünsche eingeben."
+      ]
+    },
+    {
+      "id": "automated-decisions",
+      "heading": "Automatisierte Entscheidungsfindung",
+      "paragraphs": [
+        "Die Buchungsplattform verwendet automatisierte Berechnungen zur Preisermittlung, Prüfung hinterlegter Abfahrtspläne und Berechnung anfallender Transferkosten.",
+        "Diese Berechnungen führen nicht eigenständig zur Bestätigung von Reservierungen.",
+        "Die Buchungsfreigabe erfolgt weiterhin nach individueller Prüfung.",
+        "Die aktuelle Plattformarchitektur sieht keine ausschließlich automatisierten Entscheidungen vor, die gegenüber Kunden rechtliche Wirkung entfalten oder sie in vergleichbarer Weise erheblich beeinträchtigen."
+      ]
+    },
+    {
+      "id": "policy-updates",
+      "heading": "Änderungen dieser Datenschutzerklärung",
+      "paragraphs": [
+        "Diese Datenschutzerklärung kann aktualisiert werden, um Änderungen von Verarbeitungstätigkeiten, Dienstleistern, technischen Funktionen oder rechtlichen Anforderungen zu berücksichtigen.",
+        "Über relevante Änderungen wird entsprechend den anwendbaren gesetzlichen Anforderungen informiert.",
+        "Soweit Änderungen einwilligungsbasierte Verarbeitungstätigkeiten betreffen, wird bei Bedarf eine erneute Einwilligung eingeholt."
+      ]
+    },
+    {
+      "id": "privacy-contact",
+      "heading": "Datenschutzkontakt und Beschwerden",
+      "paragraphs": [
+        "Datenschutzanfragen und Anliegen bezüglich personenbezogener Daten können an info@visit-hurghada.de gerichtet werden.",
+        "Soweit dies zum Schutz personenbezogener Daten und zur Verhinderung unbefugter Offenlegung angemessen und erforderlich ist, können geeignete Identitätsnachweise angefordert werden.",
+        "Anfragen werden innerhalb der anwendbaren gesetzlichen Fristen bearbeitet.",
+        "Kunden behalten das Recht, sich an eine zuständige Datenschutzaufsichtsbehörde zu wenden.",
+        "Ein gegebenenfalls erforderlicher Datenschutzbeauftragter oder Vertreter in der Europäischen Union muss vor der Veröffentlichung im Produktivbetrieb benannt werden."
+      ]
+    }
+  ]
+}

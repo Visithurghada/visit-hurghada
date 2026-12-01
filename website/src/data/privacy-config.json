@@ -1,0 +1,133 @@
+{
+  "version": "1.0.0",
+  "operationalPolicyApproved": true,
+  "legalReviewCompleted": false,
+  "contact": {
+    "email": "info@visit-hurghada.de",
+    "dataProtectionOfficer": null,
+    "euRepresentative": null
+  },
+  "hosting": {
+    "provider": "Hostinger",
+    "region": "EU",
+    "country": null,
+    "exactLocationVerified": false
+  },
+  "customerData": {
+    "dataMinimizationRequired": true,
+    "guestCheckoutSupported": true,
+    "customerAccountsOptional": true,
+    "medicalInformation": {
+      "standardCheckoutCollectionEnabled": false,
+      "separateCollectionWhenNecessary": true,
+      "restrictedAccessRequired": true,
+      "legalBasisReviewRequired": true
+    },
+    "identityDocuments": {
+      "standardCheckoutCollectionEnabled": false,
+      "collectOnlyWhenRequired": true,
+      "restrictedAccessRequired": true,
+      "secureStorageRequired": true
+    }
+  },
+  "communication": {
+    "transactionalEmail": {
+      "provider": "Hostinger Business Email",
+      "transport": "SMTP",
+      "enabled": false,
+      "credentialsServerSideOnly": true
+    },
+    "whatsapp": {
+      "integration": "click-to-chat",
+      "enabled": false,
+      "automaticDataSharing": false,
+      "embeddedWidgetEnabled": false,
+      "businessApiEnabled": false
+    },
+    "emailMarketing": {
+      "provider": "Hostinger Reach",
+      "enabled": false,
+      "separateConsentRequired": true,
+      "doubleOptInRequired": true,
+      "unsubscribeRequired": true
+    }
+  },
+  "tracking": {
+    "analytics": {
+      "enabled": false
+    },
+    "advertising": {
+      "enabled": false,
+      "consentRequired": true,
+      "advancedMatchingEnabled": false,
+      "customerListUploadsEnabled": false,
+      "enhancedConversionsEnabled": false,
+      "serverSideTrackingEnabled": false,
+      "providers": {
+        "meta": {
+          "planned": true,
+          "enabled": false
+        },
+        "googleAds": {
+          "planned": true,
+          "enabled": false
+        }
+      }
+    },
+    "maps": {
+      "provider": "Google Maps",
+      "enabled": false,
+      "consentRequired": true,
+      "loadBeforeConsent": false
+    }
+  },
+  "consent": {
+    "version": "1.0.0",
+    "validityMonths": 12,
+    "enabled": false,
+    "nonEssentialDefault": false,
+    "rejectAllSupported": true,
+    "acceptAllSupported": true,
+    "granularSelectionSupported": true,
+    "withdrawalSupported": true,
+    "withdrawalMustBeEasy": true,
+    "renewOnPolicyChange": true,
+    "preselectedOptionalCategories": false,
+    "consentRecordsRequired": true,
+    "categories": {
+      "necessary": {
+        "required": true
+      },
+      "preferences": {
+        "required": false
+      },
+      "marketing": {
+        "required": false
+      },
+      "externalMedia": {
+        "required": false
+      }
+    }
+  },
+  "internationalTransfers": {
+    "assessmentRequired": true,
+    "assessmentCompleted": false,
+    "safeguardsVerified": false,
+    "processorAgreementsVerified": false
+  },
+  "privacyRights": {
+    "access": true,
+    "rectification": true,
+    "erasure": true,
+    "restriction": true,
+    "dataPortability": true,
+    "objection": true,
+    "consentWithdrawal": true,
+    "complaintToCompetentAuthority": true
+  },
+  "publication": {
+    "privacyPolicyApproved": false,
+    "cookiePolicyApproved": false,
+    "effectiveDate": null
+  }
+}

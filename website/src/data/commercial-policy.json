@@ -1,0 +1,67 @@
+{
+  "version": "1.0.0",
+  "operationalPolicyApproved": true,
+  "legalReviewCompleted": false,
+  "eligibility": {
+    "minimumBookingAge": 18,
+    "minorsRequireResponsibleAdult": true,
+    "experienceSpecificRestrictionsSupported": true
+  },
+  "operator": {
+    "directOperationSupported": true,
+    "intermediaryOperationSupported": true,
+    "identifyActualOperatorBeforeContract": true
+  },
+  "contract": {
+    "initialBookingRequestBinding": false,
+    "manualApprovalRequired": true,
+    "finalOfferRequired": true,
+    "customerAcceptanceRequired": true,
+    "explicitConfirmationRequired": true,
+    "formationEvent": "explicit-confirmation-after-customer-acceptance"
+  },
+  "payment": {
+    "online": {
+      "collectAfterApproval": true,
+      "deadlinePolicy": "individual",
+      "deadlineRequiredInOffer": true
+    },
+    "cash": {
+      "acceptedCurrencies": [
+        "EUR",
+        "USD",
+        "GBP",
+        "EGP"
+      ],
+      "collectOnExperienceDay": true,
+      "finalAmountConfirmationRequired": true
+    }
+  },
+  "transportation": {
+    "recommendedArrivalMinutesBeforePickup": 15,
+    "pickupInstructionsRequired": true
+  },
+  "insurance": {
+    "personalTravelInsurance": "strongly-recommended",
+    "experienceSpecificRequirementsSupported": true
+  },
+  "itineraryChanges": {
+    "reasonableSafetyChangesAllowed": true,
+    "weatherRelatedChangesAllowed": true,
+    "materialChangesRequireAppropriateRemedy": true,
+    "alternativesSupported": true,
+    "refundsSupported": true,
+    "customerNotificationRequired": true
+  },
+  "complaints": {
+    "promptReportingRecommended": true,
+    "reportDuringExperiencePreferred": true,
+    "mandatoryReportingDeadline": null,
+    "restrictStatutoryRights": false
+  },
+  "consumerProtection": {
+    "mandatoryConsumerRightsPreserved": true,
+    "mandatoryLegalProtectionsTakePrecedence": true,
+    "blanketLiabilityExclusionAllowed": false
+  }
+}

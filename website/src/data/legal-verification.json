@@ -1,0 +1,40 @@
+{
+  "version": "1.0.0",
+  "reviewCompleted": false,
+  "publicationApproved": false,
+  "company": {
+    "registrationDetailsProvided": true,
+    "registrationIndependentlyVerified": false,
+    "legalForm": null,
+    "registerAuthority": null,
+    "registeredAddressVerified": false,
+    "legalRepresentativeVerified": false
+  },
+  "tourismRegulation": {
+    "licensingRequirementsVerified": false,
+    "tourismLicenceNumber": null,
+    "licensingAuthority": null,
+    "supervisoryAuthority": null,
+    "professionalRegulationsVerified": false
+  },
+  "consumerProtection": {
+    "internationalConsumerLawReviewed": false,
+    "germanLegalNoticeRequirementsReviewed": false,
+    "disputeResolutionDisclosureReviewed": false,
+    "cancellationFeesReviewed": false,
+    "withdrawalRightsReviewed": false,
+    "applicableLawReviewed": false,
+    "intermediaryObligationsReviewed": false,
+    "packageTravelRequirementsReviewed": false
+  },
+  "dataProtection": {
+    "gdprApplicabilityReviewed": false,
+    "egyptianDataProtectionRequirementsReviewed": false,
+    "euRepresentativeRequirementReviewed": false,
+    "dataProtectionOfficerRequirementReviewed": false,
+    "internationalTransfersReviewed": false,
+    "processorAgreementsReviewed": false,
+    "retentionPeriodsReviewed": false,
+    "cookieConsentRequirementsReviewed": false
+  }
+}

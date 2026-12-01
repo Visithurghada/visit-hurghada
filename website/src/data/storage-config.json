@@ -1,0 +1,92 @@
+{
+  "version": "1.0.0",
+  "runtimeAuditCompleted": false,
+  "consentStorageKey": "vh-consent",
+  "items": [
+    {
+      "key": "vh-checkout-selection",
+      "technology": "sessionStorage",
+      "provider": "Visit Hurghada",
+      "category": "necessary",
+      "status": "implemented",
+      "consentRequired": false,
+      "retention": {
+        "type": "browser-session"
+      }
+    },
+    {
+      "key": "vh-currency",
+      "technology": "localStorage",
+      "provider": "Visit Hurghada",
+      "category": "preferences",
+      "status": "implemented",
+      "consentRequired": true,
+      "consentEnforced": true,
+      "retention": {
+        "type": "fixed",
+        "expiryImplemented": true,
+        "maximumMonths": 12,
+        "boundedByConsentExpiry": true
+      },
+      "storageFormat": {
+        "schemaVersion": 1,
+        "fields": [
+          "schemaVersion",
+          "currency",
+          "createdAt",
+          "expiresAt"
+        ]
+      },
+      "withdrawalCleanupImplemented": true,
+      "legacyStorageCleanupImplemented": true,
+      "browserIntegrationVerified": true,
+      "crossTabBrowserVerified": false,
+      "runtimeExpiryVerified": false
+    },
+    {
+      "key": "vh-consent",
+      "technology": "localStorage",
+      "provider": "Visit Hurghada",
+      "category": "necessary",
+      "status": "implemented",
+      "consentRequired": false,
+      "retention": {
+        "type": "fixed",
+        "months": 12
+      },
+      "productionEnabled": false,
+      "browserIntegrationVerified": true
+    }
+  ],
+  "externalServices": {
+    "metaPixel": {
+      "category": "marketing",
+      "enabled": false,
+      "consentRequired": true,
+      "storageInventoryVerified": false
+    },
+    "googleAds": {
+      "category": "marketing",
+      "enabled": false,
+      "consentRequired": true,
+      "storageInventoryVerified": false
+    },
+    "googleMaps": {
+      "category": "externalMedia",
+      "enabled": false,
+      "consentRequired": true,
+      "storageInventoryVerified": false
+    }
+  },
+  "analyticsEnabled": false,
+  "publicationApproved": false,
+  "externalServiceAuthorization": {
+    "version": "1.0.0",
+    "denyByDefault": true,
+    "productionActivationApproved": false,
+    "requireVerifiedStorageInventory": true,
+    "requireValidConsent": true,
+    "runtimeNetworkAuditCompleted": false,
+    "providerWithdrawalStrategiesVerified": false
+  }
+}

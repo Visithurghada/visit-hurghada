@@ -1,0 +1,440 @@
+---
+import business from '../data/business-config.json';
+import privacy from '../data/privacy-config.json';
+
+import {
+  getLegalDocuments,
+  isLegalDocumentPublished
+} from '../lib/legal-documents';
+
+interface Props {
+  lang: 'en' | 'de';
+}
+
+const { lang } = Astro.props;
+const de = lang === 'de';
+const home = `/${lang}/`;
+const year = new Date().getFullYear();
+
+const legalDocuments = getLegalDocuments();
+
+const consentEnabled =
+  privacy.consent.enabled ||
+  (
+    import.meta.env.DEV &&
+    import.meta.env.PUBLIC_CONSENT_TEST === 'true'
+  );
+
+const copy = {
+  description: de
+    ? 'Entdecke Hurghada und das Rote Meer. Außergewöhnliche Erlebnisse, unvergessliche Abenteuer und Inspiration für deine nächste Reise.'
+    : 'Discover Hurghada and the Red Sea. Extraordinary experiences, unforgettable adventures and inspiration for your next journey.',
+
+  explore: de
+    ? 'Entdecke Hurghada'
+    : 'Explore Hurghada',
+
+  experiences: de
+    ? 'Beliebte Erlebnisse'
+    : 'Popular experiences',
+
+  support: de
+    ? 'Kontakt & Service'
+    : 'Customer support',
+
+  legal: de
+    ? 'Rechtliche Informationen'
+    : 'Legal information',
+
+  home: de ? 'Startseite' : 'Homepage',
+
+  categories: de
+    ? 'Alle Erlebniskategorien'
+    : 'Explore all categories',
+
+  contact: de
+    ? 'Kontaktiere uns'
+    : 'Contact us',
+
+  privacySettings: de
+    ? 'Datenschutzeinstellungen'
+    : 'Privacy settings',
+
+  comingSoon: de
+    ? 'In Vorbereitung'
+    : 'Coming soon',
+
+  rights: de
+    ? 'Alle Rechte vorbehalten.'
+    : 'All rights reserved.'
+};
+
+const experiences = [
+  {
+    en: 'Luxor Day Trip',
+    de: 'Luxor Tagesausflug',
+    path: '/trip/luxor-day-trip/'
+  },
+  {
+    en: 'Hurghada City Tour',
+    de: 'Hurghada Stadtrundfahrt',
+    path: '/trip/explore-hurghada-unforgettable-city-tour-with-stunning-sights-local-secrets/'
+  },
+  {
+    en: 'Cairo Private Tour',
+    de: 'Private Kairo Tour',
+    path: '/trip/cairo-private-tour-luxury-sightseeing-with-the-pyramids-sphinx-more/'
+  },
+  {
+    en: 'Orange Island',
+    de: 'Orange Island',
+    path: '/trip/sail-to-stunning-orange-island-a-luxury-snorkeling-tour/'
+  },
+  {
+    en: 'Private Dolphin Trip',
+    de: 'Private Delfintour',
+    path: '/trip/private-dolphin-trip-with-speed-boat/'
+  }
+];
+---
+
+<footer class="site-footer">
+  <div class="container">
+
+    <div class="footer-intro">
+
+      <div class="footer-brand">
+        <a href={home} class="footer-logo">
+          <img
+            src="/images/logo-white.jpg"
+            alt={business.brandName}
+            width="160"
+            height="160"
+            loading="lazy"
+          />
+        </a>
+
+        <p>{copy.description}</p>
+      </div>
+
+      <div class="footer-message">
+        <span class="footer-eyebrow">
+          THE RED SEA IS CALLING
+        </span>
+
+        <h2>
+          Less scrolling.<br />
+          More exploring.
+        </h2>
+      </div>
+
+    </div>
+
+    <div class="footer-grid">
+
+      <section>
+        <h3>{copy.explore}</h3>
+
+        <ul>
+          <li>
+            <a href={home}>{copy.home}</a>
+          </li>
+
+          <li>
+            <a href={`${home}#experiences`}>
+              {copy.categories}
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>{copy.experiences}</h3>
+
+        <ul>
+          {experiences.map(experience => (
+            <li>
+              <a href={experience.path}>
+                {experience[lang]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h3>{copy.support}</h3>
+
+        <ul>
+          <li>
+            <a href={`mailto:${business.contact.email}`}>
+              {copy.contact}
+            </a>
+          </li>
+
+          <li>
+            <a href={`mailto:${business.contact.email}`}>
+              {business.contact.email}
+            </a>
+          </li>
+
+          <li>
+            <a href={`tel:${business.contact.telephone}`}>
+              {business.contact.telephoneDisplay}
+            </a>
+          </li>
+
+          <li>
+            {business.address.city},
+            {de ? ' Rotes Meer, Ägypten' : ' Red Sea, Egypt'}
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h3>{copy.legal}</h3>
+
+        <ul>
+          {legalDocuments.map(document => (
+            <li>
+              {isLegalDocumentPublished(document.id) ? (
+                <a href={document[lang].path}>
+                  {document[lang].title}
+                </a>
+              ) : (
+                <span class="unavailable">
+                  {document[lang].title}
+                  <small>{copy.comingSoon}</small>
+                </span>
+              )}
+            </li>
+          ))}
+
+          {consentEnabled && (
+            <li>
+              <button
+                type="button"
+                data-footer-privacy-settings
+              >
+                {copy.privacySettings}
+              </button>
+            </li>
+          )}
+        </ul>
+      </section>
+
+    </div>
+
+    <div class="footer-bottom">
+
+      <p>
+        © {year} {business.legalName}.
+        {copy.rights}
+      </p>
+
+      <nav
+        class="footer-languages"
+        aria-label={de ? 'Sprachauswahl' : 'Language selection'}
+      >
+        <a
+          href="/en/"
+          aria-current={lang === 'en' ? 'true' : undefined}
+        >
+          English
+        </a>
+
+        <span aria-hidden="true">·</span>
+
+        <a
+          href="/de/"
+          aria-current={lang === 'de' ? 'true' : undefined}
+        >
+          Deutsch
+        </a>
+      </nav>
+
+    </div>
+
+  </div>
+</footer>
+
+<script>
+  import {
+    getConsentController
+  } from '../lib/cookie-consent-controller';
+
+  document
+    .querySelectorAll('[data-footer-privacy-settings]')
+    .forEach(button => {
+      button.addEventListener('click', () => {
+        getConsentController().openSettings();
+      });
+    });
+</script>
+
+<style>
+  .site-footer {
+    background: #101B38;
+    color: #CBD5E1;
+    padding: 64px 0 24px;
+    margin-top: 0;
+  }
+
+  .footer-intro {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 48px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid #34415D;
+  }
+
+  .footer-logo {
+    display: inline-block;
+  }
+
+  .footer-logo img {
+    width: 150px;
+    height: auto;
+    mix-blend-mode: screen;
+  }
+
+  .footer-brand p {
+    max-width: 440px;
+    font-size: 15px;
+    line-height: 1.8;
+    margin-bottom: 0;
+  }
+
+  .footer-message {
+    text-align: right;
+  }
+
+  .footer-eyebrow {
+    color: #FF9B42;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+
+  .footer-message h2 {
+    color: white;
+    font-size: clamp(30px, 4vw, 48px);
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    margin: 14px 0 0;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+    padding: 42px 0;
+  }
+
+  .footer-grid section {
+    min-width: 0;
+  }
+
+  .footer-grid h3 {
+    color: white;
+    font-size: 16px;
+    margin: 0 0 20px;
+  }
+
+  .footer-grid ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .footer-grid li {
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .site-footer a:hover,
+  .site-footer button:hover {
+    color: #FF9B42;
+  }
+
+  .unavailable {
+    color: #A7B3C9;
+  }
+
+  .unavailable small {
+    display: block;
+    font-size: 10px;
+    color: #A7B3C9;
+  }
+
+  .site-footer button {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+  }
+
+  .footer-bottom {
+    border-top: 1px solid #34415D;
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    font-size: 12px;
+  }
+
+  .footer-bottom p {
+    margin: 0;
+  }
+
+  .footer-languages {
+    display: flex;
+    gap: 12px;
+  }
+
+  .footer-languages a[aria-current="true"] {
+    color: white;
+    font-weight: 700;
+  }
+
+  @media (max-width: 1000px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .site-footer {
+      padding-top: 36px;
+    }
+
+    .footer-intro {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+
+    .footer-message {
+      text-align: left;
+    }
+
+    .footer-grid {
+      gap: 28px 20px;
+    }
+
+    .footer-bottom {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -167,5 +167,47 @@
     "inventoryConfirmationRequired": true,
     "serverRecalculationRequired": true,
     "allowNegativeTotal": false
+  },
+  "legalAcceptance": {
+    "version": "1.0.0",
+    "required": true,
+    "requirePublishedDocuments": true,
+    "requireCurrentDocumentVersions": true,
+    "preselectedCheckboxesAllowed": false,
+    "serverValidationRequired": true,
+    "serverTimestampRequired": true,
+    "permanentRecordRequired": true,
+    "recordDocumentLanguage": true,
+    "recordDocumentVersion": true,
+    "recordDocumentEffectiveDate": true,
+    "recordDocumentContentHash": true,
+    "allowDraftAcceptanceForSubmission": false,
+    "documents": {
+      "terms": {
+        "required": true,
+        "action": "accept"
+      },
+      "privacy": {
+        "required": true,
+        "action": "acknowledge"
+      },
+      "cancellation": {
+        "required": true,
+        "action": "display"
+      }
+    },
+    "optionalConsents": {
+      "marketing": {
+        "enabled": false,
+        "required": false,
+        "default": false
+      },
+      "photography": {
+        "enabled": false,
+        "required": false,
+        "default": false
+      }
+    },
+    "submissionEnabled": false
   }
 }

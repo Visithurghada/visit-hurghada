@@ -1,0 +1,83 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import ConsentBanner from "../../../components/privacy/ConsentBanner.astro";
+
+export function getStaticPaths() {
+  return import.meta.env.DEV
+    ? [{ params: { test: "preview" } }]
+    : [];
+}
+---
+
+<BaseLayout
+  title="Currency Consent Test"
+  lang="en"
+  noindex={true}
+>
+  <section class="container" style="padding: 60px 0;">
+    <h1>Currency consent integration test</h1>
+
+    <p>
+      Development testing only.
+      This page tests persistent currency preferences.
+    </p>
+
+    <p>
+      Use the currency selector in the header.
+    </p>
+
+    <pre id="test-results"></pre>
+
+    <button id="refresh-results" type="button">
+      Refresh storage status
+    </button>
+  </section>
+
+  <ConsentBanner lang="en" />
+</BaseLayout>
+
+<script>
+  import {
+    getConsentController,
+    CONSENT_CHANGE_EVENT
+  } from "../../../lib/cookie-consent-controller";
+
+  const output =
+    document.querySelector("#test-results");
+
+  function render() {
+
+    const controller = getConsentController();
+
+    const state = {
+      consent: controller.getState(),
+      selectedCurrency:
+        document.documentElement.dataset.currency,
+      storedCurrency:
+        localStorage.getItem("vh-currency"),
+      storedConsent:
+        localStorage.getItem("vh-consent")
+    };
+
+    if (output) {
+      output.textContent =
+        JSON.stringify(state, null, 2);
+    }
+  }
+
+  window.addEventListener(
+    CONSENT_CHANGE_EVENT,
+    render
+  );
+
+  window.addEventListener(
+    "vh:currency-change",
+    render
+  );
+
+  document.querySelector(
+    "#refresh-results"
+  )?.addEventListener("click", render);
+
+  render();
+</script>

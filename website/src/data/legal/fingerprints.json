@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "SHA-256",
+  "hashFormat": "raw-json-file",
+  "documentsApproved": false,
+  "documents": {
+    "terms": {
+      "en": {
+        "documentId": "terms",
+        "language": "en",
+        "version": "1.0.0",
+        "status": "draft",
+        "effectiveDate": null,
+        "published": false,
+        "contentHash": "b36bedc3c635831e871a33300e218b611fb87fad57f07163054b48cad2ce7a0c"
+      },
+      "de": {
+        "documentId": "terms",
+        "language": "de",
+        "version": "1.0.0",
+        "status": "draft",
+        "effectiveDate": null,
+        "published": false,
+        "contentHash": "a214860856c2bb1170b75049a8a1462fe47a84b3e9bfa120fddd6683560107bf"
+      }
+    },
+    "privacy": {
+      "en": {
+        "documentId": "privacy",
+        "language": "en",
+        "version": "1.0.0",
+        "status": "draft",
+        "effectiveDate": null,
+        "published": false,
+        "contentHash": "f255d28569ffe390b977a9a7e77fdb6d43143a56ba46968f21969a870d66d853"
+      },
+      "de": {
+        "documentId": "privacy",
+        "language": "de",
+        "version": "1.0.0",
+        "status": "draft",
+        "effectiveDate": null,
+        "published": false,
+        "contentHash": "cbb98068aa944ced9786153ea1fa29772c521fb670192bf6c4fcd7ab8906fdb3"
+      }
+    },
+    "cancellation": {
+      "en": {
+        "documentId": "cancellation",
+        "language": "en",
+        "version": "1.0.0",
+        "status": "draft",
+        "effectiveDate": null,
+        "published": false,
+        "contentHash": "f1b050a1e7869c9aa5bf775ad40ab0c999e583880574f5cf8f1da6dfdc7e6a09"
+      },
+      "de": {
+        "documentId": "cancellation",
+        "language": "de",
+        "version": "1.0.0",
+        "status": "draft",
+        "effectiveDate": null,
+        "published": false,
+        "contentHash": "28a76ce5a6b02324c370f86bdc99a921e71b1e10322b893120fcd4dd2656e473"
+      }
+    },
+    "legal-notice": {
+      "en": {
+        "documentId": "legal-notice",
+        "language": "en",
+        "version": "1.0.0",
+        "status": "draft",
+        "effectiveDate": null,
+        "published": false,
+        "contentHash": "ce9861fdbb100de8fd2284a09817fb18b918b2eaff832890481d5d76517999cf"
+      },
+      "de": {
+        "documentId": "legal-notice",
+        "language": "de",
+        "version": "1.0.0",
+        "status": "draft",
+        "effectiveDate": null,
+        "published": false,
+        "contentHash": "aee5e67520e4d190196495b177aa0baf0f0a38d32c54b39e4bda0ed815d6fdf7"
+      }
+    },
+    "cookies": {
+      "en": {
+        "documentId": "cookies",
+        "language": "en",
+        "version": "1.0.0",
+        "status": "draft",
+        "effectiveDate": null,
+        "published": false,
+        "contentHash": "1001edddc559ee2236534e1f0bb1009f07f455566a75077139eea0c43f78a1f7"
+      },
+      "de": {
+        "documentId": "cookies",
+        "language": "de",
+        "version": "1.0.0",
+        "status": "draft",
+        "effectiveDate": null,
+        "published": false,
+        "contentHash": "c3fa02ca124e28323333dd696065a641ea37a3b2336473fdfb772e4e21fc58fb"
+      }
+    }
+  }
+}

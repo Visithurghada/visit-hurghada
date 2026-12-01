@@ -1,0 +1,702 @@
+---
+interface Props {
+  lang?: "en" | "de";
+  preview?: boolean;
+}
+
+const {
+  lang = "en",
+  preview = false
+} = Astro.props;
+
+const isPreview = preview && import.meta.env.DEV;
+
+const copy = {
+  en: {
+    title: "Your privacy. Your choice.",
+    intro: "We use essential technologies to make our website and booking process work. With your permission, we can remember your preferences, measure advertising performance and display interactive maps.",
+    necessary: "Necessary",
+    necessaryDescription: "Essential website, security and booking functionality.",
+    alwaysActive: "Always active",
+    preferences: "Preferences",
+    preferencesDescription: "Remember your selected currency.",
+    marketing: "Marketing",
+    marketingDescription: "Measure advertising performance through Meta and Google.",
+    externalMedia: "External media",
+    externalMediaDescription: "Display interactive Google Maps.",
+    accept: "Accept all",
+    reject: "Reject all",
+    customize: "Customize preferences",
+    save: "Save preferences",
+    settings: "Privacy settings",
+    change: "You can change your decision at any time.",
+    unavailable: "Your browser cannot save this decision permanently.",
+    planned: "Advertising and external media integrations are currently inactive.",
+    preview: "Development preview — not a live consent interface."
+  },
+  de: {
+    title: "Deine Privatsphäre. Deine Entscheidung.",
+    intro: "Wir verwenden notwendige Technologien für unsere Website und den Buchungsprozess. Mit deiner Einwilligung können wir Einstellungen speichern, die Werbeleistung messen und interaktive Karten anzeigen.",
+    necessary: "Notwendig",
+    necessaryDescription: "Notwendige Website-, Sicherheits- und Buchungsfunktionen.",
+    alwaysActive: "Immer aktiv",
+    preferences: "Präferenzen",
+    preferencesDescription: "Speichert deine ausgewählte Währung.",
+    marketing: "Marketing",
+    marketingDescription: "Misst die Werbeleistung über Meta und Google.",
+    externalMedia: "Externe Medien",
+    externalMediaDescription: "Zeigt interaktive Google Maps an.",
+    accept: "Alle akzeptieren",
+    reject: "Alle ablehnen",
+    customize: "Einstellungen anpassen",
+    save: "Auswahl speichern",
+    settings: "Datenschutzeinstellungen",
+    change: "Du kannst deine Entscheidung jederzeit ändern.",
+    unavailable: "Dein Browser kann diese Entscheidung nicht dauerhaft speichern.",
+    planned: "Werbe- und externe Mediendienste sind derzeit deaktiviert.",
+    preview: "Entwicklungsvorschau – keine aktive Einwilligungsoberfläche."
+  }
+}[lang];
+
+const categories = [
+  {
+    id: "preferences",
+    title: copy.preferences,
+    description: copy.preferencesDescription
+  },
+  {
+    id: "marketing",
+    title: copy.marketing,
+    description: copy.marketingDescription
+  },
+  {
+    id: "externalMedia",
+    title: copy.externalMedia,
+    description: copy.externalMediaDescription
+  }
+];
+---
+
+<div
+  id="vh-consent-root"
+  data-preview={String(isPreview)}
+>
+  <section
+    id="vh-consent-banner"
+    class="consent-banner"
+    aria-labelledby="vh-consent-title"
+    hidden
+  >
+    <div class="consent-inner">
+
+      {isPreview && (
+        <p class="consent-preview">
+          {copy.preview}
+        </p>
+      )}
+
+      <div class="consent-heading">
+        <span class="consent-symbol" aria-hidden="true">
+          <svg
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+
+        <div>
+          <span class="consent-brand">
+            Visit Hurghada
+          </span>
+
+          <h2 id="vh-consent-title" tabindex="-1">
+            {copy.title}
+          </h2>
+        </div>
+      </div>
+
+      <p class="consent-intro">
+        {copy.intro}
+      </p>
+
+      <div id="vh-consent-categories" hidden>
+
+        <div class="consent-category">
+          <div>
+            <strong>{copy.necessary}</strong>
+            <p>{copy.necessaryDescription}</p>
+          </div>
+
+          <span class="consent-required">
+            {copy.alwaysActive}
+          </span>
+        </div>
+
+        {categories.map(category => (
+          <label class="consent-category">
+            <div>
+              <strong>{category.title}</strong>
+              <p>{category.description}</p>
+            </div>
+
+            <input
+              type="checkbox"
+              class="consent-toggle"
+              data-category={category.id}
+            />
+          </label>
+        ))}
+
+        <p class="consent-note">
+          {copy.planned}
+        </p>
+      </div>
+
+      <div class="consent-actions">
+
+        <button
+          type="button"
+          class="consent-primary"
+          data-action="reject"
+        >
+          {copy.reject}
+        </button>
+
+        <button
+          type="button"
+          class="consent-primary"
+          data-action="accept"
+        >
+          {copy.accept}
+        </button>
+
+        <button
+          type="button"
+          class="consent-secondary"
+          data-action="customize"
+          aria-expanded="false"
+          aria-controls="vh-consent-categories"
+        >
+          {copy.customize}
+        </button>
+
+        <button
+          type="button"
+          class="consent-secondary"
+          data-action="save"
+          hidden
+        >
+          {copy.save}
+        </button>
+
+      </div>
+
+      <p class="consent-note">
+        {copy.change}
+      </p>
+
+    </div>
+  </section>
+
+  <button
+    type="button"
+    id="vh-privacy-settings"
+    class="privacy-settings"
+    hidden
+  >
+    {copy.settings}
+  </button>
+
+  <p
+    id="vh-consent-storage-warning"
+    class="storage-warning"
+    role="status"
+    hidden
+  >
+    {copy.unavailable}
+  </p>
+</div>
+
+<style>
+  [hidden] {
+    display: none !important;
+  }
+
+  .consent-banner {
+    position: fixed;
+    inset: auto 24px 24px auto;
+    width: min(520px, calc(100% - 48px));
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 9999;
+    background: #fff;
+    color: var(--text, #101B38);
+    border: 1px solid #E2E8F0;
+    border-radius: 22px;
+    box-shadow: 0 16px 64px rgba(16, 27, 56, .20);
+    box-sizing: border-box;
+  }
+
+  .consent-inner {
+    padding: 26px;
+  }
+
+  .consent-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .consent-symbol {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    background: #FFF5DF;
+    color: #0038E5;
+    border-radius: 14px;
+  }
+
+  .consent-brand {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #0038E5;
+  }
+
+  .consent-heading h2 {
+    margin: 4px 0 0;
+    font-size: 23px;
+    line-height: 1.25;
+    color: #101B38;
+  }
+
+  .consent-intro {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .consent-category {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 15px 0;
+    border-top: 1px solid #E2E8F0;
+  }
+
+  .consent-category strong {
+    font-size: 14px;
+  }
+
+  .consent-category p {
+    margin: 4px 0 0;
+    color: #475569;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .consent-required {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: #166534;
+  }
+
+  .consent-toggle {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    accent-color: #0038E5;
+    cursor: pointer;
+  }
+
+  .consent-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .consent-actions button,
+  .privacy-settings {
+    min-height: 46px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease;
+  }
+
+  .consent-primary {
+    border: 1px solid #0038E5;
+    background: #0038E5;
+    color: white;
+  }
+
+  .consent-primary:hover {
+    background: #002BB3;
+  }
+
+  .consent-secondary {
+    grid-column: 1 / -1;
+    border: 1px solid #CBD5E1;
+    background: white;
+    color: #101B38;
+  }
+
+  .consent-secondary:hover {
+    background: #FFF5DF;
+  }
+
+  .consent-note {
+    margin: 14px 0 0;
+    font-size: 12px;
+    color: #475569;
+    text-align: center;
+  }
+
+  .consent-preview {
+    margin: 0 0 14px;
+    padding: 8px;
+    background: #FFF5DF;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .privacy-settings {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    z-index: 9998;
+    background: white;
+    color: #0038E5;
+    border: 1px solid #CBD5E1;
+    box-shadow: 0 4px 20px rgba(16, 27, 56, .12);
+  }
+
+  .storage-warning {
+    position: fixed;
+    bottom: 80px;
+    left: 18px;
+    right: 18px;
+    z-index: 9998;
+    padding: 12px;
+    background: #FFF5DF;
+    color: #101B38;
+    border-radius: 12px;
+    font-size: 13px;
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #FF7900;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 600px) {
+    .consent-banner {
+      inset: auto 12px 12px 12px;
+      width: auto;
+      max-height: calc(100dvh - 24px);
+      border-radius: 18px;
+    }
+
+    .consent-inner {
+      padding: 18px;
+    }
+
+    .consent-heading h2 {
+      font-size: 20px;
+    }
+
+    .consent-symbol {
+      width: 44px;
+      height: 44px;
+    }
+
+    .consent-actions button {
+      font-size: 12px;
+      padding: 10px 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import {
+    createBrowserConsentController,
+    getConsentController,
+    CONSENT_CHANGE_EVENT,
+    CONSENT_SETTINGS_EVENT
+  } from "../../lib/cookie-consent-controller";
+
+  import privacy from "../../data/privacy-config.json";
+
+  import type {
+    ConsentPreferences
+  } from "../../lib/cookie-consent";
+
+  const root = document.querySelector<HTMLElement>(
+    "#vh-consent-root"
+  );
+
+  if (root) {
+
+    const preview =
+      import.meta.env.DEV &&
+      root.dataset.preview === "true";
+
+    if (
+      preview ||
+      privacy.consent.enabled ||
+      (
+        import.meta.env.DEV &&
+        import.meta.env.PUBLIC_CONSENT_TEST === "true"
+      )
+    ) {
+
+      function createPreviewBrowser(): Window {
+
+        const memory = new Map<string, string>();
+
+        const browser = new EventTarget();
+
+        const fakeDocument = Object.assign(
+          new EventTarget(),
+          { visibilityState: "visible" }
+        );
+
+        return Object.assign(browser, {
+          document: fakeDocument,
+
+          localStorage: {
+            getItem: (key: string) =>
+              memory.get(key) ?? null,
+
+            setItem: (key: string, value: string) =>
+              memory.set(key, value),
+
+            removeItem: (key: string) =>
+              memory.delete(key)
+          },
+
+          setTimeout: window.setTimeout.bind(window),
+          clearTimeout: window.clearTimeout.bind(window)
+
+        }) as unknown as Window;
+      }
+
+      const eventTarget = preview
+        ? createPreviewBrowser()
+        : window;
+
+      const controller = preview
+        ? createBrowserConsentController(
+            {
+              ...privacy.consent,
+              enabled: true
+            },
+            eventTarget
+          )
+        : getConsentController();
+
+      const banner = root.querySelector<HTMLElement>(
+        "#vh-consent-banner"
+      )!;
+
+      const categories = root.querySelector<HTMLElement>(
+        "#vh-consent-categories"
+      )!;
+
+      const settings = root.querySelector<HTMLButtonElement>(
+        "#vh-privacy-settings"
+      )!;
+
+      const warning = root.querySelector<HTMLElement>(
+        "#vh-consent-storage-warning"
+      )!;
+
+      const customize = root.querySelector<HTMLButtonElement>(
+        '[data-action="customize"]'
+      )!;
+
+      const save = root.querySelector<HTMLButtonElement>(
+        '[data-action="save"]'
+      )!;
+
+      const toggles = Array.from(
+        root.querySelectorAll<HTMLInputElement>(
+          "[data-category]"
+        )
+      );
+
+      let editing = false;
+
+      function populatePreferences() {
+
+        const preferences =
+          controller.getState().preferences;
+
+        for (const toggle of toggles) {
+
+          const category = toggle.dataset.category as
+            keyof ConsentPreferences;
+
+          toggle.checked =
+            preferences[category] === true;
+        }
+      }
+
+      function setExpanded(expanded: boolean) {
+
+        categories.hidden = !expanded;
+        customize.hidden = expanded;
+        save.hidden = !expanded;
+
+        customize.setAttribute(
+          "aria-expanded",
+          String(expanded)
+        );
+      }
+
+      function render() {
+
+        const state = controller.getState();
+
+        banner.hidden =
+          !state.enabled ||
+          (!state.requiresDecision && !editing);
+
+        settings.hidden =
+          !state.enabled || !banner.hidden;
+
+        warning.hidden =
+          state.persistentStorageAvailable;
+
+        if (!editing) {
+          populatePreferences();
+          setExpanded(false);
+        }
+      }
+
+      function finishDecision() {
+
+        editing = false;
+
+        render();
+
+        if (!settings.hidden) {
+          settings.focus();
+        }
+      }
+
+      root.querySelector(
+        '[data-action="accept"]'
+      )?.addEventListener("click", () => {
+
+        controller.acceptAll();
+        finishDecision();
+      });
+
+      root.querySelector(
+        '[data-action="reject"]'
+      )?.addEventListener("click", () => {
+
+        controller.rejectAll();
+        finishDecision();
+      });
+
+      customize.addEventListener("click", () => {
+
+        editing = true;
+
+        populatePreferences();
+        setExpanded(true);
+
+        toggles[0]?.focus();
+      });
+
+      save.addEventListener("click", () => {
+
+        const selection: Partial<ConsentPreferences> = {
+          preferences: false,
+          marketing: false,
+          externalMedia: false
+        };
+
+        for (const toggle of toggles) {
+
+          const category = toggle.dataset.category as
+            "preferences" | "marketing" | "externalMedia";
+
+          selection[category] = toggle.checked;
+        }
+
+        controller.save("custom", selection);
+
+        finishDecision();
+      });
+
+      settings.addEventListener("click", () => {
+        controller.openSettings();
+      });
+
+      eventTarget.addEventListener(
+        CONSENT_SETTINGS_EVENT,
+        () => {
+
+          editing = true;
+
+          populatePreferences();
+          setExpanded(true);
+          render();
+
+          root.querySelector<HTMLElement>(
+            "#vh-consent-title"
+          )?.focus();
+        }
+      );
+
+      eventTarget.addEventListener(
+        CONSENT_CHANGE_EVENT,
+        render
+      );
+
+      if (preview) {
+        controller.initialize();
+      }
+
+      render();
+
+      if (preview) {
+        window.addEventListener(
+          "pagehide",
+          () => controller.destroy(),
+          { once: true }
+        );
+      }
+    }
+  }
+</script>

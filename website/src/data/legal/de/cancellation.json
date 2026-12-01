@@ -1,0 +1,131 @@
+{
+  "documentId": "cancellation",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "effectiveDate": null,
+  "sections": [
+    {
+      "id": "scope",
+      "heading": "Geltungsbereich",
+      "paragraphs": [
+        "Diese Richtlinie erläutert die regulären Stornierungs-, Erstattungs- und Umbuchungsbedingungen für touristische Leistungen, die über Visit Hurghada gebucht werden.",
+        "Sie ergänzt unsere Allgemeinen Geschäftsbedingungen. Zwingende gesetzliche Verbraucherrechte bleiben unberührt."
+      ]
+    },
+    {
+      "id": "unconfirmed-requests",
+      "heading": "Unbestätigte Buchungsanfragen",
+      "paragraphs": [
+        "Eine erste Buchungsanfrage begründet keine verbindliche Reservierung.",
+        "Kunden können eine unbestätigte Buchungsanfrage ohne Stornierungsgebühren zurückziehen."
+      ]
+    },
+    {
+      "id": "free-cancellation",
+      "heading": "Kostenfreie Stornierung",
+      "paragraphs": [
+        "Bestätigte Buchungen können mindestens 48 Stunden vor dem bestätigten Leistungsbeginn kostenfrei storniert werden.",
+        "Bereits geleistete Zahlungen werden entsprechend dieser Richtlinie erstattet."
+      ]
+    },
+    {
+      "id": "late-cancellation",
+      "heading": "Kurzfristige Stornierung",
+      "paragraphs": [
+        "Bei einer Stornierung durch den Kunden weniger als 48 Stunden vor Leistungsbeginn beträgt die reguläre Stornierungsgebühr 50 Prozent des bestätigten Gesamtbuchungspreises.",
+        "Nach dem bestätigten Leistungsbeginn eingehende Stornierungsanfragen werden individuell geprüft.",
+        "Soweit gesetzlich erforderlich, werden ersparte Aufwendungen, eine anderweitige Nutzung reservierter Kapazitäten und der Nachweis eines geringeren tatsächlichen Schadens berücksichtigt."
+      ]
+    },
+    {
+      "id": "no-show",
+      "heading": "Nichterscheinen",
+      "paragraphs": [
+        "Bei nachgewiesenem Nichterscheinen beträgt die reguläre Gebühr 100 Prozent des bestätigten Gesamtbuchungspreises, vorbehaltlich des anwendbaren Rechts.",
+        "Das Nichterscheinen muss überprüft werden, bevor eine entsprechende Gebühr erhoben wird.",
+        "Dem Leistungserbringer zurechenbare Umstände müssen bei der Beurteilung des Nichterscheinens berücksichtigt werden."
+      ]
+    },
+    {
+      "id": "fee-calculation",
+      "heading": "Berechnung der Stornierungsgebühren",
+      "paragraphs": [
+        "Stornierungsgebühren werden auf Grundlage des bestätigten Gesamtbuchungspreises einschließlich vereinbarter Transferkosten und ausgewählter Zusatzleistungen abzüglich anwendbarer Rabatte berechnet.",
+        "Bereits geleistete Zahlungen und frühere Erstattungen werden bei der Ermittlung des verbleibenden Erstattungsbetrags oder der offenen Gebühr berücksichtigt.",
+        "Bei unbezahlten Buchungen können rechtlich zulässige offene Stornierungsgebühren zur individuellen Einziehung erfasst werden."
+      ]
+    },
+    {
+      "id": "operator-cancellation",
+      "heading": "Absage durch den Leistungserbringer",
+      "paragraphs": [
+        "Wird ein Erlebnis durch den Leistungserbringer abgesagt, hat der Kunde Anspruch auf vollständige Erstattung der für die abgesagte Buchung erhaltenen Zahlungen, sofern er nicht freiwillig einer alternativen Vereinbarung zustimmt.",
+        "Bei einer Absage durch den Leistungserbringer fällt keine Stornierungsgebühr für den Kunden an.",
+        "Zwingende gesetzliche Ansprüche bleiben unberührt."
+      ]
+    },
+    {
+      "id": "weather-and-safety",
+      "heading": "Wetter- und sicherheitsbedingte Änderungen",
+      "paragraphs": [
+        "Aufgrund von Wetterbedingungen, Seegang, Sicherheitsanforderungen oder behördlichen Einschränkungen können angemessene Programmänderungen erforderlich werden.",
+        "Beeinträchtigt eine Änderung die vereinbarte Leistung wesentlich, wird entsprechend den Umständen und dem anwendbaren Recht eine angemessene Alternative, Preisminderung oder Erstattung angeboten."
+      ]
+    },
+    {
+      "id": "refund-processing",
+      "heading": "Abwicklung von Erstattungen",
+      "paragraphs": [
+        "Erstattungen werden innerhalb von 14 Kalendertagen nach Entstehung des Erstattungsanspruchs bearbeitet, sofern gesetzlich keine kürzere Frist vorgeschrieben ist.",
+        "Erstattungen werden in der ursprünglichen Buchungswährung berechnet und nach Möglichkeit über die ursprünglich verwendete Zahlungsmethode abgewickelt.",
+        "Erstattungsanfragen werden individuell geprüft. Interne Freigabeverfahren schränken gesetzliche Erstattungsansprüche nicht ein und verlängern keine zwingenden gesetzlichen Fristen."
+      ]
+    },
+    {
+      "id": "rescheduling",
+      "heading": "Umbuchungen und Terminänderungen",
+      "paragraphs": [
+        "Kunden können mindestens 48 Stunden vor dem ursprünglich bestätigten Leistungsbeginn eine Terminänderung ohne Umbuchungsgebühr beantragen.",
+        "Sämtliche Änderungen unterliegen der Verfügbarkeit, der Bestätigung ausreichender Kapazitäten und einer individuellen Freigabe.",
+        "Umbuchungsanfragen weniger als 48 Stunden vor Leistungsbeginn werden individuell geprüft.",
+        "Die ursprüngliche Buchung bleibt unverändert bestehen, bis die vorgeschlagene Änderung angenommen und ausdrücklich bestätigt wurde."
+      ]
+    },
+    {
+      "id": "rescheduling-price",
+      "heading": "Preisunterschiede bei Umbuchungen",
+      "paragraphs": [
+        "Ist der alternative Termin oder das alternative Erlebnis teurer, muss der Kunde die entsprechende Preisdifferenz akzeptieren und bezahlen.",
+        "Ist die alternative Leistung günstiger, bleibt bei einer freiwilligen Umbuchung nach der regulären Umbuchungsregelung der ursprüngliche Buchungspreis bestehen. Zwingende gesetzliche Ansprüche bleiben unberührt.",
+        "Ein geänderter Preis wird vor Annahme der Buchungsänderung mitgeteilt."
+      ]
+    },
+    {
+      "id": "deadlines",
+      "heading": "Stornierungsfristen und Zeitzone",
+      "paragraphs": [
+        "Stornierungsfristen werden anhand des bestätigten Leistungsbeginns in der Zeitzone Africa/Cairo berechnet.",
+        "Ist der bestätigte Leistungsbeginn nicht verfügbar oder unklar, wird die Stornierungsanfrage individuell geprüft."
+      ]
+    },
+    {
+      "id": "request-cancellation",
+      "heading": "Stornierung oder Buchungsänderung beantragen",
+      "paragraphs": [
+        "Kunden können Stornierungs- und Änderungsanfragen per E-Mail an info@visit-hurghada.de richten.",
+        "Bitte geben Sie Ihre Buchungsnummer, den Buchungsnamen und das betreffende Leistungsdatum an, damit wir Ihre Reservierung zuordnen können.",
+        "Bei Fragen erreichen Sie unseren Kundenservice unter +20 112 848 0153.",
+        "Kunden sollten eine Kopie ihrer Anfrage aufbewahren. Interne Bearbeitungsverzögerungen ändern nicht automatisch den Zeitpunkt des Eingangs einer wirksamen Stornierungserklärung."
+      ]
+    },
+    {
+      "id": "consumer-rights",
+      "heading": "Zwingende Verbraucherrechte",
+      "paragraphs": [
+        "Diese Richtlinie schließt zwingende gesetzliche Stornierungs-, Widerrufs-, Erstattungs- oder Entschädigungsansprüche weder aus noch schränkt sie diese ein.",
+        "Soweit zwingende gesetzliche Vorschriften einen weitergehenden Schutz als die regulären vertraglichen Bedingungen gewähren, haben diese gesetzlichen Vorschriften Vorrang."
+      ]
+    }
+  ]
+}

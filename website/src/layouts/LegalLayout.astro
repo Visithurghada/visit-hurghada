@@ -1,0 +1,270 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import LegalNavigation from '../components/legal/LegalNavigation.astro';
+import LegalContact from '../components/legal/LegalContact.astro';
+import manifest from '../data/legal/manifest.json';
+import { isLegalDocumentPublished } from '../lib/legal-documents';
+
+interface Props {
+  lang: 'en' | 'de';
+  documentId: string;
+}
+
+const { lang, documentId } = Astro.props;
+const de = lang === 'de';
+
+const document = manifest.documents.find(
+  item => item.id === documentId
+);
+
+if (!document) {
+  throw new Error(`Unknown legal document: ${documentId}`);
+}
+
+const localized = document[lang];
+
+const published =
+  isLegalDocumentPublished(documentId);
+
+const preview =
+  import.meta.env.DEV &&
+  Astro.url.pathname.startsWith('/dev/legal/');
+
+const languagePath = (language: 'en' | 'de') =>
+  preview
+    ? `/dev/legal/${language}/${documentId}/`
+    : document[language].path;
+
+const effectiveDate = document.effectiveDate
+  ? new Intl.DateTimeFormat(
+      de ? 'de-DE' : 'en-GB',
+      {
+        dateStyle: 'long',
+        timeZone: 'UTC'
+      }
+    ).format(new Date(document.effectiveDate))
+  : null;
+---
+
+<BaseLayout
+  title={localized.title}
+  description={localized.description}
+  lang={lang}
+  noindex={preview || !published}
+>
+  <section class="legal-hero">
+    <div class="legal-container">
+      <nav class="breadcrumbs" aria-label={de ? 'Brotkrumennavigation' : 'Breadcrumb'}>
+        <a href={de ? '/de/' : '/en/'}>
+          {de ? 'Startseite' : 'Home'}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{localized.title}</span>
+      </nav>
+
+      <div class="legal-eyebrow">
+        {de ? 'Rechtliche Informationen' : 'Legal information'}
+      </div>
+
+      <h1>{localized.title}</h1>
+
+      <p class="legal-description">
+        {localized.description}
+      </p>
+
+      <div class="document-meta">
+        <span>Version {document.version}</span>
+
+        {effectiveDate && (
+          <span>
+            {de ? 'Gültig ab' : 'Effective from'}: {effectiveDate}
+          </span>
+        )}
+
+        {(!published || preview) && (
+          <span class="draft-label">
+            {de ? 'Entwurf' : 'Draft'}
+          </span>
+        )}
+      </div>
+
+      {(published || preview) && (
+        <nav class="legal-languages" aria-label={de ? 'Dokumentsprache' : 'Document language'}>
+          <a href={languagePath('en')} lang="en" aria-current={lang === 'en' ? 'page' : undefined}>
+            English
+          </a>
+          <a href={languagePath('de')} lang="de" aria-current={lang === 'de' ? 'page' : undefined}>
+            Deutsch
+          </a>
+        </nav>
+      )}
+    </div>
+  </section>
+
+  <div class="legal-container legal-grid">
+    <aside class="legal-sidebar">
+      <LegalNavigation
+        lang={lang}
+        activeDocument={documentId}
+        preview={preview}
+      />
+    </aside>
+
+    <div class="legal-main">
+      {(!published || preview) && (
+        <div class="draft-notice" role="note">
+          <strong>
+            {de ? 'Entwurf – nicht verbindlich' : 'Draft – not legally effective'}
+          </strong>
+          <p>
+            {de
+              ? 'Dieses Dokument befindet sich in Vorbereitung und wurde noch nicht rechtlich freigegeben.'
+              : 'This document is under development and has not yet received legal approval.'}
+          </p>
+        </div>
+      )}
+
+      <article class="legal-content">
+        <slot />
+      </article>
+
+      <LegalContact lang={lang} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .legal-container {
+    width: min(92%, 1200px);
+    margin-inline: auto;
+  }
+
+  .legal-hero {
+    background: var(--cream);
+    padding: 36px 0 52px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .breadcrumbs a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
+  .legal-eyebrow {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(32px, 5vw, 56px);
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+    margin: 14px 0;
+    overflow-wrap: anywhere;
+  }
+
+  .legal-description {
+    max-width: 720px;
+    font-size: 17px;
+    margin: 0;
+    color: var(--muted);
+  }
+
+  .document-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .draft-label {
+    background: #FEF3C7;
+    color: #92400E;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: 700;
+  }
+
+  .legal-languages {
+    display: flex;
+    gap: 16px;
+    margin-top: 20px;
+    font-size: 14px;
+  }
+
+  .legal-languages a[aria-current="page"] {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .legal-grid {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+    padding-block: 48px 80px;
+  }
+
+  .legal-sidebar {
+    position: sticky;
+    top: 24px;
+  }
+
+  .legal-main {
+    min-width: 0;
+  }
+
+  .legal-content {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: clamp(24px, 4vw, 48px);
+    overflow-wrap: anywhere;
+  }
+
+  .draft-notice {
+    background: #FFFBEB;
+    border: 1px solid #FCD34D;
+    color: #78350F;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+
+  .draft-notice p {
+    margin: 6px 0 0;
+  }
+
+  @media (max-width: 900px) {
+    .legal-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+      padding-block: 28px 48px;
+    }
+
+    .legal-sidebar {
+      position: static;
+    }
+
+    .legal-hero {
+      padding: 24px 0 36px;
+    }
+  }
+</style>
