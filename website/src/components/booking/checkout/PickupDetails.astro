@@ -1,0 +1,160 @@
+---
+import checkoutConfig from "../../../data/checkout-config.json";
+
+interface Props {
+  lang?: "en" | "de";
+}
+
+const { lang = "en" } = Astro.props;
+const de = lang === "de";
+const zones = checkoutConfig.pickup.zones;
+---
+
+<section class="pickup-details" id="pickup-details">
+
+  <h3>{de ? "Hotelabholung" : "Hotel pickup"}</h3>
+
+  <p class="section-description">
+    {de
+      ? "Bitte teilen Sie uns mit, wo wir Sie abholen sollen."
+      : "Let us know where we should pick you up."}
+  </p>
+
+  <div class="pickup-grid">
+
+    <label class="full-width">
+      <span>{de ? "Abholregion *" : "Pickup area *"}</span>
+
+      <select id="pickup-zone" required>
+        <option value="">
+          {de ? "Region auswählen" : "Select your area"}
+        </option>
+
+        {zones.map(zone => (
+          <option value={zone.id}>
+            {zone.name}
+          </option>
+        ))}
+      </select>
+    </label>
+
+    <label class="full-width">
+      <span>{de ? "Hotelname *" : "Hotel name *"}</span>
+
+      <input
+        id="pickup-hotel"
+        type="text"
+        maxlength="200"
+        required
+        placeholder={de ? "Name Ihres Hotels" : "Name of your hotel"}
+      />
+    </label>
+
+    <label class="full-width">
+      <span>
+        {de ? "Zimmernummer (optional)" : "Room number (optional)"}
+      </span>
+
+      <input
+        id="pickup-room"
+        type="text"
+        maxlength="30"
+        placeholder={de ? "Zimmernummer" : "Room number"}
+      />
+
+      <small>
+        {de
+          ? "Sie können Ihre Zimmernummer später mitteilen."
+          : "You can provide your room number later."}
+      </small>
+    </label>
+
+  </div>
+
+  <div class="pickup-notice" id="pickup-notice" aria-live="polite">
+    {de
+      ? "Die Transferkosten werden anhand Ihrer Buchung berechnet."
+      : "Transfer costs will be calculated based on your booking."}
+  </div>
+
+</section>
+
+<style>
+  .pickup-details {
+    margin-top: 32px;
+    padding-top: 28px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  h3 {
+    font-size: 19px;
+    margin: 0 0 8px;
+  }
+
+  .section-description {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 24px;
+  }
+
+  .pickup-grid {
+    display: grid;
+    gap: 20px;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  label span {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  input,
+  select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 54px;
+    padding: 14px 16px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: white;
+    color: #101b38;
+    font: inherit;
+  }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 56px;
+    min-height: 56px;
+    padding: 14px 40px 14px 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23101b38' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+
+  input:focus,
+  select:focus {
+    outline: 2px solid #0038e5;
+    outline-offset: 2px;
+  }
+
+  small {
+    color: #64748b;
+    font-size: 12px;
+  }
+
+  .pickup-notice {
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+</style>

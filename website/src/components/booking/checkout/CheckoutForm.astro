@@ -1,0 +1,758 @@
+---
+import ContactDetails from "./ContactDetails.astro";
+import PickupDetails from "./PickupDetails.astro";
+import PaymentDetails from "./PaymentDetails.astro";
+
+interface Props {
+  lang: "en" | "de";
+}
+
+const { lang } = Astro.props;
+const de = lang === "de";
+
+const t = {
+  checkout: de ? "Buchung" : "Checkout",
+  title: de
+    ? "Dein Ägypten-Erlebnis beginnt hier."
+    : "Your Egyptian adventure starts here.",
+  subtitle: de
+    ? "Vervollständige deine Buchungsdaten."
+    : "Complete your details to request your experience.",
+  details: de ? "Deine Daten" : "Your details",
+  payment: de ? "Zahlung" : "Payment",
+  review: de ? "Übersicht" : "Review",
+  summary: de ? "Buchungsübersicht" : "Booking summary",
+  preview: de
+    ? "Vorschau – Online-Buchungen sind noch nicht verfügbar."
+    : "Preview – online reservations are not yet available.",
+  confirmation: de
+    ? "Manuelle Buchungsbestätigung"
+    : "Manual booking confirmation",
+  noPayment: de
+    ? "Keine Zahlung vor Bestätigung"
+    : "No payment before approval",
+  cancellation: de
+    ? "Kostenlose Stornierung bis 48 Stunden vor Beginn"
+    : "Free cancellation at least 48 hours before departure",
+  taxes: de
+    ? "Alle obligatorischen Steuern inklusive"
+    : "All mandatory taxes included",
+  empty: de
+    ? "Noch kein Erlebnis ausgewählt."
+    : "No experience selected yet."
+};
+---
+
+<section class="checkout-shell container">
+
+  <div class="checkout-heading">
+    <span class="eyebrow">{t.checkout}</span>
+    <h1>{t.title}</h1>
+    <p>{t.subtitle}</p>
+  </div>
+
+  <div class="preview-notice" role="status">
+    {t.preview}
+  </div>
+
+  <nav class="checkout-steps" aria-label={t.checkout}>
+    <div class="step active" aria-current="step">
+      <span>1</span>
+      <strong>{t.details}</strong>
+    </div>
+
+    <div class="step">
+      <span>2</span>
+      <strong>{t.payment}</strong>
+    </div>
+
+    <div class="step">
+      <span>3</span>
+      <strong>{t.review}</strong>
+    </div>
+  </nav>
+
+  <div class="checkout-grid">
+
+    <div class="checkout-content">
+
+      <section class="checkout-panel" id="checkout-details">
+        <h2>{t.details}</h2>
+
+        <div id="checkout-contact">
+          <ContactDetails lang={lang} />
+        <PickupDetails lang={lang} />
+        </div>
+        <div id="checkout-pickup"></div>
+
+        <div class="checkout-actions">
+          <button
+            type="button"
+            id="continue-to-payment"
+            class="checkout-primary"
+            disabled
+          >
+            {de ? "Weiter zur Zahlung" : "Continue to payment"}
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="checkout-panel" id="checkout-payment" hidden>
+        <h2>{t.payment}</h2>
+        <PaymentDetails lang={lang} />
+
+        <div class="checkout-actions">
+          <button
+            type="button"
+            id="continue-to-review"
+            class="checkout-primary"
+            disabled
+          >
+            {de ? "Weiter zur Übersicht" : "Continue to review"}
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <button
+            type="button"
+            id="back-to-details"
+            class="checkout-back"
+          >
+            {de ? "← Zurück zu deinen Daten" : "← Back to your details"}
+          </button>
+        </div>
+      </section>
+
+      <section class="checkout-panel" id="checkout-review" hidden>
+        <h2>{t.review}</h2>
+
+        <div id="checkout-review-content"></div>
+
+        <div class="checkout-actions">
+          <button
+            type="button"
+            id="back-to-payment"
+            class="checkout-back"
+          >
+            {de ? "← Zurück zur Zahlung" : "← Back to payment"}
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="checkout-sidebar">
+
+      <section class="checkout-panel summary-panel">
+        <h2>{t.summary}</h2>
+
+        <div id="checkout-summary" aria-live="polite">
+          <p class="empty-summary">{t.empty}</p>
+        </div>
+
+        <div class="booking-benefits">
+          <p>✓ {t.confirmation}</p>
+          <p>✓ {t.noPayment}</p>
+          <p>✓ {t.cancellation}</p>
+          <p>✓ {t.taxes}</p>
+        </div>
+      </section>
+
+    </aside>
+
+  </div>
+
+</section>
+
+<style>
+  .checkout-shell {
+    padding-top: 40px;
+    padding-bottom: 80px;
+    max-width: 1180px;
+  }
+
+  .checkout-heading {
+    margin-bottom: 24px;
+  }
+
+  .eyebrow {
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 4vw, 44px);
+    line-height: 1.15;
+    margin: 10px 0;
+    letter-spacing: -1px;
+  }
+
+  h2 {
+    font-size: 23px;
+    line-height: 1.3;
+    margin: 0 0 24px;
+  }
+
+  .checkout-heading p {
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .preview-notice {
+    background: var(--cream);
+    border: 1px solid #EAD9B5;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .checkout-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+  }
+
+  .step span {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #F1F5F9;
+    font-weight: 800;
+  }
+
+  .step.active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: #F3F6FF;
+  }
+
+  .step.active span {
+    background: var(--primary);
+    color: white;
+  }
+
+  .checkout-grid {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1.6fr)
+      minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .checkout-content,
+  .checkout-sidebar {
+    min-width: 0;
+  }
+
+  .checkout-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px;
+    box-shadow: 0 6px 24px rgba(16, 27, 56, 0.05);
+    margin-bottom: 24px;
+  }
+
+  .checkout-sidebar {
+    position: sticky;
+    top: 100px;
+  }
+
+  .empty-summary {
+    color: var(--muted);
+    padding: 20px 0;
+  }
+
+  .booking-benefits {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  .booking-benefits p {
+    color: #17643B;
+    font-size: 13px;
+    margin: 10px 0;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 850px) {
+    .checkout-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .checkout-sidebar {
+      position: static;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .checkout-shell {
+      padding-top: 24px;
+      padding-bottom: 40px;
+    }
+
+    .checkout-panel {
+      padding: 20px;
+    }
+
+    .checkout-steps {
+      gap: 6px;
+    }
+
+    .step {
+      flex-direction: column;
+      text-align: center;
+      padding: 12px 4px;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .step span {
+      width: 30px;
+      height: 30px;
+    }
+  }
+
+  /* Checkout navigation controls */
+
+  .checkout-panel[hidden] {
+    display: none !important;
+  }
+
+  .checkout-actions {
+    display: grid;
+    gap: 14px;
+    margin-top: 30px;
+  }
+
+  .checkout-primary {
+    width: 100%;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 24px;
+    border: 0;
+    border-radius: 12px;
+    background: #0038e5;
+    color: white;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 56, 229, .18);
+    transition:
+      background .3s ease,
+      color .3s ease,
+      box-shadow .3s ease,
+      transform .2s ease;
+  }
+
+  .checkout-primary:disabled {
+    background: #e5e7eb;
+    color: #64748b;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .checkout-primary:not(:disabled) {
+    animation: payment-button-ready .45s ease-out;
+  }
+
+  .checkout-primary:not(:disabled):hover {
+    background: #002cba;
+    transform: translateY(-2px);
+  }
+
+  .checkout-primary:not(:disabled):active {
+    transform: scale(.98);
+  }
+
+  .checkout-back {
+    padding: 12px;
+    border: 0;
+    background: transparent;
+    color: #64748b;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .checkout-back:hover {
+    color: #0038e5;
+  }
+
+  .checkout-primary:focus-visible,
+  .checkout-back:focus-visible {
+    outline: 3px solid #0038e5;
+    outline-offset: 4px;
+  }
+
+  .step.completed {
+    border-color: #b7dfc5;
+    background: #edf8f1;
+    color: #166534;
+  }
+
+  .step.completed span {
+    background: #166534;
+    color: white;
+  }
+
+  @keyframes payment-button-ready {
+    0% { transform: scale(.98); }
+    55% { transform: scale(1.015); }
+    100% { transform: scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .checkout-primary {
+      animation: none !important;
+      transition: none;
+      transform: none !important;
+    }
+  }
+
+</style>
+
+<script>
+  import { initializeCheckoutNavigation } from "../../../lib/checkout-navigation";
+  import {
+    calculateCheckout,
+    type CheckoutDependencies
+  } from "../../../lib/booking-checkout";
+
+  import { calculatePrice } from "../../../lib/booking-pricing";
+  import { formatPrice } from "../../../lib/currency";
+
+  import checkout from "../../../data/checkout-config.json";
+  import policies from "../../../data/booking-policies.json";
+  import tours from "../../../data/booking-config.json";
+  import pickup from "../../../data/pickup-config.json";
+  import extras from "../../../data/extras-config.json";
+  import promotions from "../../../data/promotions-config.json";
+
+  const dependencies = {
+    checkout,
+    policies,
+    tours,
+    pickup,
+    extras,
+    promotions
+  } as unknown as CheckoutDependencies;
+
+  function initializeCheckoutSummary() {
+    const summary = document.getElementById("checkout-summary");
+
+    const zone = document.getElementById(
+      "pickup-zone"
+    ) as HTMLSelectElement | null;
+
+    const notice = document.getElementById("pickup-notice");
+
+    if (!summary || !zone) return;
+
+    const de = window.location.pathname.startsWith("/de/");
+    const lang = de ? "de" : "en";
+
+    const t = (en: string, german: string) =>
+      de ? german : en;
+
+    let selection;
+
+    try {
+      selection = JSON.parse(
+        sessionStorage.getItem("vh-checkout-selection") || "null"
+      );
+    } catch {
+      return;
+    }
+
+    if (!selection || selection.version !== 1) return;
+
+    const tour = dependencies.tours[selection.tourId];
+
+    if (!tour) return;
+
+    function render() {
+      if (!summary || !zone) return;
+
+      summary.replaceChildren();
+
+      const addRow = (
+        label: string,
+        value: string,
+        strong = false
+      ) => {
+        const row = document.createElement("div");
+        row.className = strong
+          ? "checkout-summary-row checkout-summary-total"
+          : "checkout-summary-row";
+
+        const left = document.createElement("span");
+        const right = document.createElement("strong");
+
+        left.textContent = label;
+        right.textContent = value;
+
+        row.append(left, right);
+        summary.append(row);
+      };
+
+      const title = document.createElement("h3");
+
+      title.textContent =
+        (tour as any).title || selection.tourId;
+
+      summary.append(title);
+
+      addRow(
+        t("Experience type", "Tourart"),
+        selection.mode === "private"
+          ? t("Private tour", "Private Tour")
+          : t("Shared tour", "Gruppentour")
+      );
+
+      addRow(
+        t("Travel date", "Reisedatum"),
+        selection.date
+      );
+
+      addRow(
+        t("Departure", "Abfahrt"),
+        selection.departure ||
+          t("On request", "Auf Anfrage")
+      );
+
+      addRow(
+        t("Adults", "Erwachsene"),
+        String(selection.participants.adults)
+      );
+
+      if (selection.participants.children) {
+        addRow(
+          t("Children", "Kinder"),
+          String(selection.participants.children)
+        );
+      }
+
+      if (selection.participants.infants) {
+        addRow(
+          t("Infants", "Kleinkinder"),
+          String(selection.participants.infants)
+        );
+      }
+
+      const price = calculatePrice(
+        tour,
+        selection.mode,
+        selection.participants
+      );
+
+      if (!price.valid) {
+        addRow(
+          t("Price", "Preis"),
+          t("Requires confirmation", "Bestätigung erforderlich")
+        );
+        return;
+      }
+
+      const divider = document.createElement("hr");
+      summary.append(divider);
+
+      const money = (amount: number) =>
+        formatPrice(amount, "EUR", lang);
+
+      addRow(
+        t("Experience subtotal", "Tourpreis"),
+        money(price.total)
+      );
+
+      if (!zone.value) {
+        addRow(
+          t("Hotel pickup", "Hoteltransfer"),
+          t("Select your area", "Region auswählen")
+        );
+
+        addRow(
+          t("Total price", "Gesamtpreis"),
+          t("Pending pickup selection", "Abholregion auswählen"),
+          true
+        );
+
+        return;
+      }
+
+      const result = calculateCheckout(
+        dependencies,
+        {
+          tourId: String(selection.tourId),
+          mode: selection.mode,
+          date: selection.date,
+          departure: selection.departure || undefined,
+          participants: selection.participants,
+          pickupZoneId: zone.value,
+          extras: [],
+          promotionalCode: null,
+          currency:
+            document.documentElement.dataset.currency ||
+            selection.currency ||
+            "EUR"
+        }
+      );
+
+      if (!result.valid || !result.breakdown) {
+        addRow(
+          t("Total price", "Gesamtpreis"),
+          t("Requires confirmation", "Bestätigung erforderlich"),
+          true
+        );
+
+        if (notice) {
+          notice.textContent = t(
+            "Your booking requires individual confirmation.",
+            "Ihre Buchung muss individuell bestätigt werden."
+          );
+        }
+
+        return;
+      }
+
+      const b = result.breakdown;
+
+      addRow(
+        t("Hotel pickup", "Hoteltransfer"),
+        b.pickupSubtotal === 0
+          ? t("Included", "Inklusive")
+          : money(b.pickupSubtotal)
+      );
+
+      if (b.extrasSubtotal > 0) {
+        addRow(t("Extras", "Extras"), money(b.extrasSubtotal));
+      }
+
+      if (b.discount > 0) {
+        addRow(
+          t("Discount", "Rabatt"),
+          "-" + money(b.discount)
+        );
+      }
+
+      addRow(
+        t("Total price", "Gesamtpreis"),
+        money(b.total),
+        true
+      );
+
+      if (
+        result.requestedCurrency !== "EUR" &&
+        result.convertedTotal !== null &&
+        result.exchangeRate !== null
+      ) {
+        addRow(
+          t("Estimated converted total", "Geschätzter Gesamtpreis"),
+          formatPrice(
+            result.convertedTotal,
+            result.requestedCurrency,
+            lang
+          )
+        );
+      }
+
+      addRow(
+        t("Due today", "Heute fällig"),
+        money(0)
+      );
+
+      if (notice) {
+        notice.textContent = b.pickupSubtotal === 0
+          ? t(
+              "Hotel pickup is included.",
+              "Der Hoteltransfer ist inklusive."
+            )
+          : t(
+              "Hotel pickup surcharge: ",
+              "Transferzuschlag: "
+            ) + money(b.pickupSubtotal);
+      }
+    }
+
+    zone.addEventListener("change", render);
+
+    const observer = new MutationObserver(render);
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-currency"]
+    });
+
+    render();
+  }
+
+  initializeCheckoutSummary();
+  initializeCheckoutNavigation();
+</script>
+
+<style is:global>
+  #checkout-summary h3 {
+    font-size: 19px;
+    line-height: 1.4;
+    margin: 0 0 20px;
+  }
+
+  .checkout-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 9px 0;
+    font-size: 14px;
+  }
+
+  .checkout-summary-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  #checkout-summary hr {
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    margin: 16px 0;
+  }
+
+  .checkout-summary-total {
+    background: #f0f4ff;
+    border-radius: 12px;
+    padding: 18px 14px;
+    margin: 16px 0 8px;
+    font-weight: 800;
+  }
+
+  .checkout-summary-total strong {
+    color: #0038E5;
+    font-size: 20px;
+  }
+</style>

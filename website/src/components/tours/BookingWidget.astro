@@ -22,7 +22,8 @@ const available = config &&
 
 {available ? (
   <div class="booking-widget"
-       data-config={JSON.stringify(config)}
+       data-tour-id={String(tourId)}
+      data-config={JSON.stringify(config)}
        data-lang={lang}>
 
     <label>
@@ -106,9 +107,9 @@ const available = config &&
       <p data-error></p>
     </div>
 
-    <button class="booking-submit" disabled>
+    <button type="button" class="booking-submit" data-checkout-button disabled>
       {de ? 'Buchung demnächst verfügbar' :
-        'Online booking coming soon'}
+        'Continue to checkout'}
     </button>
 
     <small>
@@ -332,7 +333,103 @@ const available = config &&
       '[data-breakdown]'
     )!;
 
+
+    const checkoutButton =
+      widget.querySelector<HTMLButtonElement>(
+        '[data-checkout-button]'
+      );
+
+    function getCheckoutSelection() {
+      const participants = {
+        adults: Number(getInput('adults').value),
+        children: Number(getInput('children').value),
+        infants: Number(getInput('infants').value)
+      };
+
+      const bookingMode =
+        mode.value as 'private' | 'shared';
+
+      const price = calculatePrice(
+        config,
+        bookingMode,
+        participants
+      );
+
+      const availabilityStatus =
+        widget.querySelector<HTMLElement>(
+          '[data-availability]'
+        )?.dataset.status;
+
+      if (
+        !widget.dataset.tourId ||
+        !price.valid ||
+        !date.value ||
+        !['scheduled', 'inquiry'].includes(
+          availabilityStatus || ''
+        )
+      ) {
+        return null;
+      }
+
+      return {
+        version: 1,
+        tourId: widget.dataset.tourId,
+        mode: bookingMode,
+        date: date.value,
+        departure: departure.value || null,
+        participants,
+        currency:
+          document.documentElement.dataset.currency ||
+          getSelectedCurrency(),
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function updateCheckoutButton() {
+      if (checkoutButton) {
+        checkoutButton.disabled =
+          !getCheckoutSelection();
+      }
+    }
+
+    checkoutButton?.addEventListener('click', () => {
+      updateAvailability();
+
+      const selection = getCheckoutSelection();
+
+      if (!selection) {
+        updateCheckoutButton();
+        return;
+      }
+
+      try {
+        sessionStorage.setItem(
+          'vh-checkout-selection',
+          JSON.stringify(selection)
+        );
+
+        window.location.href =
+          de ? '/de/checkout/' : '/en/checkout/';
+      } catch {
+        alert(
+          de
+            ? 'Buchungsauswahl konnte nicht gespeichert werden.'
+            : 'Your booking selection could not be saved.'
+        );
+      }
+    });
+
+    widget.addEventListener('change', () => {
+      queueMicrotask(updateCheckoutButton);
+    });
+
+    widget.addEventListener('click', () => {
+      queueMicrotask(updateCheckoutButton);
+    });
+
     function update() {
+      queueMicrotask(updateCheckoutButton);
+
       const counts = {
         adults: Number(getInput('adults').value),
         children: Number(getInput('children').value),
@@ -674,4 +771,62 @@ const available = config &&
     color: #64748b;
     font-size: 11px;
   }
+
+  .booking-submit {
+    transition: background-color 0.25s ease,
+                color 0.25s ease,
+                box-shadow 0.25s ease,
+                transform 0.2s ease;
+  }
+
+  .booking-submit:disabled {
+    background: #e5e7eb;
+    color: #64748b;
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: 1;
+  }
+
+  .booking-submit:not(:disabled) {
+    background: #0038E5;
+    color: #ffffff;
+    cursor: pointer;
+    opacity: 1;
+    box-shadow: 0 6px 18px rgba(0, 56, 229, 0.22);
+    animation: checkout-ready 0.45s ease-out;
+  }
+
+  .booking-submit:not(:disabled):hover {
+    background: #002BC2;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 56, 229, 0.3);
+  }
+
+  .booking-submit:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
+  .booking-submit:focus-visible {
+    outline: 3px solid #FF7900;
+    outline-offset: 3px;
+  }
+
+  @keyframes checkout-ready {
+    0% { transform: scale(0.98); }
+    50% { transform: scale(1.025); }
+    100% { transform: scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .booking-submit {
+      animation: none !important;
+      transition: none;
+    }
+
+    .booking-submit:not(:disabled):hover,
+    .booking-submit:not(:disabled):active {
+      transform: none;
+    }
+  }
+
 </style>
