@@ -28,7 +28,9 @@ const dependencies = {
   tours: load("booking-config.json"),
   pickup: load("pickup-config.json"),
   extras: load("extras-config.json"),
-  promotions: load("promotions-config.json")
+  promotions: load("promotions-config.json"),
+  participantAges: load("participant-age-config.json"),
+  ageExtras: load("age-pricing-config.json")
 };
 
 const now = new Date(
@@ -55,7 +57,8 @@ const base = {
 
 function quote(
   overrides = {},
-  config = dependencies
+  config = dependencies,
+  options = {}
 ) {
   return calculateCheckout(
     config,
@@ -63,7 +66,8 @@ function quote(
       ...base,
       ...overrides
     },
-    now
+    now,
+    options
   );
 }
 
@@ -506,6 +510,12 @@ test("Production configuration remains unchanged", () => {
 
 const productionCases = [
   {
+    id: "vh-000001",
+    mode: "private",
+    departure: "08:00",
+    subtotal: 120
+  },
+  {
     id: "3072",
     mode: "private",
     departure: "05:00",
@@ -564,18 +574,6 @@ const productionCases = [
     id: "11821",
     mode: "shared",
     departure: "12:00",
-    subtotal: 58
-  },
-  {
-    id: "11851",
-    mode: "shared",
-    departure: "05:00",
-    subtotal: 58
-  },
-  {
-    id: "11857",
-    mode: "shared",
-    departure: "15:00",
     subtotal: 58
   }
 ];
@@ -718,6 +716,16 @@ for (const experience of productionCases) {
 
 const inquiryCases = [
   {
+    id: "11851",
+    mode: "shared",
+    departure: undefined
+  },
+  {
+    id: "11857",
+    mode: "shared",
+    departure: undefined
+  },
+  {
     id: "11882",
     mode: "shared",
     departure: undefined
@@ -731,11 +739,6 @@ const inquiryCases = [
     id: "11917",
     mode: "private",
     departure: undefined
-  },
-  {
-    id: "12718",
-    mode: "private",
-    departure: "morning"
   }
 ];
 
@@ -764,8 +767,24 @@ for (const experience of inquiryCases) {
               infants: 0
             },
             pickupZoneId: zone,
-            currency
+            currency,
+
+            ...(experience.id === "11917"
+              ? {
+                  participantAges: [30, 35],
+                  ageExtras: []
+                }
+              : {})
+
+          }, dependencies, {
+            previewAgePricing:
+              experience.id === "11917"
           });
+
+          if (experience.id === "11917") {
+            assert.equal(result.pricing.total, 20);
+            assert.equal(result.ageExtras.total, 0);
+          }
 
           assert.equal(
             result.status,
@@ -803,7 +822,7 @@ for (const experience of inquiryCases) {
   }
 }
 
-test("All 15 production experiences covered", () => {
+test("All 16 production experiences covered", () => {
 
   const covered = new Set([
     ...productionCases.map(
@@ -811,10 +830,11 @@ test("All 15 production experiences covered", () => {
     ),
     ...inquiryCases.map(
       item => item.id
-    )
+    ),
+    "12718"
   ]);
 
-  assert.equal(covered.size, 15);
+  assert.equal(covered.size, 16);
 
   assert.deepEqual(
     [...covered].sort(),
@@ -843,7 +863,7 @@ test("Private dolphin trip requires two adults", () => {
   const result = quote({
     tourId: "12718",
     mode: "private",
-    departure: "morning",
+    departure: "08:00",
     participants: {
       adults: 1,
       children: 0,
@@ -1026,3 +1046,394 @@ test("Live configuration cannot execute reservations", () => {
   assert.equal(result.inventoryConfirmed, false);
   assert.equal(result.priceGuaranteed, false);
 });
+
+// NATIVE PRIVATE ORANGE BAY CHECKOUT
+
+const nativeOrangeBay = {
+  tourId: "vh-000001",
+  mode: "private",
+  date: "2027-06-07",
+  departure: "08:00"
+};
+
+for (let adults = 2; adults <= 6; adults++) {
+  for (let children = 0; children <= 4; children++) {
+    for (let infants = 0; infants <= 4; infants++) {
+
+      if (adults + children + infants > 6) {
+        continue;
+      }
+
+      for (const [zone, rate] of Object.entries(
+        standardPickupRates
+      )) {
+
+        for (const currency of ["EUR", "USD", "GBP"]) {
+
+          test(
+            `Native Orange Bay | A:${adults} C:${children} I:${infants} | ${zone} | ${currency}`,
+            () => {
+
+              const result = quote({
+                ...nativeOrangeBay,
+                participants: {
+                  adults,
+                  children,
+                  infants
+                },
+                pickupZoneId: zone,
+                currency
+              });
+
+              const tourSubtotal =
+                adults * 60 + children * 30;
+
+              const pickupSubtotal =
+                adults * rate + children * rate / 2;
+
+              const total =
+                tourSubtotal + pickupSubtotal;
+
+              const converted =
+                convertPrice(total, currency);
+
+              assert.equal(result.valid, true);
+              assert.equal(result.status, "priced");
+
+              assert.deepEqual(result.breakdown, {
+                tourSubtotal,
+                pickupSubtotal,
+                extrasSubtotal: 0,
+                discount: 0,
+                taxAdded: 0,
+                total
+              });
+
+              assert.equal(
+                result.convertedTotal,
+                converted.amount
+              );
+
+              assert.equal(
+                result.exchangeRate,
+                converted.exchangeRate
+              );
+
+              assert.equal(
+                result.inventoryConfirmed,
+                false
+              );
+
+              assert.equal(
+                result.priceGuaranteed,
+                false
+              );
+
+              assert.equal(
+                result.exchangeRateLocked,
+                false
+              );
+
+              assert.equal(
+                result.manualApprovalRequired,
+                true
+              );
+
+              assert.equal(result.canReserve, false);
+              assert.equal(result.canPay, false);
+            }
+          );
+        }
+      }
+    }
+  }
+}
+
+const nativeInvalidCases = [
+  {
+    name: "One adult and one child",
+    participants: {
+      adults: 1,
+      children: 1,
+      infants: 0
+    }
+  },
+  {
+    name: "No adults",
+    participants: {
+      adults: 0,
+      children: 2,
+      infants: 0
+    }
+  },
+  {
+    name: "Capacity exceeded by infant",
+    participants: {
+      adults: 6,
+      children: 0,
+      infants: 1
+    }
+  },
+  {
+    name: "Seven participants",
+    participants: {
+      adults: 2,
+      children: 3,
+      infants: 2
+    }
+  }
+];
+
+for (const item of nativeInvalidCases) {
+
+  test(`Native Orange Bay rejects: ${item.name}`, () => {
+
+    const result = quote({
+      ...nativeOrangeBay,
+      participants: item.participants
+    });
+
+    assert.equal(result.valid, false);
+    assert.equal(result.canReserve, false);
+    assert.equal(result.canPay, false);
+  });
+}
+
+test("Native Orange Bay rejects shared booking", () => {
+  const result = quote({
+    ...nativeOrangeBay,
+    mode: "shared"
+  });
+
+  assert.equal(result.valid, false);
+  assert.equal(result.canReserve, false);
+});
+
+test("Native Orange Bay rejects invalid departure", () => {
+  const result = quote({
+    ...nativeOrangeBay,
+    departure: "10:00"
+  });
+
+  assert.equal(result.valid, false);
+  assert.equal(result.canReserve, false);
+});
+
+test("Native Orange Bay unknown pickup requires inquiry", () => {
+  const result = quote({
+    ...nativeOrangeBay,
+    pickupZoneId: "unknown-zone"
+  });
+
+  assert.equal(result.status, "inquiry");
+  assert.equal(result.breakdown, null);
+  assert.equal(result.canReserve, false);
+  assert.equal(result.canPay, false);
+});
+
+test("Native Orange Bay commercial inventory synchronized", () => {
+  const expected = Object.keys(
+    dependencies.tours
+  ).sort();
+
+  assert.deepEqual(
+    Object.keys(dependencies.pickup).sort(),
+    expected
+  );
+
+  assert.deepEqual(
+    Object.keys(dependencies.extras).sort(),
+    expected
+  );
+
+  assert.equal(
+    dependencies.tours["vh-000001"].bookingEnabled,
+    false
+  );
+});
+
+
+ // Seasonal Quad Safari checkout safeguards
+
+for (const [id, referenceTime] of [
+  ["11851", "05:00"],
+  ["11857", "15:00"]
+]) {
+
+  const selection = {
+    tourId: id,
+    mode: "shared",
+    date: "2027-06-07",
+    departure: undefined,
+    participants: {
+      adults: 2,
+      children: 1,
+      infants: 0
+    },
+    pickupZoneId: "hurghada",
+    currency: "EUR"
+  };
+
+  test(`${id} seasonal inquiry preserves participant pricing`, () => {
+
+    const result = quote(selection);
+
+    assert.equal(result.status, "inquiry");
+    assert.equal(result.pricing.valid, true);
+    assert.equal(result.pricing.total, 77);
+    assert.equal(result.breakdown, null);
+    assert.equal(result.convertedTotal, null);
+    assert.equal(result.priceGuaranteed, false);
+    assert.equal(result.inventoryConfirmed, false);
+    assert.equal(result.manualApprovalRequired, true);
+    assert.equal(result.canReserve, false);
+    assert.equal(result.canPay, false);
+  });
+
+  test(`${id} rejects obsolete fixed departure`, () => {
+
+    const result = quote({
+      ...selection,
+      departure: referenceTime
+    });
+
+    assert.equal(result.status, "invalid");
+    assert.equal(result.canReserve, false);
+    assert.equal(result.canPay, false);
+  });
+
+  test(`${id} rejects infants during seasonal inquiries`, () => {
+
+    const result = quote({
+      ...selection,
+      participants: {
+        adults: 2,
+        children: 0,
+        infants: 1
+      }
+    });
+
+    assert.equal(result.status, "invalid");
+    assert.equal(result.canReserve, false);
+    assert.equal(result.canPay, false);
+  });
+
+  test(`${id} rejects excessive participant counts`, () => {
+
+    const result = quote({
+      ...selection,
+      participants: {
+        adults: 17,
+        children: 0,
+        infants: 0
+      }
+    });
+
+    assert.equal(result.status, "invalid");
+    assert.equal(result.canReserve, false);
+    assert.equal(result.canPay, false);
+  });
+}
+
+
+ // Horse Riding family checkout safeguards
+
+const horseRidingSelection = {
+  tourId: "11882",
+  mode: "shared",
+  date: "2027-06-07",
+  departure: undefined,
+  participants: {
+    adults: 2,
+    children: 1,
+    infants: 0
+  },
+  pickupZoneId: "hurghada",
+  currency: "EUR"
+};
+
+test("Horse Riding family inquiry preserves pricing", () => {
+
+  const result = quote(horseRidingSelection);
+
+  assert.equal(result.status, "inquiry");
+  assert.equal(result.pricing.valid, true);
+  assert.equal(result.pricing.total, 147);
+  assert.equal(result.breakdown, null);
+  assert.equal(result.convertedTotal, null);
+  assert.equal(result.priceGuaranteed, false);
+  assert.equal(result.inventoryConfirmed, false);
+  assert.equal(result.manualApprovalRequired, true);
+  assert.equal(result.canReserve, false);
+  assert.equal(result.canPay, false);
+});
+
+for (const participants of [
+  { adults: 1, children: 0, infants: 1 },
+  { adults: 0, children: 2, infants: 0 },
+  { adults: 8, children: 9, infants: 0 }
+]) {
+
+  test(`Horse Riding rejects invalid participants ${JSON.stringify(participants)}`, () => {
+
+    const result = quote({
+      ...horseRidingSelection,
+      participants
+    });
+
+    assert.equal(result.status, "invalid");
+    assert.equal(result.canReserve, false);
+    assert.equal(result.canPay, false);
+  });
+}
+
+test("Horse Riding rejects unconfirmed fixed departure", () => {
+
+  const result = quote({
+    ...horseRidingSelection,
+    departure: "09:00"
+  });
+
+  assert.equal(result.status, "invalid");
+  assert.equal(result.canReserve, false);
+  assert.equal(result.canPay, false);
+});
+
+for (const zone of Object.keys(standardPickupRates)) {
+
+  for (const currency of ["EUR", "USD", "GBP"]) {
+
+    test(
+      `Mini Egypt Park production blocked | ${zone} | ${currency}`,
+      () => {
+
+        const result = quote({
+          tourId: "11917",
+          mode: "private",
+          departure: undefined,
+
+          participants: {
+            adults: 2,
+            children: 0,
+            infants: 0
+          },
+
+          pickupZoneId: zone,
+          currency
+        });
+
+        assert.equal(result.status, "invalid");
+
+        assert.equal(
+          result.reason,
+          "Participant age validation unavailable"
+        );
+
+        assert.equal(result.breakdown, null);
+        assert.equal(result.convertedTotal, null);
+        assert.equal(result.canReserve, false);
+        assert.equal(result.canPay, false);
+      }
+    );
+  }
+}

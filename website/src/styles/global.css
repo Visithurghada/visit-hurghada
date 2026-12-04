@@ -1,13 +1,17 @@
+/* Visit Hurghada — Global design system */
+
 :root {
-  --primary: #073B4C;
-  --secondary: #00A8A8;
-  --accent: #FF7849;
-  --background: #F8FAFC;
-  --text: #102A43;
+  --primary: #0038E5;
+  --secondary: #00C4C7;
+  --accent: #FF7900;
+  --background: #FFFDF8;
+  --text: #101B38;
   --white: #FFFFFF;
+  --cream: #FFF5DF;
   --muted: #64748B;
   --border: #E2E8F0;
-  --radius: 16px;
+
+  --radius: 18px;
   --container: 1280px;
 }
 
@@ -18,6 +22,7 @@
 body {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
   background: var(--background);
   color: var(--text);
   line-height: 1.6;
@@ -34,7 +39,9 @@ img {
   display: block;
 }
 
-button, input, select {
+button,
+input,
+select {
   font: inherit;
 }
 
@@ -51,16 +58,18 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--primary);
-  color: var(--white);
+  background: var(--accent);
+  color: var(--text);
   padding: 14px 26px;
   border: none;
-  border-radius: 10px;
-  font-weight: 600;
+  border-radius: 12px;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.2s;
 }
 
 .btn-primary:hover {
-  background: var(--secondary);
+  background: #FF922B;
+  transform: translateY(-2px);
 }
 
 .card {
@@ -71,77 +80,57 @@ button {
   box-shadow: 0 4px 20px rgba(0,0,0,0.06);
 }
 
-/* Visit Hurghada Brand Identity */
-
-:root {
-  --primary: #0038E5;
-  --secondary: #00C4C7;
-  --accent: #FF7900;
-  --background: #FFFDF8;
-  --text: #101B38;
-  --white: #FFFFFF;
-  --cream: #FFF5DF;
-  --muted: #64748B;
-  --radius: 18px;
+/* Accessible keyboard focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
 }
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
+/* Preserve focus visibility above fixed booking controls */
+html {
+  scroll-padding-bottom: calc(
+    var(--mobile-booking-space, 0px) + 16px
+  );
 }
 
-.btn-primary {
-  background: var(--accent);
-  color: var(--text);
-  border-radius: 12px;
-  font-weight: 700;
-  transition: background 0.2s, transform 0.2s;
+/* Windows high-contrast mode */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
+  }
 }
 
-.btn-primary:hover {
-  background: #FF922B;
-  transform: translateY(-2px);
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
 }
 
-a:focus-visible, button:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
+/* Mobile booking viewport spacing */
+
+@media (max-width: 1000px) {
+  body {
+    padding-bottom: var(--mobile-booking-space, 0px);
+  }
 }
 
-/* Visit Hurghada Brand Identity */
+/* Accessible motion preferences */
 
-:root {
-  --primary: #0038E5;
-  --secondary: #00C4C7;
-  --accent: #FF7900;
-  --background: #FFFDF8;
-  --text: #101B38;
-  --white: #FFFFFF;
-  --cream: #FFF5DF;
-  --muted: #64748B;
-  --radius: 18px;
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary {
+    transition: none;
+  }
+
+  .btn-primary:hover {
+    transform: none;
+  }
 }
-
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-
-.btn-primary {
-  background: var(--accent);
-  color: var(--text);
-  border-radius: 12px;
-  font-weight: 700;
-  transition: background 0.2s, transform 0.2s;
-}
-
-.btn-primary:hover {
-  background: #FF922B;
-  transform: translateY(-2px);
-}
-
-a:focus-visible, button:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 4px;
-}
-

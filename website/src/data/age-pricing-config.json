@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "enabled": false,
+  "currency": "EUR",
+  "experiences": {
+    "11917": {
+      "enabled": false,
+      "items": [
+        {
+          "id": "mini-egypt-park-admission",
+          "name": {
+            "en": "Mini Egypt Park entrance tickets",
+            "de": "Mini Egypt Park Eintrittskarten"
+          },
+          "confirmed": true,
+          "enabled": false,
+          "optional": true,
+          "pricingModel": "per-age-band",
+          "selectionScope": "all-participants",
+          "allowedModes": [
+            "private"
+          ],
+          "duplicateSelectionAllowed": false,
+          "serverValidationRequired": true,
+          "ageReference": "experience-date",
+          "pricing": {
+            "currency": "EUR",
+            "minimumAge": 1,
+            "maximumAge": 120,
+            "minimumParticipants": 2,
+            "maximumParticipants": 16,
+            "minimumAdults": 1,
+            "bands": [
+              {
+                "id": "young-child",
+                "minimumAge": 1,
+                "maximumAge": 5,
+                "unitPrice": 0
+              },
+              {
+                "id": "child",
+                "minimumAge": 6,
+                "maximumAge": 11,
+                "unitPrice": 15
+              },
+              {
+                "id": "standard",
+                "minimumAge": 12,
+                "maximumAge": 120,
+                "unitPrice": 30
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

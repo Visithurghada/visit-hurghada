@@ -1,0 +1,264 @@
+---
+import checkout from '../../data/checkout-config.json';
+
+import {
+  getLegalDocument,
+  isLegalDocumentPublished
+} from '../../lib/legal-documents';
+
+import type { Language } from '../../i18n/config';
+
+interface Props {
+  language: Language;
+  inquiryOnly?: boolean;
+}
+
+const {
+  language,
+  inquiryOnly = false
+} = Astro.props;
+
+const de = language === 'de';
+
+const checkoutActive =
+  checkout.checkoutEnabled === true &&
+  checkout.legalAcceptance.submissionEnabled === true;
+
+const cancellationPublished =
+  !inquiryOnly &&
+  checkoutActive &&
+  checkout.cancellation.freeCancellationEnabled &&
+  isLegalDocumentPublished('cancellation');
+
+const cancellationUrl = cancellationPublished
+  ? getLegalDocument('cancellation', language).localized.path
+  : null;
+
+const items = [
+  {
+    icon: 'wallet',
+    title: de
+      ? 'Heute keine Zahlung'
+      : 'No payment today',
+    description: de
+      ? 'Prüfe deine Buchungsdetails in Ruhe.'
+      : 'Review your booking details before making a payment.',
+    visible: !inquiryOnly
+  },
+  {
+    icon: 'calendar',
+    title: de
+      ? 'Persönliche Bestätigung'
+      : 'Personal booking confirmation',
+    description: de
+      ? 'Die Verfügbarkeit wird von unserem Team persönlich bestätigt.'
+      : 'Availability is confirmed personally by our local team.',
+    visible: checkout.bookingConfirmation === 'manual'
+  },
+  {
+    icon: 'receipt',
+    title: de
+      ? 'Transparente Preise'
+      : 'Transparent pricing',
+    description: de
+      ? 'Alle obligatorischen Steuern sind enthalten. Zusatzleistungen werden separat ausgewiesen.'
+      : 'Mandatory taxes are included. Additional services are itemised separately.',
+    visible:
+      !inquiryOnly &&
+      checkout.taxes.mandatoryTaxesIncluded
+  },
+  {
+    icon: 'card',
+    title: de
+      ? 'Flexible Zahlungsmöglichkeiten'
+      : 'Flexible payment options',
+    description: de
+      ? 'Online nach Bestätigung oder bar am Tag des Erlebnisses bezahlen.'
+      : 'Pay online after confirmation or in cash on the day of your experience.',
+    visible:
+      !inquiryOnly &&
+      checkoutActive &&
+      checkout.payment.online.enabled &&
+      Boolean(checkout.payment.online.provider) &&
+      checkout.payment.cash.enabled
+  },
+  {
+    icon: 'shield',
+    title: de
+      ? 'Flexible Stornierung'
+      : 'Flexible cancellation',
+    description: de
+      ? `Kostenlose Stornierung bis ${checkout.cancellation.freeCancellationDeadlineHours} Stunden vor Beginn.`
+      : `Free cancellation up to ${checkout.cancellation.freeCancellationDeadlineHours} hours before departure.`,
+    visible: cancellationPublished
+  },
+  {
+    icon: 'support',
+    title: de
+      ? 'Wir sind für dich da'
+      : "We're here to help",
+    description: de
+      ? 'Persönliche Unterstützung durch unser Team in Hurghada.'
+      : 'Personal assistance from our local team in Hurghada.',
+    visible: true
+  }
+].filter(item => item.visible);
+
+const icons: Record<string, string> = {
+  wallet: 'M20 8V6H4v14h16v-4 M16 12h6v4h-6z',
+  calendar: 'M3 5h18v16H3z M7 2v6 M17 2v6 M3 10h18 M8 15l3 3 5-5',
+  receipt: 'M5 3h14v18l-3-2-4 2-4-2-3 2z M8 8h8 M8 12h8 M8 16h5',
+  card: 'M3 5h18v14H3z M3 10h18 M7 15h4',
+  shield: 'M12 2l9 4v6c0 5-9 10-9 10S3 17 3 12V6z M8 12l3 3 5-6',
+  support: 'M3 14v-3a9 9 0 0 1 18 0v3 M3 12h4v7H3z M17 12h4v7h-4z M17 19v2h-5'
+};
+---
+
+<section
+  class="booking-reassurance"
+  aria-label={de ? 'Buchungsvorteile' : 'Booking benefits'}
+  data-booking-reassurance
+>
+  <h3>
+    {de ? 'Mit Vertrauen planen' : 'Book with confidence'}
+  </h3>
+
+  <ul>
+    {items.map(item => (
+      <li data-reassurance-item={item.icon}>
+        <span class="benefit-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d={icons[item.icon]} />
+          </svg>
+        </span>
+
+        <div class="benefit-copy">
+          <strong>{item.title}</strong>
+          <p>{item.description}</p>
+
+          {item.icon === 'shield' && cancellationUrl && (
+            <a href={cancellationUrl}>
+              {de
+                ? 'Stornierungsbedingungen ansehen'
+                : 'View cancellation conditions'}
+            </a>
+          )}
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <a
+    class="support-link"
+    href="mailto:info@visit-hurghada.de"
+  >
+    {de ? 'Unser Team kontaktieren' : 'Contact our team'}
+    <span aria-hidden="true">→</span>
+  </a>
+</section>
+
+<style>
+  .booking-reassurance {
+    border-top: 1px solid #E2E8F0;
+    margin-top: 26px;
+    padding-top: 24px;
+  }
+
+  h3 {
+    color: #101B38;
+    font-size: 19px;
+    font-weight: 800;
+    margin: 0 0 20px;
+    letter-spacing: -0.025em;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 20px;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .benefit-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #EDF2FF;
+    color: #0038E5;
+  }
+
+  svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  strong {
+    display: block;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #101B38;
+    margin-bottom: 4px;
+  }
+
+  .benefit-copy p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #475569;
+  }
+
+  .benefit-copy a {
+    display: inline-block;
+    font-size: 12px;
+    margin-top: 6px;
+    color: #0038E5;
+  }
+
+  .support-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid #0038E5;
+    color: #0038E5;
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin-top: 22px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 160ms ease;
+  }
+
+  .support-link:hover {
+    background: #EDF2FF;
+  }
+
+  a:focus-visible {
+    outline: 3px solid #0038E5;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .support-link {
+      transition: none;
+    }
+  }
+</style>

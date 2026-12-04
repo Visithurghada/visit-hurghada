@@ -1,0 +1,421 @@
+{
+  "schemaVersion": 1,
+  "siteUrl": "https://visit-hurghada.de",
+  "defaultLanguage": "en",
+  "supportedLanguages": [
+    "en",
+    "de"
+  ],
+  "trailingSlash": true,
+  "migrationActive": false,
+  "redirectPolicy": {
+    "statusCode": 301,
+    "requirePublishedDestination": true,
+    "requireSuccessfulDestination": true,
+    "allowRedirectChains": false,
+    "allowRedirectLoops": false,
+    "allowHomepageFallback": false
+  },
+  "experiences": {
+    "3072": {
+      "experienceId": "3072",
+      "origin": "wordpress",
+      "category": "culture",
+      "section": "tours",
+      "legacyPath": "/trip/luxor-day-trip/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "available",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/luxor-day-trip/",
+          "slug": "luxor-day-trip",
+          "pathname": "/en/tours/luxor-day-trip/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/luxor-day-trip/"
+        },
+        "de": {
+          "previousPath": "/de/trip/luxor-tagesausflug/",
+          "slug": "luxor-tagesausflug",
+          "pathname": "/de/ausfluege/luxor-tagesausflug/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/luxor-tagesausflug/"
+        }
+      }
+    },
+    "11464": {
+      "experienceId": "11464",
+      "origin": "wordpress",
+      "category": "city-tour",
+      "section": "tours",
+      "legacyPath": "/trip/explore-hurghada-unforgettable-city-tour-with-stunning-sights-local-secrets/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "available",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/hurghada-city-tour/",
+          "slug": "hurghada-city-tour",
+          "pathname": "/en/tours/hurghada-city-tour/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/hurghada-city-tour/"
+        },
+        "de": {
+          "previousPath": "/de/trip/hurghada-stadtrundfahrt/",
+          "slug": "hurghada-stadtrundfahrt",
+          "pathname": "/de/ausfluege/hurghada-stadtrundfahrt/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/hurghada-stadtrundfahrt/"
+        }
+      }
+    },
+    "11535": {
+      "experienceId": "11535",
+      "origin": "wordpress",
+      "category": "city-tour",
+      "section": "tours",
+      "legacyPath": "/trip/discover-el-gouna-authentic-tour-of-hidden-gems-and-life/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "available",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/el-gouna-city-tour/",
+          "slug": "el-gouna-city-tour",
+          "pathname": "/en/tours/el-gouna-city-tour/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/el-gouna-city-tour/"
+        },
+        "de": {
+          "previousPath": "/de/trip/el-gouna-stadtrundfahrt/",
+          "slug": "el-gouna-stadtrundfahrt",
+          "pathname": "/de/ausfluege/el-gouna-stadtrundfahrt/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/el-gouna-stadtrundfahrt/"
+        }
+      }
+    },
+    "11636": {
+      "experienceId": "11636",
+      "origin": "wordpress",
+      "category": "culture",
+      "section": "tours",
+      "legacyPath": "/trip/cairo-private-tour-luxury-sightseeing-with-the-pyramids-sphinx-more/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "available",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/private-cairo-tour/",
+          "slug": "private-cairo-tour",
+          "pathname": "/en/tours/private-cairo-tour/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/private-cairo-tour/"
+        },
+        "de": {
+          "previousPath": "/de/trip/private-kairo-tour/",
+          "slug": "privater-kairo-ausflug",
+          "pathname": "/de/ausfluege/privater-kairo-ausflug/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/privater-kairo-ausflug/"
+        }
+      }
+    },
+    "11683": {
+      "experienceId": "11683",
+      "origin": "wordpress",
+      "category": "snorkeling",
+      "section": "tours",
+      "legacyPath": "/trip/exclusive-snorkeling-adventure-discover-hidden-marine-life-vibrant-reefs/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "available",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/abu-dabbab-snorkeling/",
+          "slug": "abu-dabbab-snorkeling",
+          "pathname": "/en/tours/abu-dabbab-snorkeling/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/abu-dabbab-snorkeling/"
+        },
+        "de": {
+          "previousPath": "/de/trip/abu-dabbab-schnorcheln/",
+          "slug": "abu-dabbab-schnorcheln",
+          "pathname": "/de/ausfluege/abu-dabbab-schnorcheln/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/abu-dabbab-schnorcheln/"
+        }
+      }
+    },
+    "11714": {
+      "experienceId": "11714",
+      "origin": "wordpress",
+      "category": "island",
+      "section": "tours",
+      "legacyPath": "/trip/sail-to-stunning-orange-island-a-luxury-snorkeling-tour/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "available",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/orange-bay-island/",
+          "slug": "orange-bay-island",
+          "pathname": "/en/tours/orange-bay-island/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/orange-bay-island/"
+        },
+        "de": {
+          "previousPath": "/de/trip/orange-bay-insel/",
+          "slug": "orange-bay-insel",
+          "pathname": "/de/ausfluege/orange-bay-insel/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/orange-bay-insel/"
+        }
+      }
+    },
+    "11728": {
+      "experienceId": "11728",
+      "origin": "wordpress",
+      "category": "island",
+      "section": "tours",
+      "legacyPath": "/trip/dive-into-the-stunning-underwater-world-of-paradise-island/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "available",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/paradise-island/",
+          "slug": "paradise-island",
+          "pathname": "/en/tours/paradise-island/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/paradise-island/"
+        },
+        "de": {
+          "previousPath": "/de/trip/paradise-island/",
+          "slug": "paradise-island",
+          "pathname": "/de/ausfluege/paradise-island/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/paradise-island/"
+        }
+      }
+    },
+    "11809": {
+      "experienceId": "11809",
+      "origin": "wordpress",
+      "category": "water-sports",
+      "section": "activities",
+      "legacyPath": "/trip/soar-high-dive-deep-the-best-parasailing-water-games/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "missing",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/parasailing-hurghada/",
+          "slug": "parasailing-hurghada",
+          "pathname": "/en/activities/parasailing-hurghada/",
+          "absoluteUrl": "https://visit-hurghada.de/en/activities/parasailing-hurghada/"
+        },
+        "de": {
+          "previousPath": "/de/trip/parasailing-hurghada/",
+          "slug": "parasailing-hurghada",
+          "pathname": "/de/aktivitaeten/parasailing-hurghada/",
+          "absoluteUrl": "https://visit-hurghada.de/de/aktivitaeten/parasailing-hurghada/"
+        }
+      }
+    },
+    "11821": {
+      "experienceId": "11821",
+      "origin": "wordpress",
+      "category": "desert-safari",
+      "section": "tours",
+      "legacyPath": "/trip/experience-the-magic-of-the-ultimate-mega-safari/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "missing",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/mega-safari/",
+          "slug": "mega-safari",
+          "pathname": "/en/tours/mega-safari/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/mega-safari/"
+        },
+        "de": {
+          "previousPath": "/de/trip/mega-safari/",
+          "slug": "mega-safari",
+          "pathname": "/de/ausfluege/mega-safari/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/mega-safari/"
+        }
+      }
+    },
+    "11851": {
+      "experienceId": "11851",
+      "origin": "wordpress",
+      "category": "desert-safari",
+      "section": "tours",
+      "legacyPath": "/trip/adventure-begins-at-sunrise-join-the-ultimate-moto-safari/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "available",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/sunrise-quad-safari/",
+          "slug": "sunrise-quad-safari",
+          "pathname": "/en/tours/sunrise-quad-safari/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/sunrise-quad-safari/"
+        },
+        "de": {
+          "previousPath": "/de/trip/quad-safari-sonnenaufgang/",
+          "slug": "quad-safari-sonnenaufgang",
+          "pathname": "/de/ausfluege/quad-safari-sonnenaufgang/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/quad-safari-sonnenaufgang/"
+        }
+      }
+    },
+    "11857": {
+      "experienceId": "11857",
+      "origin": "wordpress",
+      "category": "desert-safari",
+      "section": "tours",
+      "legacyPath": "/trip/adventure-begins-at-sunset-join-the-ultimate-moto-safari/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "available",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/sunset-quad-safari/",
+          "slug": "sunset-quad-safari",
+          "pathname": "/en/tours/sunset-quad-safari/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/sunset-quad-safari/"
+        },
+        "de": {
+          "previousPath": "/de/trip/quad-safari-sonnenuntergang/",
+          "slug": "quad-safari-sonnenuntergang",
+          "pathname": "/de/ausfluege/quad-safari-sonnenuntergang/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/quad-safari-sonnenuntergang/"
+        }
+      }
+    },
+    "11882": {
+      "experienceId": "11882",
+      "origin": "wordpress",
+      "category": "horse-riding",
+      "section": "activities",
+      "legacyPath": "/trip/a-one-of-a-kind-adventure-ride-swim-with-beautiful-horses/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "missing",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/horse-riding-swimming/",
+          "slug": "horse-riding-swimming",
+          "pathname": "/en/activities/horse-riding-swimming/",
+          "absoluteUrl": "https://visit-hurghada.de/en/activities/horse-riding-swimming/"
+        },
+        "de": {
+          "previousPath": "/de/trip/reiten-und-schwimmen/",
+          "slug": "reiten-und-schwimmen",
+          "pathname": "/de/aktivitaeten/reiten-und-schwimmen/",
+          "absoluteUrl": "https://visit-hurghada.de/de/aktivitaeten/reiten-und-schwimmen/"
+        }
+      }
+    },
+    "11911": {
+      "experienceId": "11911",
+      "origin": "wordpress",
+      "category": "diving-liveaboard",
+      "section": "diving",
+      "legacyPath": "/trip/red-sea-adventure-cruise/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "missing",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/red-sea-liveaboard/",
+          "slug": "red-sea-liveaboard",
+          "pathname": "/en/diving/red-sea-liveaboard/",
+          "absoluteUrl": "https://visit-hurghada.de/en/diving/red-sea-liveaboard/"
+        },
+        "de": {
+          "previousPath": "/de/trip/rotes-meer-tauchsafari/",
+          "slug": "rotes-meer-tauchsafari",
+          "pathname": "/de/tauchen/rotes-meer-tauchsafari/",
+          "absoluteUrl": "https://visit-hurghada.de/de/tauchen/rotes-meer-tauchsafari/"
+        }
+      }
+    },
+    "11917": {
+      "experienceId": "11917",
+      "origin": "wordpress",
+      "category": "attraction",
+      "section": "activities",
+      "legacyPath": "/trip/mini-egypt-park-explore-egypts-greatest-sites-in-one-place/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "missing",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/mini-egypt-park/",
+          "slug": "mini-egypt-park",
+          "pathname": "/en/activities/mini-egypt-park/",
+          "absoluteUrl": "https://visit-hurghada.de/en/activities/mini-egypt-park/"
+        },
+        "de": {
+          "previousPath": "/de/trip/mini-egypt-park/",
+          "slug": "mini-egypt-park",
+          "pathname": "/de/aktivitaeten/mini-egypt-park/",
+          "absoluteUrl": "https://visit-hurghada.de/de/aktivitaeten/mini-egypt-park/"
+        }
+      }
+    },
+    "12718": {
+      "experienceId": "12718",
+      "origin": "wordpress",
+      "category": "wildlife",
+      "section": "tours",
+      "legacyPath": "/trip/private-dolphin-trip-with-speed-boat/",
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "available",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/private-dolphin-speedboat/",
+          "slug": "private-dolphin-speedboat",
+          "pathname": "/en/tours/private-dolphin-speedboat/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/private-dolphin-speedboat/"
+        },
+        "de": {
+          "previousPath": "/de/trip/private-delfin-speedboot-tour/",
+          "slug": "private-delfin-speedboot-tour",
+          "pathname": "/de/ausfluege/private-delfin-speedboot-tour/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/private-delfin-speedboot-tour/"
+        }
+      }
+    },
+    "vh-000001": {
+      "experienceId": "vh-000001",
+      "origin": "native",
+      "category": "island",
+      "section": "tours",
+      "legacyPath": null,
+      "publicationApproved": false,
+      "contentStatus": "draft",
+      "imageStatus": "missing",
+      "redirectActive": false,
+      "localized": {
+        "en": {
+          "previousPath": "/en/trip/private-orange-bay-speedboat/",
+          "slug": "private-orange-bay-speedboat",
+          "pathname": "/en/tours/private-orange-bay-speedboat/",
+          "absoluteUrl": "https://visit-hurghada.de/en/tours/private-orange-bay-speedboat/"
+        },
+        "de": {
+          "previousPath": "/de/trip/private-orange-bay-speedboot/",
+          "slug": "private-orange-bay-speedboot",
+          "pathname": "/de/ausfluege/private-orange-bay-speedboot/",
+          "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/private-orange-bay-speedboot/"
+        }
+      }
+    }
+  }
+}

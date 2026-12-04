@@ -1,0 +1,119 @@
+---
+import ExperienceServiceList from './ExperienceServiceList.astro';
+
+import type { Language } from '../../i18n/config';
+
+import type {
+  ModeServiceGroup
+} from '../../lib/experience-services';
+
+import {
+  getExperienceUI
+} from '../../i18n/experience-ui';
+
+interface Props {
+  groups: ModeServiceGroup[];
+  language: Language;
+}
+
+const { groups, language } = Astro.props;
+const ui = getExperienceUI(language);
+---
+
+{groups.length > 0 && (
+  <div class="mode-services">
+
+    <h3 class="mode-heading">
+      {ui.modeServicesHeading}
+    </h3>
+
+    {groups.map(group => (
+      <div
+        class="mode-group"
+        data-service-mode={group.mode}
+      >
+
+        <h4>
+          {group.mode === 'private'
+            ? ui.privateServices
+            : ui.sharedServices}
+        </h4>
+
+        <div class="mode-grid">
+
+          <ExperienceServiceList
+            title={ui.included}
+            items={group.included}
+            variant="included"
+          />
+
+          <ExperienceServiceList
+            title={ui.excluded}
+            items={group.excluded}
+            variant="excluded"
+          />
+
+        </div>
+
+      </div>
+    ))}
+
+  </div>
+)}
+
+<style>
+  .mode-services {
+    margin-top: 28px;
+  }
+
+  .mode-heading {
+    color: #101B38;
+    font-size: 20px;
+    margin: 0 0 18px;
+  }
+
+  .mode-group {
+    border: 1px solid #E2E8F0;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+    min-width: 0;
+  }
+
+  h4 {
+    color: #0038E5;
+    font-size: 16px;
+    margin: 0 0 16px;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns:
+      repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 14px;
+  }
+
+  /* Mobile content readability */
+  @media (max-width: 600px) {
+    h2 {
+      font-size: 24px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .mode-services {
+      margin-top: 20px;
+    }
+
+    .mode-group {
+      padding: 12px;
+      border-radius: 14px;
+    }
+
+    .mode-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+
+</style>

@@ -1,0 +1,197 @@
+---
+interface Props {
+  lang: "en" | "de";
+}
+
+const { lang } = Astro.props;
+const de = lang === "de";
+---
+
+{import.meta.env.DEV && (
+  <section
+    id="checkout-participant-ages"
+    class="participant-age-section"
+    data-language={lang}
+    hidden
+  >
+    <h2>
+      {de ? "Teilnehmerdetails" : "Participant details"}
+    </h2>
+
+    <p class="age-description">
+      {de
+        ? "Bitte gib das Alter aller Teilnehmer am Ausflugstag an."
+        : "Please enter the age of every participant on the experience date."}
+    </p>
+
+    <div id="participant-age-fields"></div>
+
+    <p class="age-hint">
+      {de
+        ? "Es werden keine Geburtsdaten benötigt."
+        : "Dates of birth are not required."}
+    </p>
+
+    <div id="age-admission-options" hidden>
+      <h3>
+        {de ? "Optionale Eintrittskarten" : "Optional entrance tickets"}
+      </h3>
+
+      <label class="admission-option">
+        <input
+          type="checkbox"
+          id="age-admission-selected"
+          autocomplete="off"
+        />
+
+        <span>
+          <strong>
+            {de
+              ? "Mini Egypt Park Eintrittskarten"
+              : "Mini Egypt Park entrance tickets"}
+          </strong>
+
+          <small>
+            {de
+              ? "Eintrittskarten für alle Teilnehmer hinzufügen."
+              : "Add entrance tickets for all participants."}
+          </small>
+        </span>
+      </label>
+
+      <div id="age-admission-rates"></div>
+
+      <p class="age-hint">
+        {de
+          ? "Ohne diese Zusatzleistung buchst du nur den Transport. Eintrittskarten sind nicht enthalten."
+          : "Without this optional service, you are booking transportation only. Entrance tickets are not included."}
+      </p>
+    </div>
+
+    <p
+      id="participant-age-validation"
+      role="status"
+      aria-live="polite"
+    ></p>
+
+    <p
+      id="age-admission-estimate"
+      aria-live="polite"
+      hidden
+    ></p>
+  </section>
+)}
+
+<style>
+  .participant-age-section {
+    margin: 24px 0;
+    padding: 24px;
+    border: 1px solid var(--border, #E2E8F0);
+    border-radius: 18px;
+    background: #FFFFFF;
+  }
+
+  .participant-age-section[hidden],
+  [hidden] {
+    display: none !important;
+  }
+
+  h2 {
+    margin: 0 0 8px;
+    color: var(--text, #101B38);
+    font-size: 1.35rem;
+  }
+
+  h3 {
+    margin: 20px 0 12px;
+    font-size: 1.05rem;
+  }
+
+  .age-description,
+  .age-hint {
+    color: #64748B;
+    font-size: 0.9rem;
+  }
+
+  #participant-age-fields {
+    display: grid;
+    grid-template-columns:
+      repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin: 20px 0 12px;
+  }
+
+  #participant-age-fields :global(label) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  #participant-age-fields :global(input) {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    font: inherit;
+  }
+
+  .admission-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #CBD5E1;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .admission-option input {
+    width: 18px;
+    height: 18px;
+    accent-color: #0038E5;
+    flex-shrink: 0;
+  }
+
+  .admission-option small {
+    display: block;
+    margin-top: 5px;
+    color: #64748B;
+  }
+
+  #age-admission-rates {
+    padding: 14px;
+    margin-top: 12px;
+    border-radius: 10px;
+    background: #FFF5DF;
+  }
+
+  #age-admission-rates :global(div) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    font-size: 0.9rem;
+  }
+
+  #participant-age-validation {
+    color: #B91C1C;
+    font-size: 0.9rem;
+  }
+
+  #age-admission-estimate {
+    padding: 14px;
+    border-radius: 10px;
+    background: #F1F5F9;
+    font-weight: 700;
+    color: #101B38;
+  }
+
+  @media (max-width: 600px) {
+    .participant-age-section {
+      padding: 16px;
+    }
+  }
+</style>

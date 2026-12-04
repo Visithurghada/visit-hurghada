@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11882",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Horse Riding & Swimming in Hurghada",
+  "shortDescription": "Explore Hurghada's desert on horseback, ride along the Red Sea coastline and enjoy swimming with horses. A four-hour guided experience with hotel transfers, riding equipment and professional instruction.",
+  "overview": [
+    "Two hours on horseback. Thirty minutes in the Red Sea. One experience that combines Egypt's desert and coastline.",
+    "Discover Hurghada beyond its beaches and resorts with a guided horseback riding adventure through desert and coastal landscapes.",
+    "The programme combines approximately two hours of horse riding with a 30-minute swimming experience with horses, subject to suitable conditions and instructor approval.",
+    "Previous riding experience is not required. A professional riding instructor provides guidance, and safety helmets and riding equipment are included.",
+    "Children aged six and above may participate under parental supervision. Swimming ability is required, and the maximum rider weight is 90 kg."
+  ],
+  "highlights": [
+    "Two hours of horseback riding",
+    "30-minute swimming experience with horses",
+    "Desert and coastal scenery",
+    "Professional riding instructor",
+    "Suitable for eligible first-time riders",
+    "Safety helmet and riding equipment included",
+    "Hotel pickup and drop-off"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Hotel pickup",
+      "description": "Travel to the riding location in an air-conditioned vehicle."
+    },
+    {
+      "id": "introduction",
+      "title": "Meet your instructor and horse",
+      "description": "Receive riding equipment, a safety helmet and instructions appropriate to your experience level."
+    },
+    {
+      "id": "horse-riding",
+      "title": "Desert and coastal horseback riding",
+      "description": "Explore Hurghada's desert and beach landscapes during the guided two-hour riding activity."
+    },
+    {
+      "id": "horse-swimming",
+      "title": "Swimming with horses",
+      "description": "Enjoy the planned 30-minute swimming experience, subject to sea conditions, animal welfare and instructor approval."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Return to your hotel",
+      "description": "Complete the experience and return to your accommodation."
+    }
+  ],
+  "included": [
+    "Hotel pickup and drop-off according to pickup-zone pricing",
+    "Air-conditioned hotel transportation",
+    "Two hours of horse riding",
+    "30-minute swimming experience with horses",
+    "Professional riding instructor",
+    "Safety helmet",
+    "Riding equipment",
+    "Drinking water",
+    "Soft drinks"
+  ],
+  "excluded": [
+    "Photography and video services",
+    "Applicable pickup-zone surcharges"
+  ],
+  "importantInformation": [
+    "The overall excursion duration is approximately four hours.",
+    "The programme includes two hours of horse riding and 30 minutes of swimming with horses.",
+    "The minimum participant age is six years.",
+    "The maximum rider weight is 90 kg.",
+    "Children must be supervised by a parent.",
+    "Swimming ability is required.",
+    "Previous horseback riding experience is not required.",
+    "Safety helmets must be worn during horseback riding.",
+    "Participation is subject to instructor safety approval.",
+    "Swimming with horses depends on suitable sea conditions and animal welfare.",
+    "Departure times are confirmed individually.",
+    "Please discuss relevant health or mobility concerns with the operator before participating."
+  ],
+  "whatToBring": [
+    "Comfortable riding clothing",
+    "Long trousers",
+    "Closed-toe shoes",
+    "Swimwear",
+    "Towel",
+    "Change of clothes",
+    "Sun protection"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "How long is the experience?",
+      "answer": "Approximately four hours, including two hours of horse riding, 30 minutes of swimming with horses, transfers and preparation."
+    },
+    {
+      "id": "beginners",
+      "question": "Can beginners participate?",
+      "answer": "Yes. Previous riding experience is not required. Participation remains subject to instructor approval."
+    },
+    {
+      "id": "minimum-age",
+      "question": "What is the minimum age?",
+      "answer": "Participants must be at least six years old."
+    },
+    {
+      "id": "children",
+      "question": "Can children join the experience?",
+      "answer": "Yes. Children aged six and above may participate under parental supervision, provided they meet the safety requirements."
+    },
+    {
+      "id": "weight-limit",
+      "question": "Is there a maximum rider weight?",
+      "answer": "Yes. The maximum rider weight is 90 kg."
+    },
+    {
+      "id": "swimming",
+      "question": "Do I need to know how to swim?",
+      "answer": "Yes. Swimming ability is required for participation."
+    },
+    {
+      "id": "equipment",
+      "question": "Is riding equipment included?",
+      "answer": "Yes. Safety helmets and riding equipment are included."
+    },
+    {
+      "id": "location",
+      "question": "Where does the horse riding take place?",
+      "answer": "The programme includes desert and beach landscapes around Hurghada, together with swimming in the Red Sea."
+    },
+    {
+      "id": "conditions",
+      "question": "Is swimming with horses guaranteed?",
+      "answer": "The swimming activity depends on suitable sea conditions, animal welfare and instructor safety approval."
+    },
+    {
+      "id": "departure",
+      "question": "What time does the experience start?",
+      "answer": "Departure and hotel pickup times are confirmed individually."
+    },
+    {
+      "id": "pickup",
+      "question": "Is hotel transportation included?",
+      "answer": "Yes. Hotel pickup and drop-off are included according to your selected pickup zone. Additional charges apply in certain areas."
+    },
+    {
+      "id": "photography",
+      "question": "Are photographs included?",
+      "answer": "No. Photography and video services are not included."
+    }
+  ],
+  "imageAlt": "Horse riding along the Red Sea coast in Hurghada",
+  "seo": {
+    "title": "Horse Riding & Swimming in Hurghada",
+    "description": "Enjoy two hours of horseback riding and 30 minutes of swimming with horses in Hurghada. Hotel transfers and professional instruction included."
+  }
+}

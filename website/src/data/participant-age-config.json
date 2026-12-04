@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "enabled": false,
+  "experiences": {
+    "11917": {
+      "enabled": false,
+      "required": true,
+      "ageReference": "experience-date",
+      "collectDateOfBirth": false,
+      "serverValidationRequired": true,
+      "policy": {
+        "minimumAge": 1,
+        "maximumAge": 120,
+        "adultAge": 18,
+        "childMinimumAge": 1,
+        "minimumAdults": 1,
+        "minimumParticipants": 2,
+        "maximumParticipants": 16
+      }
+    },
+    "12718": {
+      "enabled": false,
+      "required": true,
+      "ageReference": "experience-date",
+      "collectDateOfBirth": false,
+      "serverValidationRequired": true,
+      "policy": {
+        "minimumAge": 3,
+        "maximumAge": 120,
+        "adultAge": 18,
+        "childMinimumAge": 3,
+        "minimumAdults": 2,
+        "minimumParticipants": 2,
+        "maximumParticipants": 6
+      }
+    }
+  }
+}

@@ -1,0 +1,113 @@
+---
+import {
+  getImageEntry,
+  getResponsiveImage
+} from '../../lib/responsive-images';
+
+interface Props {
+  alt?: string;
+  class?: string;
+}
+
+const {
+  alt = '',
+  class: className = 'hero-image'
+} = Astro.props;
+
+const src = '/images/hurghada-hero.jpg';
+
+const entry = getImageEntry(src);
+
+const landscape = getResponsiveImage(
+  src,
+  1280
+);
+
+if (
+  !entry ||
+  !landscape?.optimized ||
+  !landscape.srcset ||
+  !entry.artDirection
+) {
+  throw new Error(
+    'Hero image manifest is incomplete'
+  );
+}
+
+const mobile = entry.artDirection.find(
+  item => item.name === 'mobile'
+);
+
+const tablet = entry.artDirection.find(
+  item => item.name === 'tablet'
+);
+
+if (
+  !mobile?.variants.length ||
+  !tablet?.variants.length
+) {
+  throw new Error(
+    'Required hero crop variants are missing'
+  );
+}
+
+const sources = [
+  {
+    profile: mobile,
+    media:
+      `${mobile.media} and (orientation: portrait)`,
+    sizes: 'max(100vw, 362px)'
+  },
+  {
+    profile: tablet,
+    media:
+      `${tablet.media} and (orientation: portrait)`,
+    sizes: 'max(100vw, clamp(500px, 75vh, 792px))'
+  }
+].map(({ profile, media, sizes }) => ({
+  name: profile.name,
+  media,
+  sizes,
+  width: profile.crop.width,
+  height: profile.crop.height,
+  srcset: profile.variants
+    .map(
+      variant =>
+        `${variant.src} ${variant.width}w`
+    )
+    .join(', ')
+}));
+
+const landscapeSizes =
+  '(max-width: 700px) max(100vw, 1175px), ' +
+  'max(100vw, clamp(1007px, 151vh, 1594px))';
+---
+
+<picture data-hero-picture>
+  {sources.map(source => (
+    <source
+      media={source.media}
+      type="image/webp"
+      srcset={source.srcset}
+      sizes={source.sizes}
+      width={source.width}
+      height={source.height}
+      data-hero-profile={source.name}
+    />
+  ))}
+
+  <img
+    src={landscape.src}
+    srcset={landscape.srcset}
+    sizes={landscapeSizes}
+    width={landscape.width ?? undefined}
+    height={landscape.height ?? undefined}
+    alt={alt}
+    class={className}
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+    data-responsive-image="optimized"
+    data-hero-image
+  />
+</picture>

@@ -164,7 +164,9 @@
         "The implemented localStorage key vh-currency may remember the selected currency across website visits only when valid preference consent exists.",
         "Persistent currency preferences have a maximum validity of 12 months, bounded by the applicable consent expiry. Currency selection remains available without persistent storage.",
         "The implemented consent manager supports acceptance, rejection, individual selection and withdrawal of optional consent. The localStorage key vh-consent records these decisions. Production activation remains pending.",
-        "Consent decisions have a maximum validity of 12 months and may require earlier renewal following relevant changes. Withdrawing preference consent triggers removal of the stored currency preference."
+        "Consent decisions have a maximum validity of 12 months and may require earlier renewal following relevant changes. Withdrawing preference consent triggers removal of the stored currency preference.",
+        "When you change the website language during checkout, we temporarily store the information required to preserve your checkout progress in your browser's session storage under the key vh-checkout-language-transfer. This may include your name, contact details, country, special requests, pickup location, hotel and room information, booking selection identity, payment-method preference and language-transition information.",
+        "The transfer is valid for a maximum of 60 seconds and is intended for single-use restoration. The website attempts to remove the temporary data when it is consumed, expires or the language change is cancelled. Browser suspension or storage errors may delay physical removal. Expired transfer data is not eligible for restoration. The transfer mechanism does not transmit this data to a server and does not include payment credentials, legal acceptance records or calculated quotation amounts. It is not used for advertising or analytics."
       ]
     },
     {

@@ -37,7 +37,8 @@
           "infantPrice": 0,
           "maximumChildren": 2
         }
-      ]
+      ],
+      "pricingBasis": "allGuests"
     },
     "shared": {
       "enabled": true,
@@ -459,7 +460,7 @@
     }
   },
   "11809": {
-    "title": "Soar High & Dive Deep – The Best Parasailing & Water Games",
+    "title": "Parasailing in Hurghada",
     "currency": "EUR",
     "bookingEnabled": false,
     "private": {
@@ -495,10 +496,28 @@
         "09:00"
       ],
       "departurePeriods": []
+    },
+    "participantRules": {
+      "pricingUnit": "person",
+      "minimumAdults": 1,
+      "minimumAgeYears": 6,
+      "childrenAllowed": true,
+      "infantsAllowed": false,
+      "childParticipation": "accompaniedTandemOnly",
+      "flightArrangements": [
+        "single",
+        "tandem"
+      ],
+      "minimumSingleFlightWeightKg": 50,
+      "maximumIndividualWeightKg": 100,
+      "maximumCombinedTandemWeightKg": 200,
+      "minimumFlightDurationMinutes": 5,
+      "maximumFlightDurationMinutes": 10,
+      "operatorSafetyApprovalRequired": true
     }
   },
   "11821": {
-    "title": "Experience the Magic of the Ultimate Mega Safari",
+    "title": "Mega Desert Safari in Hurghada",
     "currency": "EUR",
     "bookingEnabled": false,
     "private": {
@@ -534,10 +553,29 @@
         "12:00"
       ],
       "departurePeriods": []
+    },
+    "participantRules": {
+      "pricingUnit": "person",
+      "minimumAdults": 1,
+      "minimumAgeYears": 10,
+      "childrenAllowed": true,
+      "infantsAllowed": false,
+      "minimumQuadDrivingAgeYears": 18,
+      "minimumBuggyDrivingAgeYears": 16,
+      "buggyMaximumOccupants": 2,
+      "childParticipation": "passengerOnly",
+      "quadPassengerApprovalRequired": true,
+      "drivingLicenceRequired": false,
+      "quadDurationMinutes": 30,
+      "buggyDurationMinutes": 45,
+      "helmetIncluded": true,
+      "protectiveGogglesIncluded": false,
+      "desertScarfIncluded": false,
+      "operatorSafetyApprovalRequired": true
     }
   },
   "11851": {
-    "title": "Adventure Begins at Sunrise: Join the Ultimate Moto Safari",
+    "title": "Sunrise Quad Safari in Hurghada",
     "currency": "EUR",
     "bookingEnabled": false,
     "private": {
@@ -569,21 +607,37 @@
         "SA",
         "SU"
       ],
-      "departureTimes": [
-        "05:00"
-      ],
-      "departurePeriods": []
+      "departureTimes": [],
+      "departurePeriods": [],
+      "seasonalSchedule": {
+        "enabled": true,
+        "solarEvent": "sunrise",
+        "referenceDepartureTime": "05:00",
+        "timezone": "Africa/Cairo",
+        "automaticCalculationEnabled": false,
+        "departureConfirmationRequired": true
+      }
     },
     "participantRules": {
       "pricingUnit": "person",
       "minimumAdults": 1,
       "minimumChildren": 0,
       "infantsAllowed": false,
-      "childParticipation": "passengerOnly"
+      "childParticipation": "passengerWithAdultOnly",
+      "minimumAgeYears": 10,
+      "childrenAllowed": true,
+      "minimumQuadDrivingAgeYears": 16,
+      "quadMaximumOccupants": 2,
+      "drivingLicenceRequired": false,
+      "helmetIncluded": true,
+      "protectiveGogglesIncluded": false,
+      "desertScarfIncluded": false,
+      "quadDurationMinutes": 180,
+      "operatorSafetyApprovalRequired": true
     }
   },
   "11857": {
-    "title": "Adventure Begins at Sunset: Join the Ultimate Moto Safari",
+    "title": "Sunset Quad Safari in Hurghada",
     "currency": "EUR",
     "bookingEnabled": false,
     "private": {
@@ -615,21 +669,37 @@
         "SA",
         "SU"
       ],
-      "departureTimes": [
-        "15:00"
-      ],
-      "departurePeriods": []
+      "departureTimes": [],
+      "departurePeriods": [],
+      "seasonalSchedule": {
+        "enabled": true,
+        "solarEvent": "sunset",
+        "referenceDepartureTime": "15:00",
+        "timezone": "Africa/Cairo",
+        "automaticCalculationEnabled": false,
+        "departureConfirmationRequired": true
+      }
     },
     "participantRules": {
       "pricingUnit": "person",
       "minimumAdults": 1,
       "minimumChildren": 0,
       "infantsAllowed": false,
-      "childParticipation": "passengerOnly"
+      "childParticipation": "passengerWithAdultOnly",
+      "minimumAgeYears": 10,
+      "childrenAllowed": true,
+      "minimumQuadDrivingAgeYears": 16,
+      "quadMaximumOccupants": 2,
+      "drivingLicenceRequired": false,
+      "helmetIncluded": true,
+      "protectiveGogglesIncluded": false,
+      "desertScarfIncluded": false,
+      "quadDurationMinutes": 180,
+      "operatorSafetyApprovalRequired": true
     }
   },
   "11882": {
-    "title": "A One-of-a-Kind Adventure – Ride & Swim with Beautiful Horses!",
+    "title": "Horse Riding & Swimming in Hurghada",
     "currency": "EUR",
     "bookingEnabled": false,
     "private": {
@@ -641,7 +711,7 @@
     "shared": {
       "enabled": true,
       "adultPrice": 49,
-      "childPrice": null,
+      "childPrice": 49,
       "infantPrice": null,
       "capacity": null,
       "minimumGuests": 1,
@@ -667,14 +737,23 @@
     "participantRules": {
       "pricingUnit": "rider",
       "minimumAdults": 1,
-      "childrenAllowed": false,
+      "childrenAllowed": true,
       "infantsAllowed": false,
-      "minimumRidingAge": null,
-      "maximumRiderWeightKg": null
+      "minimumRidingAge": 6,
+      "maximumRiderWeightKg": 90,
+      "parentalSupervisionRequired": true,
+      "swimmingAbilityRequired": true,
+      "previousRidingExperienceRequired": false,
+      "helmetIncluded": true,
+      "ridingEquipmentIncluded": true,
+      "professionalInstructorIncluded": true,
+      "ridingDurationMinutes": 120,
+      "swimmingDurationMinutes": 30,
+      "operatorSafetyApprovalRequired": true
     }
   },
   "11911": {
-    "title": "Topaz Floating Resort",
+    "title": "Red Sea Diving Liveaboard",
     "currency": "EUR",
     "bookingEnabled": false,
     "private": {
@@ -703,22 +782,24 @@
       "operatingDays": [],
       "departureTimes": [],
       "departurePeriods": []
-    }
+    },
+    "bookingModule": "liveaboard",
+    "reservationModel": "inquiry-only"
   },
   "11917": {
-    "title": "Mini Egypt Park – Explore Egypt’s Greatest Sites In One Place",
+    "title": "Mini Egypt Park Private Tour",
     "currency": "EUR",
     "bookingEnabled": false,
     "private": {
       "enabled": true,
-      "minimumGuests": 1,
+      "minimumGuests": 2,
       "maximumGuests": 16,
       "pricingTiers": [
         {
-          "minAdults": 1,
+          "minAdults": 2,
           "maxAdults": 16,
-          "adultPrice": 40,
-          "childPrice": 40,
+          "adultPrice": 10,
+          "childPrice": 10,
           "infantPrice": null
         }
       ],
@@ -752,12 +833,28 @@
       "pricingUnit": "person",
       "minimumAdults": 1,
       "childrenAllowed": true,
-      "infantsAllowed": false
+      "infantsAllowed": false,
+      "minimumPayingGuests": 2,
+      "minimumAgeYears": 1,
+      "ageVerificationRequired": true
     },
     "confirmedInclusions": [
       "Hotel pickup and drop-off",
-      "Air-conditioned transportation"
-    ]
+      "Air-conditioned transportation",
+      "Drinking water",
+      "Soft drinks"
+    ],
+    "confirmedExclusions": [
+      "Mini Egypt Park entrance ticket",
+      "Photography services"
+    ],
+    "durationMinutes": 240,
+    "parkVisitDurationMinutes": 120,
+    "accessibility": {
+      "parkWheelchairAccessible": true,
+      "wheelchairAccessibleTransportationConfirmed": false,
+      "accessibleTransportationRequiresConfirmation": true
+    }
   },
   "12718": {
     "title": "Private Dolphin Trip with Speed Boat",
@@ -773,7 +870,7 @@
           "maxAdults": 6,
           "adultPrice": 60,
           "childPrice": 60,
-          "infantPrice": 0
+          "infantPrice": null
         }
       ],
       "pricingBasis": "adults"
@@ -802,18 +899,70 @@
         "SA",
         "SU"
       ],
-      "departureTimes": [],
-      "departurePeriods": [
-        "morning",
-        "afternoon"
+      "departureTimes": [
+        "08:00",
+        "13:00"
+      ],
+      "departurePeriods": []
+    },
+    "participantRules": {
+      "pricingUnit": "person",
+      "minimumAdults": 2,
+      "childrenAllowed": true,
+      "infantsAllowed": false,
+      "ageVerificationRequired": true
+    },
+    "durationMinutes": 240
+  },
+  "vh-000001": {
+    "title": "Private Orange Bay Speedboat Tour",
+    "currency": "EUR",
+    "bookingEnabled": false,
+    "private": {
+      "enabled": true,
+      "minimumGuests": 2,
+      "maximumGuests": 6,
+      "pricingBasis": "adults",
+      "pricingTiers": [
+        {
+          "minAdults": 2,
+          "maxAdults": 6,
+          "adultPrice": 60,
+          "childPrice": 30,
+          "infantPrice": 0
+        }
       ]
     },
+    "shared": {
+      "enabled": false,
+      "adultPrice": null,
+      "childPrice": null,
+      "infantPrice": null,
+      "capacity": null
+    },
+    "sourcePackageIds": [],
+    "durationMinutes": 240,
     "participantRules": {
       "pricingUnit": "person",
       "minimumAdults": 2,
       "childrenAllowed": true,
       "infantsAllowed": true
     },
-    "durationMinutes": 240
+    "availability": {
+      "timezone": "Africa/Cairo",
+      "operatingDays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR",
+        "SA",
+        "SU"
+      ],
+      "departureTimes": [
+        "08:00"
+      ],
+      "departurePeriods": []
+    }
   }
 }

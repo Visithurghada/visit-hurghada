@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11636",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Private Cairo Tour from Hurghada",
+  "shortDescription": "Discover the Pyramids of Giza, the Great Sphinx and the Grand Egyptian Museum in one extraordinary day. Travel privately with an Egyptologist, included entrance tickets and lunch.",
+  "overview": [
+    "The Great Pyramid of Giza is the only surviving Wonder of the Ancient World. On this private day trip from Hurghada, you can stand beside it, discover the stories behind its construction and explore thousands of years of Egyptian history.",
+    "Your experience combines two of Egypt's most remarkable cultural destinations: the Giza Plateau and the Grand Egyptian Museum. With a professional Egyptologist, discover the monuments, artifacts and stories that bring ancient Egypt to life.",
+    "Unlike a shared coach excursion, this private Cairo tour is reserved exclusively for your own party. Travel in an air-conditioned vehicle and enjoy a more personal sightseeing experience.",
+    "Entrance tickets to the Giza Pyramids archaeological site and the Grand Egyptian Museum are included, together with lunch at a local restaurant. An optional Nile boat trip and shopping stops can be arranged on request."
+  ],
+  "highlights": [
+    "Stand beside the legendary Great Pyramid of Giza.",
+    "Discover the pyramids of Khufu, Khafre and Menkaure.",
+    "Visit the Great Sphinx and Valley Temple.",
+    "Explore the Grand Egyptian Museum.",
+    "Learn from a professional Egyptologist.",
+    "Enjoy lunch at a local restaurant.",
+    "Travel privately in an air-conditioned vehicle.",
+    "Benefit from included admission to the main sightseeing sites."
+  ],
+  "itinerary": [
+    {
+      "id": "pickup",
+      "title": "Hotel pickup and journey to Cairo",
+      "description": "Begin your excursion with an early departure in a private air-conditioned vehicle and travel from the Red Sea coast towards Cairo."
+    },
+    {
+      "id": "museum",
+      "title": "Grand Egyptian Museum",
+      "description": "Explore remarkable collections of ancient Egyptian artifacts with your Egyptologist and discover the history of Egypt's ancient civilization."
+    },
+    {
+      "id": "nile",
+      "title": "Optional Nile boat trip",
+      "description": "Experience Cairo from the water with an optional Nile boat trip, available on request and subject to availability."
+    },
+    {
+      "id": "lunch",
+      "title": "Lunch at a local restaurant",
+      "description": "Take a break and enjoy an included meal at a local restaurant. Beverages are paid separately."
+    },
+    {
+      "id": "pyramids",
+      "title": "Pyramids of Giza",
+      "description": "Discover the famous pyramids of Khufu, Khafre and Menkaure. Your Egyptologist explains their historical significance and the civilization that built them."
+    },
+    {
+      "id": "sphinx",
+      "title": "Great Sphinx and Valley Temple",
+      "description": "Admire the monumental Great Sphinx and discover the historical significance of the nearby Valley Temple."
+    },
+    {
+      "id": "shopping",
+      "title": "Optional shopping stops",
+      "description": "If you wish, arrange a stop to browse Egyptian souvenirs, papyrus or local products."
+    },
+    {
+      "id": "return",
+      "title": "Return to Hurghada",
+      "description": "Relax during the return journey to your accommodation after a full day of cultural exploration."
+    }
+  ],
+  "included": [
+    "Private air-conditioned transportation.",
+    "Hotel pickup and return transfer according to the applicable pickup-zone pricing.",
+    "Professional Egyptologist guide.",
+    "Entrance tickets to the Giza Pyramids archaeological site.",
+    "Entrance tickets to the Grand Egyptian Museum.",
+    "Lunch at a local restaurant."
+  ],
+  "excluded": [
+    "Entrance inside the Great Pyramid.",
+    "Beverages during lunch.",
+    "Personal purchases.",
+    "Optional Nile boat trip."
+  ],
+  "importantInformation": [
+    "The approximate duration is 17 hours.",
+    "This excursion involves an early departure and a long road journey.",
+    "The sightseeing itinerary may be adjusted according to traffic, opening hours and local conditions.",
+    "Walking on uneven surfaces may be required.",
+    "Entrance inside the Great Pyramid is not included.",
+    "Additional pickup charges may apply depending on your hotel location.",
+    "Your booking is subject to manual confirmation."
+  ],
+  "whatToBring": [
+    "Comfortable walking shoes.",
+    "Sunscreen, sunglasses and a hat.",
+    "Drinking water.",
+    "Camera or smartphone.",
+    "Money for beverages and optional activities.",
+    "Comfortable clothing suitable for a full-day excursion."
+  ],
+  "faqs": [
+    {
+      "id": "private",
+      "question": "Is the Cairo tour completely private?",
+      "answer": "Yes. Transportation and the sightseeing experience are arranged exclusively for your own party."
+    },
+    {
+      "id": "duration",
+      "question": "How long is the Cairo day trip from Hurghada?",
+      "answer": "The excursion lasts approximately 17 hours, including transportation and sightseeing."
+    },
+    {
+      "id": "museum",
+      "question": "Which Egyptian museum will we visit?",
+      "answer": "The itinerary includes the Grand Egyptian Museum, also known as GEM."
+    },
+    {
+      "id": "tickets",
+      "question": "Are entrance tickets included?",
+      "answer": "Yes. Admission to the Giza Pyramids archaeological site and the Grand Egyptian Museum is included."
+    },
+    {
+      "id": "pyramid-interior",
+      "question": "Can I enter the Great Pyramid?",
+      "answer": "Interior admission to the Great Pyramid is not included in the tour price and is subject to separate ticket availability."
+    },
+    {
+      "id": "guide",
+      "question": "Is an Egyptologist included?",
+      "answer": "Yes. A professional Egyptologist accompanies your sightseeing experience."
+    },
+    {
+      "id": "lunch",
+      "question": "Is lunch included?",
+      "answer": "Yes. Lunch at a local restaurant is included. Beverages are paid separately."
+    },
+    {
+      "id": "nile",
+      "question": "Can we take a boat trip on the Nile?",
+      "answer": "An optional Nile boat trip can be arranged on request, subject to availability. It is not included in the standard tour price."
+    },
+    {
+      "id": "shopping",
+      "question": "Are shopping stops compulsory?",
+      "answer": "No. Shopping stops are arranged according to your preferences."
+    },
+    {
+      "id": "pickup",
+      "question": "Is hotel pickup included?",
+      "answer": "Hotel pickup and return transportation are provided. Additional transfer charges may apply depending on your hotel location."
+    }
+  ],
+  "imageAlt": "Private Cairo sightseeing tour from Hurghada to the Pyramids of Giza",
+  "seo": {
+    "title": "Private Cairo Tour from Hurghada | Pyramids & GEM",
+    "description": "Visit the Giza Pyramids, Great Sphinx and Grand Egyptian Museum on a private Cairo day trip from Hurghada. Egyptologist, entrance tickets and lunch included."
+  }
+}

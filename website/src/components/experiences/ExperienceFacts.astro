@@ -1,0 +1,209 @@
+---
+import bookingFile from '../../data/booking-config.json';
+
+import type {
+  getLocalizedExperience
+} from '../../i18n/experience-registry';
+
+import {
+  getExperienceFacts
+} from '../../lib/experience-facts';
+
+type LocalizedExperience = NonNullable<
+  ReturnType<typeof getLocalizedExperience>
+>;
+
+interface Props {
+  experience: LocalizedExperience;
+}
+
+const { experience } = Astro.props;
+
+const config = Object.hasOwn(
+  bookingFile,
+  experience.id
+)
+  ? bookingFile[
+      experience.id as keyof typeof bookingFile
+    ]
+  : null;
+
+const facts = config
+  ? getExperienceFacts(
+      experience.metadata,
+      config,
+      experience.language
+    )
+  : [];
+---
+
+{facts.length > 0 && (
+
+  <dl class="experience-facts">
+
+    {facts.map(fact => (
+
+      <div class="fact-card" data-fact={fact.id}>
+
+        <div class="fact-icon" aria-hidden="true">
+
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+
+            {(
+              fact.id === 'duration'
+              || fact.id === 'activity-duration'
+            ) ? (
+              <>
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+              </>
+            ) : fact.id === 'destination' ? (
+              <>
+                <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                <circle cx="12" cy="10" r="2.5"/>
+              </>
+            ) : fact.id === 'tour-type' ? (
+              <>
+                <rect x="4" y="7" width="16" height="13" rx="3"/>
+                <path d="M9 7V4h6v3M4 12h16"/>
+              </>
+            ) : (
+              <>
+                <circle cx="9" cy="8" r="3"/>
+                <path d="M3 20v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6M21 20v-3a5 5 0 0 0-3-4"/>
+              </>
+            )}
+
+          </svg>
+
+        </div>
+
+        <div class="fact-text">
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+
+      </div>
+
+    ))}
+
+  </dl>
+
+)}
+
+<style>
+  .experience-facts {
+    display: grid;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 36px;
+  }
+
+  .fact-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+    background: white;
+    min-width: 0;
+  }
+
+  .fact-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    background: #0038E50D;
+    color: #0038E5;
+    border-radius: 12px;
+  }
+
+  .fact-text {
+    min-width: 0;
+  }
+
+  dt {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64748b;
+    margin-bottom: 5px;
+  }
+
+  dd {
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 700;
+    color: #101B38;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 480px) {
+    .experience-facts {
+      gap: 8px;
+    }
+
+    .fact-card {
+      flex-direction: column;
+      padding: 12px;
+      gap: 8px;
+    }
+
+    .fact-icon {
+      width: 34px;
+      height: 34px;
+      flex-basis: 34px;
+    }
+
+    dd {
+      font-size: 14px;
+    }
+  }
+
+  /* Mobile experience facts */
+  @media (max-width: 600px) {
+    .experience-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .fact-card {
+      min-width: 0;
+      padding: 14px;
+      border-radius: 14px;
+    }
+
+    dt {
+      font-size: 12px;
+    }
+
+    dd {
+      font-size: 15px;
+      line-height: 1.45;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .fact-card {
+      padding: 10px;
+    }
+
+    dd {
+      font-size: 14px;
+    }
+  }
+
+</style>

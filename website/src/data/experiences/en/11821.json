@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11821",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Mega Desert Safari in Hurghada",
+  "shortDescription": "Seven hours, two off-road adventures and one desert sunset. Experience quad biking, spider buggy riding, a Jeep safari, Bedouin hospitality, camel riding, BBQ dinner and evening entertainment.",
+  "overview": [
+    "Why choose between a quad safari, a desert cultural experience and an evening dinner when you can experience all three in one excursion?",
+    "Explore the desert surrounding Hurghada during a seven-hour Mega Safari that combines 30 minutes of quad riding, 45 minutes of spider buggy riding and a Jeep safari.",
+    "Visit a Bedouin village, enjoy traditional tea and discover a different side of Egypt beyond the beaches and resorts. A camel ride offers another perspective of the surrounding desert landscape.",
+    "As the afternoon gives way to evening, enjoy the desert sunset, a BBQ dinner and an oriental entertainment show before returning to your hotel.",
+    "Hotel transportation, the scheduled activities, professional safari guidance, dinner and refreshments are included, making this a comprehensive desert experience."
+  ],
+  "highlights": [
+    "Seven-hour desert adventure from Hurghada",
+    "30-minute quad bike ride",
+    "45-minute spider buggy ride",
+    "Jeep safari through the desert",
+    "Bedouin village visit and traditional tea",
+    "Camel riding experience",
+    "Desert sunset viewing",
+    "BBQ dinner and oriental entertainment show",
+    "Hotel transportation and professional safari guide"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Hotel pickup",
+      "description": "Travel from your hotel to the safari departure location in an air-conditioned vehicle."
+    },
+    {
+      "id": "safety-briefing",
+      "title": "Preparation and safety briefing",
+      "description": "Meet your safari guide, receive instructions and have your vehicle participation arrangements checked."
+    },
+    {
+      "id": "quad-safari",
+      "title": "30-minute quad safari",
+      "description": "Explore desert trails during a guided quad bike activity, subject to the applicable driving age and safety requirements."
+    },
+    {
+      "id": "buggy-safari",
+      "title": "45-minute spider buggy adventure",
+      "description": "Experience the desert landscape in a two-person spider buggy, with driving arrangements subject to operator approval."
+    },
+    {
+      "id": "jeep-safari",
+      "title": "Jeep safari",
+      "description": "Continue your desert adventure by Jeep and discover the landscape surrounding Hurghada."
+    },
+    {
+      "id": "bedouin-village",
+      "title": "Bedouin village visit",
+      "description": "Visit a Bedouin village and enjoy traditional tea while discovering aspects of local desert life."
+    },
+    {
+      "id": "camel-ride",
+      "title": "Camel riding",
+      "description": "Experience a camel ride and enjoy the desert scenery at a slower pace."
+    },
+    {
+      "id": "sunset",
+      "title": "Desert sunset",
+      "description": "Enjoy the changing colours of the desert landscape as the sun approaches the horizon."
+    },
+    {
+      "id": "dinner-show",
+      "title": "BBQ dinner and evening entertainment",
+      "description": "Relax with an included BBQ dinner, refreshments and an oriental entertainment show."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Return to your hotel",
+      "description": "Return to your hotel after completing the evening programme."
+    }
+  ],
+  "included": [
+    "Hotel pickup and drop-off according to pickup-zone pricing",
+    "Air-conditioned hotel transportation",
+    "Jeep safari",
+    "30-minute quad bike activity",
+    "45-minute spider buggy activity",
+    "Bedouin village visit",
+    "Camel ride",
+    "Traditional Bedouin tea",
+    "Sunset viewing",
+    "BBQ dinner",
+    "Soft drinks",
+    "Drinking water",
+    "Oriental entertainment show",
+    "Professional safari guide",
+    "Safety helmet"
+  ],
+  "excluded": [
+    "Protective goggles",
+    "Desert scarf",
+    "Photography and video services",
+    "Applicable pickup-zone surcharges"
+  ],
+  "importantInformation": [
+    "The overall excursion duration is approximately seven hours.",
+    "The scheduled departure is daily at 12:00.",
+    "Your individual hotel pickup time will be confirmed separately.",
+    "The minimum participant age is 10 years.",
+    "Participants must be at least 18 years old to drive a quad independently.",
+    "Participants must be at least 16 years old to drive a spider buggy.",
+    "Each spider buggy accommodates a maximum of two people, including the driver.",
+    "Children may participate in quad riding only as passengers, subject to instructor approval.",
+    "A driving licence is not required for the scheduled vehicle activities.",
+    "Safety helmets are included. Protective goggles and desert scarves are not included.",
+    "Participants must follow the instructions of the safari guide and operator.",
+    "All driving and passenger arrangements are subject to final operator safety approval.",
+    "The activity sequence may vary according to operational requirements, weather and safety conditions.",
+    "Please discuss any relevant health or mobility concerns with the operator before participating."
+  ],
+  "whatToBring": [
+    "Comfortable clothing suitable for desert activities",
+    "Closed-toe shoes",
+    "Protective goggles",
+    "Desert scarf",
+    "Sun protection",
+    "A light jacket for cooler evenings",
+    "Money for personal expenses"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "How long is the Mega Safari in Hurghada?",
+      "answer": "The complete excursion lasts approximately seven hours, including transportation and the scheduled desert and evening activities."
+    },
+    {
+      "id": "quad-duration",
+      "question": "How long is the quad bike ride?",
+      "answer": "The programme includes approximately 30 minutes of quad riding."
+    },
+    {
+      "id": "buggy-duration",
+      "question": "How long is the spider buggy ride?",
+      "answer": "The programme includes approximately 45 minutes of spider buggy riding."
+    },
+    {
+      "id": "children",
+      "question": "Can children join the Mega Safari?",
+      "answer": "Yes, the minimum participant age is 10 years. Children may ride a quad only as passengers, subject to instructor approval."
+    },
+    {
+      "id": "driving-age",
+      "question": "What is the minimum driving age?",
+      "answer": "You must be at least 18 years old to drive a quad and at least 16 years old to drive a spider buggy."
+    },
+    {
+      "id": "driving-licence",
+      "question": "Do I need a driving licence?",
+      "answer": "No. A driving licence is not required, but the applicable minimum driving ages and operator safety requirements must be met."
+    },
+    {
+      "id": "buggy-capacity",
+      "question": "How many people can ride in one spider buggy?",
+      "answer": "Each spider buggy accommodates a maximum of two people, including the driver."
+    },
+    {
+      "id": "dinner",
+      "question": "Are dinner and drinks included?",
+      "answer": "Yes. BBQ dinner, traditional Bedouin tea, soft drinks and drinking water are included."
+    },
+    {
+      "id": "equipment",
+      "question": "Is protective equipment included?",
+      "answer": "Safety helmets are included. Protective goggles and desert scarves are not included."
+    },
+    {
+      "id": "comparison",
+      "question": "What is the difference between Mega Safari and a regular quad safari?",
+      "answer": "Mega Safari combines quad riding with spider buggy riding, a Jeep safari, a Bedouin village visit, camel riding, sunset viewing, dinner and evening entertainment in one seven-hour excursion."
+    },
+    {
+      "id": "pickup",
+      "question": "Is hotel transportation included?",
+      "answer": "Yes. Hotel pickup and drop-off are included according to your selected pickup zone. Additional charges apply in certain areas."
+    }
+  ],
+  "imageAlt": "Quad bikes and spider buggies in the desert surrounding Hurghada",
+  "seo": {
+    "title": "Hurghada Mega Safari – Quad, Buggy, Jeep & BBQ",
+    "description": "Explore Hurghada on a 7-hour Mega Safari with quad biking, spider buggy riding, Jeep safari, camel riding, Bedouin village, BBQ and evening show."
+  }
+}

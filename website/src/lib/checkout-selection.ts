@@ -1,3 +1,5 @@
+import { isValidExperienceId } from './experience-id.ts';
+
 export const CHECKOUT_STORAGE_KEY =
   "vh-checkout-selection";
 
@@ -35,7 +37,7 @@ export function parseCheckoutSelection(
 
     if (
       typeof data.tourId !== "string" ||
-      !/^[1-9]\d*$/.test(data.tourId)
+      !isValidExperienceId(data.tourId)
     ) {
       return null;
     }

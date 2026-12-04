@@ -1,0 +1,182 @@
+---
+import type { Language } from '../../i18n/config';
+
+import type {
+  ExperienceFAQItem
+} from '../../lib/experience-information';
+
+import {
+  getExperienceUI
+} from '../../i18n/experience-ui';
+
+interface Props {
+  items: ExperienceFAQItem[];
+  language: Language;
+}
+
+const { items, language } = Astro.props;
+const ui = getExperienceUI(language);
+---
+
+{items.length > 0 && (
+  <section
+    id="faq"
+    class="experience-faq"
+    aria-labelledby="faq-heading"
+  >
+    <h2 id="faq-heading">
+      {ui.faq}
+    </h2>
+
+    <div class="faq-list">
+      {items.map(item => (
+        <details
+          class="faq-item"
+          id={`faq-${item.id}`}
+        >
+          <summary>
+            <span>{item.question}</span>
+
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14"/>
+              <path class="vertical-line" d="M12 5v14"/>
+            </svg>
+          </summary>
+
+          <div class="faq-answer">
+            <p>{item.answer}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .experience-faq {
+    margin-bottom: 40px;
+    scroll-margin-top: 140px;
+    min-width: 0;
+  }
+
+  h2 {
+    color: #101B38;
+    font-size: clamp(24px, 3vw, 30px);
+    line-height: 1.3;
+    margin: 0 0 22px;
+  }
+
+  .faq-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .faq-item {
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    background: #FFFFFF;
+    overflow: hidden;
+    scroll-margin-top: 140px;
+  }
+
+  .faq-item[open] {
+    border-color: #0038E5;
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.5;
+    color: #101B38;
+    overflow-wrap: anywhere;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:focus-visible {
+    outline: 2px solid #0038E5;
+    outline-offset: -4px;
+    border-radius: 12px;
+  }
+
+  summary:hover {
+    background: #F8FAFC;
+  }
+
+  summary svg {
+    flex-shrink: 0;
+    color: #0038E5;
+  }
+
+  details[open] .vertical-line {
+    display: none;
+  }
+
+  .faq-answer {
+    padding: 0 20px 20px;
+  }
+
+  .faq-answer p {
+    margin: 0;
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 600px) {
+    summary {
+      padding: 16px;
+      font-size: 14px;
+    }
+
+    .faq-answer {
+      padding: 0 16px 16px;
+    }
+
+    .faq-answer p {
+      font-size: 14px;
+    }
+  }
+
+  /* Mobile content readability */
+  @media (max-width: 600px) {
+    h2 {
+      font-size: 24px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    summary {
+      min-height: 44px;
+      font-size: 16px;
+      line-height: 1.5;
+      padding: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .faq-answer p {
+      font-size: 16px;
+      line-height: 1.75;
+    }
+  }
+
+</style>

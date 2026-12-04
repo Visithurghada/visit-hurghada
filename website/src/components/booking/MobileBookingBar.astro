@@ -1,0 +1,238 @@
+---
+import type { Language } from '../../i18n/config';
+
+interface Props {
+  language: Language;
+  inquiryOnly?: boolean;
+}
+
+const {
+  language,
+  inquiryOnly = false
+} = Astro.props;
+
+const de = language === 'de';
+---
+
+<div
+  class="mobile-booking-bar"
+  data-mobile-booking-bar
+  data-inquiry-only={String(inquiryOnly)}
+  aria-label={de ? 'Erlebnis buchen' : 'Experience booking'}
+  hidden
+>
+  <div class="mobile-booking-inner">
+
+    <div class="mobile-booking-price">
+      <span data-mobile-price-label>
+        {inquiryOnly
+          ? (de ? 'Individuelle Angebote' : 'Individual offers')
+          : (de ? 'Ab / pro Erwachsenem' : 'From / per adult')}
+      </span>
+
+      <strong data-mobile-price>
+        {de ? 'Auf Anfrage' : 'On request'}
+      </strong>
+
+      <span data-mobile-price-condition hidden></span>
+
+      <span data-mobile-currency-note hidden></span>
+    </div>
+
+    <a
+      class="mobile-booking-action"
+      href="#experience-booking"
+    >
+      {inquiryOnly
+        ? (de ? 'Anfrage planen' : 'Plan your inquiry')
+        : (de ? 'Termin auswählen' : 'Choose your date')}
+
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 12h14M12 5l7 7-7 7" />
+      </svg>
+    </a>
+
+  </div>
+</div>
+
+<script>
+  import {
+    initializeMobileBookingBar
+  } from '../../lib/mobile-booking-bar';
+
+  initializeMobileBookingBar();
+</script>
+
+<style>
+  .mobile-booking-bar {
+    display: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (max-width: 1000px) {
+    .mobile-booking-bar {
+      display: block;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 80;
+      background: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+      box-shadow: 0 -8px 32px #101B3814;
+      padding: 14px 16px;
+      padding-bottom: calc(
+        14px + env(safe-area-inset-bottom, 0px)
+      );
+    }
+
+    .mobile-booking-inner {
+      max-width: 720px;
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 14px;
+      align-items: center;
+    }
+
+    .mobile-booking-price {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .mobile-booking-price span {
+      font-size: 11px;
+      color: #64748B;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .mobile-booking-price strong {
+      color: #0038E5;
+      font-size: clamp(20px, 5vw, 27px);
+      line-height: 1.2;
+      letter-spacing: -0.035em;
+    }
+
+    [data-mobile-price-condition] {
+      color: #475569 !important;
+      font-weight: 600;
+    }
+
+    .mobile-booking-action {
+      min-height: 50px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 12px;
+      background: #0038E5;
+      color: white;
+      text-align: center;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .mobile-booking-action svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .mobile-booking-action:focus-visible {
+      outline: 3px solid #0038E5;
+      outline-offset: 3px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .mobile-booking-inner {
+      gap: 8px;
+    }
+
+    .mobile-booking-action {
+      font-size: 12px;
+    }
+
+    .mobile-booking-action svg {
+      display: none;
+    }
+  }
+
+  /* Mobile booking bar optimization */
+
+  @media (max-width: 1000px) {
+
+    .mobile-booking-bar {
+      padding-top: 12px;
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      padding-bottom: calc(
+        12px + env(safe-area-inset-bottom, 0px)
+      );
+    }
+
+    .mobile-booking-inner {
+      gap: 12px;
+    }
+
+    .mobile-booking-price span {
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .mobile-booking-price strong {
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mobile-booking-action {
+      min-width: 0;
+      min-height: 56px;
+      font-size: 15px;
+      padding: 12px;
+      overflow-wrap: anywhere;
+      touch-action: manipulation;
+    }
+  }
+
+  @media (max-width: 360px) {
+
+    .mobile-booking-bar {
+      padding-left: max(10px, env(safe-area-inset-left, 0px));
+      padding-right: max(10px, env(safe-area-inset-right, 0px));
+    }
+
+    .mobile-booking-inner {
+      gap: 10px;
+      grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1.1fr);
+    }
+
+    .mobile-booking-price strong {
+      font-size: 21px;
+    }
+
+    .mobile-booking-action {
+      font-size: 14px;
+      padding: 10px;
+    }
+  }
+
+</style>

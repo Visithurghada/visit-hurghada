@@ -11,7 +11,10 @@ const weekdays = de
   : ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 ---
 
-<div class="vh-calendar" data-booking-calendar>
+<div class="vh-calendar"
+     data-booking-calendar
+     role="group"
+     aria-label={de ? 'Reisekalender' : 'Travel calendar'}>
 
   <div class="calendar-heading">
     <strong>
@@ -26,7 +29,7 @@ const weekdays = de
       aria-label={de ? 'Vorheriger Monat' : 'Previous month'}
     >‹</button>
 
-    <strong data-calendar-month aria-live="polite"></strong>
+    <strong data-calendar-month aria-live="polite" aria-atomic="true"></strong>
 
     <button
       type="button"
@@ -46,26 +49,33 @@ const weekdays = de
     aria-label={de ? 'Reisetage' : 'Travel dates'}
   ></div>
 
+  <small class="calendar-keyboard-help">
+    {de
+      ? 'Mit den Pfeiltasten zwischen auswählbaren Tagen wechseln. Mit Enter oder Leertaste auswählen.'
+      : 'Use the arrow keys to move between selectable dates. Press Enter or Space to select.'}
+  </small>
+
   <div class="calendar-legend">
     <span>
-      <i class="legend-scheduled"></i>
+      <i class="legend-scheduled" aria-hidden="true"></i>
       {de ? 'Geplant' : 'Scheduled'}
     </span>
 
     <span>
-      <i class="legend-inquiry"></i>
+      <i class="legend-inquiry" aria-hidden="true"></i>
       {de ? 'Auf Anfrage' : 'On request'}
     </span>
 
     <span>
-      <i class="legend-unavailable"></i>
+      <i class="legend-unavailable" aria-hidden="true"></i>
       {de ? 'Nicht verfügbar' : 'Unavailable'}
     </span>
   </div>
 
   <div class="calendar-selection"
        data-calendar-selection
-       aria-live="polite">
+       aria-live="polite"
+       aria-atomic="true">
     {de ? 'Kein Datum ausgewählt' : 'No date selected'}
   </div>
 
@@ -177,7 +187,7 @@ const weekdays = de
 
   .calendar-days :global(.calendar-day:focus-visible),
   .calendar-navigation button:focus-visible {
-    outline: 2px solid #FF7900;
+    outline: 2px solid #0038E5;
     outline-offset: 2px;
   }
 
@@ -229,4 +239,74 @@ const weekdays = de
     font-size: 10px;
     text-align: center;
   }
+
+  /* Mobile calendar touch controls */
+
+  @media (max-width: 1000px) {
+
+    .calendar-heading {
+      font-size: 16px;
+    }
+
+    .calendar-navigation button {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      touch-action: manipulation;
+    }
+
+    .calendar-navigation strong {
+      min-width: 0;
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .calendar-weekdays span {
+      font-size: 13px;
+    }
+
+    .calendar-days :global(.calendar-day) {
+      width: 100%;
+      min-height: 44px;
+      aspect-ratio: auto;
+      font-size: 14px;
+      touch-action: manipulation;
+    }
+
+    .calendar-legend {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .calendar-selection {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    small {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+  }
+
+  @media (max-width: 380px) {
+
+    .calendar-weekdays,
+    .calendar-days {
+      gap: 3px;
+    }
+
+    .calendar-days :global(.calendar-day) {
+      font-size: 13px;
+      border-radius: 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .calendar-days :global(.calendar-day) {
+      transition: none;
+    }
+  }
+
 </style>

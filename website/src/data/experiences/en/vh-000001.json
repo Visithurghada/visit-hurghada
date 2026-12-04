@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "vh-000001",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Private Orange Bay Speedboat Tour from Hurghada",
+  "shortDescription": "Your own speedboat, your own group and four hours on the Red Sea. Visit Orange Bay and explore two snorkeling locations without sharing your boat with other bookings.",
+  "overview": [
+    "Experience Orange Bay without joining a shared excursion boat. This private speedboat tour is designed for couples, families and small groups who want a more personal Red Sea experience.",
+    "Spend approximately four hours on the water, including two snorkeling stops and a planned two to three hours at Orange Bay. Enjoy the turquoise lagoon, white sandy beach and coral reefs with a speedboat reserved exclusively for your group.",
+    "Island entrance, snorkeling equipment, a professional snorkeling guide, refreshments and hotel transportation are included. Lunch is not included, giving you the option to arrange your own meal separately.",
+    "The private boat accommodates up to six guests, including infants, and requires a minimum of two adults."
+  ],
+  "highlights": [
+    "Speedboat exclusively reserved for your group",
+    "Maximum six guests including infants",
+    "Four-hour experience on the water",
+    "Approximately two to three hours at Orange Bay",
+    "Two guided snorkeling stops",
+    "Island entrance, equipment and refreshments included"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Hotel pickup",
+      "description": "Travel from your hotel to the departure marina in an air-conditioned vehicle."
+    },
+    {
+      "id": "speedboat-departure",
+      "title": "Board your private speedboat",
+      "description": "Begin your Red Sea excursion aboard a speedboat reserved exclusively for your group."
+    },
+    {
+      "id": "snorkeling",
+      "title": "Explore two snorkeling locations",
+      "description": "Discover coral reefs and marine life with your snorkeling guide and included equipment."
+    },
+    {
+      "id": "island-visit",
+      "title": "Enjoy Orange Bay",
+      "description": "Spend approximately two to three hours enjoying the beach and turquoise water, depending on sea conditions and the time available."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Return to the marina and hotel",
+      "description": "Complete your private speedboat excursion and return to your hotel by air-conditioned transportation."
+    }
+  ],
+  "included": [
+    "Hotel pickup and drop-off according to pickup-zone pricing",
+    "Air-conditioned transportation",
+    "Private speedboat for your group",
+    "Orange Bay entrance fee",
+    "Snorkeling equipment",
+    "Professional snorkeling guide",
+    "Two snorkeling stops",
+    "Soft drinks and drinking water",
+    "Environmental fees",
+    "Life jackets",
+    "Sunbeds and umbrellas at Orange Bay"
+  ],
+  "excluded": [
+    "Lunch and meals",
+    "Applicable pickup-zone surcharges",
+    "Personal purchases and expenses",
+    "Voluntary gratuities"
+  ],
+  "importantInformation": [
+    "The speedboat experience lasts approximately four hours, excluding hotel transfers.",
+    "The scheduled departure is daily at 08:00.",
+    "Your individual hotel pickup time will be confirmed separately.",
+    "A minimum of two adults is required.",
+    "Maximum capacity is six guests, including children and infants.",
+    "Pricing is per person, not a fixed charter price for the entire boat.",
+    "The speedboat is private; Orange Bay and snorkeling locations are accessible to other visitors.",
+    "Island time and snorkeling stops must fit within the four-hour experience.",
+    "The route, snorkeling locations and activity order may change according to weather and sea conditions.",
+    "Marine wildlife sightings cannot be guaranteed.",
+    "Please do not touch coral reefs or disturb marine wildlife."
+  ],
+  "whatToBring": [
+    "Swimwear",
+    "Beach towel",
+    "Sun protection",
+    "Hat and sunglasses",
+    "Light clothing",
+    "Waterproof phone pouch",
+    "Money for meals and personal purchases"
+  ],
+  "faqs": [
+    {
+      "id": "privacy",
+      "question": "Will we share the speedboat with other guests?",
+      "answer": "No. The speedboat is reserved exclusively for your booking. The island and snorkeling locations are not private."
+    },
+    {
+      "id": "duration",
+      "question": "How long does the private speedboat tour last?",
+      "answer": "Approximately four hours on the water. Hotel pickup and return transportation are additional to this duration."
+    },
+    {
+      "id": "capacity",
+      "question": "How many people can join the private speedboat?",
+      "answer": "A minimum of two adults and a maximum of six guests, including children and infants."
+    },
+    {
+      "id": "pricing",
+      "question": "Is the price per person or per boat?",
+      "answer": "Pricing is per person. Adult, child and infant rates are calculated automatically according to your selected participants."
+    },
+    {
+      "id": "island-time",
+      "question": "How long will we stay at Orange Bay?",
+      "answer": "Approximately two to three hours are planned, subject to sea conditions and the time available within the four-hour excursion."
+    },
+    {
+      "id": "snorkeling",
+      "question": "Is snorkeling equipment included?",
+      "answer": "Yes. Snorkeling equipment, a professional snorkeling guide, two snorkeling stops and life jackets are included."
+    },
+    {
+      "id": "food",
+      "question": "Is lunch included?",
+      "answer": "No. Lunch is not included. Soft drinks and drinking water are provided."
+    },
+    {
+      "id": "pickup",
+      "question": "Is hotel pickup included?",
+      "answer": "Hotel pickup and drop-off are included according to your selected pickup zone. Additional charges apply in certain areas."
+    },
+    {
+      "id": "shared-option",
+      "question": "Is there a full-day alternative with lunch?",
+      "answer": "Yes. Our separate shared Orange Bay boat excursion lasts approximately eight hours and includes lunch on board."
+    }
+  ],
+  "imageAlt": "Private speedboat excursion on the turquoise waters of the Red Sea near Orange Bay",
+  "seo": {
+    "title": "Private Orange Bay Speedboat Tour from Hurghada",
+    "description": "Visit Orange Bay on your own private speedboat for up to 6 guests. Enjoy 4 hours on the Red Sea, two snorkeling stops and included island entrance."
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11851",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Sunrise Quad Safari in Hurghada",
+  "shortDescription": "Explore Hurghada's desert on an early-morning quad safari with three hours of quad riding, a Bedouin village visit, camel riding and traditional tea.",
+  "overview": [
+    "Start your day where the desert meets the morning sky.",
+    "Leave the resort behind and experience the desert surrounding Hurghada during the early morning. The programme is planned around sunrise, offering a different perspective of Egypt's desert landscapes.",
+    "Unlike shorter introductory quad activities, this experience includes three hours of quad riding. Hotel transfers, village visits and additional activities are outside the riding duration.",
+    "Visit a Bedouin village, enjoy traditional tea and experience a camel ride as part of the programme.",
+    "Professional safari guidance, safety helmets, soft drinks, drinking water and hotel transportation are included."
+  ],
+  "highlights": [
+    "Early-morning desert adventure planned around sunrise",
+    "Three hours of quad riding",
+    "Guided off-road desert experience",
+    "Bedouin village visit",
+    "Traditional Bedouin tea",
+    "Camel ride",
+    "Hotel pickup and drop-off"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Hotel pickup",
+      "description": "Travel to the safari departure location in an air-conditioned vehicle."
+    },
+    {
+      "id": "safety-briefing",
+      "title": "Safety briefing",
+      "description": "Meet your safari guide, receive your helmet and review the driving and passenger requirements."
+    },
+    {
+      "id": "quad-riding",
+      "title": "Three hours of quad riding",
+      "description": "Explore desert trails during the guided quad activity."
+    },
+    {
+      "id": "bedouin-village",
+      "title": "Bedouin village visit",
+      "description": "Visit a Bedouin village and enjoy traditional tea."
+    },
+    {
+      "id": "camel-ride",
+      "title": "Camel riding",
+      "description": "Experience a camel ride as part of your desert adventure."
+    },
+    {
+      "id": "solar-event",
+      "title": "Sunrise desert scenery",
+      "description": "Experience the changing morning light across the desert, subject to weather and operational conditions."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Return to your hotel",
+      "description": "Return to your hotel after completing the programme."
+    }
+  ],
+  "included": [
+    "Hotel pickup and drop-off according to pickup-zone pricing",
+    "Air-conditioned hotel transportation",
+    "Three hours of quad riding",
+    "Bedouin village visit",
+    "Camel ride",
+    "Traditional Bedouin tea",
+    "Soft drinks",
+    "Drinking water",
+    "Professional safari guide",
+    "Safety helmet"
+  ],
+  "excluded": [
+    "Breakfast",
+    "Dinner",
+    "Protective goggles",
+    "Desert scarf",
+    "Photography and video services",
+    "Applicable pickup-zone surcharges"
+  ],
+  "importantInformation": [
+    "The quad riding duration is three hours, excluding hotel transfers and additional activities.",
+    "The overall excursion duration is flexible.",
+    "Departure times are adjusted seasonally and confirmed individually.",
+    "The minimum participant age is 10 years.",
+    "The minimum independent quad driving age is 16 years.",
+    "Each quad accommodates a maximum of two people.",
+    "Children participating as passengers must ride with an adult.",
+    "A driving licence is not required.",
+    "Safety helmets are included and must be worn during quad riding.",
+    "Protective goggles and desert scarves are not included.",
+    "Driving and passenger arrangements are subject to operator safety approval.",
+    "The activity sequence and route may vary according to operational and safety conditions.",
+    "Sunrise or sunset visibility depends on weather conditions.",
+    "Please discuss relevant health or mobility concerns with the operator before participating."
+  ],
+  "whatToBring": [
+    "Comfortable desert-appropriate clothing",
+    "Closed-toe shoes",
+    "Protective goggles",
+    "Desert scarf",
+    "Sun protection",
+    "A light jacket for cooler conditions",
+    "Money for personal expenses"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "How long is the quad safari?",
+      "answer": "The programme includes three hours of quad riding. Hotel transfers and additional activities extend the overall excursion duration."
+    },
+    {
+      "id": "departure",
+      "question": "What time does the safari start?",
+      "answer": "Departure times are adjusted seasonally. Your exact pickup and departure times will be confirmed individually."
+    },
+    {
+      "id": "minimum-age",
+      "question": "What is the minimum participant age?",
+      "answer": "Participants must be at least 10 years old."
+    },
+    {
+      "id": "driving-age",
+      "question": "How old do I need to be to drive a quad?",
+      "answer": "The minimum independent driving age is 16 years, subject to operator safety approval."
+    },
+    {
+      "id": "children",
+      "question": "Can children participate?",
+      "answer": "Yes, from age 10. Children participating as passengers must ride with an adult."
+    },
+    {
+      "id": "capacity",
+      "question": "Can two people share a quad?",
+      "answer": "Yes. Each quad accommodates a maximum of two people, subject to operator approval."
+    },
+    {
+      "id": "licence",
+      "question": "Do I need a driving licence?",
+      "answer": "No. However, the minimum driving age and operator safety requirements must be met."
+    },
+    {
+      "id": "equipment",
+      "question": "Is protective equipment included?",
+      "answer": "Safety helmets are included. Protective goggles and desert scarves are not included."
+    },
+    {
+      "id": "refreshments",
+      "question": "Are meals and drinks included?",
+      "answer": "Traditional Bedouin tea, soft drinks and drinking water are included. Breakfast and dinner are not included."
+    },
+    {
+      "id": "pickup",
+      "question": "Is hotel transportation included?",
+      "answer": "Yes. Hotel pickup and drop-off are included according to your selected pickup zone. Additional charges apply in certain areas."
+    },
+    {
+      "id": "mega-safari",
+      "question": "What is the difference between this tour and Mega Safari?",
+      "answer": "This experience focuses on three hours of quad riding. Mega Safari combines shorter quad riding with spider buggy riding, a Jeep safari, BBQ dinner and evening entertainment."
+    }
+  ],
+  "imageAlt": "Morning quad safari in the Hurghada desert",
+  "seo": {
+    "title": "Sunrise Quad Safari Hurghada – 3 Hours of Quad Riding",
+    "description": "Start your day with a sunrise quad safari in Hurghada. Enjoy 3 hours of quad riding, camel riding, a Bedouin village and hotel transfers."
+  }
+}

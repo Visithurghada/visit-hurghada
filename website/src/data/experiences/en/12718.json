@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "12718",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Private Dolphin Speedboat Tour",
+  "shortDescription": "Explore the Red Sea on a private four-hour speedboat adventure with wild dolphin encounters, White Island and two snorkelling stops.",
+  "overview": [
+    "Discover the Red Sea exclusively with your own group aboard a private speedboat.",
+    "Explore the Dolphin House area, where wild dolphins may be encountered in their natural habitat.",
+    "Visit White Island and, depending on sea conditions, another island along the route.",
+    "Enjoy two snorkelling stops to discover colourful coral reefs and marine life.",
+    "Your experience includes four hours on the water, with private hotel transfers arranged separately around the boat departure."
+  ],
+  "highlights": [
+    "Private speedboat for up to six guests",
+    "Opportunity to encounter wild dolphins",
+    "Visit White Island",
+    "Two snorkelling stops",
+    "Four hours on the Red Sea",
+    "Morning or afternoon departure",
+    "Family-friendly experience from age three"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Private hotel pickup",
+      "description": "Travel from your hotel to the marina in an air-conditioned vehicle. Your pickup time will be confirmed separately."
+    },
+    {
+      "id": "boat-departure",
+      "title": "Begin your private speedboat adventure",
+      "description": "Meet your skipper and guide before departing at 08:00 or 13:00."
+    },
+    {
+      "id": "dolphin-house",
+      "title": "Explore Dolphin House",
+      "description": "Look for wild dolphins in their natural habitat. Encounters and swimming opportunities depend on animal behaviour and safety conditions."
+    },
+    {
+      "id": "island-visit",
+      "title": "Discover White Island",
+      "description": "Enjoy the island scenery and turquoise waters. An additional island may be visited depending on conditions."
+    },
+    {
+      "id": "snorkelling",
+      "title": "Two snorkelling stops",
+      "description": "Explore Red Sea coral reefs and marine life with your snorkelling guide."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Return to your hotel",
+      "description": "Return to the marina after approximately four hours on the water, followed by your hotel transfer."
+    }
+  ],
+  "included": [
+    "Private speedboat",
+    "Air-conditioned hotel pickup and return transfer",
+    "Professional skipper",
+    "Snorkelling guide",
+    "Snorkelling equipment",
+    "Life jackets",
+    "Drinking water",
+    "Soft drinks",
+    "Fresh fruit and snacks",
+    "Marine park and environmental fees"
+  ],
+  "excluded": [
+    "Lunch",
+    "Photography and video services"
+  ],
+  "importantInformation": [
+    "Minimum participant age is three years.",
+    "At least two adults are required per booking.",
+    "Maximum capacity is six participants.",
+    "Adults and children pay EUR 60 per person.",
+    "Children may snorkel subject to swimming ability, adult supervision and safety conditions.",
+    "Dolphins are wild animals. Sightings and swimming encounters cannot be guaranteed.",
+    "Never chase, touch, feed or disturb marine wildlife.",
+    "Boat departures are at 08:00 and 13:00. Hotel pickup times are confirmed separately.",
+    "The four-hour duration excludes hotel transfers.",
+    "Regional hotel pickup surcharges may apply.",
+    "The itinerary and order of stops may change according to weather, sea conditions and safety requirements."
+  ],
+  "whatToBring": [
+    "Swimwear",
+    "Towel",
+    "Sun protection",
+    "Sunglasses",
+    "Comfortable clothing",
+    "Waterproof bag for personal belongings"
+  ],
+  "faqs": [
+    {
+      "id": "private",
+      "question": "Is the speedboat exclusively for our group?",
+      "answer": "Yes. This experience is private and accommodates a maximum of six participants."
+    },
+    {
+      "id": "price",
+      "question": "How much does the tour cost?",
+      "answer": "Adults and children pay EUR 60 per person. A minimum of two adults is required. Regional pickup surcharges may apply."
+    },
+    {
+      "id": "dolphins",
+      "question": "Are dolphin sightings guaranteed?",
+      "answer": "No. Dolphins are wild animals, and sightings or swimming encounters cannot be guaranteed."
+    },
+    {
+      "id": "children",
+      "question": "Can children participate?",
+      "answer": "Yes, from age three. Snorkelling depends on swimming ability, adult supervision and safety conditions."
+    },
+    {
+      "id": "duration",
+      "question": "How long is the experience?",
+      "answer": "The speedboat experience lasts approximately four hours on the water. Hotel transfers require additional time."
+    },
+    {
+      "id": "departures",
+      "question": "What departure times are available?",
+      "answer": "Boat departures are scheduled daily at 08:00 and 13:00, subject to confirmation. Hotel pickup times are arranged separately."
+    },
+    {
+      "id": "islands",
+      "question": "Which islands will we visit?",
+      "answer": "The planned route includes White Island and the Dolphin House area. An additional island may be visited depending on conditions."
+    },
+    {
+      "id": "equipment",
+      "question": "Is snorkelling equipment included?",
+      "answer": "Yes. Snorkelling equipment, life jackets and a snorkelling guide are included."
+    },
+    {
+      "id": "food",
+      "question": "Are food and drinks included?",
+      "answer": "Drinking water, soft drinks, fresh fruit and snacks are included. Lunch is not included."
+    },
+    {
+      "id": "pickup",
+      "question": "Are hotel transfers included?",
+      "answer": "Private air-conditioned hotel transfers are provided. Additional charges may apply depending on your hotel region."
+    }
+  ],
+  "imageAlt": "Private speedboat excursion on the Red Sea near Hurghada",
+  "seo": {
+    "title": "Private Dolphin Speedboat Tour Hurghada",
+    "description": "Explore Dolphin House, White Island and Red Sea coral reefs on a private four-hour speedboat tour from Hurghada, from EUR 60 per person."
+  }
+}

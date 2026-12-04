@@ -1,0 +1,52 @@
+---
+import {
+  getResponsiveImage
+} from '../../lib/responsive-images';
+
+interface Props {
+  src: string;
+  alt: string;
+  sizes: string;
+  fallbackWidth?: number;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  decoding?: 'async' | 'sync' | 'auto';
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  sizes,
+  fallbackWidth = 640,
+  loading = 'lazy',
+  fetchpriority = 'auto',
+  decoding = 'async',
+  class: className
+} = Astro.props;
+
+const image = getResponsiveImage(
+  src,
+  fallbackWidth
+);
+---
+
+{
+  image && (
+    <img
+      src={image.src}
+      srcset={image.srcset ?? undefined}
+      sizes={image.srcset ? sizes : undefined}
+      width={image.width ?? undefined}
+      height={image.height ?? undefined}
+      alt={alt}
+      loading={loading}
+      fetchpriority={fetchpriority}
+      decoding={decoding}
+      class={className}
+      data-responsive-image={
+        image.optimized ? 'optimized' : 'original'
+      }
+    />
+  )
+}

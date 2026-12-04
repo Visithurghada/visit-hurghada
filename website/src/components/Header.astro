@@ -1,5 +1,8 @@
 ---
+import { resolveRuntimeLanguageSwitch } from '../i18n/runtime-language-routing';
+
 import CurrencySelector from './CurrencySelector.astro';
+import ResponsiveImage from './images/ResponsiveImage.astro';
 import { useTranslations } from '../i18n/utils';
 
 interface Props {
@@ -9,13 +12,39 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const home = lang === 'en' ? '/en/' : '/de/';
+
+const languageSwitchPaths = {
+  en: resolveRuntimeLanguageSwitch(
+    Astro.url.pathname,
+    'en',
+    import.meta.env.DEV
+  ).pathname,
+  de: resolveRuntimeLanguageSwitch(
+    Astro.url.pathname,
+    'de',
+    import.meta.env.DEV
+  ).pathname
+};
+
+const checkoutLanguageSwitch =
+  /^\/(en|de)\/checkout\/?$/.test(
+    Astro.url.pathname
+  );
 ---
 
 <header class="header">
   <div class="container header-inner">
 
     <a href={home} class="logo">
-      <img src="/images/logo-white.jpg" alt="Visit Hurghada" width="160" height="160" />
+      <ResponsiveImage
+        src="/images/logo-white.jpg"
+        alt="Visit Hurghada"
+        sizes="140px"
+        fallbackWidth={256}
+        loading="eager"
+        fetchpriority="auto"
+        decoding="async"
+      />
     </a>
 
     <nav aria-label={lang === 'en' ? 'Main navigation' : 'Hauptnavigation'}>
@@ -28,8 +57,8 @@ const home = lang === 'en' ? '/en/' : '/de/';
 
     <div class="languages">
       <CurrencySelector lang={lang} />
-      <a href="/en/" class:list={[{ active: lang === 'en' }]}>EN</a>
-      <a href="/de/" class:list={[{ active: lang === 'de' }]}>DE</a>
+      <a href={languageSwitchPaths.en} class:list={[{ active: lang === 'en' }]} data-checkout-language-switch={checkoutLanguageSwitch && lang !== 'en' ? 'true' : undefined}>EN</a>
+      <a href={languageSwitchPaths.de} class:list={[{ active: lang === 'de' }]} data-checkout-language-switch={checkoutLanguageSwitch && lang !== 'de' ? 'true' : undefined}>DE</a>
     </div>
 
   </div>
@@ -124,7 +153,7 @@ const home = lang === 'en' ? '/en/' : '/de/';
     border-bottom: none;
   }
 
-  .logo img {
+  .logo :global(img) {
     width: 140px;
     height: 76px;
     object-fit: cover;

@@ -1,0 +1,125 @@
+---
+import type { Language } from '../../i18n/config';
+
+import {
+  getExperienceUI
+} from '../../i18n/experience-ui';
+
+interface Props {
+  items: string[];
+  language: Language;
+}
+
+const { items, language } = Astro.props;
+const ui = getExperienceUI(language);
+---
+
+{items.length > 0 && (
+  <section
+    id="what-to-bring"
+    class="experience-preparation"
+    aria-labelledby="preparation-heading"
+  >
+    <h2 id="preparation-heading">
+      {ui.whatToBring}
+    </h2>
+
+    <ul class="preparation-grid">
+      {items.map(item => (
+        <li>
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="5"/>
+            <path d="m7 12 3 3 7-7"/>
+          </svg>
+
+          <span>{item}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .experience-preparation {
+    margin-bottom: 40px;
+    scroll-margin-top: 140px;
+    min-width: 0;
+  }
+
+  h2 {
+    color: #101B38;
+    font-size: clamp(24px, 3vw, 30px);
+    line-height: 1.3;
+    margin: 0 0 22px;
+  }
+
+  .preparation-grid {
+    display: grid;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 13px;
+    color: #334155;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  svg {
+    color: #0038E5;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 600px) {
+    .preparation-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Mobile content readability */
+  @media (max-width: 600px) {
+    h2 {
+      font-size: 24px;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .experience-preparation {
+      margin-bottom: 28px;
+    }
+
+    .preparation-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    li {
+      padding: 14px;
+      font-size: 16px;
+      line-height: 1.65;
+    }
+  }
+
+</style>

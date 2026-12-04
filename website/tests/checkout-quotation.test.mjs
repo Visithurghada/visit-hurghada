@@ -322,3 +322,135 @@ test("Quotation cannot authorize booking or payment", () => {
     true
   );
 });
+
+// NATIVE PRIVATE ORANGE BAY QUOTATION
+
+const nativeSelection = {
+  ...selection,
+  tourId: "vh-000001",
+  mode: "private",
+  departure: "08:00",
+  participants: {
+    adults: 2,
+    children: 1,
+    infants: 1
+  }
+};
+
+const nativePickupZones = [
+  ["hurghada", 0],
+  ["el-gouna", 12.5],
+  ["sahl-hasheesh", 12.5],
+  ["makadi-bay", 12.5],
+  ["soma-bay", 25],
+  ["safaga", 37.5]
+];
+
+for (const [zone, surcharge] of nativePickupZones) {
+
+  for (const currency of ["EUR", "USD", "GBP"]) {
+
+    test(
+      `Native Orange Bay quotation: ${zone} | ${currency}`,
+      () => {
+
+        const result = quote(
+          nativeSelection,
+          zone,
+          currency
+        );
+
+        assert.equal(result.status, "priced");
+        assert.equal(result.canReview, true);
+
+        assert.equal(
+          result.result.breakdown.tourSubtotal,
+          150
+        );
+
+        assert.equal(
+          result.result.breakdown.pickupSubtotal,
+          surcharge
+        );
+
+        assert.equal(
+          result.result.breakdown.total,
+          150 + surcharge
+        );
+
+        assert.equal(
+          result.result.requestedCurrency,
+          currency
+        );
+
+        assert.ok(
+          result.result.convertedTotal > 0
+        );
+
+        assert.equal(result.canSubmit, false);
+        assert.equal(result.canReserve, false);
+        assert.equal(result.canPay, false);
+      }
+    );
+  }
+}
+
+test("Native quotation rejects unregistered experience", () => {
+  const result = quote({
+    ...nativeSelection,
+    tourId: "vh-999999"
+  });
+
+  assert.equal(result.status, "unknown-experience");
+  assert.equal(result.canReview, false);
+});
+
+test("Native quotation requires two adults", () => {
+  const result = quote({
+    ...nativeSelection,
+    participants: {
+      adults: 1,
+      children: 1,
+      infants: 0
+    }
+  });
+
+  assert.equal(result.status, "invalid");
+  assert.equal(result.canReview, false);
+});
+
+test("Native quotation enforces speedboat capacity", () => {
+  const result = quote({
+    ...nativeSelection,
+    participants: {
+      adults: 2,
+      children: 4,
+      infants: 1
+    }
+  });
+
+  assert.equal(result.status, "invalid");
+  assert.equal(result.canReview, false);
+});
+
+test("Native quotation ignores injected price", () => {
+  const result = quote({
+    ...nativeSelection,
+    total: 1,
+    confirmed: true
+  }, "hurghada");
+
+  assert.equal(result.status, "priced");
+  assert.equal(result.result.breakdown.total, 150);
+  assert.equal(result.canReserve, false);
+  assert.equal(result.canPay, false);
+});
+
+test("Native quotation does not mutate selection", () => {
+  const original = structuredClone(nativeSelection);
+  const copy = structuredClone(nativeSelection);
+
+  quote(copy);
+
+  assert.deepEqual(copy, original);
+});

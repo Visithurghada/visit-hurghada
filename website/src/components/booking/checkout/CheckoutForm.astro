@@ -3,6 +3,7 @@ import LegalAcceptance from './LegalAcceptance.astro';
 import ContactDetails from "./ContactDetails.astro";
 import PickupDetails from "./PickupDetails.astro";
 import PaymentDetails from "./PaymentDetails.astro";
+import ParticipantAgeDetails from "./ParticipantAgeDetails.astro";
 
 interface Props {
   lang: "en" | "de";
@@ -85,6 +86,8 @@ const t = {
         <PickupDetails lang={lang} />
         </div>
         <div id="checkout-pickup"></div>
+
+        <ParticipantAgeDetails lang={lang} />
 
         <div class="checkout-actions">
           <button
@@ -442,6 +445,14 @@ const t = {
 </style>
 
 <script>
+  import {
+    initializeCheckoutLanguageNavigation
+  } from "../../../lib/checkout-language-navigation";
+
+  import {
+    restoreCheckoutLanguageState,
+    renderCheckoutRestorationNotice
+  } from "../../../lib/checkout-language-restoration";
   import { readCheckoutSelection } from "../../../lib/checkout-selection";
   import { initializeCheckoutNavigation } from "../../../lib/checkout-navigation";
   import {
@@ -450,6 +461,14 @@ const t = {
     getCheckoutQuotation,
     CHECKOUT_QUOTATION_EVENT
   } from "../../../lib/checkout-quotation-browser";
+
+  import {
+    initializeCheckoutParticipantAges
+  } from "../../../lib/checkout-participant-ages-browser";
+
+  import {
+    renderIndicativePricing
+  } from "../../../lib/checkout-indicative-display";
 
   import { calculatePrice } from "../../../lib/booking-pricing";
   import { formatPrice } from "../../../lib/currency";
@@ -588,7 +607,33 @@ const t = {
         return;
       }
 
-      const result = getCheckoutQuotation().result;
+      const quotation = getCheckoutQuotation();
+      const result = quotation.result;
+
+      if (
+        import.meta.env.DEV &&
+        renderIndicativePricing(
+          quotation,
+          lang,
+          addRow,
+          false
+        )
+      ) {
+
+        addRow(
+          t("Due today", "Heute fällig"),
+          money(0)
+        );
+
+        if (notice) {
+          notice.textContent = t(
+            "Indicative price only. Final price and departure require confirmation.",
+            "Unverbindlicher Richtpreis. Endpreis und Abfahrt müssen bestätigt werden."
+          );
+        }
+
+        return;
+      }
 
       if (!result || !result.valid || !result.breakdown) {
         addRow(
@@ -674,9 +719,31 @@ const t = {
     render();
   }
 
+  initializeCheckoutParticipantAges();
+
+  const restorationLanguage =
+    window.location.pathname.startsWith("/de/")
+      ? "de"
+      : "en";
+
+  const languageRestoration =
+    restoreCheckoutLanguageState(
+      restorationLanguage,
+      import.meta.env.DEV
+    );
+
   initializeCheckoutQuotation();
   initializeCheckoutSummary();
   initializeCheckoutNavigation();
+
+  initializeCheckoutLanguageNavigation(
+    import.meta.env.DEV
+  );
+
+  renderCheckoutRestorationNotice(
+    languageRestoration,
+    restorationLanguage
+  );
 
   if (import.meta.env.DEV) {
     import("../../../lib/checkout-request-browser")

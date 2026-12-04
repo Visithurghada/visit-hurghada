@@ -1,7 +1,13 @@
 ---
 import catalogue from '../../data/booking-config.json';
 import BookingCalendar from '../booking/BookingCalendar.astro';
+import BookingStartingPrice from '../booking/BookingStartingPrice.astro';
+import {
+  getExperienceStartingPrice,
+  type StartingPriceConfig
+} from '../../lib/booking-starting-price.ts';
 import type { BookingConfig } from '../../lib/booking-pricing';
+import { getMinimumAdults } from '../../lib/booking-participants';
 
 interface Props {
   tourId: string | number;
@@ -16,6 +22,18 @@ const config = (
 
 const de = lang === 'de';
 
+const startingPrice = getExperienceStartingPrice(
+  config as StartingPriceConfig | undefined
+);
+
+const minimumAdults = getMinimumAdults(
+  config as BookingConfig & {
+    participantRules?: {
+      minimumAdults?: number;
+    };
+  } || {}
+);
+
 const available = config &&
   (config.private.enabled || config.shared.enabled);
 ---
@@ -25,6 +43,20 @@ const available = config &&
        data-tour-id={String(tourId)}
       data-config={JSON.stringify(config)}
        data-lang={lang}>
+
+    <div class="booking-card-heading">
+      <span>
+        {de ? 'Ihre Reise' : 'Your experience'}
+      </span>
+      <h3>
+        {de ? 'Planen Sie Ihr Abenteuer' : 'Plan your adventure'}
+      </h3>
+    </div>
+
+    <BookingStartingPrice
+      pricing={startingPrice}
+      lang={lang}
+    />
 
     <label>
       {de ? 'Tourart' : 'Experience type'}
@@ -70,19 +102,25 @@ const available = config &&
         : 'All departure times are in Egyptian local time.'}
     </small>
 
-    <div class="participants">
+    <div class="participants"
+         role="group"
+         aria-label={de ? 'Teilnehmer' : 'Participants'}>
       {[
-        ['adults', de ? 'Erwachsene' : 'Adults', 1],
+        ['adults', de ? 'Erwachsene' : 'Adults', minimumAdults],
         ['children', de ? 'Kinder' : 'Children', 0],
         ['infants', de ? 'Kleinkinder' : 'Infants', 0]
       ].map(([key, title, minimum]) => (
-        <div class="participant">
+        <div class="participant"
+             role="group"
+             aria-label={String(title)}>
           <span>{title}</span>
           <div class="counter">
             <button type="button"
               data-step="-1"
               data-target={key}
-              aria-label={`${title} -`}>−</button>
+              aria-label={de
+                ? `${title}: Anzahl verringern`
+                : `Decrease number of ${String(title).toLowerCase()}`}>−</button>
             <input type="number"
               data-count={key}
               aria-label={String(title)}
@@ -92,24 +130,76 @@ const available = config &&
             <button type="button"
               data-step="1"
               data-target={key}
-              aria-label={`${title} +`}>+</button>
+              aria-label={de
+                ? `${title}: Anzahl erhöhen`
+                : `Increase number of ${String(title).toLowerCase()}`}>+</button>
           </div>
         </div>
       ))}
     </div>
 
-    <div class="price-summary" aria-live="polite">
+    <div
+      class="booking-announcement"
+      data-booking-announcement
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <div class="price-summary">
       <div data-breakdown></div>
       <div class="total">
-        <span>{de ? 'Gesamtpreis' : 'Total price'}</span>
+        <span>{de ? 'Tour-Zwischensumme' : 'Tour subtotal'}</span>
         <strong data-total>—</strong>
       </div>
+      <div class="pricing-notices">
+        <div>
+          <span>
+            {de ? 'Gesetzliche Steuern' : 'Mandatory taxes'}
+          </span>
+          <strong>
+            {de ? 'Inklusive' : 'Included'}
+          </strong>
+        </div>
+
+        <div>
+          <span>
+            {de ? 'Hoteltransfer' : 'Hotel pickup'}
+          </span>
+          <span>
+            {de
+              ? 'Berechnung im nächsten Schritt'
+              : 'Calculated at checkout'}
+          </span>
+        </div>
+
+        <div>
+          <span>
+            {de ? 'Optionale Extras' : 'Optional extras'}
+          </span>
+          <span>
+            {de
+              ? 'Falls verfügbar'
+              : 'Where available'}
+          </span>
+        </div>
+      </div>
+
       <p data-error></p>
+
+      <div class="payment-today">
+        <span>
+          {de ? 'Heute zu zahlen' : 'Due today'}
+        </span>
+        <strong data-due-today>
+          {de ? '0,00 €' : '€0.00'}
+        </strong>
+      </div>
     </div>
 
     <button type="button" class="booking-submit" data-checkout-button disabled>
-      {de ? 'Buchung demnächst verfügbar' :
-        'Continue to checkout'}
+      {de ? 'Weiter zu den Buchungsdetails' :
+        'Continue to booking details'}
     </button>
 
     <small>
@@ -125,8 +215,30 @@ const available = config &&
 )}
 
 <script>
+  import {
+    createEligibleCheckoutSelection
+  } from '../../lib/booking-checkout-eligibility';
+
   import { CHECKOUT_STORAGE_KEY } from "../../lib/checkout-selection";
   import { calculatePrice } from '../../lib/booking-pricing';
+
+  import {
+    canAdjustParticipant,
+    type ParticipantCategory
+  } from '../../lib/booking-participant-selection';
+
+
+  import {
+    buildPriceBreakdown
+  } from '../../lib/booking-price-breakdown';
+
+  import {
+    getMinimumAdults
+  } from '../../lib/booking-participants';
+
+  import {
+    updateBookingStartingPrice
+  } from '../../lib/booking-starting-price-browser';
 
   import {
     checkAvailability,
@@ -144,7 +256,7 @@ const available = config &&
   import {
     classifyCalendarDate
   } from '../../lib/booking-calendar';
-  import { convertPrice, formatPrice, getSelectedCurrency } from '../../lib/currency';
+  import { formatPrice, getSelectedCurrency } from '../../lib/currency';
 
 
   document.querySelectorAll<HTMLElement>(
@@ -249,10 +361,15 @@ const available = config &&
       if (!date.value) {
         availabilityMessage.dataset.status = 'neutral';
 
-        availabilityMessage.textContent = de
+        const message = de
           ? 'Bitte wählen Sie Ihr Reisedatum.'
           : 'Please select your travel date.';
 
+        if (availabilityMessage.textContent !== message) {
+          availabilityMessage.textContent = message;
+        }
+
+        queueMicrotask(updateCheckoutButton);
         return;
       }
 
@@ -313,8 +430,14 @@ const available = config &&
 
       availabilityMessage.dataset.status = result.status;
 
-      availabilityMessage.textContent =
+      const message =
         messages[result.status][de ? 1 : 0];
+
+      if (availabilityMessage.textContent !== message) {
+        availabilityMessage.textContent = message;
+      }
+
+      queueMicrotask(updateCheckoutButton);
     }
 
     const getInput = (key: string) =>
@@ -341,49 +464,21 @@ const available = config &&
       );
 
     function getCheckoutSelection() {
-      const participants = {
-        adults: Number(getInput('adults').value),
-        children: Number(getInput('children').value),
-        infants: Number(getInput('infants').value)
-      };
 
-      const bookingMode =
-        mode.value as 'private' | 'shared';
-
-      const price = calculatePrice(
+      return createEligibleCheckoutSelection(
         config,
-        bookingMode,
-        participants
+        policies,
+        {
+          tourId: widget.dataset.tourId || '',
+          mode: mode.value,
+          date: date.value,
+          departure: departure.value || null,
+          participants: getParticipants(),
+          currency:
+            document.documentElement.dataset.currency ||
+            getSelectedCurrency()
+        }
       );
-
-      const availabilityStatus =
-        widget.querySelector<HTMLElement>(
-          '[data-availability]'
-        )?.dataset.status;
-
-      if (
-        !widget.dataset.tourId ||
-        !price.valid ||
-        !date.value ||
-        !['scheduled', 'inquiry'].includes(
-          availabilityStatus || ''
-        )
-      ) {
-        return null;
-      }
-
-      return {
-        version: 1,
-        tourId: widget.dataset.tourId,
-        mode: bookingMode,
-        date: date.value,
-        departure: departure.value || null,
-        participants,
-        currency:
-          document.documentElement.dataset.currency ||
-          getSelectedCurrency(),
-        createdAt: new Date().toISOString()
-      };
     }
 
     function updateCheckoutButton() {
@@ -428,7 +523,110 @@ const available = config &&
       queueMicrotask(updateCheckoutButton);
     });
 
+    function getParticipants() {
+      return {
+        adults: Number(getInput('adults').value),
+        children: Number(getInput('children').value),
+        infants: Number(getInput('infants').value)
+      };
+    }
+
+    function canAdjust(
+      category: ParticipantCategory,
+      step: -1 | 1
+    ) {
+      return canAdjustParticipant(
+        config,
+        mode.value as 'private' | 'shared',
+        getParticipants(),
+        category,
+        step
+      );
+    }
+
+    function updateParticipantControls() {
+      widget.querySelectorAll<HTMLButtonElement>(
+        '[data-step]'
+      ).forEach(button => {
+        const category =
+          button.dataset.target as ParticipantCategory;
+
+        const step =
+          Number(button.dataset.step) as -1 | 1;
+
+        const wasFocused =
+          document.activeElement === button;
+
+        button.disabled = !canAdjust(category, step);
+
+        if (wasFocused && button.disabled) {
+          const input = getInput(category);
+          input.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    const announcement =
+      widget.querySelector<HTMLElement>(
+        '[data-booking-announcement]'
+      )!;
+
+    let previousAnnouncement = '';
+    let announcementInitialized = false;
+
+    function announceBookingUpdate() {
+      const counts = getParticipants();
+
+      const quantities = de
+        ? [
+            `${counts.adults} Erwachsene`,
+            `${counts.children} Kinder`,
+            `${counts.infants} Kleinkinder`
+          ]
+        : [
+            `${counts.adults} ${counts.adults === 1 ? 'adult' : 'adults'}`,
+            `${counts.children} ${counts.children === 1 ? 'child' : 'children'}`,
+            `${counts.infants} ${counts.infants === 1 ? 'infant' : 'infants'}`
+          ];
+
+      const amount = total.textContent?.trim() ?? '';
+      const pricingError = error.textContent?.trim() ?? '';
+
+      const priceMessage = amount && amount !== '—'
+        ? `${de ? 'Tour-Zwischensumme' : 'Tour subtotal'}: ${amount}.`
+        : de
+          ? 'Preis derzeit nicht verfügbar.'
+          : 'Price currently unavailable.';
+
+      const message = [
+        quantities.join(', ') + '.',
+        priceMessage,
+        pricingError
+      ].filter(Boolean).join(' ');
+
+      if (!announcementInitialized) {
+        announcementInitialized = true;
+        previousAnnouncement = message;
+        return;
+      }
+
+      if (message === previousAnnouncement) return;
+
+      previousAnnouncement = message;
+      announcement.textContent = message;
+    }
+
     function update() {
+      try {
+        updateBookingPresentation();
+      } finally {
+        announceBookingUpdate();
+      }
+    }
+
+    function updateBookingPresentation() {
+      updateBookingStartingPrice(widget);
+      updateParticipantControls();
       queueMicrotask(updateCheckoutButton);
 
       const counts = {
@@ -454,94 +652,132 @@ const available = config &&
         return;
       }
 
-      const selectedCurrency =
-        document.documentElement.dataset.currency ||
-        getSelectedCurrency();
+      if (
+        counts.adults < getMinimumAdults(config) ||
+        result.currency !== 'EUR'
+      ) {
+        total.textContent = '—';
 
-      const requestedCurrency = result.currency === 'EUR'
-        ? selectedCurrency
-        : result.currency || 'EUR';
-
-      const converted = (amount: number) =>
-        result.currency === 'EUR'
-          ? convertPrice(amount, requestedCurrency)
-          : {
-              amount,
-              currency: result.currency || 'EUR',
-              fallback: requestedCurrency !== selectedCurrency
-            };
-
-      const money = (amount: number) => {
-        const price = converted(amount);
-
-        return formatPrice(
-          price.amount,
-          price.currency,
-          de ? 'de' : 'en'
-        );
-      };
-
-      if (converted(result.total).fallback) {
         error.textContent = de
-          ? 'Umrechnung nicht verfügbar. Originalwährung wird angezeigt.'
-          : 'Currency conversion unavailable. Original currency shown.';
+          ? 'Diese Preiskombination ist nicht verfügbar.'
+          : 'This pricing combination is unavailable.';
+
+        return;
       }
 
-      let convertedTotalCents = 0;
+      try {
+        const quotation = buildPriceBreakdown(
+          [
+            {
+              category: 'adults',
+              count: counts.adults,
+              unitPrice: result.adultPrice
+            },
+            {
+              category: 'children',
+              count: counts.children,
+              unitPrice: result.childPrice
+            },
+            {
+              category: 'infants',
+              count: counts.infants,
+              unitPrice: result.infantPrice
+            }
+          ],
+          result.total,
+          getSelectedCurrency()
+        );
 
-      const rows = [
-        [counts.adults, result.adultPrice,
-          de ? 'Erwachsene' : 'Adults'],
-        [counts.children, result.childPrice,
-          de ? 'Kinder' : 'Children'],
-        [counts.infants, result.infantPrice,
-          de ? 'Kleinkinder' : 'Infants']
-      ] as const;
+        const labels = {
+          adults: de ? 'Erwachsene' : 'Adults',
+          children: de ? 'Kinder' : 'Children',
+          infants: de ? 'Kleinkinder' : 'Infants'
+        };
 
-      for (const [count, price, label] of rows) {
-        if (!count || price === null) continue;
-        convertedTotalCents += count *
-          Math.round(converted(price).amount * 100);
+        const money = (amount: number) =>
+          formatPrice(
+            amount,
+            quotation.currency,
+            de ? 'de' : 'en'
+          );
 
-        const row = document.createElement('div');
-        row.textContent =
-          `${count} × ${label} · ${money(price)}`;
-        breakdown.append(row);
+        for (const item of quotation.rows) {
+          const row = document.createElement('div');
+          row.className = 'breakdown-row';
+
+          const label = document.createElement('span');
+
+          label.textContent =
+            `${item.count} × ${labels[item.category]}`;
+
+          const amount = document.createElement('strong');
+          amount.textContent = money(item.subtotal);
+
+          row.append(label, amount);
+          breakdown.append(row);
+        }
+
+        total.textContent = money(quotation.total);
+
+        const dueToday =
+          widget.querySelector<HTMLElement>(
+            '[data-due-today]'
+          );
+
+        if (dueToday) {
+          dueToday.textContent = money(0);
+        }
+
+        if (quotation.currency !== 'EUR') {
+          const base = document.createElement('small');
+
+          base.className = 'base-currency-note';
+
+          base.textContent =
+            (de ? 'Basispreis: ' : 'Base currency subtotal: ') +
+            formatPrice(
+              quotation.baseTotal,
+              'EUR',
+              de ? 'de' : 'en'
+            );
+
+          breakdown.append(base);
+        }
+
+        if (quotation.fallback) {
+          error.textContent = de
+            ? 'Umrechnung nicht verfügbar. Originalwährung wird angezeigt.'
+            : 'Currency conversion unavailable. Original currency shown.';
+        }
+
+      } catch {
+        breakdown.replaceChildren();
+        total.textContent = '—';
+
+        error.textContent = de
+          ? 'Preisberechnung derzeit nicht verfügbar.'
+          : 'Price calculation currently unavailable.';
       }
-
-      total.textContent = formatPrice(
-        convertedTotalCents / 100,
-        converted(result.total).currency,
-        de ? 'de' : 'en'
-      );
     }
 
     widget.querySelectorAll<HTMLButtonElement>(
       '[data-step]'
     ).forEach(button => {
       button.addEventListener('click', () => {
-        const input = getInput(button.dataset.target!);
-        const minimum = Number(input.min);
-        const next = Number(input.value) +
-          Number(button.dataset.step);
+        const category =
+          button.dataset.target as ParticipantCategory;
 
-        const limit = mode.value === 'private'
-          ? config.private.maximumGuests
-          : config.shared.maximumGuests;
+        const step =
+          Number(button.dataset.step) as -1 | 1;
 
-        const currentTotal =
-          Number(getInput('adults').value) +
-          Number(getInput('children').value) +
-          Number(getInput('infants').value);
+        if (!canAdjust(category, step)) return;
 
-        if (next < minimum) return;
+        const input = getInput(category);
 
-        if (
-          Number(button.dataset.step) > 0 &&
-          currentTotal >= (limit ?? 99)
-        ) return;
+        input.value = String(
+          Number(input.value) + step
+        );
 
-        input.value = String(next);
         update();
       });
     });
@@ -613,6 +849,18 @@ const available = config &&
 </script>
 
 <style>
+  .booking-announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
   .booking-widget {
     display: grid;
     gap: 18px;
@@ -808,7 +1056,7 @@ const available = config &&
   }
 
   .booking-submit:focus-visible {
-    outline: 3px solid #FF7900;
+    outline: 3px solid #0038E5;
     outline-offset: 3px;
   }
 
@@ -827,6 +1075,283 @@ const available = config &&
     .booking-submit:not(:disabled):hover,
     .booking-submit:not(:disabled):active {
       transform: none;
+    }
+  }
+
+
+  .counter button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* Professional booking card */
+
+  .booking-widget {
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .booking-card-heading {
+    display: grid;
+    gap: 5px;
+  }
+
+  .booking-card-heading span {
+    color: #0038E5;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+  }
+
+  .booking-card-heading h3 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.25;
+    letter-spacing: -0.5px;
+    color: #101B38;
+  }
+
+  select,
+  input[type="date"] {
+    min-height: 46px;
+    border-color: #dce1ea;
+  }
+
+  select:focus-visible,
+  input:focus-visible,
+  .counter button:focus-visible {
+    outline: 3px solid #0038E5;
+    outline-offset: 3px;
+  }
+
+  .participants {
+    gap: 16px;
+    padding: 18px 0;
+  }
+
+  .participant {
+    min-width: 0;
+  }
+
+  .participant > span {
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .counter {
+    flex-shrink: 0;
+  }
+
+  .counter button {
+    width: 40px;
+    height: 40px;
+    font-weight: 600;
+  }
+
+  .price-summary {
+    background: #f8faff;
+    border: 1px solid #e0e7ff;
+    border-radius: 16px;
+    padding: 18px;
+  }
+
+  .total {
+    flex-wrap: wrap;
+    border-top: 1px solid #dce1ea;
+    padding-top: 14px;
+  }
+
+  .total strong {
+    font-size: 28px;
+    letter-spacing: -0.7px;
+  }
+
+  .booking-submit {
+    min-height: 52px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 380px) {
+    .booking-widget {
+      gap: 16px;
+    }
+
+    .counter button {
+      width: 36px;
+      height: 36px;
+    }
+
+    .counter {
+      gap: 5px;
+    }
+  }
+
+
+  /* Dynamic price breakdown */
+
+  [data-breakdown] :global(.breakdown-row) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 5px 0;
+    font-size: 13px;
+  }
+
+  [data-breakdown] :global(.breakdown-row strong) {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-breakdown] :global(.base-currency-note) {
+    display: block;
+    text-align: left;
+    font-size: 11px;
+    margin-top: 6px;
+    color: #64748b;
+  }
+
+  .pricing-notices {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #dce1ea;
+  }
+
+  .pricing-notices > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64748b;
+  }
+
+  .pricing-notices > div > :last-child {
+    text-align: right;
+  }
+
+  .pricing-notices strong {
+    color: #166534;
+  }
+
+  .payment-today {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #edf8ef;
+    border-radius: 10px;
+    padding: 13px;
+    margin-top: 14px;
+    color: #166534;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  [data-error]:not(:empty) {
+    margin-top: 12px;
+  }
+
+
+  /* Mobile booking touch controls */
+
+  @media (max-width: 1000px) {
+
+    .booking-widget {
+      gap: 20px;
+      min-width: 0;
+    }
+
+    label {
+      font-size: 15px;
+    }
+
+    select,
+    input[type="date"] {
+      min-height: 48px;
+      font-size: 16px;
+      padding: 12px;
+    }
+
+    .participant {
+      gap: 8px;
+    }
+
+    .participant > span {
+      min-width: 0;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .counter {
+      gap: 6px;
+    }
+
+    .counter button {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      font-size: 20px;
+      touch-action: manipulation;
+    }
+
+    .price-summary {
+      padding: 14px;
+      min-width: 0;
+    }
+
+    [data-breakdown] :global(.breakdown-row) {
+      font-size: 15px;
+      gap: 8px;
+      flex-wrap: wrap;
+      overflow-wrap: anywhere;
+    }
+
+    [data-breakdown] :global(.base-currency-note) {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .pricing-notices > div {
+      font-size: 14px;
+      line-height: 1.6;
+      flex-wrap: wrap;
+    }
+
+    .payment-today {
+      font-size: 15px;
+      flex-wrap: wrap;
+    }
+
+    .booking-submit {
+      min-height: 56px;
+      font-size: 16px;
+      touch-action: manipulation;
+    }
+  }
+
+  @media (max-width: 380px) {
+
+    .participant {
+      flex-wrap: wrap;
+    }
+
+    .counter {
+      margin-left: auto;
+    }
+
+    .price-summary {
+      padding: 12px;
+    }
+
+    .total strong {
+      font-size: 26px;
+      overflow-wrap: anywhere;
     }
   }
 

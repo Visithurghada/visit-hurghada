@@ -108,9 +108,7 @@ const sharedTours = {
   "11714": "08:00",
   "11728": "08:00",
   "11809": "09:00",
-  "11821": "12:00",
-  "11851": "05:00",
-  "11857": "15:00"
+  "11821": "12:00"
 };
 
 for (const [id, time] of Object.entries(sharedTours)) {
@@ -123,10 +121,14 @@ for (const [id, time] of Object.entries(sharedTours)) {
 verify("11882", "shared", "2027-06-07", undefined, "inquiry");
 verify("11917", "private", "2027-06-07", undefined, "inquiry");
 
-verify("12718", "private", "2027-06-07", "morning", "inquiry");
-verify("12718", "private", "2027-06-07", "afternoon", "inquiry");
-verify("12718", "private", "2027-06-13", "morning", "inquiry");
+verify("12718", "private", "2027-06-07", "08:00", "scheduled");
+verify("12718", "private", "2027-06-07", "13:00", "scheduled");
+verify("12718", "private", "2027-06-13", "08:00", "scheduled");
 verify("12718", "private", "2027-06-07", "09:00", "invalid_departure");
+verify("12718", "private", "2027-06-07", "morning", "invalid_departure");
+verify("12718", "private", "2027-06-07", "afternoon", "invalid_departure");
+verify("12718", "private", "2027-06-07", "10:00", "invalid_departure");
+verify("12718", "private", "2027-06-07", undefined, "select_departure");
 
 // Floating Resort
 verify("11911", "private", "2027-06-07", undefined, "inquiry_only");
@@ -238,9 +240,118 @@ test("Central booking policies match confirmed rules", () => {
 });
 
 test("Live reservations disabled for every experience", () => {
-  assert.equal(Object.keys(config).length, 15);
+  assert.equal(Object.keys(config).length, 16);
 
   for (const tour of Object.values(config)) {
     assert.equal(tour.bookingEnabled, false);
   }
 });
+
+
+// NATIVE PRIVATE ORANGE BAY SPEEDBOAT
+
+for (const day of [
+  "07", "08", "09", "10", "11", "12", "13"
+]) {
+  verify(
+    "vh-000001",
+    "private",
+    `2027-06-${day}`,
+    "08:00",
+    "scheduled"
+  );
+}
+
+verify(
+  "vh-000001", "private",
+  "2027-06-07", "10:00",
+  "invalid_departure"
+);
+
+verify(
+  "vh-000001", "private",
+  "2027-06-07", undefined,
+  "select_departure"
+);
+
+verify(
+  "vh-000001", "shared",
+  "2027-06-07", "08:00",
+  "mode_unavailable"
+);
+
+verify(
+  "vh-000001", "private",
+  "2027-06-02", "08:00",
+  "deadline_passed"
+);
+
+verify(
+  "vh-000001", "private",
+  "2027-06-01", "08:00",
+  "deadline_passed"
+);
+
+verify(
+  "vh-000001", "private",
+  "2027-06-01", "08:00",
+  "inquiry",
+  new Date("2027-06-01T04:00:00Z")
+);
+
+test("Private Orange Bay daily departure configuration", () => {
+  const schedule = getSchedule(
+    config["vh-000001"],
+    "private"
+  );
+
+  assert.deepEqual(
+    schedule.operatingDays,
+    ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]
+  );
+
+  assert.deepEqual(
+    schedule.departureTimes,
+    ["08:00"]
+  );
+
+  assert.deepEqual(
+    schedule.departurePeriods,
+    []
+  );
+
+  assert.equal(schedule.timezone, "Africa/Cairo");
+});
+
+
+ // Seasonal Quad Safari availability
+
+for (const [id, referenceTime] of [
+  ["11851", "05:00"],
+  ["11857", "15:00"]
+]) {
+
+  verify(id, "shared", "2027-06-07", undefined, "inquiry");
+
+  verify(id, "shared", "2027-06-13", undefined, "inquiry");
+
+  verify(id, "shared", "2027-12-15", undefined, "inquiry");
+
+  verify(id, "shared", "2027-06-07", referenceTime, "invalid_departure");
+
+  verify(id, "shared", "2027-06-07", "12:00", "invalid_departure");
+
+  verify(id, "private", "2027-06-07", undefined, "mode_unavailable");
+
+  verify(id, "shared", "2027-05-31", undefined, "past_date");
+
+  verify(id, "shared", "2028-06-01", undefined, "too_far");
+
+  test(`${id} seasonal departure options remain empty`, () => {
+    const schedule = getSchedule(config[id], "shared");
+
+    assert.deepEqual(schedule.departureTimes, []);
+    assert.deepEqual(schedule.departurePeriods, []);
+    assert.equal(schedule.operatingDays.length, 7);
+  });
+}

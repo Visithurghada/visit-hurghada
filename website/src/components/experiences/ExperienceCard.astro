@@ -1,0 +1,796 @@
+---
+import { getExperiencePreviewPath } from '../../i18n/experience-preview-routes.ts';
+import type {
+  ExperienceRenderingContext
+} from '../../i18n/experience-rendering-context.ts';
+import bookingFile from '../../data/booking-config.json';
+
+import ResponsiveImage from '../images/ResponsiveImage.astro';
+
+import type {
+  getLocalizedExperience
+} from '../../i18n/experience-registry';
+
+import {
+  resolveExperienceGallery
+} from '../../lib/experience-gallery';
+
+import {
+  getExperienceFacts
+} from '../../lib/experience-facts';
+
+import {
+  getExperienceCardPricing
+} from '../../lib/experience-card-pricing';
+
+import {
+  getSelectedCurrency
+} from '../../lib/currency';
+
+type LocalizedExperience = NonNullable<
+  ReturnType<typeof getLocalizedExperience>
+>;
+
+interface Props {
+  experience: LocalizedExperience;
+  renderingContext?: ExperienceRenderingContext;
+}
+
+const {
+  experience,
+  renderingContext
+} = Astro.props;
+
+const {
+  id,
+  content,
+  metadata,
+  language,
+  publicPathname,
+  published
+} = experience;
+
+if (!published && !import.meta.env.DEV) {
+  throw new Error(
+    `Unpublished experience card: ${id}`
+  );
+}
+
+if (
+  renderingContext !== undefined &&
+  renderingContext !== 'public' &&
+  renderingContext !== 'preview'
+) {
+  throw new Error('Invalid experience card rendering context.');
+}
+
+if (
+  renderingContext === 'preview' &&
+  !import.meta.env.DEV
+) {
+  throw new Error(
+    'Experience card preview requires development mode.'
+  );
+}
+
+if (
+  renderingContext === 'public' &&
+  !published
+) {
+  throw new Error(
+    `Unpublished experience card in public context: ${id}`
+  );
+}
+
+const de = language === 'de';
+
+const labels = {
+  from: de ? 'Ab' : 'From',
+  adult: de ? '/ Erwachsener' : '/ adult',
+  details: de ? 'Ausflug entdecken' : 'View experience',
+  inquiry: de ? 'Preis auf Anfrage' : 'Price on request',
+  unavailable: de ? 'Preis derzeit nicht verfügbar' : 'Price currently unavailable',
+  imageUnavailable: de ? 'Foto folgt' : 'Photo coming soon',
+  preview: de ? 'Vorschau' : 'Preview',
+  priceNotice: de
+    ? 'Endpreis abhängig von Buchungsoption und Transferzone.'
+    : 'Final price depends on booking option and pickup zone.'
+};
+
+const config = Object.hasOwn(bookingFile, id)
+  ? bookingFile[id as keyof typeof bookingFile]
+  : null;
+
+const facts = config
+  ? getExperienceFacts(metadata, config, language)
+  : [];
+
+const duration = facts.find(
+  item => item.id === 'duration'
+);
+
+const destination = facts.find(
+  item => item.id === 'destination'
+);
+
+const tourType = facts.find(
+  item => item.id === 'tour-type'
+);
+
+const images = resolveExperienceGallery(metadata);
+const image = images[0] ?? null;
+
+const cardPricing = getExperienceCardPricing(
+  config,
+  metadata.inquiryOnly,
+  language,
+  getSelectedCurrency()
+);
+
+const cheapestMode = cardPricing.mode;
+const presentation = cardPricing.presentation;
+
+const modeLabel = cheapestMode?.mode === 'private'
+  ? (de ? 'Privater Ausflug' : 'Private tour')
+  : (de ? 'Gruppentour' : 'Shared tour');
+
+if (
+  published &&
+  (
+    typeof publicPathname !== 'string' ||
+    publicPathname.length === 0
+  )
+) {
+  throw new Error(
+    `Published experience card has no public pathname: ${id}:${language}`
+  );
+}
+
+const href =
+  renderingContext === 'preview' || !published
+    ? getExperiencePreviewPath(id, language)
+    : publicPathname!;
+---
+
+<article
+  class="experience-card"
+  data-experience-card
+  data-experience-id={id}
+  data-language={language}
+  data-card-pricing={presentation && cheapestMode
+    ? JSON.stringify(cheapestMode)
+    : undefined}
+>
+  <a
+    class="card-image"
+    href={href}
+    tabindex="-1"
+    aria-label={`${labels.details}: ${content.title}`}
+  >
+    {image ? (
+      <ResponsiveImage
+        src={image}
+        alt=""
+        sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, (max-width: 1440px) 33vw, 480px"
+        fallbackWidth={640}
+        loading="lazy"
+        fetchpriority="low"
+        decoding="async"
+      />
+    ) : (
+      <div class="image-placeholder">
+        <strong>VISIT HURGHADA</strong>
+        <span>{labels.imageUnavailable}</span>
+      </div>
+    )}
+
+    {tourType && (
+      <span class="tour-type">
+        {tourType.value}
+      </span>
+    )}
+
+    {!published && (
+      <span class="preview-label">
+        {labels.preview}
+      </span>
+    )}
+  </a>
+
+  <div class="card-body">
+
+    <div class="card-facts">
+      {destination && (
+        <span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+            <circle cx="12" cy="10" r="2.5"/>
+          </svg>
+          {destination.value}
+        </span>
+      )}
+
+      {duration && (
+        <span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+          {duration.value}
+        </span>
+      )}
+    </div>
+
+    <h3>
+      <a href={href}>
+        {content.title}
+      </a>
+    </h3>
+
+    <p class="card-description">
+      {content.shortDescription}
+    </p>
+
+    <div class="card-footer">
+
+      {presentation ? (
+        <div data-card-price>
+
+          <span class="price-from">
+            {labels.from}
+          </span>
+
+          <div class="price-line">
+            <strong data-card-amount>
+              {presentation.amount}
+            </strong>
+            <span>{labels.adult}</span>
+          </div>
+
+          <p class="price-mode">
+            {modeLabel}
+          </p>
+
+          <p
+            class="price-condition"
+            data-card-condition
+          >
+            {presentation.condition}
+          </p>
+
+          <small
+            class="currency-note"
+            data-card-currency-note
+            hidden={!presentation.currencyNote}
+          >
+            {presentation.currencyNote ?? ''}
+          </small>
+
+          <small class="price-notice">
+            {labels.priceNotice}
+          </small>
+
+        </div>
+      ) : (
+        <strong class="inquiry-price">
+          {metadata.inquiryOnly
+            || cardPricing.status === 'inquiry'
+              ? labels.inquiry
+              : labels.unavailable}
+        </strong>
+      )}
+
+      <p
+        data-card-price-error
+        class="inquiry-price"
+        hidden
+      >
+        {labels.unavailable}
+      </p>
+
+      <a
+        class="card-action"
+        href={href}
+        aria-label={`${labels.details}: ${content.title}`}
+      >
+        {labels.details}
+        <span aria-hidden="true">→</span>
+      </a>
+
+    </div>
+
+  </div>
+</article>
+
+<script>
+  import {
+    getStartingPricePresentation
+  } from '../../lib/booking-price-presentation';
+
+  import {
+    getSelectedCurrency
+  } from '../../lib/currency';
+
+  function updateExperienceCards() {
+
+    const currency = getSelectedCurrency();
+
+    document.querySelectorAll<HTMLElement>(
+      '[data-experience-card][data-card-pricing]'
+    ).forEach(card => {
+
+      const price = card.querySelector<HTMLElement>(
+        '[data-card-price]'
+      );
+
+      const error = card.querySelector<HTMLElement>(
+        '[data-card-price-error]'
+      );
+
+      if (!price) return;
+
+      try {
+
+        const pricing = JSON.parse(
+          card.dataset.cardPricing ?? ''
+        );
+
+        const language =
+          card.dataset.language === 'de'
+            ? 'de'
+            : 'en';
+
+        const presentation =
+          getStartingPricePresentation(
+            pricing,
+            language,
+            currency
+          );
+
+        const amount = card.querySelector(
+          '[data-card-amount]'
+        );
+
+        const condition = card.querySelector(
+          '[data-card-condition]'
+        );
+
+        const note = card.querySelector<HTMLElement>(
+          '[data-card-currency-note]'
+        );
+
+        if (amount) {
+          amount.textContent = presentation.amount;
+        }
+
+        if (condition) {
+          condition.textContent =
+            presentation.condition;
+        }
+
+        if (note) {
+          note.textContent =
+            presentation.currencyNote ?? '';
+
+          note.hidden =
+            presentation.currencyNote === null;
+        }
+
+        price.hidden = false;
+
+        if (error) error.hidden = true;
+
+      } catch {
+
+        price.hidden = true;
+
+        if (error) error.hidden = false;
+
+      }
+
+    });
+
+  }
+
+  updateExperienceCards();
+
+  window.addEventListener(
+    'vh:currency-change',
+    updateExperienceCards
+  );
+
+  window.addEventListener(
+    'pageshow',
+    updateExperienceCards
+  );
+</script>
+
+<style>
+  .experience-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px #101B3808;
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .card-image {
+    display: block;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #E2E8F0;
+  }
+
+  .card-image :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 300ms ease;
+  }
+
+  .image-placeholder {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: linear-gradient(
+      135deg,
+      #0038E5,
+      #00C4C7
+    );
+    color: white;
+    text-align: center;
+    padding: 16px;
+  }
+
+  .tour-type,
+  .preview-label {
+    position: absolute;
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    max-width: calc(100% - 24px);
+  }
+
+  .tour-type {
+    top: 12px;
+    left: 12px;
+    background: white;
+    color: #101B38;
+  }
+
+  .preview-label {
+    bottom: 12px;
+    left: 12px;
+    background: #FFF5DF;
+    color: #101B38;
+  }
+
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .card-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    color: #64748B;
+    font-size: 12px;
+  }
+
+  .card-facts span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .card-facts svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: #0038E5;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  h3 a {
+    color: #101B38;
+    text-decoration: none;
+  }
+
+  .card-description {
+    margin: 0;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid #E2E8F0;
+  }
+
+  .price-from {
+    font-size: 12px;
+    color: #64748B;
+  }
+
+  .price-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .price-line strong {
+    color: #0038E5;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+  }
+
+  .price-line span {
+    font-size: 12px;
+    color: #64748B;
+  }
+
+  .price-mode,
+  .price-condition,
+  .price-notice,
+  .currency-note {
+    display: block;
+    font-size: 11px;
+    line-height: 1.5;
+    margin: 5px 0 0;
+    color: #64748B;
+    overflow-wrap: anywhere;
+  }
+
+  .price-mode {
+    font-weight: 700;
+    color: #101B38;
+  }
+
+  .inquiry-price {
+    font-size: 17px;
+    color: #0038E5;
+    margin: 0;
+  }
+
+  .card-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    background: #0038E5;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    min-height: 44px;
+  }
+
+  .card-action:hover {
+    background: #002BB8;
+    color: white;
+  }
+
+  a:focus-visible {
+    outline: 3px solid #0038E5;
+    outline-offset: 3px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (hover: hover) {
+    .experience-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px #101B3815;
+    }
+
+    .experience-card:hover :global(img) {
+      transform: scale(1.04);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .card-body {
+      padding: 16px;
+    }
+
+    h3 {
+      font-size: 18px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .experience-card,
+    .card-image :global(img) {
+      transition: none;
+      transform: none !important;
+    }
+  }
+
+  /* Mobile recommendation card optimization */
+
+  @media (max-width: 1000px) {
+
+    .experience-card {
+      border-radius: 16px;
+      min-width: 0;
+    }
+
+    .card-body {
+      min-width: 0;
+      padding: 18px;
+    }
+
+    h3 {
+      font-size: 20px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    .card-description {
+      font-size: 15px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .card-footer {
+      gap: 14px;
+      padding-top: 16px;
+    }
+
+    .price-from,
+    .price-line span {
+      font-size: 13px;
+    }
+
+    .price-line strong {
+      font-size: 28px;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-mode,
+    .price-condition,
+    .price-notice,
+    .currency-note {
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .inquiry-price {
+      font-size: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .card-action {
+      min-height: 52px;
+      font-size: 15px;
+      touch-action: manipulation;
+      overflow-wrap: anywhere;
+    }
+
+    .card-action span {
+      flex-shrink: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+
+    .card-description {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+  }
+
+  @media (max-width: 360px) {
+
+    .card-body {
+      padding: 14px;
+    }
+
+    h3 {
+      font-size: 19px;
+    }
+
+    .price-line strong {
+      font-size: 26px;
+    }
+  }
+
+
+  /* Recommendation accessibility improvements */
+
+  .image-placeholder {
+    background: linear-gradient(
+      135deg,
+      #0038E5,
+      #101B38
+    );
+    color: #FFFFFF;
+  }
+
+  .image-placeholder strong,
+  .image-placeholder span {
+    color: #FFFFFF;
+    opacity: 1;
+  }
+
+  .card-image:focus-visible,
+  .card-action:focus-visible {
+    outline: 3px solid #0038E5;
+    outline-offset: -5px;
+  }
+
+  h3 a:focus-visible {
+    outline: 3px solid #0038E5;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .experience-card,
+    .card-image :global(img),
+    .card-action {
+      transition: none;
+      transform: none !important;
+    }
+  }
+
+</style>

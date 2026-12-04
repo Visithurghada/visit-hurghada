@@ -147,7 +147,10 @@ function validPhone(
 export function validateBookingDraft(
   dependencies: DraftDependencies,
   input: BookingDraftInput,
-  now = new Date()
+  now = new Date(),
+  options: {
+    previewAgePricing?: boolean;
+  } = {}
 ): BookingDraftResult {
 
   const errors: DraftError[] = [];
@@ -394,7 +397,11 @@ export function validateBookingDraft(
   const quotation = calculateCheckout(
     dependencies,
     input.experience,
-    now
+    now,
+    {
+      previewAgePricing:
+        options.previewAgePricing === true
+    }
   );
 
   result.quotation = quotation;

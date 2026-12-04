@@ -1,9 +1,14 @@
+import {
+  languageConfig,
+  defaultLanguage,
+} from './config.ts';
+
 export const languages = {
-  en: 'English',
-  de: 'Deutsch',
+  en: languageConfig.en.nativeName,
+  de: languageConfig.de.nativeName,
 } as const;
 
-export const defaultLang = 'en';
+export const defaultLang = defaultLanguage;
 
 export const ui = {
   en: {

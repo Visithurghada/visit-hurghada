@@ -1,7 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ResponsiveImage from '../../components/images/ResponsiveImage.astro';
 import tours from '../../data/tours.json';
 import BookingWidget from '../../components/tours/BookingWidget.astro';
+import {
+  getExperienceDestination
+} from '../../i18n/runtime-experience-destinations';
 
 export function getStaticPaths() {
   return tours.map(tour => ({
@@ -14,6 +18,18 @@ export function getStaticPaths() {
 }
 
 const { tour } = Astro.props;
+
+const relatedExperiences = tours
+  .filter(t => t.id !== tour.id)
+  .slice(0, 4)
+  .map(t => ({
+    tour: t,
+    destination: getExperienceDestination(
+      String(t.id),
+      'en',
+      'same-language'
+    )
+  }));
 
 const duration = tour.durationUnit === 'hours'
   && Number(tour.duration) > 0
@@ -46,7 +62,15 @@ const description = tour.description
 
     <div class="trip-gallery">
       {tour.localImage ? (
-        <img src={tour.localImage} alt={tour.title} />
+        <ResponsiveImage
+          src={tour.localImage}
+          alt={tour.title}
+          sizes="(max-width: 1280px) calc(100vw - 48px), 1232px"
+          fallbackWidth={1280}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
       ) : (
         <div class="placeholder">VISIT HURGHADA</div>
       )}
@@ -75,15 +99,38 @@ const description = tour.description
       <h2>Discover more experiences</h2>
 
       <div class="related-grid">
-        {tours.filter(t => t.id !== tour.id)
-          .slice(0, 4).map(t => (
-          <a href={new URL(t.originalUrl).pathname}>
+        {relatedExperiences.map(({ tour: t, destination }) => {
+          const CardTag = destination ? 'a' : 'div';
+
+          return (
+          <CardTag
+            class="related-experience-card"
+            data-related-experience-id={String(t.id)}
+            data-related-destination-kind={destination?.kind ?? 'unavailable'}
+            href={destination?.pathname}
+            hreflang={destination?.destinationLanguage}
+            aria-disabled={destination ? undefined : 'true'}
+          >
             {t.localImage && (
-              <img src={t.localImage} alt={t.title} loading="lazy" />
+              <ResponsiveImage
+                src={t.localImage}
+                alt={t.title}
+                sizes="(max-width: 800px) calc(50vw - 34px), (max-width: 1280px) calc(25vw - 27px), 293px"
+                fallbackWidth={640}
+                loading="lazy"
+                fetchpriority="low"
+                decoding="async"
+              />
             )}
             <h3>{t.title}</h3>
-          </a>
-        ))}
+            {!destination && (
+              <small class="related-unavailable-notice">
+                Coming soon
+              </small>
+            )}
+          </CardTag>
+          );
+        })}
       </div>
     </section>
 
@@ -130,7 +177,7 @@ const description = tour.description
   overflow: hidden;
 }
 
-.trip-gallery img {
+.trip-gallery :global(img) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -197,7 +244,7 @@ const description = tour.description
   gap: 20px;
 }
 
-.related-grid a {
+.related-grid .related-experience-card {
   background: white;
   border: 1px solid #e5e7eb;
   border-radius: 18px;
@@ -206,13 +253,21 @@ const description = tour.description
   text-decoration: none;
 }
 
-.related-grid img {
+.related-grid :global(img) {
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
 }
 
-.related-grid h3 {
+.related-unavailable-notice {
+    display: block;
+    padding: 0 16px 16px;
+    color: #64748b;
+    font-size: 13px;
+  }
+
+  .related-grid h3 {
   font-size: 16px;
   padding: 16px;
 }

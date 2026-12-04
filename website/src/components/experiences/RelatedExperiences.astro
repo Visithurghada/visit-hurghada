@@ -1,0 +1,222 @@
+---
+import ExperienceCard from './ExperienceCard.astro';
+import {
+  resolveExperienceRenderingContext
+} from '../../i18n/experience-rendering-context.ts';
+import type {
+  ExperienceRenderingContext
+} from '../../i18n/experience-rendering-context.ts';
+
+import {
+  getPublishedExperiences,
+  getExperiencePreviewInventory
+} from '../../i18n/experience-registry';
+
+import type {
+  getLocalizedExperience
+} from '../../i18n/experience-registry';
+
+import {
+  getExperienceRecommendations
+} from '../../lib/experience-recommendations';
+
+import type {
+  RecommendationType
+} from '../../lib/experience-recommendations';
+
+type LocalizedExperience = NonNullable<
+  ReturnType<typeof getLocalizedExperience>
+>;
+
+interface Props {
+  experience: LocalizedExperience;
+  type?: RecommendationType;
+  renderingContext?: ExperienceRenderingContext;
+}
+
+const {
+  experience,
+  type = 'similar',
+  renderingContext: suppliedContext
+} = Astro.props;
+
+const { language } = experience;
+
+const renderingContext = resolveExperienceRenderingContext({
+  pathname: Astro.url.pathname,
+  development: import.meta.env.DEV,
+  published: experience.published
+});
+
+if (
+  suppliedContext !== undefined &&
+  suppliedContext !== renderingContext
+) {
+  throw new Error(
+    'Related experience rendering context mismatch.'
+  );
+}
+
+const preview = renderingContext === 'preview';
+
+const catalogue = preview
+  ? getExperiencePreviewInventory().filter(
+      item => item.language === language
+    )
+  : getPublishedExperiences(language);
+
+const recommendations =
+  getExperienceRecommendations(
+    experience,
+    catalogue,
+    { preview }
+  );
+
+const catalogueById = new Map(
+  catalogue.map(item => [item.id, item])
+);
+
+const experiences = recommendations[type]
+  .map(item =>
+    catalogueById.get(item.experienceId)
+  )
+  .filter(
+    (item): item is LocalizedExperience =>
+      item !== undefined
+  );
+
+const de = language === 'de';
+
+const labels = {
+  similar: {
+    eyebrow: de
+      ? 'MEHR ENTDECKEN'
+      : 'KEEP EXPLORING',
+    title: de
+      ? 'Das könnte Ihnen auch gefallen'
+      : 'You might also like',
+    description: de
+      ? 'Entdecken Sie weitere Erlebnisse, die zu Ihren Interessen passen.'
+      : 'Discover more experiences that match your interests.'
+  },
+  complementary: {
+    eyebrow: de
+      ? 'NOCH MEHR ERLEBEN'
+      : 'MAKE MORE OF YOUR HOLIDAY',
+    title: de
+      ? 'Ergänzen Sie Ihren Urlaub'
+      : 'Complete your holiday',
+    description: de
+      ? 'Entdecken Sie weitere Möglichkeiten für einen unvergesslichen Urlaub am Roten Meer.'
+      : 'Discover more ways to make your Red Sea holiday unforgettable.'
+  }
+};
+
+const copy = labels[type];
+
+const headingId = `${type}-experiences-heading`;
+---
+
+{experiences.length > 0 && (
+  <section
+    id={`${type}-experiences`}
+    class="recommendation-section"
+    data-recommendation-type={type}
+    aria-labelledby={headingId}
+  >
+    <header class="recommendation-header">
+
+      <span class="eyebrow">
+        {copy.eyebrow}
+      </span>
+
+      <h2 id={headingId}>
+        {copy.title}
+      </h2>
+
+      <p>{copy.description}</p>
+
+    </header>
+
+    <div class="recommendation-grid">
+      {experiences.map(item => (
+        <ExperienceCard
+          experience={item}
+          renderingContext={renderingContext}
+        />
+      ))}
+    </div>
+
+  </section>
+)}
+
+<style>
+  .recommendation-section {
+    min-width: 0;
+    padding-block: 36px;
+    border-top: 1px solid #E2E8F0;
+  }
+
+  .recommendation-header {
+    margin-bottom: 28px;
+    max-width: 760px;
+  }
+
+  .eyebrow {
+    display: block;
+    margin-bottom: 10px;
+    color: #0038E5;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    color: #101B38;
+    font-size: clamp(26px, 3.5vw, 36px);
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+  }
+
+  p {
+    margin: 0;
+    color: #475569;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  .recommendation-grid {
+    display: grid;
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 24px;
+  }
+
+  @media (max-width: 1000px) {
+    .recommendation-grid {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .recommendation-section {
+      padding-block: 28px;
+    }
+
+    .recommendation-header {
+      margin-bottom: 20px;
+    }
+
+    .recommendation-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    p {
+      font-size: 14px;
+    }
+  }
+</style>

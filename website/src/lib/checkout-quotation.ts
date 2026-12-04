@@ -9,6 +9,11 @@ import type {
   CheckoutSelection
 } from "./checkout-selection.ts";
 
+export interface QuotationAgeDetails {
+  participantAges?: number[];
+  ageExtras?: CheckoutInput["ageExtras"];
+}
+
 export type QuotationStatus =
   | "missing-selection"
   | "unknown-experience"
@@ -34,7 +39,11 @@ export function createCheckoutQuotation(
   selection: CheckoutSelection | null,
   pickupZoneId: string | null,
   currency: string,
-  now = new Date()
+  now = new Date(),
+  ageDetails: QuotationAgeDetails = {},
+  options: {
+    previewAgePricing?: boolean;
+  } = {}
 ): CheckoutQuotation {
 
   const state: CheckoutQuotation = {
@@ -97,6 +106,19 @@ export function createCheckoutQuotation(
     },
     pickupZoneId: pickupZoneId.trim(),
     extras: [],
+
+    ...(ageDetails.participantAges !== undefined
+      ? {
+          participantAges:
+            ageDetails.participantAges
+        }
+      : {}),
+
+    ...(ageDetails.ageExtras !== undefined
+      ? {
+          ageExtras: ageDetails.ageExtras
+        }
+      : {}),
     promotionalCode: null,
     currency
   };
@@ -104,7 +126,8 @@ export function createCheckoutQuotation(
   const result = calculateCheckout(
     dependencies,
     input,
-    now
+    now,
+    options
   );
 
   return {

@@ -1,0 +1,633 @@
+---
+import type {
+  getLocalizedExperience
+} from '../../i18n/experience-registry';
+
+import {
+  getExperienceUI
+} from '../../i18n/experience-ui';
+
+import {
+  resolveExperienceGallery
+} from '../../lib/experience-gallery';
+
+import ResponsiveImage from '../images/ResponsiveImage.astro';
+
+import {
+  getFullscreenImage
+} from '../../lib/fullscreen-images';
+
+type LocalizedExperience = NonNullable<
+  ReturnType<typeof getLocalizedExperience>
+>;
+
+interface Props {
+  experience: LocalizedExperience;
+}
+
+const { experience } = Astro.props;
+
+const {
+  metadata,
+  content,
+  language
+} = experience;
+
+const ui = getExperienceUI(language);
+
+const images = resolveExperienceGallery(metadata);
+
+const fullscreenImages = images.map(
+  image => getFullscreenImage(image)
+);
+const visible = images.slice(0, 5);
+const count = visible.length;
+
+function getGalleryImageSizes(index: number): string {
+  let desktopWidth = '100vw';
+
+  if (count === 2 || count === 4) {
+    desktopWidth = '50vw';
+  } else if (count === 3) {
+    desktopWidth = index === 0 ? '67vw' : '33vw';
+  } else if (count === 5) {
+    desktopWidth = index === 0 ? '50vw' : '25vw';
+  }
+
+  return index === 0
+    ? `(max-width: 600px) 100vw, ${desktopWidth}`
+    : `(max-width: 600px) 1px, ${desktopWidth}`;
+}
+
+function getGalleryFallbackWidth(index: number): number {
+  if (index === 0) {
+    return count === 1 ? 1280 : 960;
+  }
+
+  return 640;
+}
+
+
+const labels = language === 'de'
+  ? {
+      close: 'Schließen',
+      previous: 'Vorheriges Foto',
+      next: 'Nächstes Foto',
+      photo: 'Foto'
+    }
+  : {
+      close: 'Close',
+      previous: 'Previous photo',
+      next: 'Next photo',
+      photo: 'Photo'
+    };
+
+const altTexts = images.map((_, index) =>
+  index === 0
+    ? content.imageAlt
+    : `${content.title} — ${labels.photo} ${index + 1}`
+);
+---
+
+<div
+  class="experience-gallery"
+  data-experience-gallery
+  data-images={JSON.stringify(images)}
+  data-fullscreen-images={JSON.stringify(fullscreenImages)}
+  data-alt-texts={JSON.stringify(altTexts)}
+>
+
+  {count === 0 ? (
+
+    <div class="gallery-placeholder">
+      <strong>VISIT HURGHADA</strong>
+      <span>{ui.imageUnavailable}</span>
+    </div>
+
+  ) : (
+
+    <div class="gallery-wrapper">
+
+      <div class={`gallery-grid gallery-count-${count}`}>
+
+        {visible.map((image, index) => (
+
+          <button
+            type="button"
+            class="gallery-tile"
+            aria-haspopup="dialog"
+            data-gallery-index={index}
+            aria-label={`${labels.photo} ${index + 1}: ${altTexts[index]}`}
+          >
+            <ResponsiveImage
+              src={image}
+              alt={altTexts[index]}
+              sizes={getGalleryImageSizes(index)}
+              fallbackWidth={getGalleryFallbackWidth(index)}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchpriority={index === 0 ? 'high' : 'auto'}
+              decoding="async"
+            />
+          </button>
+
+        ))}
+
+      </div>
+
+      <button
+        type="button"
+        class="gallery-open"
+        aria-haspopup="dialog"
+        data-gallery-index="0"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <path d="m21 15-5-5L5 21"/>
+        </svg>
+
+        {ui.photos} ({images.length})
+
+      </button>
+
+    </div>
+
+    <dialog
+      class="gallery-dialog"
+      aria-label={ui.photos}
+    >
+
+      <div class="viewer-toolbar">
+
+        <span
+          data-gallery-counter
+          aria-live="polite"
+          aria-atomic="true"
+        ></span>
+
+        <button
+          type="button"
+          data-gallery-close
+          aria-label={labels.close}
+          autofocus
+        >
+          ✕
+        </button>
+
+      </div>
+
+      <div class="viewer-stage">
+
+        <button
+          type="button"
+          data-gallery-previous
+          aria-label={labels.previous}
+          hidden={images.length < 2}
+        >
+          ‹
+        </button>
+
+        <img
+          data-gallery-active
+          alt=""
+          decoding="async"
+          fetchpriority="auto"
+        />
+
+        <button
+          type="button"
+          data-gallery-next
+          aria-label={labels.next}
+          hidden={images.length < 2}
+        >
+          ›
+        </button>
+
+      </div>
+
+    </dialog>
+
+  )}
+
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>(
+    '[data-experience-gallery]'
+  ).forEach(root => {
+
+    const dialog =
+      root.querySelector<HTMLDialogElement>('dialog');
+
+    const active =
+      root.querySelector<HTMLImageElement>(
+        '[data-gallery-active]'
+      );
+
+    const counter =
+      root.querySelector<HTMLElement>(
+        '[data-gallery-counter]'
+      );
+
+    if (!dialog || !active || !counter) return;
+
+    const images: string[] =
+      JSON.parse(root.dataset.images || '[]');
+
+    const altTexts: string[] =
+      JSON.parse(root.dataset.altTexts || '[]');
+
+    const fullscreenImages: Array<{
+      src: string;
+      srcset: string | null;
+      width: number | null;
+      height: number | null;
+    } | null> = JSON.parse(
+      root.dataset.fullscreenImages || '[]'
+    );
+
+    if (!images.length) return;
+
+    let current = 0;
+    let trigger: HTMLElement | null = null;
+
+    function show(index: number) {
+
+      current =
+        (index + images.length) % images.length;
+
+      const image = fullscreenImages[current];
+      const element = active!;
+
+      element.alt = altTexts[current] || '';
+
+      if (image?.width && image?.height) {
+        element.width = image.width;
+        element.height = image.height;
+      } else {
+        element.removeAttribute('width');
+        element.removeAttribute('height');
+      }
+
+      if (image?.srcset) {
+        element.sizes =
+          '(max-width: 600px) calc(100vw - 116px), calc(100vw - 152px)';
+
+        element.srcset = image.srcset;
+      } else {
+        element.removeAttribute('srcset');
+        element.removeAttribute('sizes');
+      }
+
+      element.src = image?.src ?? images[current];
+
+      counter!.textContent =
+        `${current + 1} / ${images.length}`;
+    }
+
+    root.querySelectorAll<HTMLButtonElement>(
+      '[data-gallery-index]'
+    ).forEach(button => {
+
+      button.addEventListener('click', () => {
+
+        trigger = button;
+
+        show(
+          Number(button.dataset.galleryIndex)
+        );
+
+        if (!dialog.open) dialog.showModal();
+      });
+    });
+
+    root.querySelector('[data-gallery-close]')
+      ?.addEventListener('click', () => {
+        dialog.close();
+      });
+
+    root.querySelector('[data-gallery-previous]')
+      ?.addEventListener('click', () => {
+        show(current - 1);
+      });
+
+    root.querySelector('[data-gallery-next]')
+      ?.addEventListener('click', () => {
+        show(current + 1);
+      });
+
+    dialog.addEventListener('keydown', event => {
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        show(current - 1);
+      }
+
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        show(current + 1);
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      trigger?.focus();
+    });
+
+  });
+</script>
+
+<style>
+  .gallery-wrapper {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .gallery-grid {
+    display: grid;
+    gap: 5px;
+    height: clamp(280px, 42vw, 520px);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .gallery-tile {
+    border: 0;
+    padding: 0;
+    background: #e2e8f0;
+    cursor: zoom-in;
+    overflow: hidden;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .gallery-tile :global(img) {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform 250ms ease;
+  }
+
+  @media (hover: hover) {
+    .gallery-tile:hover :global(img) {
+      transform: scale(1.035);
+    }
+  }
+
+  .gallery-count-1 {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  .gallery-count-2 {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: 1fr;
+  }
+
+  .gallery-count-3 {
+    grid-template-columns: 2fr 1fr;
+  }
+
+  .gallery-count-3 .gallery-tile:first-child {
+    grid-row: span 2;
+  }
+
+  .gallery-count-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .gallery-count-5 .gallery-tile:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .gallery-open {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border: 1px solid #101B38;
+    border-radius: 10px;
+    background: white;
+    color: #101B38;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .gallery-placeholder {
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border-radius: 24px;
+    background: linear-gradient(
+      135deg,
+      #0038E5,
+      #00C4C7
+    );
+    color: white;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .gallery-placeholder strong {
+    font-size: clamp(22px, 4vw, 38px);
+  }
+
+  .gallery-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #101B38;
+    color: white;
+  }
+
+  .gallery-dialog::backdrop {
+    background: #101B38;
+  }
+
+  .gallery-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .viewer-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+  }
+
+  .viewer-stage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .viewer-stage img {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+  }
+
+  [data-gallery-previous] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  [data-gallery-next] {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .gallery-dialog button {
+    border: 1px solid #ffffff50;
+    border-radius: 50%;
+    background: #ffffff15;
+    color: white;
+    width: 44px;
+    height: 44px;
+    font-size: 24px;
+    cursor: pointer;
+  }
+
+  .gallery-dialog button[hidden] {
+    display: none;
+  }
+
+  button:focus-visible {
+    outline: 3px solid #FF7900;
+    outline-offset: -4px;
+  }
+
+  @media (max-width: 600px) {
+    .gallery-wrapper {
+      border-radius: 16px;
+    }
+
+    .gallery-grid {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+    }
+
+    .gallery-tile {
+      width: 100%;
+      height: 100%;
+    }
+
+    .gallery-tile:not(:first-child) {
+      display: none;
+    }
+
+    .gallery-open {
+      bottom: 12px;
+      right: 12px;
+      padding: 10px 14px;
+      min-height: 44px;
+      font-size: 14px;
+    }
+
+    .viewer-stage {
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      gap: 6px;
+      padding: 8px;
+    }
+
+    .viewer-stage button {
+      width: 44px;
+      height: 44px;
+    }
+
+    .viewer-toolbar {
+      padding:
+        max(12px, env(safe-area-inset-top))
+        16px
+        12px;
+    }
+
+    .viewer-stage {
+      padding-bottom:
+        max(8px, env(safe-area-inset-bottom));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-tile :global(img) {
+      transition: none;
+    }
+  }
+
+  /* Gallery accessibility improvements */
+
+  .gallery-placeholder {
+    background: linear-gradient(
+      135deg,
+      #0038E5,
+      #101B38
+    );
+    color: #FFFFFF;
+  }
+
+  .gallery-placeholder span,
+  .gallery-placeholder strong {
+    color: #FFFFFF;
+    opacity: 1;
+  }
+
+  .gallery-tile:focus-visible {
+    outline: 3px solid #FFFFFF;
+    outline-offset: -6px;
+    box-shadow: inset 0 0 0 3px #101B38;
+  }
+
+  .gallery-open:focus-visible {
+    outline: 3px solid #0038E5;
+    outline-offset: -5px;
+  }
+
+  .gallery-dialog button:focus-visible {
+    outline: 3px solid #FFFFFF;
+    outline-offset: 3px;
+  }
+
+  [data-gallery-close] {
+    min-width: 44px;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-tile :global(img) {
+      transition: none;
+      transform: none !important;
+    }
+  }
+
+</style>

@@ -1,0 +1,97 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+
+import developmentRoutes
+  from '../integrations/development-routes.mjs';
+
+const expected = [
+  ['/dev/consent-[lang]', 'consent-[lang].astro'],
+  ['/dev/currency-consent/[test]', 'currency-consent/[test].astro'],
+  ['/dev/experiences/[audit]', 'experiences/[audit]/index.astro'],
+  ['/dev/experiences/cards/[lang]', 'experiences/cards/[lang].astro'],
+  ['/dev/experiences/preview/[lang]/[slug]', 'experiences/preview/[lang]/[slug].astro'],
+  ['/dev/external-services/[test]', 'external-services/[test].astro'],
+  ['/dev/legal-[lang]', 'legal-[lang].astro'],
+  ['/dev/legal/[directory]', 'legal/[directory].astro'],
+  ['/dev/legal/[lang]/[document]', 'legal/[lang]/[document].astro']
+].map(([pattern, file]) => ({
+  pattern,
+  entrypoint: `./src/development-pages/dev/${file}`,
+  prerender: true
+}));
+
+const sortRoutes = routes =>
+  [...routes].sort((a, b) =>
+    a.pattern.localeCompare(b.pattern)
+  );
+
+for (const command of [
+  'dev',
+  'build',
+  'preview',
+  'sync',
+  undefined
+]) {
+  test(`Development route integration: ${String(command)}`, async () => {
+    const integration = developmentRoutes();
+
+    assert.equal(
+      integration.name,
+      'visit-hurghada-development-routes'
+    );
+
+    const hook = integration.hooks['astro:config:setup'];
+
+    assert.equal(typeof hook, 'function');
+
+    const routes = [];
+
+    await hook({
+      command,
+      injectRoute(route) {
+        routes.push(route);
+      },
+      logger: {
+        info() {},
+        warn() {},
+        error() {},
+        debug() {}
+      }
+    });
+
+    assert.equal(
+      existsSync('src/pages/dev'),
+      false,
+      'Development routes must not use automatic page discovery'
+    );
+
+    if (command === 'dev') {
+      assert.equal(routes.length, 9);
+
+      assert.deepEqual(
+        sortRoutes(routes),
+        sortRoutes(expected)
+      );
+
+      assert.equal(
+        new Set(routes.map(route => route.pattern)).size,
+        9
+      );
+
+      assert.equal(
+        new Set(routes.map(route => route.entrypoint)).size,
+        9
+      );
+
+      for (const route of routes) {
+        assert.ok(
+          existsSync(route.entrypoint),
+          route.entrypoint
+        );
+      }
+    } else {
+      assert.deepEqual(routes, []);
+    }
+  });
+}

@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11636",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Privater Kairo-Ausflug ab Hurghada",
+  "shortDescription": "Erleben Sie die Pyramiden von Gizeh, die Große Sphinx und das Grand Egyptian Museum an einem Tag. Privater Transport, Ägyptologe, Eintrittsgelder und Mittagessen inklusive.",
+  "overview": [
+    "Die Cheops-Pyramide ist das einzige erhaltene Weltwunder der Antike. Bei diesem privaten Tagesausflug ab Hurghada erleben Sie das beeindruckende Bauwerk aus nächster Nähe und entdecken die faszinierende Geschichte des alten Ägyptens.",
+    "Ihr Ausflug verbindet zwei der bedeutendsten kulturellen Sehenswürdigkeiten Ägyptens: das Pyramidenplateau von Gizeh und das Grand Egyptian Museum. Gemeinsam mit einem professionellen Ägyptologen entdecken Sie antike Monumente, wertvolle Fundstücke und die Geschichte der Pharaonen.",
+    "Anders als bei einem Gruppenausflug im Reisebus steht Ihnen ein privates, klimatisiertes Fahrzeug ausschließlich für Ihre eigene Reisegruppe zur Verfügung. So genießen Sie ein persönlicheres Besichtigungserlebnis.",
+    "Die Eintrittsgelder für das Pyramidenplateau von Gizeh und das Grand Egyptian Museum sowie ein Mittagessen in einem lokalen Restaurant sind bereits enthalten. Eine optionale Nilfahrt und Einkaufsstopps können auf Wunsch organisiert werden."
+  ],
+  "highlights": [
+    "Erleben Sie die weltberühmte Cheops-Pyramide.",
+    "Entdecken Sie die Pyramiden von Cheops, Chephren und Mykerinos.",
+    "Besuchen Sie die Große Sphinx und den Taltempel.",
+    "Erkunden Sie das Grand Egyptian Museum.",
+    "Profitieren Sie vom Fachwissen eines professionellen Ägyptologen.",
+    "Genießen Sie ein Mittagessen in einem lokalen Restaurant.",
+    "Reisen Sie privat im klimatisierten Fahrzeug.",
+    "Die Eintrittsgelder für die wichtigsten Besichtigungsstätten sind enthalten."
+  ],
+  "itinerary": [
+    {
+      "id": "pickup",
+      "title": "Hotelabholung und Fahrt nach Kairo",
+      "description": "Ihr Ausflug beginnt früh am Morgen mit der Abholung im privaten, klimatisierten Fahrzeug und der Fahrt von der Rotmeerküste nach Kairo."
+    },
+    {
+      "id": "museum",
+      "title": "Grand Egyptian Museum",
+      "description": "Entdecken Sie gemeinsam mit Ihrem Ägyptologen beeindruckende Sammlungen antiker Fundstücke und erfahren Sie mehr über die Geschichte des alten Ägyptens."
+    },
+    {
+      "id": "nile",
+      "title": "Optionale Nilfahrt",
+      "description": "Erleben Sie Kairo auf Wunsch vom Wasser aus. Eine optionale Bootsfahrt auf dem Nil ist abhängig von der Verfügbarkeit."
+    },
+    {
+      "id": "lunch",
+      "title": "Mittagessen im lokalen Restaurant",
+      "description": "Genießen Sie eine Pause mit einem inkludierten Mittagessen. Getränke werden separat bezahlt."
+    },
+    {
+      "id": "pyramids",
+      "title": "Pyramiden von Gizeh",
+      "description": "Entdecken Sie die berühmten Pyramiden von Cheops, Chephren und Mykerinos. Ihr Ägyptologe erläutert ihre historische Bedeutung und die Geschichte ihrer Erbauer."
+    },
+    {
+      "id": "sphinx",
+      "title": "Große Sphinx und Taltempel",
+      "description": "Bestaunen Sie die monumentale Große Sphinx und erfahren Sie mehr über die historische Bedeutung des nahegelegenen Taltempels."
+    },
+    {
+      "id": "shopping",
+      "title": "Optionale Einkaufsstopps",
+      "description": "Auf Wunsch können Sie einen Einkaufsstopp einlegen und ägyptische Souvenirs, Papyrus oder lokale Produkte entdecken."
+    },
+    {
+      "id": "return",
+      "title": "Rückfahrt nach Hurghada",
+      "description": "Entspannen Sie sich nach einem erlebnisreichen Tag während der Rückfahrt zu Ihrer Unterkunft."
+    }
+  ],
+  "included": [
+    "Privater Transport im klimatisierten Fahrzeug.",
+    "Hotelabholung und Rücktransfer gemäß den geltenden Transferzonenpreisen.",
+    "Professioneller Ägyptologe.",
+    "Eintritt zum Pyramidenplateau von Gizeh.",
+    "Eintritt zum Grand Egyptian Museum.",
+    "Mittagessen in einem lokalen Restaurant."
+  ],
+  "excluded": [
+    "Eintritt in das Innere der Cheops-Pyramide.",
+    "Getränke beim Mittagessen.",
+    "Persönliche Einkäufe.",
+    "Optionale Bootsfahrt auf dem Nil."
+  ],
+  "importantInformation": [
+    "Die Gesamtdauer beträgt etwa 17 Stunden.",
+    "Der Ausflug beinhaltet eine frühe Abfahrt und eine längere Fahrtstrecke.",
+    "Das Besichtigungsprogramm kann sich aufgrund von Verkehr, Öffnungszeiten und örtlichen Gegebenheiten ändern.",
+    "Teilweise müssen unebene Wege zu Fuß zurückgelegt werden.",
+    "Der Eintritt in das Innere der Cheops-Pyramide ist nicht enthalten.",
+    "Je nach Hotelstandort können zusätzliche Transferkosten anfallen.",
+    "Ihre Buchung bedarf einer manuellen Bestätigung."
+  ],
+  "whatToBring": [
+    "Bequeme Schuhe.",
+    "Sonnencreme, Sonnenbrille und Kopfbedeckung.",
+    "Trinkwasser.",
+    "Kamera oder Smartphone.",
+    "Geld für Getränke und optionale Aktivitäten.",
+    "Bequeme Kleidung für einen ganztägigen Ausflug."
+  ],
+  "faqs": [
+    {
+      "id": "private",
+      "question": "Ist der Kairo-Ausflug vollständig privat?",
+      "answer": "Ja. Der Transport und das Besichtigungsprogramm werden ausschließlich für Ihre eigene Reisegruppe organisiert."
+    },
+    {
+      "id": "duration",
+      "question": "Wie lange dauert der Tagesausflug von Hurghada nach Kairo?",
+      "answer": "Der Ausflug dauert einschließlich Fahrt und Besichtigungen etwa 17 Stunden."
+    },
+    {
+      "id": "museum",
+      "question": "Welches ägyptische Museum wird besucht?",
+      "answer": "Das Programm beinhaltet das Grand Egyptian Museum, auch bekannt als GEM."
+    },
+    {
+      "id": "tickets",
+      "question": "Sind die Eintrittsgelder inklusive?",
+      "answer": "Ja. Der Eintritt zum Pyramidenplateau von Gizeh und zum Grand Egyptian Museum ist enthalten."
+    },
+    {
+      "id": "pyramid-interior",
+      "question": "Kann ich das Innere der Cheops-Pyramide besichtigen?",
+      "answer": "Der Eintritt in das Innere der Cheops-Pyramide ist nicht im Ausflugspreis enthalten und hängt von der Verfügbarkeit separater Eintrittskarten ab."
+    },
+    {
+      "id": "guide",
+      "question": "Ist ein Ägyptologe inklusive?",
+      "answer": "Ja. Ein professioneller Ägyptologe begleitet Sie während der Besichtigungen."
+    },
+    {
+      "id": "lunch",
+      "question": "Ist das Mittagessen inklusive?",
+      "answer": "Ja. Ein Mittagessen in einem lokalen Restaurant ist enthalten. Getränke werden separat bezahlt."
+    },
+    {
+      "id": "nile",
+      "question": "Ist eine Bootsfahrt auf dem Nil möglich?",
+      "answer": "Eine optionale Nilfahrt kann auf Wunsch und je nach Verfügbarkeit organisiert werden. Sie ist nicht im regulären Ausflugspreis enthalten."
+    },
+    {
+      "id": "shopping",
+      "question": "Sind Einkaufsstopps verpflichtend?",
+      "answer": "Nein. Einkaufsstopps werden nach Ihren persönlichen Wünschen eingeplant."
+    },
+    {
+      "id": "pickup",
+      "question": "Ist die Hotelabholung inklusive?",
+      "answer": "Hotelabholung und Rücktransfer werden angeboten. Je nach Hotelstandort können zusätzliche Transferkosten anfallen."
+    }
+  ],
+  "imageAlt": "Privater Kairo-Ausflug ab Hurghada zu den Pyramiden von Gizeh",
+  "seo": {
+    "title": "Privater Kairo-Ausflug ab Hurghada | Pyramiden & GEM",
+    "description": "Erleben Sie die Pyramiden von Gizeh, die Sphinx und das Grand Egyptian Museum. Privater Kairo-Ausflug ab Hurghada mit Ägyptologe, Eintritt und Mittagessen."
+  }
+}

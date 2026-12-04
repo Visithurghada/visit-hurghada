@@ -32,6 +32,16 @@ import {
   getExchangeRate
 } from "./currency.ts";
 
+import {
+  calculateAgeExtras,
+  type AgeExtrasConfig,
+  type AgeExtraSelection
+} from "./booking-age-extras.ts";
+
+import {
+  type ParticipantAgePolicy
+} from "./booking-participant-ages.ts";
+
 export type CheckoutMode =
   | "private"
   | "shared";
@@ -80,7 +90,11 @@ export interface CheckoutDependencies {
 
   tours: Record<
     string,
-    BookingConfig & AvailabilityConfig
+    BookingConfig & AvailabilityConfig & {
+      participantRules?: {
+        ageVerificationRequired?: boolean;
+      };
+    }
   >;
 
   pickup: Record<
@@ -94,6 +108,24 @@ export interface CheckoutDependencies {
   >;
 
   promotions: PromotionsConfig;
+
+  participantAges?: {
+    enabled: boolean;
+    experiences: Record<string, {
+      enabled: boolean;
+      required: boolean;
+      ageReference: string;
+      collectDateOfBirth: boolean;
+      serverValidationRequired: boolean;
+      policy: ParticipantAgePolicy;
+    }>;
+  };
+
+  ageExtras?: {
+    enabled: boolean;
+    currency: string;
+    experiences: Record<string, AgeExtrasConfig>;
+  };
 }
 
 export interface CheckoutInput {
@@ -104,6 +136,8 @@ export interface CheckoutInput {
   participants: Participants;
   pickupZoneId: string | null;
   extras?: ExtraSelection[];
+  participantAges?: number[];
+  ageExtras?: AgeExtraSelection[];
   promotionalCode?: string | null;
   currency: string;
 }
@@ -148,6 +182,10 @@ export interface CheckoutResult {
 
   extras: ReturnType<
     typeof calculateExtras
+  > | null;
+
+  ageExtras: ReturnType<
+    typeof calculateAgeExtras
   > | null;
 
   discount: ReturnType<
@@ -206,7 +244,10 @@ function ownEntry<T>(
 export function calculateCheckout(
   dependencies: CheckoutDependencies,
   input: CheckoutInput,
-  now = new Date()
+  now = new Date(),
+  options: {
+    previewAgePricing?: boolean;
+  } = {}
 ): CheckoutResult {
 
   const policy = dependencies.checkout;
@@ -231,6 +272,7 @@ export function calculateCheckout(
     pricing: null,
     pickup: null,
     extras: null,
+    ageExtras: null,
     discount: null,
 
     taxesIncluded:
@@ -297,24 +339,6 @@ export function calculateCheckout(
     return finish(
       "invalid",
       "Experience not found"
-    );
-  }
-
-  if (
-    policy.currency.baseCurrency !== "EUR" ||
-    policy.bookingConfirmation !== "manual" ||
-    !policy.taxes.mandatoryTaxesIncluded ||
-    policy.taxes.addTaxAtCheckout ||
-    !policy.pickup.required ||
-    policy.pickup.selfArrivalAllowed ||
-    !policy.pickup.selectionRequired ||
-    policy.discounts.calculationBasis !==
-      "tour-subtotal" ||
-    policy.discounts.stackingAllowed
-  ) {
-    return finish(
-      "inquiry",
-      "Checkout policy requires review"
     );
   }
 
@@ -389,7 +413,117 @@ export function calculateCheckout(
     );
   }
 
+  if (
+    input.ageExtras !== undefined &&
+    !Array.isArray(input.ageExtras)
+  ) {
+    return finish(
+      "invalid",
+      "Invalid age-dependent services"
+    );
+  }
+
+  if (
+    input.participantAges !== undefined &&
+    !Array.isArray(input.participantAges)
+  ) {
+    return finish(
+      "invalid",
+      "Invalid participant ages"
+    );
+  }
+
+  const selectedAgeExtras = input.ageExtras ?? [];
+
   const selectedExtras = input.extras ?? [];
+
+  const previewAgePricing =
+    options.previewAgePricing === true &&
+    policy.checkoutEnabled === false;
+
+  const agePolicy = dependencies.participantAges
+    ? ownEntry(
+        dependencies.participantAges.experiences,
+        input.tourId
+      )
+    : undefined;
+
+  const ageConfig = dependencies.ageExtras
+    ? ownEntry(
+        dependencies.ageExtras.experiences,
+        input.tourId
+      )
+    : undefined;
+
+  const ageValidationActive =
+    dependencies.participantAges?.enabled === true &&
+    agePolicy?.enabled === true;
+
+  const ageExtrasActive =
+    dependencies.ageExtras?.enabled === true &&
+    ageConfig?.enabled === true;
+
+  const mandatoryAgeVerification =
+    tour.participantRules?.ageVerificationRequired === true ||
+    agePolicy?.required === true;
+
+  const requiresAgeCalculation =
+    mandatoryAgeVerification ||
+    input.participantAges !== undefined ||
+    selectedAgeExtras.length > 0;
+
+  if (
+    selectedAgeExtras.length > 0 &&
+    !policy.extras.supported
+  ) {
+    return finish(
+      "invalid",
+      "Additional services unavailable"
+    );
+  }
+
+  if (
+    selectedAgeExtras.length > 0 &&
+    !previewAgePricing &&
+    !ageExtrasActive
+  ) {
+    return finish(
+      "invalid",
+      "Age-dependent services unavailable"
+    );
+  }
+
+  if (
+    requiresAgeCalculation &&
+    (
+      !agePolicy ||
+      (
+        mandatoryAgeVerification &&
+        agePolicy.required !== true
+      ) ||
+      (!ageValidationActive && !previewAgePricing)
+    )
+  ) {
+    return finish(
+      "invalid",
+      "Participant age validation unavailable"
+    );
+  }
+
+  const selectedStandardIds = new Set(
+    selectedExtras.map(item => item?.id)
+  );
+
+  if (
+    selectedAgeExtras.some(
+      item => selectedStandardIds.has(item?.id)
+    )
+  ) {
+    return finish(
+      "invalid",
+      "Duplicate additional service selection"
+    );
+  }
 
   const code =
     input.promotionalCode?.trim() ?? "";
@@ -414,6 +548,73 @@ export function calculateCheckout(
     return finish(
       "invalid",
       "Promotional codes unavailable"
+    );
+  }
+
+  if (requiresAgeCalculation) {
+
+    if (
+      !agePolicy ||
+      agePolicy.ageReference !== "experience-date" ||
+      agePolicy.collectDateOfBirth !== false ||
+      agePolicy.serverValidationRequired !== true
+    ) {
+      return finish(
+        "invalid",
+        "Invalid participant age policy"
+      );
+    }
+
+    if (
+      selectedAgeExtras.length > 0 &&
+      (
+        !ageConfig ||
+        dependencies.ageExtras?.currency !== "EUR"
+      )
+    ) {
+      return finish(
+        "invalid",
+        "Invalid age-dependent catalogue"
+      );
+    }
+
+    const ageResult = calculateAgeExtras(
+      selectedAgeExtras.length > 0
+        ? ageConfig!
+        : { enabled: true, items: [] },
+      agePolicy.policy,
+      input.mode,
+      guests,
+      input.participantAges,
+      selectedAgeExtras,
+      { preview: previewAgePricing }
+    );
+
+    state.ageExtras = ageResult;
+
+    if (!ageResult.valid) {
+      return finish(
+        "invalid",
+        ageResult.reason
+      );
+    }
+  }
+
+  if (
+    policy.currency.baseCurrency !== "EUR" ||
+    policy.bookingConfirmation !== "manual" ||
+    !policy.taxes.mandatoryTaxesIncluded ||
+    policy.taxes.addTaxAtCheckout ||
+    !policy.pickup.required ||
+    policy.pickup.selfArrivalAllowed ||
+    !policy.pickup.selectionRequired ||
+    policy.discounts.calculationBasis !==
+      "tour-subtotal" ||
+    policy.discounts.stackingAllowed
+  ) {
+    return finish(
+      "inquiry",
+      "Checkout policy requires review"
     );
   }
 
@@ -587,7 +788,20 @@ export function calculateCheckout(
 
   const tourCents = toCents(pricing.total);
   const pickupCents = toCents(pickup.total);
-  const extrasCents = toCents(extras.total);
+  const standardExtrasCents = toCents(extras.total);
+
+  const ageExtrasCents = state.ageExtras
+    ? toCents(state.ageExtras.total)
+    : 0;
+
+  const extrasCents =
+    standardExtrasCents === null ||
+    ageExtrasCents === null ||
+    !Number.isSafeInteger(
+      standardExtrasCents + ageExtrasCents
+    )
+      ? null
+      : standardExtrasCents + ageExtrasCents;
   const discountCents = toCents(
     discount.discount
   );

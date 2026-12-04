@@ -53,6 +53,21 @@
     "databaseBackups": {
       "retentionDays": 30,
       "startEvent": "backup-created"
+    },
+    "checkoutLanguageTransfer": {
+      "storage": "sessionStorage",
+      "storageKey": "vh-checkout-language-transfer",
+      "retention": "single-use-temporary-transfer",
+      "maximumValiditySeconds": 60,
+      "startEvent": "transfer-created",
+      "singleUse": true,
+      "serverStorage": false,
+      "cleanupOnConsumptionImplemented": true,
+      "expiryCleanupImplemented": true,
+      "cancelledNavigationCleanupImplemented": true,
+      "removalFailureRecoveryImplemented": true,
+      "physicalDeletionDeadlineGuaranteed": false,
+      "legalReviewRequired": true
     }
   },
   "exceptions": {

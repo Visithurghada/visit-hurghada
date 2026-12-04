@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "vh-000001",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Private Speedboot-Tour nach Orange Bay ab Hurghada",
+  "shortDescription": "Ihr eigenes Speedboot, Ihre eigene Gruppe und vier Stunden auf dem Roten Meer. Entdecken Sie Orange Bay und zwei Schnorchelplätze, ohne Ihr Boot mit anderen Reisegruppen teilen zu müssen.",
+  "overview": [
+    "Erleben Sie Orange Bay abseits eines klassischen Gruppenausflugs. Diese private Speedboot-Tour richtet sich an Paare, Familien und kleine Gruppen, die das Rote Meer in einem persönlicheren Rahmen entdecken möchten.",
+    "Verbringen Sie etwa vier Stunden auf dem Wasser mit zwei Schnorchelstopps und einem geplanten Aufenthalt von zwei bis drei Stunden in Orange Bay. Genießen Sie die türkisfarbene Lagune, den weißen Sandstrand und die Korallenriffe mit einem exklusiv für Ihre Gruppe reservierten Speedboot.",
+    "Inseleintritt, Schnorchelausrüstung, ein professioneller Schnorchelguide, Erfrischungen und Hoteltransfer sind enthalten. Das Mittagessen ist nicht inklusive und kann individuell organisiert werden.",
+    "Das private Speedboot bietet Platz für maximal sechs Gäste einschließlich Kleinkindern. Voraussetzung sind mindestens zwei Erwachsene."
+  ],
+  "highlights": [
+    "Exklusiv für Ihre Gruppe reserviertes Speedboot",
+    "Maximal sechs Gäste einschließlich Kleinkindern",
+    "Vierstündiges Erlebnis auf dem Wasser",
+    "Etwa zwei bis drei Stunden in Orange Bay",
+    "Zwei geführte Schnorchelstopps",
+    "Inseleintritt, Ausrüstung und Erfrischungen inklusive"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Abholung vom Hotel",
+      "description": "Ein klimatisiertes Fahrzeug bringt Sie von Ihrem Hotel zum Abfahrtshafen."
+    },
+    {
+      "id": "speedboat-departure",
+      "title": "Abfahrt mit Ihrem privaten Speedboot",
+      "description": "Beginnen Sie Ihren Ausflug auf dem Roten Meer mit einem exklusiv für Ihre Gruppe reservierten Speedboot."
+    },
+    {
+      "id": "snorkeling",
+      "title": "Zwei Schnorchelplätze entdecken",
+      "description": "Erkunden Sie die Korallenriffe und ihre Unterwasserwelt mit Ihrem Schnorchelguide und der inkludierten Ausrüstung."
+    },
+    {
+      "id": "island-visit",
+      "title": "Orange Bay genießen",
+      "description": "Verbringen Sie je nach Seebedingungen und verfügbarer Zeit etwa zwei bis drei Stunden am Strand und im türkisblauen Wasser."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Rückfahrt zum Hafen und Hotel",
+      "description": "Beenden Sie Ihren privaten Speedboot-Ausflug und kehren Sie mit einem klimatisierten Fahrzeug zu Ihrem Hotel zurück."
+    }
+  ],
+  "included": [
+    "Hotelabholung und Rücktransfer gemäß Transferzone",
+    "Klimatisierter Transport",
+    "Privates Speedboot für Ihre Gruppe",
+    "Eintritt nach Orange Bay",
+    "Schnorchelausrüstung",
+    "Professioneller Schnorchelguide",
+    "Zwei Schnorchelstopps",
+    "Alkoholfreie Getränke und Trinkwasser",
+    "Umweltgebühren",
+    "Schwimmwesten",
+    "Sonnenliegen und Sonnenschirme in Orange Bay"
+  ],
+  "excluded": [
+    "Mittagessen und Mahlzeiten",
+    "Gegebenenfalls anfallende Transferzuschläge",
+    "Persönliche Einkäufe und Ausgaben",
+    "Freiwillige Trinkgelder"
+  ],
+  "importantInformation": [
+    "Das Speedboot-Erlebnis dauert etwa vier Stunden, zuzüglich Hoteltransfer.",
+    "Die planmäßige Abfahrt erfolgt täglich um 08:00 Uhr.",
+    "Ihre individuelle Hotelabholzeit wird separat bestätigt.",
+    "Mindestens zwei Erwachsene sind erforderlich.",
+    "Die maximale Kapazität beträgt sechs Gäste einschließlich Kindern und Kleinkindern.",
+    "Die Abrechnung erfolgt pro Person und nicht zu einem pauschalen Charterpreis für das gesamte Boot.",
+    "Das Speedboot ist privat. Orange Bay und die Schnorchelplätze sind auch für andere Besucher zugänglich.",
+    "Inselaufenthalt und Schnorchelstopps finden innerhalb der vierstündigen Ausflugsdauer statt.",
+    "Route, Schnorchelplätze und Reihenfolge der Aktivitäten können sich aufgrund der Wetter- und Seebedingungen ändern.",
+    "Sichtungen bestimmter Meerestiere können nicht garantiert werden.",
+    "Bitte berühren Sie keine Korallen und stören Sie keine Meerestiere."
+  ],
+  "whatToBring": [
+    "Badekleidung",
+    "Strandtuch",
+    "Sonnenschutz",
+    "Kopfbedeckung und Sonnenbrille",
+    "Leichte Kleidung",
+    "Wasserdichte Handyhülle",
+    "Geld für Mahlzeiten und persönliche Einkäufe"
+  ],
+  "faqs": [
+    {
+      "id": "privacy",
+      "question": "Teilen wir das Speedboot mit anderen Gästen?",
+      "answer": "Nein. Das Speedboot wird exklusiv für Ihre Buchung reserviert. Die Insel und die Schnorchelplätze sind jedoch nicht privat."
+    },
+    {
+      "id": "duration",
+      "question": "Wie lange dauert die private Speedboot-Tour?",
+      "answer": "Etwa vier Stunden auf dem Wasser. Die Hotelabholung und der Rücktransfer kommen zeitlich hinzu."
+    },
+    {
+      "id": "capacity",
+      "question": "Wie viele Personen können mitfahren?",
+      "answer": "Mindestens zwei Erwachsene und maximal sechs Gäste einschließlich Kindern und Kleinkindern."
+    },
+    {
+      "id": "pricing",
+      "question": "Gilt der Preis pro Person oder pro Boot?",
+      "answer": "Der Preis gilt pro Person. Die Preise für Erwachsene, Kinder und Kleinkinder werden anhand Ihrer Teilnehmerauswahl automatisch berechnet."
+    },
+    {
+      "id": "island-time",
+      "question": "Wie lange bleiben wir in Orange Bay?",
+      "answer": "Etwa zwei bis drei Stunden sind vorgesehen, abhängig von den Seebedingungen und der verfügbaren Zeit innerhalb des vierstündigen Ausflugs."
+    },
+    {
+      "id": "snorkeling",
+      "question": "Ist die Schnorchelausrüstung inklusive?",
+      "answer": "Ja. Schnorchelausrüstung, ein professioneller Schnorchelguide, zwei Schnorchelstopps und Schwimmwesten sind enthalten."
+    },
+    {
+      "id": "food",
+      "question": "Ist Mittagessen im Preis enthalten?",
+      "answer": "Nein. Mittagessen ist nicht enthalten. Alkoholfreie Getränke und Trinkwasser werden bereitgestellt."
+    },
+    {
+      "id": "pickup",
+      "question": "Ist der Hoteltransfer inklusive?",
+      "answer": "Hotelabholung und Rücktransfer sind gemäß der gewählten Transferzone enthalten. Für bestimmte Gebiete fallen Zuschläge an."
+    },
+    {
+      "id": "shared-option",
+      "question": "Gibt es eine ganztägige Alternative mit Mittagessen?",
+      "answer": "Ja. Unser separater Orange Bay Gruppenausflug dauert etwa acht Stunden und beinhaltet Mittagessen an Bord."
+    }
+  ],
+  "imageAlt": "Privates Speedboot auf dem türkisblauen Roten Meer bei Orange Bay",
+  "seo": {
+    "title": "Private Orange Bay Speedboot-Tour ab Hurghada",
+    "description": "Orange Bay mit Ihrem privaten Speedboot für bis zu 6 Gäste. Vier Stunden auf dem Roten Meer mit zwei Schnorchelstopps und Inseleintritt."
+  }
+}

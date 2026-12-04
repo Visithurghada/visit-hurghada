@@ -1,5 +1,18 @@
 ---
+import { resolveRuntimeLanguageSwitch } from '../i18n/runtime-language-routing';
+
+import {
+  FOOTER_EXPERIENCE_IDS,
+  FOOTER_ENGLISH_LANGUAGE_NOTICE,
+  getFooterUnavailableNotice
+} from '../i18n/footer-experience-destinations.ts';
+
+import {
+  getFooterExperienceDestination
+} from '../i18n/runtime-footer-experience-destinations.ts';
+
 import business from '../data/business-config.json';
+import ResponsiveImage from './images/ResponsiveImage.astro';
 import privacy from '../data/privacy-config.json';
 
 import {
@@ -73,29 +86,65 @@ const experiences = [
   {
     en: 'Luxor Day Trip',
     de: 'Luxor Tagesausflug',
-    path: '/trip/luxor-day-trip/'
+    experienceId: '3072'
   },
   {
     en: 'Hurghada City Tour',
     de: 'Hurghada Stadtrundfahrt',
-    path: '/trip/explore-hurghada-unforgettable-city-tour-with-stunning-sights-local-secrets/'
+    experienceId: '11464'
   },
   {
     en: 'Cairo Private Tour',
     de: 'Private Kairo Tour',
-    path: '/trip/cairo-private-tour-luxury-sightseeing-with-the-pyramids-sphinx-more/'
+    experienceId: '11636'
   },
   {
     en: 'Orange Island',
     de: 'Orange Island',
-    path: '/trip/sail-to-stunning-orange-island-a-luxury-snorkeling-tour/'
+    experienceId: '11714'
   },
   {
     en: 'Private Dolphin Trip',
     de: 'Private Delfintour',
-    path: '/trip/private-dolphin-trip-with-speed-boat/'
+    experienceId: '12718'
   }
 ];
+
+if (
+  experiences.length !== FOOTER_EXPERIENCE_IDS.length
+  || experiences.some(
+    (experience, index) =>
+      experience.experienceId !== FOOTER_EXPERIENCE_IDS[index]
+  )
+) {
+  throw new Error('Footer editorial selection mismatch.');
+}
+
+const footerExperiences = experiences.map(experience => ({
+  ...experience,
+  destination: getFooterExperienceDestination(
+    experience.experienceId,
+    lang
+  )
+}));
+
+const languageSwitchPaths = {
+  en: resolveRuntimeLanguageSwitch(
+    Astro.url.pathname,
+    'en',
+    import.meta.env.DEV
+  ).pathname,
+  de: resolveRuntimeLanguageSwitch(
+    Astro.url.pathname,
+    'de',
+    import.meta.env.DEV
+  ).pathname
+};
+
+const checkoutLanguageSwitch =
+  /^\/(en|de)\/checkout\/?$/.test(
+    Astro.url.pathname
+  );
 ---
 
 <footer class="site-footer">
@@ -105,12 +154,14 @@ const experiences = [
 
       <div class="footer-brand">
         <a href={home} class="footer-logo">
-          <img
+          <ResponsiveImage
             src="/images/logo-white.jpg"
             alt={business.brandName}
-            width="160"
-            height="160"
+            sizes="150px"
+            fallbackWidth={256}
             loading="lazy"
+            fetchpriority="low"
+            decoding="async"
           />
         </a>
 
@@ -152,11 +203,41 @@ const experiences = [
         <h3>{copy.experiences}</h3>
 
         <ul>
-          {experiences.map(experience => (
-            <li>
-              <a href={experience.path}>
-                {experience[lang]}
-              </a>
+          {footerExperiences.map(experience => (
+            <li
+              data-footer-experience-id={experience.experienceId}
+              data-footer-destination-kind={
+                experience.destination?.kind ?? 'unavailable'
+              }
+            >
+              {experience.destination ? (
+                <>
+                  <a
+                    href={experience.destination.href}
+                    hreflang={
+                      experience.destination.destinationLanguage
+                    }
+                  >
+                    {experience[lang]}
+                  </a>
+
+                  {experience.destination.showLanguageNotice && (
+                    <small class="footer-experience-language-notice">
+                      {FOOTER_ENGLISH_LANGUAGE_NOTICE}
+                    </small>
+                  )}
+                </>
+              ) : (
+                <span
+                  class="unavailable"
+                  aria-disabled="true"
+                >
+                  {experience[lang]}
+                  <small class="footer-experience-unavailable-notice">
+                    {getFooterUnavailableNotice(lang)}
+                  </small>
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -237,18 +318,18 @@ const experiences = [
         aria-label={de ? 'Sprachauswahl' : 'Language selection'}
       >
         <a
-          href="/en/"
+          href={languageSwitchPaths.en}
           aria-current={lang === 'en' ? 'true' : undefined}
-        >
+         data-checkout-language-switch={checkoutLanguageSwitch && lang !== 'en' ? 'true' : undefined}>
           English
         </a>
 
         <span aria-hidden="true">·</span>
 
         <a
-          href="/de/"
+          href={languageSwitchPaths.de}
           aria-current={lang === 'de' ? 'true' : undefined}
-        >
+         data-checkout-language-switch={checkoutLanguageSwitch && lang !== 'de' ? 'true' : undefined}>
           Deutsch
         </a>
       </nav>
@@ -293,7 +374,7 @@ const experiences = [
     display: inline-block;
   }
 
-  .footer-logo img {
+  .footer-logo :global(img) {
     width: 150px;
     height: auto;
     mix-blend-mode: screen;
@@ -368,6 +449,15 @@ const experiences = [
     display: block;
     font-size: 10px;
     color: #A7B3C9;
+  }
+
+  .footer-experience-language-notice,
+  .unavailable .footer-experience-unavailable-notice {
+    display: block;
+    color: #A7B3C9;
+    font-size: 12px;
+    line-height: 1.4;
+    margin-top: 2px;
   }
 
   .site-footer button {

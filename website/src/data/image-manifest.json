@@ -1,0 +1,875 @@
+{
+  "schemaVersion": 1,
+  "format": "webp",
+  "images": {
+    "/images/activities.jpg": {
+      "profile": "category",
+      "sourceHash": "10749fd3bea2d400634687dcd244a007d0e84a679126072cd61659dbc67389fc",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 1056578,
+      "variants": [
+        {
+          "src": "/images/optimized/activities-jpg-685936392d99f047-200w.webp",
+          "width": 200,
+          "height": 150,
+          "bytes": 12056
+        },
+        {
+          "src": "/images/optimized/activities-jpg-685936392d99f047-320w.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 27328
+        },
+        {
+          "src": "/images/optimized/activities-jpg-685936392d99f047-400w.webp",
+          "width": 400,
+          "height": 300,
+          "bytes": 40320
+        },
+        {
+          "src": "/images/optimized/activities-jpg-685936392d99f047-480w.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 55138
+        },
+        {
+          "src": "/images/optimized/activities-jpg-685936392d99f047-640w.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 89430
+        },
+        {
+          "src": "/images/optimized/activities-jpg-685936392d99f047-768w.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 120712
+        },
+        {
+          "src": "/images/optimized/activities-jpg-685936392d99f047-960w.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 170598
+        },
+        {
+          "src": "/images/optimized/activities-jpg-685936392d99f047-1440w.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 292276
+        }
+      ]
+    },
+    "/images/diving.jpg": {
+      "profile": "category",
+      "sourceHash": "6c10e67a1e678aeea03192ab3b8395e820fd6707ce1cced6073d32138bee6b60",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 1180961,
+      "variants": [
+        {
+          "src": "/images/optimized/diving-jpg-56bd860cfc9ad0a1-200w.webp",
+          "width": 200,
+          "height": 150,
+          "bytes": 13308
+        },
+        {
+          "src": "/images/optimized/diving-jpg-56bd860cfc9ad0a1-320w.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 31778
+        },
+        {
+          "src": "/images/optimized/diving-jpg-56bd860cfc9ad0a1-400w.webp",
+          "width": 400,
+          "height": 300,
+          "bytes": 46698
+        },
+        {
+          "src": "/images/optimized/diving-jpg-56bd860cfc9ad0a1-480w.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 64190
+        },
+        {
+          "src": "/images/optimized/diving-jpg-56bd860cfc9ad0a1-640w.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 107612
+        },
+        {
+          "src": "/images/optimized/diving-jpg-56bd860cfc9ad0a1-768w.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 143430
+        },
+        {
+          "src": "/images/optimized/diving-jpg-56bd860cfc9ad0a1-960w.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 198476
+        },
+        {
+          "src": "/images/optimized/diving-jpg-56bd860cfc9ad0a1-1440w.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 344934
+        }
+      ]
+    },
+    "/images/guide.jpg": {
+      "profile": "category",
+      "sourceHash": "09af6b5b4e71d8669a63bd0e07127ccc1d020e43c93e503a4e73335517fa3e51",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 1210241,
+      "variants": [
+        {
+          "src": "/images/optimized/guide-jpg-db78474ebd9b2836-200w.webp",
+          "width": 200,
+          "height": 150,
+          "bytes": 9908
+        },
+        {
+          "src": "/images/optimized/guide-jpg-db78474ebd9b2836-320w.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 23554
+        },
+        {
+          "src": "/images/optimized/guide-jpg-db78474ebd9b2836-400w.webp",
+          "width": 400,
+          "height": 300,
+          "bytes": 36260
+        },
+        {
+          "src": "/images/optimized/guide-jpg-db78474ebd9b2836-480w.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 50354
+        },
+        {
+          "src": "/images/optimized/guide-jpg-db78474ebd9b2836-640w.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 89456
+        },
+        {
+          "src": "/images/optimized/guide-jpg-db78474ebd9b2836-768w.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 124632
+        },
+        {
+          "src": "/images/optimized/guide-jpg-db78474ebd9b2836-960w.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 184498
+        },
+        {
+          "src": "/images/optimized/guide-jpg-db78474ebd9b2836-1440w.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 350632
+        }
+      ]
+    },
+    "/images/hotels.jpg": {
+      "profile": "category",
+      "sourceHash": "6f051ae776bedaa684c3d11055baf3e19170477425a7bf2cfd5ae4549dd09bf9",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 1245334,
+      "variants": [
+        {
+          "src": "/images/optimized/hotels-jpg-1c372111570d96f6-200w.webp",
+          "width": 200,
+          "height": 150,
+          "bytes": 11628
+        },
+        {
+          "src": "/images/optimized/hotels-jpg-1c372111570d96f6-320w.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 25926
+        },
+        {
+          "src": "/images/optimized/hotels-jpg-1c372111570d96f6-400w.webp",
+          "width": 400,
+          "height": 300,
+          "bytes": 39172
+        },
+        {
+          "src": "/images/optimized/hotels-jpg-1c372111570d96f6-480w.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 52602
+        },
+        {
+          "src": "/images/optimized/hotels-jpg-1c372111570d96f6-640w.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 89364
+        },
+        {
+          "src": "/images/optimized/hotels-jpg-1c372111570d96f6-768w.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 123576
+        },
+        {
+          "src": "/images/optimized/hotels-jpg-1c372111570d96f6-960w.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 180580
+        },
+        {
+          "src": "/images/optimized/hotels-jpg-1c372111570d96f6-1440w.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 343006
+        }
+      ]
+    },
+    "/images/hurghada-hero.jpg": {
+      "profile": "hero",
+      "sourceHash": "c0409173dcb3c717b1db9d7b5f1d03a6d6ce6fce70aeb2f1add94a5729b6d72b",
+      "width": 1600,
+      "height": 763,
+      "bytes": 357484,
+      "variants": [
+        {
+          "src": "/images/optimized/hurghada-hero-jpg-ecfdead9c45527b4-640w.webp",
+          "width": 640,
+          "height": 305,
+          "bytes": 60158
+        },
+        {
+          "src": "/images/optimized/hurghada-hero-jpg-ecfdead9c45527b4-960w.webp",
+          "width": 960,
+          "height": 458,
+          "bytes": 122966
+        },
+        {
+          "src": "/images/optimized/hurghada-hero-jpg-ecfdead9c45527b4-1280w.webp",
+          "width": 1280,
+          "height": 610,
+          "bytes": 197232
+        },
+        {
+          "src": "/images/optimized/hurghada-hero-jpg-ecfdead9c45527b4-1600w.webp",
+          "width": 1600,
+          "height": 763,
+          "bytes": 265982
+        }
+      ],
+      "artDirection": [
+        {
+          "name": "mobile",
+          "media": "(max-width: 480px)",
+          "crop": {
+            "left": 831,
+            "top": 0,
+            "width": 492,
+            "height": 763
+          },
+          "variants": [
+            {
+              "src": "/images/optimized/hurghada-hero-mobile-023aad17bb9043c2-320w.webp",
+              "width": 320,
+              "height": 496,
+              "bytes": 42178
+            },
+            {
+              "src": "/images/optimized/hurghada-hero-mobile-023aad17bb9043c2-400w.webp",
+              "width": 400,
+              "height": 620,
+              "bytes": 61468
+            },
+            {
+              "src": "/images/optimized/hurghada-hero-mobile-023aad17bb9043c2-492w.webp",
+              "width": 492,
+              "height": 763,
+              "bytes": 83050
+            }
+          ]
+        },
+        {
+          "name": "tablet",
+          "media": "(max-width: 900px)",
+          "crop": {
+            "left": 564,
+            "top": 0,
+            "width": 795,
+            "height": 763
+          },
+          "variants": [
+            {
+              "src": "/images/optimized/hurghada-hero-tablet-99c2ee5f93bae7b4-480w.webp",
+              "width": 480,
+              "height": 461,
+              "bytes": 56764
+            },
+            {
+              "src": "/images/optimized/hurghada-hero-tablet-99c2ee5f93bae7b4-640w.webp",
+              "width": 640,
+              "height": 614,
+              "bytes": 89412
+            },
+            {
+              "src": "/images/optimized/hurghada-hero-tablet-99c2ee5f93bae7b4-795w.webp",
+              "width": 795,
+              "height": 763,
+              "bytes": 121674
+            }
+          ]
+        }
+      ]
+    },
+    "/images/logo-brand.jpg": {
+      "profile": "logo",
+      "sourceHash": "8bdfd153e736b297546cd65bea21d41b88f28d918532075bdd4225800710abd6",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 121033,
+      "variants": [
+        {
+          "src": "/images/optimized/logo-brand-jpg-d4ebe199fe529a2a-128w.webp",
+          "width": 128,
+          "height": 128,
+          "bytes": 5182
+        },
+        {
+          "src": "/images/optimized/logo-brand-jpg-d4ebe199fe529a2a-256w.webp",
+          "width": 256,
+          "height": 256,
+          "bytes": 12730
+        },
+        {
+          "src": "/images/optimized/logo-brand-jpg-d4ebe199fe529a2a-512w.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 30974
+        }
+      ]
+    },
+    "/images/logo-white.jpg": {
+      "profile": "logo",
+      "sourceHash": "1dcd2d5fcac974f2eca6a1ee064afc286edf8349854154a7a2ab4d52efc3d668",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 65473,
+      "variants": [
+        {
+          "src": "/images/optimized/logo-white-jpg-7f1e23a70476c240-128w.webp",
+          "width": 128,
+          "height": 128,
+          "bytes": 3124
+        },
+        {
+          "src": "/images/optimized/logo-white-jpg-7f1e23a70476c240-256w.webp",
+          "width": 256,
+          "height": 256,
+          "bytes": 7222
+        },
+        {
+          "src": "/images/optimized/logo-white-jpg-7f1e23a70476c240-512w.webp",
+          "width": 512,
+          "height": 512,
+          "bytes": 15226
+        }
+      ]
+    },
+    "/images/tours/11464.webp": {
+      "profile": "experience",
+      "sourceHash": "d29d79b33e2d7a60b8b4b07323a4fef3544c5349aa960cbfd1a837ac1061d0dc",
+      "width": 2560,
+      "height": 1440,
+      "bytes": 278736,
+      "variants": [
+        {
+          "src": "/images/optimized/tours/11464-webp-c3b2ce2df71081fd-320w.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 13298
+        },
+        {
+          "src": "/images/optimized/tours/11464-webp-c3b2ce2df71081fd-640w.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 37736
+        },
+        {
+          "src": "/images/optimized/tours/11464-webp-c3b2ce2df71081fd-960w.webp",
+          "width": 960,
+          "height": 540,
+          "bytes": 63918
+        },
+        {
+          "src": "/images/optimized/tours/11464-webp-c3b2ce2df71081fd-1280w.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 95552
+        },
+        {
+          "src": "/images/optimized/tours/11464-webp-c3b2ce2df71081fd-1920w.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 146768
+        }
+      ]
+    },
+    "/images/tours/11535.webp": {
+      "profile": "experience",
+      "sourceHash": "e6b39de9381b7bf88d2264205db1bf3b60594543129d88013409256ce1d7d463",
+      "width": 2560,
+      "height": 1440,
+      "bytes": 351102,
+      "variants": [
+        {
+          "src": "/images/optimized/tours/11535-webp-9c394bb23a0b1d56-320w.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 16302
+        },
+        {
+          "src": "/images/optimized/tours/11535-webp-9c394bb23a0b1d56-640w.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 48080
+        },
+        {
+          "src": "/images/optimized/tours/11535-webp-9c394bb23a0b1d56-960w.webp",
+          "width": 960,
+          "height": 540,
+          "bytes": 82452
+        },
+        {
+          "src": "/images/optimized/tours/11535-webp-9c394bb23a0b1d56-1280w.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 123346
+        },
+        {
+          "src": "/images/optimized/tours/11535-webp-9c394bb23a0b1d56-1920w.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 186498
+        }
+      ]
+    },
+    "/images/tours/11636.webp": {
+      "profile": "experience",
+      "sourceHash": "7249bbf954047fab380a850fb64d43351d31939b576dc0571ffd86a06375b1fe",
+      "width": 1222,
+      "height": 687,
+      "bytes": 741700,
+      "variants": [
+        {
+          "src": "/images/optimized/tours/11636-webp-c7689ec8afeddcd0-320w.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 11276
+        },
+        {
+          "src": "/images/optimized/tours/11636-webp-c7689ec8afeddcd0-640w.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 35902
+        },
+        {
+          "src": "/images/optimized/tours/11636-webp-c7689ec8afeddcd0-960w.webp",
+          "width": 960,
+          "height": 540,
+          "bytes": 66012
+        },
+        {
+          "src": "/images/optimized/tours/11636-webp-c7689ec8afeddcd0-1222w.webp",
+          "width": 1222,
+          "height": 687,
+          "bytes": 112052
+        }
+      ]
+    },
+    "/images/tours/11683.webp": {
+      "profile": "experience",
+      "sourceHash": "dd10a306f5943b3b22278cb1c8dee7379778233e03b061c3bd893570918f898b",
+      "width": 2560,
+      "height": 1440,
+      "bytes": 565474,
+      "variants": [
+        {
+          "src": "/images/optimized/tours/11683-webp-0d295ded6fc66a34-320w.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 17648
+        },
+        {
+          "src": "/images/optimized/tours/11683-webp-0d295ded6fc66a34-640w.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 54214
+        },
+        {
+          "src": "/images/optimized/tours/11683-webp-0d295ded6fc66a34-960w.webp",
+          "width": 960,
+          "height": 540,
+          "bytes": 98272
+        },
+        {
+          "src": "/images/optimized/tours/11683-webp-0d295ded6fc66a34-1280w.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 166514
+        },
+        {
+          "src": "/images/optimized/tours/11683-webp-0d295ded6fc66a34-1920w.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 273138
+        }
+      ]
+    },
+    "/images/tours/11714.webp": {
+      "profile": "experience",
+      "sourceHash": "bb0a84705c32a09363dec607ca3ff753eab106c60c7d622783d20b05ce8d23d3",
+      "width": 2560,
+      "height": 1440,
+      "bytes": 458494,
+      "variants": [
+        {
+          "src": "/images/optimized/tours/11714-webp-440f8394c3356c11-320w.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 19210
+        },
+        {
+          "src": "/images/optimized/tours/11714-webp-440f8394c3356c11-640w.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 55986
+        },
+        {
+          "src": "/images/optimized/tours/11714-webp-440f8394c3356c11-960w.webp",
+          "width": 960,
+          "height": 540,
+          "bytes": 97778
+        },
+        {
+          "src": "/images/optimized/tours/11714-webp-440f8394c3356c11-1280w.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 152796
+        },
+        {
+          "src": "/images/optimized/tours/11714-webp-440f8394c3356c11-1920w.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 242292
+        }
+      ]
+    },
+    "/images/tours/11728.webp": {
+      "profile": "experience",
+      "sourceHash": "e36bd319274e45fbc6f0c0d4992f062a0a264a83457503bae747a4ce768c29a0",
+      "width": 2560,
+      "height": 1440,
+      "bytes": 770900,
+      "variants": [
+        {
+          "src": "/images/optimized/tours/11728-webp-4c69b474f1fc5831-320w.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 18154
+        },
+        {
+          "src": "/images/optimized/tours/11728-webp-4c69b474f1fc5831-640w.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 62982
+        },
+        {
+          "src": "/images/optimized/tours/11728-webp-4c69b474f1fc5831-960w.webp",
+          "width": 960,
+          "height": 540,
+          "bytes": 125792
+        },
+        {
+          "src": "/images/optimized/tours/11728-webp-4c69b474f1fc5831-1280w.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 220146
+        },
+        {
+          "src": "/images/optimized/tours/11728-webp-4c69b474f1fc5831-1920w.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 367266
+        }
+      ]
+    },
+    "/images/tours/11851.webp": {
+      "profile": "experience",
+      "sourceHash": "b9dfa2e718411cfa86998d2fcfcf6e91f71046bc9e01bec81366b86edfef1f62",
+      "width": 2560,
+      "height": 1440,
+      "bytes": 265384,
+      "variants": [
+        {
+          "src": "/images/optimized/tours/11851-webp-3f34b9afd7783b71-320w.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 13040
+        },
+        {
+          "src": "/images/optimized/tours/11851-webp-3f34b9afd7783b71-640w.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 35102
+        },
+        {
+          "src": "/images/optimized/tours/11851-webp-3f34b9afd7783b71-960w.webp",
+          "width": 960,
+          "height": 540,
+          "bytes": 58420
+        },
+        {
+          "src": "/images/optimized/tours/11851-webp-3f34b9afd7783b71-1280w.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 90454
+        },
+        {
+          "src": "/images/optimized/tours/11851-webp-3f34b9afd7783b71-1920w.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 135480
+        }
+      ]
+    },
+    "/images/tours/11857.webp": {
+      "profile": "experience",
+      "sourceHash": "08a51aa7c51021f7bb4d82da49dbce4a88ad3e6872f8a5a448dc3e7af40c41d8",
+      "width": 2560,
+      "height": 1440,
+      "bytes": 251640,
+      "variants": [
+        {
+          "src": "/images/optimized/tours/11857-webp-17a59cf1c9a1387a-320w.webp",
+          "width": 320,
+          "height": 180,
+          "bytes": 11944
+        },
+        {
+          "src": "/images/optimized/tours/11857-webp-17a59cf1c9a1387a-640w.webp",
+          "width": 640,
+          "height": 360,
+          "bytes": 31706
+        },
+        {
+          "src": "/images/optimized/tours/11857-webp-17a59cf1c9a1387a-960w.webp",
+          "width": 960,
+          "height": 540,
+          "bytes": 53718
+        },
+        {
+          "src": "/images/optimized/tours/11857-webp-17a59cf1c9a1387a-1280w.webp",
+          "width": 1280,
+          "height": 720,
+          "bytes": 83468
+        },
+        {
+          "src": "/images/optimized/tours/11857-webp-17a59cf1c9a1387a-1920w.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 128076
+        }
+      ]
+    },
+    "/images/tours/12718.jpeg": {
+      "profile": "experience",
+      "sourceHash": "ca44df8f2090c4aaf569d9669497a35c58359a2564b67a90835cddc8f20484eb",
+      "width": 1200,
+      "height": 1600,
+      "bytes": 247609,
+      "variants": [
+        {
+          "src": "/images/optimized/tours/12718-jpeg-52ee5796e48ea4db-320w.webp",
+          "width": 320,
+          "height": 427,
+          "bytes": 21492
+        },
+        {
+          "src": "/images/optimized/tours/12718-jpeg-52ee5796e48ea4db-640w.webp",
+          "width": 640,
+          "height": 853,
+          "bytes": 68038
+        },
+        {
+          "src": "/images/optimized/tours/12718-jpeg-52ee5796e48ea4db-960w.webp",
+          "width": 960,
+          "height": 1280,
+          "bytes": 116738
+        },
+        {
+          "src": "/images/optimized/tours/12718-jpeg-52ee5796e48ea4db-1200w.webp",
+          "width": 1200,
+          "height": 1600,
+          "bytes": 148440
+        }
+      ]
+    },
+    "/images/tours/3072.webp": {
+      "profile": "experience",
+      "sourceHash": "c87feeda53fa1970a4955d10cde10ad79af2082a2868e4374d72dbc8b2cd3202",
+      "width": 2560,
+      "height": 1704,
+      "bytes": 252680,
+      "variants": [
+        {
+          "src": "/images/optimized/tours/3072-webp-f5cf8b6e6d481ce1-320w.webp",
+          "width": 320,
+          "height": 213,
+          "bytes": 11482
+        },
+        {
+          "src": "/images/optimized/tours/3072-webp-f5cf8b6e6d481ce1-640w.webp",
+          "width": 640,
+          "height": 426,
+          "bytes": 40552
+        },
+        {
+          "src": "/images/optimized/tours/3072-webp-f5cf8b6e6d481ce1-960w.webp",
+          "width": 960,
+          "height": 639,
+          "bytes": 75422
+        },
+        {
+          "src": "/images/optimized/tours/3072-webp-f5cf8b6e6d481ce1-1280w.webp",
+          "width": 1280,
+          "height": 852,
+          "bytes": 135522
+        },
+        {
+          "src": "/images/optimized/tours/3072-webp-f5cf8b6e6d481ce1-1920w.webp",
+          "width": 1920,
+          "height": 1278,
+          "bytes": 177720
+        }
+      ]
+    },
+    "/images/tours.jpg": {
+      "profile": "category",
+      "sourceHash": "165558653cddbe4b71de3343512c2f3076a3835df36aecb555b56319257fb74d",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 1214239,
+      "variants": [
+        {
+          "src": "/images/optimized/tours-jpg-d868fa95fa6f7dc3-200w.webp",
+          "width": 200,
+          "height": 150,
+          "bytes": 8510
+        },
+        {
+          "src": "/images/optimized/tours-jpg-d868fa95fa6f7dc3-320w.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 20150
+        },
+        {
+          "src": "/images/optimized/tours-jpg-d868fa95fa6f7dc3-400w.webp",
+          "width": 400,
+          "height": 300,
+          "bytes": 30920
+        },
+        {
+          "src": "/images/optimized/tours-jpg-d868fa95fa6f7dc3-480w.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 44948
+        },
+        {
+          "src": "/images/optimized/tours-jpg-d868fa95fa6f7dc3-640w.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 80944
+        },
+        {
+          "src": "/images/optimized/tours-jpg-d868fa95fa6f7dc3-768w.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 114780
+        },
+        {
+          "src": "/images/optimized/tours-jpg-d868fa95fa6f7dc3-960w.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 177368
+        },
+        {
+          "src": "/images/optimized/tours-jpg-d868fa95fa6f7dc3-1440w.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 355770
+        }
+      ]
+    },
+    "/images/transfers.jpg": {
+      "profile": "category",
+      "sourceHash": "864c442bcda85b1a50222b3a6f414951036f93e058ecc7d67109e9a3cbddb878",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 993156,
+      "variants": [
+        {
+          "src": "/images/optimized/transfers-jpg-3d5ace8404dd0701-200w.webp",
+          "width": 200,
+          "height": 150,
+          "bytes": 10278
+        },
+        {
+          "src": "/images/optimized/transfers-jpg-3d5ace8404dd0701-320w.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 23626
+        },
+        {
+          "src": "/images/optimized/transfers-jpg-3d5ace8404dd0701-400w.webp",
+          "width": 400,
+          "height": 300,
+          "bytes": 34640
+        },
+        {
+          "src": "/images/optimized/transfers-jpg-3d5ace8404dd0701-480w.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 47754
+        },
+        {
+          "src": "/images/optimized/transfers-jpg-3d5ace8404dd0701-640w.webp",
+          "width": 640,
+          "height": 480,
+          "bytes": 80622
+        },
+        {
+          "src": "/images/optimized/transfers-jpg-3d5ace8404dd0701-768w.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 110558
+        },
+        {
+          "src": "/images/optimized/transfers-jpg-3d5ace8404dd0701-960w.webp",
+          "width": 960,
+          "height": 720,
+          "bytes": 158920
+        },
+        {
+          "src": "/images/optimized/transfers-jpg-3d5ace8404dd0701-1440w.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 289410
+        }
+      ]
+    }
+  }
+}

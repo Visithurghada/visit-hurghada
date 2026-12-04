@@ -1,15 +1,27 @@
-import { ui, defaultLang } from './ui';
+import { ui } from './ui.ts';
 
-export type Language = keyof typeof ui;
+import {
+  defaultLanguage,
+  resolveLanguage,
+} from './config.ts';
+
+import type { Language } from './config.ts';
+
+export type { Language } from './config.ts';
+
+export type TranslationKey =
+  keyof typeof ui[typeof defaultLanguage];
 
 export function getLangFromUrl(url: URL): Language {
-  const [, lang] = url.pathname.split('/');
-  if (lang in ui) return lang as Language;
-  return defaultLang;
+  const [, language] = url.pathname.split('/');
+
+  return resolveLanguage(language);
 }
 
-export function useTranslations(lang: Language) {
-  return function t(key: keyof typeof ui[typeof defaultLang]) {
-    return ui[lang][key] || ui[defaultLang][key];
+export function useTranslations(language: Language) {
+  const lang = resolveLanguage(language);
+
+  return function t(key: TranslationKey): string {
+    return ui[lang][key] ?? ui[defaultLanguage][key];
   };
 }

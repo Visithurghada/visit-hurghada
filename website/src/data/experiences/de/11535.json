@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11535",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Private Stadtrundfahrt durch El Gouna",
+  "shortDescription": "Entdecken Sie elegante Yachthäfen, türkisfarbene Lagunen und das charmante Ortszentrum von El Gouna mit privatem Fahrer und flexiblen Besichtigungsstopps.",
+  "overview": [
+    "Entdecken Sie mit El Gouna eine besondere Seite der ägyptischen Rotmeerküste. Der Küstenort begeistert mit seiner charakteristischen Architektur, malerischen Lagunen und eleganten Wohnvierteln am Wasser.",
+    "Erkunden Sie die Abu Tig Marina mit ihren Yachten, Boutiquen und Cafés. Anschließend können Sie am Tamr-Henna-Platz das Ortszentrum mit seinen Geschäften und gemütlichen Cafés entdecken.",
+    "Genießen Sie den Blick auf die Lagunen und Villen am Wasser. Auf Wunsch können Sie gegen Aufpreis und je nach Verfügbarkeit eine Bootsfahrt durch die Lagunen unternehmen.",
+    "Mit Ihrem privaten Fahrer erkunden Sie El Gouna in Ihrem eigenen Tempo. Gestalten Sie Ihre Besichtigungs-, Foto- und Einkaufsstopps nach Ihren persönlichen Interessen."
+  ],
+  "highlights": [
+    "Entdecken Sie die charakteristische Architektur El Gounas.",
+    "Erkunden Sie die elegante Abu Tig Marina.",
+    "Besuchen Sie den Tamr-Henna-Platz.",
+    "Genießen Sie den Blick auf Lagunen und Villen am Wasser.",
+    "Unternehmen Sie auf Wunsch eine optionale Lagunenfahrt.",
+    "Gestalten Sie Einkaufs- und Caféstopps flexibel.",
+    "Genießen Sie privaten Transport."
+  ],
+  "itinerary": [
+    {
+      "id": "pickup",
+      "title": "Hotelabholung",
+      "description": "Ihr privater Ausflug beginnt mit der Abholung an Ihrer Unterkunft."
+    },
+    {
+      "id": "marina",
+      "title": "Abu Tig Marina",
+      "description": "Entdecken Sie den eleganten Yachthafen mit seinen Cafés, Boutiquen und Uferpromenaden."
+    },
+    {
+      "id": "downtown",
+      "title": "Tamr-Henna-Platz",
+      "description": "Erkunden Sie das Ortszentrum mit seinen Geschäften und seiner entspannten Atmosphäre."
+    },
+    {
+      "id": "lagoons",
+      "title": "Lagunen von El Gouna",
+      "description": "Genießen Sie den Blick auf die Wasserwege und die charakteristische Architektur."
+    },
+    {
+      "id": "boat",
+      "title": "Optionale Lagunenfahrt",
+      "description": "Entdecken Sie El Gouna auf Wunsch vom Wasser aus. Die Bootsfahrt wird separat bezahlt und ist abhängig von der Verfügbarkeit."
+    },
+    {
+      "id": "shopping",
+      "title": "Einkaufsbummel und Cafébesuch",
+      "description": "Gestalten Sie weitere Stopps nach Ihren Interessen. Persönliche Ausgaben werden separat bezahlt."
+    },
+    {
+      "id": "return",
+      "title": "Rückfahrt zum Hotel",
+      "description": "Ihr Fahrer bringt Sie zurück zu Ihrer Unterkunft."
+    }
+  ],
+  "included": [
+    "Privater Transport im klimatisierten Fahrzeug.",
+    "Hotelabholung und Rücktransfer gemäß den geltenden Transferzonenpreisen.",
+    "Flexible Besichtigungsstopps nach Ihren Wünschen.",
+    "Einkaufsstopps auf Wunsch."
+  ],
+  "excluded": [
+    "Reiseleiter.",
+    "Eventuelle Eintrittsgelder.",
+    "Speisen und Getränke.",
+    "Persönliche Einkäufe.",
+    "Optionale Bootsfahrt durch die Lagunen."
+  ],
+  "importantInformation": [
+    "Es handelt sich um eine private Besichtigungstour mit Fahrer, nicht um eine geführte Tour.",
+    "Die Dauer und das Besichtigungsprogramm sind flexibel.",
+    "Der Zugang zu Sehenswürdigkeiten hängt von Öffnungszeiten und örtlichen Gegebenheiten ab.",
+    "Eventuelle Transferzuschläge richten sich nach Ihrem Hotelstandort.",
+    "Ihre Buchung bedarf einer manuellen Bestätigung."
+  ],
+  "whatToBring": [
+    "Bequeme Schuhe.",
+    "Sonnencreme und Sonnenbrille.",
+    "Trinkwasser.",
+    "Kamera oder Smartphone.",
+    "Geld für persönliche Einkäufe und zusätzliche Aktivitäten."
+  ],
+  "faqs": [
+    {
+      "id": "private",
+      "question": "Ist der Ausflug nach El Gouna privat?",
+      "answer": "Ja. Das Fahrzeug steht ausschließlich Ihrer eigenen Reisegruppe zur Verfügung."
+    },
+    {
+      "id": "duration",
+      "question": "Wie lange dauert die Stadtrundfahrt durch El Gouna?",
+      "answer": "Die Dauer ist flexibel und richtet sich nach Ihren gewünschten Stopps und den vereinbarten Modalitäten."
+    },
+    {
+      "id": "boat",
+      "question": "Ist die Lagunenfahrt im Preis enthalten?",
+      "answer": "Nein. Die Lagunenfahrt ist eine optionale Aktivität, die separat bezahlt wird und von der Verfügbarkeit abhängt."
+    },
+    {
+      "id": "guide",
+      "question": "Ist ein Reiseleiter inklusive?",
+      "answer": "Nein. Es handelt sich um einen privaten Besichtigungsausflug mit Fahrer."
+    },
+    {
+      "id": "shopping",
+      "question": "Sind Einkaufsstopps oder Cafébesuche möglich?",
+      "answer": "Ja. Stopps können nach Ihren Wünschen eingeplant werden. Einkäufe, Speisen und Getränke werden separat bezahlt."
+    },
+    {
+      "id": "pickup",
+      "question": "Ist eine Hotelabholung möglich?",
+      "answer": "Hotelabholung und Rücktransfer werden angeboten. Je nach Hotelstandort können Transferzuschläge anfallen."
+    }
+  ],
+  "imageAlt": "Yachthafen und Lagunen von El Gouna",
+  "seo": {
+    "title": "Private Stadtrundfahrt El Gouna | Marina & Lagunen",
+    "description": "Entdecken Sie Abu Tig Marina, den Tamr-Henna-Platz und El Gounas Lagunen mit privatem Fahrer, flexiblen Stopps und optionaler Bootsfahrt."
+  }
+}

@@ -56,6 +56,46 @@
       },
       "productionEnabled": false,
       "browserIntegrationVerified": true
+    },
+    {
+      "key": "vh-checkout-language-transfer",
+      "technology": "sessionStorage",
+      "provider": "Visit Hurghada",
+      "category": "necessary",
+      "purpose": "Preserve checkout details during a user-initiated language change.",
+      "consentRequired": false,
+      "legalClassificationReviewed": false,
+      "status": "implemented",
+      "retention": {
+        "type": "single-use-temporary-transfer",
+        "maximumValiditySeconds": 60,
+        "singleUse": true,
+        "expiryImplemented": true,
+        "cleanupOnConsumptionImplemented": true,
+        "cancelledNavigationCleanupImplemented": true,
+        "removalFailureRecoveryImplemented": true,
+        "physicalDeletionDeadlineGuaranteed": false
+      },
+      "containsPersonalData": true,
+      "serverStorage": false,
+      "marketingPurpose": false,
+      "analyticsPurpose": false,
+      "paymentCredentialsIncluded": false,
+      "legalAcceptanceIncluded": false,
+      "calculatedPricesIncluded": false,
+      "dataCategories": [
+        "customer-contact-details",
+        "customer-country",
+        "customer-special-requests",
+        "pickup-details",
+        "booking-selection-identity",
+        "payment-method-preference",
+        "language-transition-metadata"
+      ],
+      "developmentOnlyDataCategories": [
+        "participant-ages",
+        "admission-selection"
+      ]
     }
   ],
   "externalServices": {

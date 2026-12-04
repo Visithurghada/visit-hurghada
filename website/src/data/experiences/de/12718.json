@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "12718",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Private Delfin-Speedboot-Tour",
+  "shortDescription": "Entdecken Sie das Rote Meer auf einer privaten vierstündigen Speedboot-Tour mit möglichen Delfinbegegnungen, White Island und zwei Schnorchelstopps.",
+  "overview": [
+    "Entdecken Sie das Rote Meer exklusiv mit Ihrer eigenen Gruppe an Bord eines privaten Speedboots.",
+    "Erkunden Sie das Gebiet Dolphin House, in dem Sie mit etwas Glück freilebende Delfine in ihrem natürlichen Lebensraum beobachten können.",
+    "Besuchen Sie White Island und abhängig von den Meeresbedingungen eine weitere Insel entlang der Route.",
+    "Entdecken Sie bei zwei Schnorchelstopps farbenfrohe Korallenriffe und die faszinierende Unterwasserwelt.",
+    "Das Erlebnis umfasst vier Stunden auf dem Wasser. Die privaten Hoteltransfers werden separat auf die Abfahrtszeit des Bootes abgestimmt."
+  ],
+  "highlights": [
+    "Privates Speedboot für bis zu sechs Gäste",
+    "Mögliche Begegnungen mit freilebenden Delfinen",
+    "Besuch von White Island",
+    "Zwei Schnorchelstopps",
+    "Vier Stunden auf dem Roten Meer",
+    "Abfahrt am Vormittag oder Nachmittag",
+    "Familienfreundliches Erlebnis ab drei Jahren"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Private Abholung vom Hotel",
+      "description": "Fahren Sie in einem klimatisierten Fahrzeug vom Hotel zum Yachthafen. Ihre Abholzeit wird separat bestätigt."
+    },
+    {
+      "id": "boat-departure",
+      "title": "Beginn Ihrer privaten Speedboot-Tour",
+      "description": "Lernen Sie Ihren Skipper und Schnorchelguide kennen, bevor das Boot um 08:00 oder 13:00 Uhr ablegt."
+    },
+    {
+      "id": "dolphin-house",
+      "title": "Dolphin House entdecken",
+      "description": "Halten Sie Ausschau nach freilebenden Delfinen. Begegnungen und Schwimmmöglichkeiten hängen vom Verhalten der Tiere und den Sicherheitsbedingungen ab."
+    },
+    {
+      "id": "island-visit",
+      "title": "White Island entdecken",
+      "description": "Genießen Sie die Insellandschaft und das türkisfarbene Wasser. Je nach Bedingungen kann eine weitere Insel besucht werden."
+    },
+    {
+      "id": "snorkelling",
+      "title": "Zwei Schnorchelstopps",
+      "description": "Erkunden Sie gemeinsam mit Ihrem Schnorchelguide die Korallenriffe und Unterwasserwelt des Roten Meeres."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Rücktransfer zum Hotel",
+      "description": "Nach etwa vier Stunden auf dem Wasser kehren Sie zum Yachthafen zurück. Anschließend erfolgt der Transfer zu Ihrem Hotel."
+    }
+  ],
+  "included": [
+    "Privates Speedboot",
+    "Klimatisierter privater Hoteltransfer",
+    "Professioneller Skipper",
+    "Schnorchelguide",
+    "Schnorchelausrüstung",
+    "Schwimmwesten",
+    "Trinkwasser",
+    "Alkoholfreie Getränke",
+    "Frisches Obst und Snacks",
+    "Nationalpark- und Umweltgebühren"
+  ],
+  "excluded": [
+    "Mittagessen",
+    "Foto- und Videoservice"
+  ],
+  "importantInformation": [
+    "Das Mindestalter beträgt drei Jahre.",
+    "Pro Buchung sind mindestens zwei Erwachsene erforderlich.",
+    "Die maximale Teilnehmerzahl beträgt sechs Personen.",
+    "Erwachsene und Kinder zahlen jeweils 60 EUR pro Person.",
+    "Kinder dürfen abhängig von ihren Schwimmfähigkeiten, unter Aufsicht eines Erwachsenen und bei geeigneten Sicherheitsbedingungen schnorcheln.",
+    "Delfine sind freilebende Wildtiere. Sichtungen und Schwimmbegegnungen können nicht garantiert werden.",
+    "Meerestiere dürfen nicht verfolgt, berührt, gefüttert oder gestört werden.",
+    "Die Bootsabfahrten erfolgen um 08:00 und 13:00 Uhr. Hotelabholzeiten werden separat bestätigt.",
+    "Die vierstündige Dauer beinhaltet keine Hoteltransfers.",
+    "Je nach Hotelregion können Transferzuschläge anfallen.",
+    "Die Route und Reihenfolge der Stopps können wetter-, meeres- und sicherheitsbedingt angepasst werden."
+  ],
+  "whatToBring": [
+    "Badebekleidung",
+    "Handtuch",
+    "Sonnenschutz",
+    "Sonnenbrille",
+    "Bequeme Kleidung",
+    "Wasserdichte Tasche für persönliche Gegenstände"
+  ],
+  "faqs": [
+    {
+      "id": "private",
+      "question": "Ist das Speedboot ausschließlich für unsere Gruppe?",
+      "answer": "Ja. Die Tour ist privat und bietet Platz für maximal sechs Teilnehmer."
+    },
+    {
+      "id": "price",
+      "question": "Was kostet die Tour?",
+      "answer": "Erwachsene und Kinder zahlen jeweils 60 EUR pro Person. Mindestens zwei Erwachsene sind erforderlich. Regionale Transferzuschläge können anfallen."
+    },
+    {
+      "id": "dolphins",
+      "question": "Sind Delfinsichtungen garantiert?",
+      "answer": "Nein. Delfine sind freilebende Wildtiere. Sichtungen und Schwimmbegegnungen können nicht garantiert werden."
+    },
+    {
+      "id": "children",
+      "question": "Können Kinder teilnehmen?",
+      "answer": "Ja, ab drei Jahren. Das Schnorcheln hängt von den Schwimmfähigkeiten, der Aufsicht durch Erwachsene und den Sicherheitsbedingungen ab."
+    },
+    {
+      "id": "duration",
+      "question": "Wie lange dauert das Erlebnis?",
+      "answer": "Die Speedboot-Tour dauert etwa vier Stunden auf dem Wasser. Hoteltransfers benötigen zusätzliche Zeit."
+    },
+    {
+      "id": "departures",
+      "question": "Welche Abfahrtszeiten stehen zur Verfügung?",
+      "answer": "Die Bootsabfahrten sind täglich um 08:00 und 13:00 Uhr vorgesehen und müssen bestätigt werden. Hotelabholzeiten werden separat vereinbart."
+    },
+    {
+      "id": "islands",
+      "question": "Welche Inseln werden besucht?",
+      "answer": "Die geplante Route umfasst White Island und das Gebiet Dolphin House. Je nach Bedingungen kann eine weitere Insel besucht werden."
+    },
+    {
+      "id": "equipment",
+      "question": "Ist die Schnorchelausrüstung inklusive?",
+      "answer": "Ja. Schnorchelausrüstung, Schwimmwesten und ein Schnorchelguide sind im Preis enthalten."
+    },
+    {
+      "id": "food",
+      "question": "Sind Speisen und Getränke inklusive?",
+      "answer": "Trinkwasser, alkoholfreie Getränke, frisches Obst und Snacks sind inklusive. Mittagessen ist nicht enthalten."
+    },
+    {
+      "id": "pickup",
+      "question": "Sind Hoteltransfers inklusive?",
+      "answer": "Private klimatisierte Hoteltransfers werden angeboten. Je nach Hotelregion können zusätzliche Kosten anfallen."
+    }
+  ],
+  "imageAlt": "Private Speedboot-Tour auf dem Roten Meer bei Hurghada",
+  "seo": {
+    "title": "Private Delfin-Speedboot-Tour Hurghada",
+    "description": "Entdecken Sie Dolphin House, White Island und Korallenriffe auf einer privaten vierstündigen Speedboot-Tour ab Hurghada für 60 EUR pro Person."
+  }
+}

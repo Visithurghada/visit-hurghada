@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11714",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Orange Bay Bootsausflug ab Hurghada",
+  "shortDescription": "Erleben Sie einen ganzen Tag auf dem Roten Meer mit zwei geführten Schnorchelstopps, zwei Stunden in Orange Bay, Mittagessen an Bord und Hoteltransfer.",
+  "overview": [
+    "Entdecken Sie eines der beliebtesten Ausflugsziele rund um Hurghada. Dieser achtstündige Bootsausflug verbindet eine Fahrt über das Rote Meer mit farbenfrohen Korallenriffen und einem Aufenthalt am weißen Sandstrand.",
+    "Erkunden Sie die Unterwasserwelt bei zwei geführten Schnorchelstopps und verbringen Sie anschließend etwa zwei Stunden in Orange Bay. Schwimmen Sie im türkisblauen Wasser, entspannen Sie unter einem Sonnenschirm oder genießen Sie die besondere Inselatmosphäre.",
+    "Schnorchelausrüstung, Mittagessen, alkoholfreie Getränke, Inseleintritt und Hoteltransfer sind bereits enthalten. So genießen Sie einen abwechslungsreichen Urlaubstag, ohne jede Aktivität einzeln organisieren zu müssen."
+  ],
+  "highlights": [
+    "Ganztägiger Bootsausflug auf dem Roten Meer",
+    "Etwa zwei Stunden Aufenthalt in Orange Bay",
+    "Zwei geführte Schnorchelstopps",
+    "Farbenfrohe Korallenriffe und tropische Fische",
+    "Mittagessen und Erfrischungen an Bord",
+    "Inseleintritt und Schnorchelausrüstung inklusive"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Abholung vom Hotel",
+      "description": "Ein klimatisiertes Fahrzeug bringt Sie von Ihrem Hotel zum Abfahrtshafen."
+    },
+    {
+      "id": "boat-departure",
+      "title": "Bootsfahrt auf dem Roten Meer",
+      "description": "Gehen Sie an Bord des Ausflugsbootes und genießen Sie die Aussicht auf die Küste während der Fahrt in Richtung Inselgebiet."
+    },
+    {
+      "id": "snorkeling",
+      "title": "Zwei Schnorchelstopps",
+      "description": "Entdecken Sie mit Schnorchelausrüstung und einem professionellen Schnorchelguide die Korallenriffe und ihre Unterwasserwelt."
+    },
+    {
+      "id": "island-visit",
+      "title": "Aufenthalt in Orange Bay",
+      "description": "Verbringen Sie etwa zwei Stunden auf der Insel mit Zeit zum Schwimmen, Sonnenbaden und Entspannen."
+    },
+    {
+      "id": "lunch",
+      "title": "Mittagessen an Bord",
+      "description": "Genießen Sie während des Bootsausflugs ein inkludiertes Mittagessen sowie Trinkwasser und alkoholfreie Getränke."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Rückfahrt zum Hotel",
+      "description": "Nach der Rückkehr zum Hafen werden Sie mit einem klimatisierten Fahrzeug zu Ihrem Hotel gebracht."
+    }
+  ],
+  "included": [
+    "Hotelabholung und Rücktransfer gemäß Transferzone",
+    "Klimatisierter Transport",
+    "Bootsausflug in einer Gruppe",
+    "Eintritt nach Orange Bay",
+    "Schnorchelausrüstung",
+    "Professioneller Schnorchelguide",
+    "Zwei Schnorchelstopps",
+    "Mittagessen an Bord",
+    "Alkoholfreie Getränke und Trinkwasser",
+    "Umweltgebühren",
+    "Sonnenliegen und Sonnenschirme in Orange Bay"
+  ],
+  "excluded": [
+    "Gegebenenfalls anfallende Transferzuschläge",
+    "Persönliche Einkäufe und Ausgaben",
+    "Freiwillige Trinkgelder"
+  ],
+  "importantInformation": [
+    "Der Ausflug dauert etwa acht Stunden.",
+    "Die planmäßige Abfahrt erfolgt täglich um 08:00 Uhr.",
+    "Ihre individuelle Hotelabholzeit wird separat bestätigt.",
+    "Es handelt sich um einen Gruppenausflug und nicht um einen privaten Bootscharter.",
+    "Pro Buchung sind maximal 16 Teilnehmer einschließlich Kleinkindern möglich.",
+    "Schnorchelplätze und die Reihenfolge der Aktivitäten können sich aufgrund der Wetter- und Seebedingungen ändern.",
+    "Sichtungen bestimmter Meerestiere können nicht garantiert werden.",
+    "Bitte kontaktieren Sie uns vor der Buchung bei besonderen Anforderungen an Schwimmhilfen oder Barrierefreiheit.",
+    "Bitte berühren Sie keine Korallen und stören Sie keine Meerestiere."
+  ],
+  "whatToBring": [
+    "Badekleidung",
+    "Strandtuch",
+    "Sonnenschutz",
+    "Kopfbedeckung und Sonnenbrille",
+    "Bequeme Kleidung",
+    "Wasserdichte Handyhülle",
+    "Geld für persönliche Einkäufe"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "Wie lange dauert der Orange Bay Ausflug?",
+      "answer": "Der Gruppenausflug dauert einschließlich Transport etwa acht Stunden."
+    },
+    {
+      "id": "island-time",
+      "question": "Wie lange bleiben wir in Orange Bay?",
+      "answer": "Für den Inselaufenthalt sind etwa zwei Stunden vorgesehen."
+    },
+    {
+      "id": "snorkeling",
+      "question": "Ist Schnorcheln im Preis enthalten?",
+      "answer": "Ja. Zwei Schnorchelstopps, Schnorchelausrüstung und ein professioneller Schnorchelguide sind inklusive."
+    },
+    {
+      "id": "food",
+      "question": "Sind Mittagessen und Getränke inklusive?",
+      "answer": "Ja. Mittagessen an Bord, alkoholfreie Getränke und Trinkwasser sind enthalten."
+    },
+    {
+      "id": "children",
+      "question": "Können Kinder am Ausflug teilnehmen?",
+      "answer": "Ja. Kinder und Kleinkinder können mitgebucht werden. Besondere Anforderungen an Sicherheit oder Ausrüstung sollten vorab mit uns besprochen werden."
+    },
+    {
+      "id": "pickup",
+      "question": "Ist der Hoteltransfer inklusive?",
+      "answer": "Hotelabholung und Rücktransfer sind gemäß der gewählten Transferzone enthalten. Für bestimmte Gebiete fallen Zuschläge an."
+    },
+    {
+      "id": "private-option",
+      "question": "Kann ich Orange Bay mit einem privaten Speedboot besuchen?",
+      "answer": "Ja. Visit Hurghada bietet einen separaten privaten Speedboot-Ausflug nach Orange Bay für bis zu sechs Gäste an."
+    }
+  ],
+  "imageAlt": "Türkisblaues Wasser des Roten Meeres und der Strand von Orange Bay bei Hurghada",
+  "seo": {
+    "title": "Orange Bay Bootsausflug ab Hurghada mit Schnorcheln",
+    "description": "8 Stunden Orange Bay ab Hurghada mit zwei Schnorchelstopps, Inseleintritt, Mittagessen, Getränken und Hoteltransfer. Entdecken Sie das Rote Meer."
+  }
+}

@@ -1,28 +1,66 @@
 ---
 import tours from '../../data/tours.json';
+import ResponsiveImage from '../images/ResponsiveImage.astro';
+import {
+  FEATURED_EXPERIENCE_IDS,
+  FEATURED_PARTNER_ID,
+  FEATURED_ENGLISH_LANGUAGE_NOTICE
+} from '../../i18n/featured-experience-destinations.ts';
+import {
+  getFeaturedExperienceDestination
+} from '../../i18n/runtime-featured-experience-destinations.ts';
+import {
+  isSupportedLanguage,
+  type Language
+} from '../../i18n/config.ts';
+
+interface Props {
+  lang?: Language;
+}
 
 const { lang = 'en' } = Astro.props;
+
+if (!isSupportedLanguage(lang)) {
+  throw new Error('Unsupported featured experience language.');
+}
+
 const de = lang === 'de';
 
 const selection = [
-  ['orange island', 'Orange Bay Island', 'Orange Bay Insel'],
-  ['paradise island', 'Paradise Island', 'Paradise Island'],
-  ['mega safari', 'Mega Safari', 'Mega Safari'],
-  ['luxor', 'Luxor Day Trip', 'Luxor Tagesausflug'],
-  ['cairo private', 'Private Cairo Tour', 'Private Kairo Tour'],
-  ['liveaboard', 'Red Sea Diving Liveaboard', 'Tauchsafari im Roten Meer'],
-  ['abu dabbab', 'Abu Dabbab Snorkelling', 'Abu Dabbab Schnorcheln'],
-  ['beautiful horses', 'Horse Riding & Swimming', 'Reiten & Schwimmen'],
-  ['explore hurghada', 'Hurghada City Tour', 'Hurghada Stadtrundfahrt'],
-  ['private dolphin', 'Private Dolphin Speedboat', 'Private Delfin Speedboot-Tour'],
-  ['discover el gouna', 'El Gouna Tour', 'El Gouna Tour'],
-  ['parasailing', 'Parasailing & Water Sports', 'Parasailing & Wassersport']
+  ['11714', 'Orange Bay Island', 'Orange Bay Insel'],
+  ['11728', 'Paradise Island', 'Paradise Island'],
+  ['11821', 'Mega Safari', 'Mega Safari'],
+  ['3072', 'Luxor Day Trip', 'Luxor Tagesausflug'],
+  ['11636', 'Private Cairo Tour', 'Private Kairo Tour'],
+  ['11911', 'Red Sea Diving Liveaboard', 'Tauchsafari im Roten Meer'],
+  ['11683', 'Abu Dabbab Snorkelling', 'Abu Dabbab Schnorcheln'],
+  ['11882', 'Horse Riding & Swimming', 'Reiten & Schwimmen'],
+  ['11464', 'Hurghada City Tour', 'Hurghada Stadtrundfahrt'],
+  ['12718', 'Private Dolphin Speedboat', 'Private Delfin Speedboot-Tour'],
+  ['11535', 'El Gouna Tour', 'El Gouna Tour'],
+  ['11809', 'Parasailing & Water Sports', 'Parasailing & Wassersport']
 ];
 
-const featured = selection.map(([keyword, en, german]) => {
-  const tour = tours.find(t =>
-    t.title.toLowerCase().includes(keyword)
-  );
+if (
+  selection.length !== FEATURED_EXPERIENCE_IDS.length
+  || selection.some(
+    ([experienceId], index) =>
+      experienceId !== FEATURED_EXPERIENCE_IDS[index]
+  )
+) {
+  throw new Error('Featured editorial selection mismatch.');
+}
+
+const featured = selection.map(([experienceId, en, german]) => {
+  const matches = tours.filter(t => t.id === experienceId);
+
+  if (matches.length !== 1) {
+    throw new Error(
+      `Invalid featured tour identity: ${experienceId}`
+    );
+  }
+
+  const tour = matches[0];
 
   return {
     title: de ? german : en,
@@ -30,10 +68,11 @@ const featured = selection.map(([keyword, en, german]) => {
     duration: tour?.durationUnit === 'hours'
       ? `${tour.duration} ${de ? 'Std.' : 'hours'}`
       : '',
-    url: keyword === 'liveaboard'
-      ? 'https://seapiratesegypt.com/'
-      : tour?.originalUrl ? new URL(tour.originalUrl).pathname : '',
-    keyword
+    destination: getFeaturedExperienceDestination(
+      experienceId,
+      lang
+    ),
+    experienceId
   };
 });
 ---
@@ -59,16 +98,24 @@ const featured = selection.map(([keyword, en, german]) => {
 
     <div class="featured-grid">
       {featured.map(tour => (
-        <article class="experience-card">
+        <article
+          class="experience-card"
+          data-featured-experience-id={tour.experienceId}
+          data-featured-destination-kind={
+            tour.destination?.kind ?? 'unavailable'
+          }
+        >
 
           <div class="experience-photo">
             {tour.image ? (
-              <img
+              <ResponsiveImage
                 src={tour.image}
                 alt={tour.title}
+                sizes="(max-width: 600px) calc(82vw - 26.24px), (max-width: 1000px) calc(50vw - 36px), (max-width: 1328px) calc(25vw - 30px), 302px"
+                fallbackWidth={640}
                 loading="lazy"
-                width="600"
-                height="400"
+                fetchpriority="low"
+                decoding="async"
               />
             ) : (
               <div class="photo-placeholder">
@@ -76,7 +123,7 @@ const featured = selection.map(([keyword, en, german]) => {
               </div>
             )}
 
-            {tour.keyword === 'liveaboard' && (
+            {tour.experienceId === FEATURED_PARTNER_ID && (
               <span class="experience-badge">
                 {de ? 'Premium Erlebnis' : 'Premium Experience'}
               </span>
@@ -85,11 +132,11 @@ const featured = selection.map(([keyword, en, german]) => {
 
           <div class="experience-content">
             <div class="experience-location">
-              {tour.keyword === 'luxor'
+              {tour.experienceId === '3072'
                 ? 'Luxor, Egypt'
-                : tour.keyword === 'cairo private'
+                : tour.experienceId === '11636'
                 ? 'Cairo, Egypt'
-                : tour.keyword === 'liveaboard'
+                : tour.experienceId === FEATURED_PARTNER_ID
                 ? 'Red Sea, Egypt'
                 : 'Hurghada, Egypt'}
             </div>
@@ -98,19 +145,31 @@ const featured = selection.map(([keyword, en, german]) => {
 
             <div class="experience-duration">
               {tour.duration || (
-                tour.keyword === 'liveaboard'
+                tour.experienceId === FEATURED_PARTNER_ID
                   ? (de ? 'Mehrtägig' : 'Multi-day experience')
                   : ''
               )}
             </div>
 
             <div class="experience-bottom">
-              {tour.url ? (
-                <a href={tour.url} class="experience-button">
+              {tour.destination?.showLanguageNotice && (
+                <p class="experience-language-notice">
+                  {FEATURED_ENGLISH_LANGUAGE_NOTICE}
+                </p>
+              )}
+
+              {tour.destination ? (
+                <a
+                  href={tour.destination.href}
+                  hreflang={
+                    tour.destination.destinationLanguage ?? undefined
+                  }
+                  class="experience-button"
+                >
                   {de ? 'Entdecken' : 'Explore experience'} →
                 </a>
               ) : (
-                <span class="experience-pending">
+                <span class="experience-pending" aria-disabled="true">
                   {de ? 'In Vorbereitung' : 'Coming soon'}
                 </span>
               )}
@@ -186,14 +245,14 @@ const featured = selection.map(([keyword, en, german]) => {
   background: #0038E5;
 }
 
-.experience-photo img {
+.experience-photo :global(img) {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform .4s;
 }
 
-.experience-card:hover img {
+.experience-card:hover :global(img) {
   transform: scale(1.05);
 }
 
@@ -247,6 +306,13 @@ const featured = selection.map(([keyword, en, german]) => {
 .experience-bottom {
   margin-top: auto;
   padding-top: 20px;
+}
+
+.experience-language-notice {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 0 0 8px;
 }
 
 .experience-button {

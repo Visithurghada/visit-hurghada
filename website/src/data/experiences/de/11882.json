@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11882",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Reiten & Schwimmen mit Pferden in Hurghada",
+  "shortDescription": "Entdecken Sie Hurghadas Wüste auf dem Pferderücken, reiten Sie entlang der Küste und schwimmen Sie mit Pferden im Roten Meer. Ein vierstündiges Erlebnis mit Hoteltransfer, Reitausrüstung und professioneller Betreuung.",
+  "overview": [
+    "Zwei Stunden auf dem Pferderücken. Dreißig Minuten im Roten Meer. Ein Erlebnis, das Ägyptens Wüste und Küste miteinander verbindet.",
+    "Entdecken Sie Hurghada abseits der Strände und Hotelanlagen bei einem geführten Reitausflug durch Wüsten- und Küstenlandschaften.",
+    "Das Programm kombiniert etwa zwei Stunden Reiten mit 30 Minuten Schwimmen mit Pferden, abhängig von geeigneten Bedingungen und der Freigabe durch den Reitlehrer.",
+    "Reiterfahrung ist nicht erforderlich. Ein professioneller Reitlehrer begleitet Sie. Schutzhelm und Reitausrüstung sind inklusive.",
+    "Kinder ab sechs Jahren dürfen unter elterlicher Aufsicht teilnehmen. Schwimmkenntnisse sind erforderlich. Das maximale Reitergewicht beträgt 90 kg."
+  ],
+  "highlights": [
+    "Zwei Stunden Reiten",
+    "30 Minuten Schwimmen mit Pferden",
+    "Wüsten- und Küstenlandschaften",
+    "Professioneller Reitlehrer",
+    "Auch für geeignete Anfänger",
+    "Schutzhelm und Reitausrüstung inklusive",
+    "Hotelabholung und Rücktransfer"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Abholung vom Hotel",
+      "description": "Ein klimatisiertes Fahrzeug bringt Sie zum Ausgangspunkt des Reitausflugs."
+    },
+    {
+      "id": "introduction",
+      "title": "Reitlehrer und Pferd kennenlernen",
+      "description": "Sie erhalten Ihre Reitausrüstung, einen Schutzhelm und eine Einweisung entsprechend Ihrer Reiterfahrung."
+    },
+    {
+      "id": "horse-riding",
+      "title": "Ausritt durch Wüste und Küstenlandschaft",
+      "description": "Entdecken Sie Hurghadas Wüsten- und Strandlandschaften während des zweistündigen geführten Ausritts."
+    },
+    {
+      "id": "horse-swimming",
+      "title": "Schwimmen mit Pferden",
+      "description": "Erleben Sie das geplante 30-minütige Schwimmen mit Pferden, abhängig von Meeresbedingungen, Tierwohl und Sicherheitsfreigabe."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Rückfahrt zum Hotel",
+      "description": "Nach Abschluss des Programms werden Sie zu Ihrer Unterkunft zurückgebracht."
+    }
+  ],
+  "included": [
+    "Hotelabholung und Rücktransfer gemäß Transferzone",
+    "Klimatisierter Hoteltransfer",
+    "Zwei Stunden Reiten",
+    "30 Minuten Schwimmen mit Pferden",
+    "Professioneller Reitlehrer",
+    "Schutzhelm",
+    "Reitausrüstung",
+    "Trinkwasser",
+    "Alkoholfreie Getränke"
+  ],
+  "excluded": [
+    "Foto- und Videoaufnahmen",
+    "Gegebenenfalls anfallende Transferzuschläge"
+  ],
+  "importantInformation": [
+    "Die Gesamtdauer des Ausflugs beträgt etwa vier Stunden.",
+    "Das Programm beinhaltet zwei Stunden Reiten und 30 Minuten Schwimmen mit Pferden.",
+    "Das Mindestalter für die Teilnahme beträgt sechs Jahre.",
+    "Das maximale Reitergewicht beträgt 90 kg.",
+    "Kinder müssen unter elterlicher Aufsicht stehen.",
+    "Schwimmkenntnisse sind erforderlich.",
+    "Reiterfahrung ist nicht erforderlich.",
+    "Während des Reitens muss ein Schutzhelm getragen werden.",
+    "Die Teilnahme unterliegt der Sicherheitsfreigabe durch den Reitlehrer.",
+    "Das Schwimmen mit Pferden ist von geeigneten Meeresbedingungen und dem Tierwohl abhängig.",
+    "Die Abfahrtszeiten werden individuell bestätigt.",
+    "Bitte besprechen Sie relevante gesundheitliche oder mobilitätsbezogene Einschränkungen vor der Teilnahme mit dem Veranstalter."
+  ],
+  "whatToBring": [
+    "Bequeme Reitbekleidung",
+    "Lange Hose",
+    "Geschlossene Schuhe",
+    "Badekleidung",
+    "Handtuch",
+    "Wechselkleidung",
+    "Sonnenschutz"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "Wie lange dauert das Erlebnis?",
+      "answer": "Etwa vier Stunden, einschließlich zwei Stunden Reiten, 30 Minuten Schwimmen mit Pferden, Transfers und Vorbereitung."
+    },
+    {
+      "id": "beginners",
+      "question": "Können Anfänger teilnehmen?",
+      "answer": "Ja. Reiterfahrung ist nicht erforderlich. Die Teilnahme unterliegt der Freigabe durch den Reitlehrer."
+    },
+    {
+      "id": "minimum-age",
+      "question": "Wie hoch ist das Mindestalter?",
+      "answer": "Teilnehmer müssen mindestens sechs Jahre alt sein."
+    },
+    {
+      "id": "children",
+      "question": "Können Kinder teilnehmen?",
+      "answer": "Ja. Kinder ab sechs Jahren dürfen unter elterlicher Aufsicht teilnehmen, sofern sie die Sicherheitsanforderungen erfüllen."
+    },
+    {
+      "id": "weight-limit",
+      "question": "Gibt es ein maximales Reitergewicht?",
+      "answer": "Ja. Das maximale Reitergewicht beträgt 90 kg."
+    },
+    {
+      "id": "swimming",
+      "question": "Muss ich schwimmen können?",
+      "answer": "Ja. Schwimmkenntnisse sind Voraussetzung für die Teilnahme."
+    },
+    {
+      "id": "equipment",
+      "question": "Ist die Reitausrüstung inklusive?",
+      "answer": "Ja. Schutzhelm und Reitausrüstung sind im Preis enthalten."
+    },
+    {
+      "id": "location",
+      "question": "Wo findet der Ausritt statt?",
+      "answer": "Das Programm umfasst Wüsten- und Strandlandschaften rund um Hurghada sowie das Schwimmen im Roten Meer."
+    },
+    {
+      "id": "conditions",
+      "question": "Ist das Schwimmen mit Pferden garantiert?",
+      "answer": "Das Schwimmen ist von geeigneten Meeresbedingungen, dem Tierwohl und der Sicherheitsfreigabe durch den Reitlehrer abhängig."
+    },
+    {
+      "id": "departure",
+      "question": "Wann beginnt das Erlebnis?",
+      "answer": "Abfahrts- und Abholzeiten werden individuell bestätigt."
+    },
+    {
+      "id": "pickup",
+      "question": "Ist der Hoteltransfer inklusive?",
+      "answer": "Ja. Hotelabholung und Rücktransfer sind gemäß der gewählten Transferzone enthalten. Für bestimmte Gebiete fallen Zuschläge an."
+    },
+    {
+      "id": "photography",
+      "question": "Sind Fotos inklusive?",
+      "answer": "Nein. Foto- und Videoaufnahmen sind nicht enthalten."
+    }
+  ],
+  "imageAlt": "Reiten entlang der Küste des Roten Meeres in Hurghada",
+  "seo": {
+    "title": "Reiten & Schwimmen mit Pferden in Hurghada",
+    "description": "Erleben Sie zwei Stunden Reiten und 30 Minuten Schwimmen mit Pferden in Hurghada. Mit Hoteltransfer und professionellem Reitlehrer."
+  }
+}

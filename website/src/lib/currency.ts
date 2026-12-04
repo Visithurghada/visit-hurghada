@@ -35,7 +35,13 @@ export function convertPrice(
   amount: number,
   requestedCurrency: string
 ) {
-  if (!Number.isFinite(amount) || amount < 0) {
+  const baseCents = Math.round(amount * 100);
+
+  if (
+    !Number.isFinite(amount) ||
+    amount < 0 ||
+    !Number.isSafeInteger(baseCents)
+  ) {
     throw new Error('Invalid price');
   }
 
@@ -50,8 +56,19 @@ export function convertPrice(
     };
   }
 
+  const convertedCents = Math.round(
+    amount * rate * 100
+  );
+
+  if (
+    !Number.isSafeInteger(convertedCents) ||
+    convertedCents < 0
+  ) {
+    throw new Error('Currency conversion exceeds safe limits');
+  }
+
   return {
-    amount: Math.round(amount * rate * 100) / 100,
+    amount: convertedCents / 100,
     currency: requestedCurrency,
     exchangeRate: rate,
     fallback: false

@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11728",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Paradise Island Boat Trip from Hurghada",
+  "shortDescription": "Discover Paradise Island on an eight-hour Red Sea boat excursion with two guided snorkeling stops, two hours at the beach, lunch on board and hotel transfers.",
+  "overview": [
+    "Combine a relaxing island escape with an underwater adventure on this full-day excursion from Hurghada to Paradise Island.",
+    "Explore colorful coral reefs and tropical marine life during two guided snorkeling stops. Snorkeling equipment and life jackets are included, together with the assistance of a professional snorkeling guide.",
+    "Spend approximately two hours at Paradise Island, where you can swim in the turquoise water, relax on a sunbed or enjoy the sandy beach.",
+    "With island entrance, lunch on board, refreshments and hotel transportation included, you can enjoy a complete day on the Red Sea without organizing each activity separately."
+  ],
+  "highlights": [
+    "Eight-hour Red Sea excursion",
+    "Approximately two hours at Paradise Island",
+    "Two guided snorkeling stops",
+    "Coral reefs and tropical marine life",
+    "Sunbeds and umbrellas included",
+    "Lunch and refreshments on board",
+    "Snorkeling equipment and life jackets included"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Hotel pickup",
+      "description": "Travel from your hotel to the departure marina in an air-conditioned vehicle."
+    },
+    {
+      "id": "boat-departure",
+      "title": "Set sail on the Red Sea",
+      "description": "Board the shared excursion boat and enjoy the coastal scenery as you travel towards the island area."
+    },
+    {
+      "id": "snorkeling",
+      "title": "Two guided snorkeling stops",
+      "description": "Explore coral reefs and marine life with a professional snorkeling guide. Snorkeling equipment and life jackets are provided."
+    },
+    {
+      "id": "island-visit",
+      "title": "Relax at Paradise Island",
+      "description": "Enjoy approximately two hours on the island, with time for swimming, sunbathing and relaxing."
+    },
+    {
+      "id": "lunch",
+      "title": "Lunch on board",
+      "description": "Enjoy an included lunch, soft drinks and drinking water during your boat excursion."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Return to your hotel",
+      "description": "Return to the marina and continue to your hotel by air-conditioned transportation."
+    }
+  ],
+  "included": [
+    "Hotel pickup and drop-off according to pickup-zone pricing",
+    "Air-conditioned transportation",
+    "Shared boat excursion",
+    "Paradise Island entrance fee",
+    "Snorkeling equipment",
+    "Professional snorkeling guide",
+    "Two snorkeling stops",
+    "Lunch on board",
+    "Soft drinks and drinking water",
+    "Environmental fees",
+    "Sunbeds and umbrellas at Paradise Island",
+    "Life jackets"
+  ],
+  "excluded": [
+    "Applicable pickup-zone surcharges",
+    "Personal purchases and expenses",
+    "Voluntary gratuities"
+  ],
+  "importantInformation": [
+    "The excursion lasts approximately eight hours.",
+    "The scheduled departure is daily at 08:00.",
+    "Your individual hotel pickup time will be confirmed separately.",
+    "This is a shared boat excursion, not a private charter.",
+    "The maximum booking size is 16 participants, including infants.",
+    "Approximately two hours are planned for the island visit.",
+    "Snorkeling locations and the order of activities may change according to weather and sea conditions.",
+    "Marine wildlife sightings cannot be guaranteed.",
+    "Please inform us in advance of any specific accessibility or equipment requirements.",
+    "Please do not touch coral reefs or disturb marine wildlife."
+  ],
+  "whatToBring": [
+    "Swimwear",
+    "Beach towel",
+    "Sun protection",
+    "Hat and sunglasses",
+    "Comfortable clothing",
+    "Waterproof phone pouch",
+    "Money for personal purchases"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "How long is the Paradise Island excursion?",
+      "answer": "The excursion lasts approximately eight hours, including hotel transportation."
+    },
+    {
+      "id": "island-time",
+      "question": "How much time will we spend at Paradise Island?",
+      "answer": "Approximately two hours are planned for your island visit."
+    },
+    {
+      "id": "snorkeling",
+      "question": "Is snorkeling included?",
+      "answer": "Yes. Two snorkeling stops, snorkeling equipment, life jackets and a professional snorkeling guide are included."
+    },
+    {
+      "id": "beginners",
+      "question": "Can beginners join the snorkeling activities?",
+      "answer": "A professional snorkeling guide and life jackets are provided. Please inform the guide about your swimming ability before entering the water."
+    },
+    {
+      "id": "food",
+      "question": "Where is lunch served?",
+      "answer": "Lunch is served on board the excursion boat. Soft drinks and drinking water are also included."
+    },
+    {
+      "id": "beach-facilities",
+      "question": "Are sunbeds and umbrellas included?",
+      "answer": "Yes. Sunbeds and umbrellas at Paradise Island are included."
+    },
+    {
+      "id": "children",
+      "question": "Can children join the excursion?",
+      "answer": "Yes. Children and infants can be included in the booking. Please discuss specific safety and equipment requirements with us in advance."
+    },
+    {
+      "id": "pickup",
+      "question": "Is hotel transportation included?",
+      "answer": "Hotel pickup and drop-off are included according to your selected pickup zone. Additional charges apply in certain areas."
+    },
+    {
+      "id": "shared-boat",
+      "question": "Is this a private boat excursion?",
+      "answer": "No. This is a shared excursion boat with other guests."
+    }
+  ],
+  "imageAlt": "Paradise Island beach and turquoise Red Sea water near Hurghada",
+  "seo": {
+    "title": "Paradise Island Boat Trip from Hurghada",
+    "description": "Explore Paradise Island on an 8-hour boat trip from Hurghada with two guided snorkeling stops, beach access, lunch, drinks and hotel transfers."
+  }
+}

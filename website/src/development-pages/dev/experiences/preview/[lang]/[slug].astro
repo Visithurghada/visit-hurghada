@@ -1,0 +1,47 @@
+---
+import { getExperiencePreviewSlug } from '../../../../../i18n/experience-preview-routes.ts';
+import ExperiencePage from '../../../../../components/experiences/ExperiencePage.astro';
+
+import {
+  getExperiencePreviewInventory
+} from '../../../../../i18n/experience-registry';
+
+export function getStaticPaths() {
+
+  if (!import.meta.env.DEV) {
+    return [];
+  }
+
+  return getExperiencePreviewInventory().map(experience => {
+
+    const slug = getExperiencePreviewSlug(
+      experience.id,
+      experience.language
+    );
+
+    if (!slug) {
+      throw new Error(
+        `Missing preview slug: ${experience.id}`
+      );
+    }
+
+    return {
+      params: {
+        lang: experience.language,
+        slug
+      },
+      props: {
+        experience
+      }
+    };
+  });
+}
+
+if (!import.meta.env.DEV) {
+  return new Response(null, { status: 404 });
+}
+
+const { experience } = Astro.props;
+---
+
+<ExperiencePage experience={experience} />

@@ -92,7 +92,7 @@ export function createBookingCalendar(
       now
     );
 
-    heading.textContent =
+    const monthLabel =
       new Intl.DateTimeFormat(locale, {
         month: "long",
         year: "numeric",
@@ -100,6 +100,10 @@ export function createBookingCalendar(
       }).format(
         new Date(`${currentMonth}-01T12:00:00Z`)
       );
+
+    if (heading.textContent !== monthLabel) {
+      heading.textContent = monthLabel;
+    }
 
     previous.disabled = !calendar.canGoPrevious;
     next.disabled = !calendar.canGoNext;
@@ -166,12 +170,88 @@ export function createBookingCalendar(
       grid.append(button);
     }
 
-    selection.textContent = selected
+    const selectionLabel = selected
       ? formatDate(selected)
       : de
         ? "Kein Datum ausgewählt"
         : "No date selected";
+
+    if (selection.textContent !== selectionLabel) {
+      selection.textContent = selectionLabel;
+    }
   }
+
+  grid.addEventListener("keydown", (event) => {
+
+    const target = event.target;
+
+    if (!(target instanceof HTMLButtonElement)) return;
+    if (!target.matches(".calendar-day")) return;
+
+    const supportedKeys = [
+      "ArrowLeft",
+      "ArrowRight",
+      "ArrowUp",
+      "ArrowDown",
+      "Home",
+      "End"
+    ];
+
+    if (!supportedKeys.includes(event.key)) return;
+
+    const buttons = Array.from(
+      grid.querySelectorAll<HTMLButtonElement>(
+        ".calendar-day"
+      )
+    );
+
+    const selectable = buttons.filter(
+      button => !button.disabled
+    );
+
+    if (!selectable.length) return;
+
+    event.preventDefault();
+
+    if (event.key === "Home") {
+      selectable[0]?.focus();
+      return;
+    }
+
+    if (event.key === "End") {
+      selectable[selectable.length - 1]?.focus();
+      return;
+    }
+
+    const index = buttons.indexOf(target);
+
+    if (index < 0) return;
+
+    const offsets: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -7,
+      ArrowDown: 7
+    };
+
+    const offset = offsets[event.key];
+
+    let candidate = index + offset;
+
+    while (
+      candidate >= 0 &&
+      candidate < buttons.length
+    ) {
+      const button = buttons[candidate];
+
+      if (!button.disabled) {
+        button.focus();
+        return;
+      }
+
+      candidate += offset;
+    }
+  });
 
   previous.addEventListener("click", () => {
     const bounds = getCalendarBounds(policies);

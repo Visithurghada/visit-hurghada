@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "moduleVersion": "1.0.0",
+  "enabled": false,
+  "experienceId": "11911",
+  "currentBookingModel": "inquiry-only",
+  "targetBookingModel": "internal-liveaboard",
+  "inquirySubmissionEnabled": false,
+  "directReservationsEnabled": false,
+  "onlinePaymentsEnabled": false,
+  "multiOperatorSupported": true,
+  "baseCurrency": "EUR",
+  "supportedCurrencies": [
+    "EUR",
+    "USD",
+    "GBP"
+  ],
+  "timezone": "Africa/Cairo",
+  "operators": {
+    "sea-pirates-egypt": {
+      "id": "sea-pirates-egypt",
+      "name": "Sea Pirates Egypt",
+      "website": "https://seapiratesegypt.com/",
+      "branding": "co-branded",
+      "distributionPlatform": "Visit Hurghada",
+      "status": "configured",
+      "inventorySource": null,
+      "inventorySynchronizationEnabled": false,
+      "apiIntegrationEnabled": false
+    }
+  },
+  "products": [
+    {
+      "id": "seven-night-diving",
+      "durationNights": 7,
+      "type": "diving",
+      "name": {
+        "en": "7-Night Diving Safaris",
+        "de": "7-Nächte-Tauchsafaris"
+      }
+    },
+    {
+      "id": "three-night-diving",
+      "durationNights": 3,
+      "type": "diving",
+      "name": {
+        "en": "3-Night Diving Safaris",
+        "de": "3-Nächte-Tauchsafaris"
+      }
+    },
+    {
+      "id": "dolphin-snorkeling",
+      "durationNights": null,
+      "type": "snorkeling",
+      "name": {
+        "en": "Dolphin Snorkeling Safaris",
+        "de": "Delfin-Schnorchelsafaris"
+      }
+    },
+    {
+      "id": "group-booking",
+      "durationNights": null,
+      "type": "group",
+      "name": {
+        "en": "Group Bookings",
+        "de": "Gruppenbuchungen"
+      }
+    },
+    {
+      "id": "full-charter",
+      "durationNights": null,
+      "type": "charter",
+      "name": {
+        "en": "Private Full Charters",
+        "de": "Private Vollcharter"
+      }
+    }
+  ],
+  "destinations": [
+    {
+      "id": "brothers",
+      "name": "Brothers Islands"
+    },
+    {
+      "id": "daedalus",
+      "name": "Daedalus Reef"
+    },
+    {
+      "id": "elphinstone",
+      "name": "Elphinstone Reef"
+    },
+    {
+      "id": "ras-mohammed",
+      "name": "Ras Mohammed"
+    },
+    {
+      "id": "tiran",
+      "name": "Strait of Tiran"
+    },
+    {
+      "id": "northern-wrecks",
+      "name": "Northern Wrecks"
+    },
+    {
+      "id": "st-johns",
+      "name": "St. Johns"
+    },
+    {
+      "id": "sataya",
+      "name": "Sataya Dolphin Reef"
+    },
+    {
+      "id": "fury-shoals",
+      "name": "Fury Shoals"
+    },
+    {
+      "id": "dahab",
+      "name": "Dahab"
+    },
+    {
+      "id": "rocky-island",
+      "name": "Rocky Island"
+    },
+    {
+      "id": "zabargad",
+      "name": "Zabargad"
+    }
+  ],
+  "pricing": {
+    "displayMode": "on-request",
+    "staticStartingPrice": null,
+    "departureSpecificPricing": true,
+    "cabinSpecificPricing": true,
+    "occupancySpecificPricing": true,
+    "serverValidationRequired": true
+  },
+  "inventory": {
+    "enabled": false,
+    "allocationModel": "cabin-and-berth",
+    "departureSpecific": true,
+    "transactionalLockingRequired": true,
+    "provisionalHoldsSupported": true,
+    "overbookingAllowed": false,
+    "externalInventoryVerificationRequired": true
+  },
+  "reservationTypes": [
+    "individual",
+    "group",
+    "half-charter",
+    "full-charter"
+  ],
+  "publication": {
+    "approved": false,
+    "operatorVerificationRequired": true,
+    "inventoryVerificationRequiredForDirectBooking": true
+  },
+  "vessels": [],
+  "departures": []
+}

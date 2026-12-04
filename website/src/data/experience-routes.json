@@ -1,0 +1,66 @@
+{
+  "3072": {
+    "en": "luxor-day-trip",
+    "de": "luxor-tagesausflug"
+  },
+  "11464": {
+    "en": "hurghada-city-tour",
+    "de": "hurghada-stadtrundfahrt"
+  },
+  "11535": {
+    "en": "el-gouna-city-tour",
+    "de": "el-gouna-stadtrundfahrt"
+  },
+  "11636": {
+    "en": "private-cairo-tour",
+    "de": "private-kairo-tour"
+  },
+  "11683": {
+    "en": "abu-dabbab-snorkeling",
+    "de": "abu-dabbab-schnorcheln"
+  },
+  "11714": {
+    "en": "orange-bay-island",
+    "de": "orange-bay-insel"
+  },
+  "11728": {
+    "en": "paradise-island",
+    "de": "paradise-island"
+  },
+  "11809": {
+    "en": "parasailing-hurghada",
+    "de": "parasailing-hurghada"
+  },
+  "11821": {
+    "en": "mega-safari",
+    "de": "mega-safari"
+  },
+  "11851": {
+    "en": "sunrise-quad-safari",
+    "de": "quad-safari-sonnenaufgang"
+  },
+  "11857": {
+    "en": "sunset-quad-safari",
+    "de": "quad-safari-sonnenuntergang"
+  },
+  "11882": {
+    "en": "horse-riding-swimming",
+    "de": "reiten-und-schwimmen"
+  },
+  "11911": {
+    "en": "red-sea-liveaboard",
+    "de": "rotes-meer-tauchsafari"
+  },
+  "11917": {
+    "en": "mini-egypt-park",
+    "de": "mini-egypt-park"
+  },
+  "12718": {
+    "en": "private-dolphin-speedboat",
+    "de": "private-delfin-speedboot-tour"
+  },
+  "vh-000001": {
+    "en": "private-orange-bay-speedboat",
+    "de": "private-orange-bay-speedboot"
+  }
+}

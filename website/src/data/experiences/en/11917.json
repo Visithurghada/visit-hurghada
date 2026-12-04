@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11917",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Mini Egypt Park Private Tour",
+  "shortDescription": "Discover Egypt's famous landmarks in miniature with private hotel transfers to Mini Egypt Park in Makadi Bay and optional entrance tickets.",
+  "overview": [
+    "Explore Egypt's architectural heritage in one location at Mini Egypt Park in Makadi Bay.",
+    "Discover miniature representations of famous Egyptian monuments without travelling between the country's major sightseeing destinations.",
+    "Enjoy private air-conditioned transportation and approximately two hours inside the park.",
+    "Choose transportation only or add optional entrance tickets for every participant."
+  ],
+  "highlights": [
+    "Discover Egyptian landmarks in miniature",
+    "Private air-conditioned hotel transfers",
+    "Approximately two hours inside the park",
+    "Family-friendly experience from age one",
+    "Optional age-dependent entrance tickets",
+    "Wheelchair-accessible park"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Private hotel pickup",
+      "description": "Your driver collects you from your hotel at the confirmed departure time."
+    },
+    {
+      "id": "park-visit",
+      "title": "Explore Mini Egypt Park",
+      "description": "Spend approximately two hours discovering Egyptian landmarks in miniature."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Return to your hotel",
+      "description": "Return to your accommodation by private air-conditioned vehicle."
+    }
+  ],
+  "included": [
+    "Private air-conditioned transportation",
+    "Hotel pickup and drop-off",
+    "Drinking water",
+    "Soft drinks"
+  ],
+  "excluded": [
+    "Mini Egypt Park entrance tickets",
+    "Photography services"
+  ],
+  "importantInformation": [
+    "Total experience duration is approximately four hours.",
+    "Approximately two hours are spent inside the park.",
+    "Transportation costs EUR 10 per participant.",
+    "Minimum two paying participants.",
+    "At least one participant must be aged 18 or older.",
+    "Minimum participant age is one year.",
+    "Maximum group size is 16 participants.",
+    "Optional admission: ages 1–5 free, ages 6–11 EUR 15, ages 12+ EUR 30.",
+    "Participant ages refer to the experience date.",
+    "Regional hotel pickup surcharges may apply.",
+    "The park is wheelchair accessible. Accessible transportation requires separate confirmation.",
+    "Departure time and final price require confirmation."
+  ],
+  "whatToBring": [
+    "Comfortable walking shoes",
+    "Sun protection",
+    "Comfortable clothing",
+    "Camera or smartphone"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "How long does the experience take?",
+      "answer": "Approximately four hours, including around two hours inside the park."
+    },
+    {
+      "id": "transport-price",
+      "question": "How much does transportation cost?",
+      "answer": "EUR 10 per participant, with a minimum of two paying participants. Regional pickup surcharges may apply."
+    },
+    {
+      "id": "admission",
+      "question": "Are entrance tickets included?",
+      "answer": "No. Entrance tickets can be added as an optional extra for all participants."
+    },
+    {
+      "id": "admission-prices",
+      "question": "How much are entrance tickets?",
+      "answer": "Ages 1–5 are free, ages 6–11 cost EUR 15 and ages 12+ cost EUR 30."
+    },
+    {
+      "id": "children",
+      "question": "Can children participate?",
+      "answer": "Yes, from age one. At least one adult aged 18 or older must accompany the group."
+    },
+    {
+      "id": "private",
+      "question": "Is this a private tour?",
+      "answer": "Yes. Transportation is private for a maximum of 16 participants."
+    },
+    {
+      "id": "accessibility",
+      "question": "Is the park wheelchair accessible?",
+      "answer": "Yes. Accessible transportation must be confirmed separately."
+    },
+    {
+      "id": "departure",
+      "question": "When does the tour depart?",
+      "answer": "Daily on request. Departure times are confirmed individually."
+    }
+  ],
+  "imageAlt": "Egyptian monuments in miniature at Mini Egypt Park in Makadi Bay",
+  "seo": {
+    "title": "Mini Egypt Park Private Tour from Hurghada",
+    "description": "Explore Mini Egypt Park with private hotel transfers from EUR 10 per person and optional entrance tickets for the whole family."
+  }
+}

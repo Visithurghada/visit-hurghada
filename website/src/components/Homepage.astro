@@ -2,6 +2,8 @@
 import FeaturedExperiences from './tours/FeaturedExperiences.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SearchBar from './SearchBar.astro';
+import ResponsiveImage from './images/ResponsiveImage.astro';
+import HeroPicture from './images/HeroPicture.astro';
 import { useTranslations } from '../i18n/utils';
 
 interface Props {
@@ -24,6 +26,8 @@ const categories = [
 <BaseLayout title={t('hero.title')} lang={lang} description={t('hero.subtitle')}>
 
   <section class="hero">
+    <HeroPicture alt="" class="hero-image" />
+
     <div class="container hero-content">
       <span class="eyebrow">LESS SCROLLING. MORE EXPLORING.</span>
       <h1>{t('hero.title')}</h1>
@@ -50,14 +54,16 @@ const categories = [
       {categories.map(category => (
         <a class="card category"
            href={`/${lang}/${category.path}/`}>
-          <img
-      class="category-image"
-      src={`/images/${category.path}.jpg`}
-      alt={category[lang]}
-      loading="lazy"
-      width="800"
-      height="600"
-    />
+          <ResponsiveImage
+            class="category-image"
+            src={`/images/${category.path}.jpg`}
+            alt={category[lang]}
+            sizes="(max-width: 480px) calc(46vw - 6px), (max-width: 900px) calc(46vw - 8px), (max-width: 1391px) calc(30.667vw - 16px), 411px"
+            fallbackWidth={640}
+            loading="lazy"
+            fetchpriority="auto"
+            decoding="async"
+          />
           <h3>{category[lang]}</h3>
           <span class="explore">
             {t('common.explore')} →
@@ -172,18 +178,46 @@ const categories = [
   }
 
   .hero {
+    position: relative;
+    isolation: isolate;
     min-height: 640px;
     min-height: clamp(480px, 72vh, 760px);
-    background:
-      linear-gradient(
-        90deg,
-        rgba(10, 20, 45, 0.78),
-        rgba(10, 20, 45, 0.35) 55%,
-        rgba(10, 20, 45, 0.05)
-      ),
-      url('/images/hurghada-hero.jpg');
-    background-size: cover;
-    background-position: center;
+    background: #073B4C;
+  }
+
+  .hero :global(picture[data-hero-picture]) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -2;
+  }
+
+  .hero :global(.hero-image) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(10, 20, 45, 0.78),
+      rgba(10, 20, 45, 0.35) 55%,
+      rgba(10, 20, 45, 0.05)
+    );
+    pointer-events: none;
+    z-index: -1;
   }
 
   .hero h1 {
@@ -208,7 +242,6 @@ const categories = [
   @media (max-width: 700px) {
     .hero {
       min-height: 560px;
-      background-position: 45% center;
     }
 
     .hero h1 {
@@ -238,7 +271,7 @@ const categories = [
     display: none !important;
   }
 
-  .category-image {
+  :global(.category-image) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -285,7 +318,7 @@ const categories = [
     transform: translateY(-4px);
   }
 
-  .category:hover .category-image {
+  .category:hover :global(.category-image) {
     transform: scale(1.07);
   }
 
@@ -325,13 +358,21 @@ const categories = [
 
   @media (prefers-reduced-motion: reduce) {
     .category,
-    .category-image {
+    :global(.category-image) {
       transition: none;
     }
 
     .category:hover,
-    .category:hover .category-image {
+    .category:hover :global(.category-image) {
       transform: none;
+    }
+  }
+
+
+  /* Preserve original alignment on narrow landscape screens. */
+  @media (max-width: 700px) and (orientation: landscape) {
+    .hero :global(.hero-image) {
+      object-position: 45% center;
     }
   }
 

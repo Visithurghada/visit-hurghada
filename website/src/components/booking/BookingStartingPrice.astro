@@ -1,0 +1,145 @@
+---
+import {
+  getStartingPricePresentation
+} from '../../lib/booking-price-presentation';
+
+import {
+  getSelectedCurrency
+} from '../../lib/currency';
+
+import type {
+  ExperienceStartingPrice
+} from '../../lib/booking-starting-price.ts';
+
+interface Props {
+  pricing: ExperienceStartingPrice;
+  lang: 'en' | 'de';
+}
+
+const { pricing, lang } = Astro.props;
+const de = lang === 'de';
+const initial = pricing.modes[0];
+
+let presentation: ReturnType<
+  typeof getStartingPricePresentation
+> | null = null;
+
+if (pricing.status === 'priced' && initial) {
+  try {
+    presentation = getStartingPricePresentation(
+      initial,
+      lang,
+      getSelectedCurrency()
+    );
+  } catch {
+    presentation = null;
+  }
+}
+
+---
+
+{pricing.status === 'priced' && initial && (
+  <div
+    class="starting-price"
+    data-starting-price
+    hidden={!presentation}
+    data-pricing={JSON.stringify(pricing)}
+  >
+    <span class="price-eyebrow">
+      {de ? 'Ab' : 'From'}
+    </span>
+
+    <div class="price-heading">
+      <strong data-starting-amount>
+        {presentation?.amount ?? ''}
+      </strong>
+
+      <span>
+        {de ? '/ Erwachsener' : '/ adult'}
+      </span>
+    </div>
+
+    <p data-starting-condition>
+      {presentation?.condition ?? ''}
+    </p>
+
+    <p data-starting-minimum>
+      {presentation?.minimum ?? ''}
+    </p>
+
+    <p
+      data-starting-solo
+      hidden={!presentation?.solo}
+    >
+      {presentation?.solo ?? ''}
+    </p>
+
+    <small
+      data-starting-currency-note
+      hidden={!presentation?.currencyNote}
+    >
+      {presentation?.currencyNote ?? ''}
+    </small>
+  </div>
+)}
+
+<style>
+  .starting-price {
+    display: grid;
+    gap: 7px;
+    padding: 20px;
+    background: #f3f6ff;
+    border: 1px solid #e0e7ff;
+    border-radius: 16px;
+    min-width: 0;
+  }
+
+  .price-eyebrow {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .price-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .price-heading strong {
+    color: #0038E5;
+    font-size: clamp(30px, 4vw, 38px);
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+  }
+
+  .price-heading span {
+    color: #64748b;
+    font-size: 13px;
+  }
+
+  p {
+    margin: 0;
+    color: #101B38;
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+
+  [data-starting-condition] {
+    font-weight: 700;
+  }
+
+  [data-starting-minimum],
+  [data-starting-solo],
+  [data-starting-currency-note] {
+    color: #64748b;
+    font-size: 12px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>

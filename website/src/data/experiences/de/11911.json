@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11911",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Tauchsafaris im Roten Meer",
+  "shortDescription": "Entdecken Sie Ägyptens abgelegene Riffe, legendäre Wracks und faszinierende Unterwasserwelten mit Sea Pirates Egypt. Entdecken Sie Tauchsafaris mit 3 oder 7 Nächten, Delfin-Schnorchelsafaris, Gruppenreisen und private Vollcharter.",
+  "overview": [
+    "Viele der schönsten Tauchplätze im Roten Meer sind bei einem Tagesausflug nicht erreichbar. Eine Tauchsafari ermöglicht es Ihnen, abgelegene Riffe, Inseln und Wracks zu entdecken und während Ihres Tauchurlaubs an Bord zu übernachten.",
+    "Visit Hurghada präsentiert in Zusammenarbeit mit Sea Pirates Egypt verschiedene Möglichkeiten, Ägyptens Unterwasserwelt zu erkunden.",
+    "Wählen Sie zwischen kürzeren Tauchsafaris mit drei Nächten, siebentägigen Tauchreisen mit sieben Übernachtungen, Delfin-Schnorchelsafaris, organisierten Gruppenreisen und privaten Vollchartern.",
+    "Nordtouren können bekannte Wracks, Ras Mohammed, die Straße von Tiran und Dahab umfassen. Hochsee- und Südtouren können zu den Brothers Islands, Daedalus Reef, Elphinstone, St. Johns, Fury Shoals, Rocky Island und Zabargad führen.",
+    "Delfin-Schnorchelsafaris bieten die Möglichkeit, Gebiete wie das Sataya Dolphin Reef zu entdecken. Begegnungen mit wild lebenden Delfinen und anderen Meerestieren können nicht garantiert werden.",
+    "Unser Team unterstützt Sie bei der Auswahl geeigneter Abfahrten entsprechend Ihren Reisedaten, Tauchqualifikationen, Interessen und Gruppenanforderungen."
+  ],
+  "highlights": [
+    "Tauchsafaris mit drei oder sieben Nächten",
+    "Abgelegene Hochseeriffe und Inseln",
+    "Wracktauchen im nördlichen Roten Meer",
+    "Tauchgebiete mit möglichen Haibegegnungen",
+    "Delfin-Schnorchelsafaris",
+    "Angebote für Einzelreisende und Gruppen",
+    "Private Vollcharter",
+    "In Zusammenarbeit mit Sea Pirates Egypt"
+  ],
+  "itinerary": [],
+  "included": [],
+  "excluded": [],
+  "importantInformation": [
+    "Reisetermine, Routen und Kabinenverfügbarkeit müssen individuell bestätigt werden.",
+    "Anforderungen an Tauchbrevets und absolvierte Tauchgänge variieren je nach Route.",
+    "Preise und Zahlungsbedingungen hängen von der gewählten Abfahrt und Kabine ab.",
+    "Inklusivleistungen, Zusatzkosten und Ausrüstungsoptionen werden im individuellen Angebot aufgeführt.",
+    "Ein- und Ausschiffungshäfen sind abhängig von der Route.",
+    "Flughafen- und Hoteltransfers müssen für die jeweilige Abfahrt bestätigt werden.",
+    "Routenänderungen aufgrund von Wetter, Meeresbedingungen, Vorschriften und Sicherheitsanforderungen sind möglich.",
+    "Begegnungen mit Meerestieren können nicht garantiert werden.",
+    "Eine Anfrage stellt noch keine bestätigte Buchung dar."
+  ],
+  "whatToBring": [
+    "Gültiger Reisepass",
+    "Tauchbrevet bei Tauchsafaris",
+    "Tauchlogbuch, sofern erforderlich",
+    "Geeignete Reise- und Tauchversicherung",
+    "Badekleidung",
+    "Persönliche Hygieneartikel",
+    "Sonnenschutz",
+    "Persönliche Tauchausrüstung, sofern erforderlich"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "Wie lange dauert eine Tauchsafari?",
+      "answer": "Es werden Tauchsafaris mit drei oder sieben Nächten angeboten. Die Dauer weiterer Programme hängt vom jeweiligen Angebot ab."
+    },
+    {
+      "id": "destinations",
+      "question": "Welche Tauchgebiete werden angeboten?",
+      "answer": "Mögliche Ziele sind Brothers Islands, Daedalus, Elphinstone, Ras Mohammed, die Straße von Tiran, Wracks im Norden, St. Johns, Sataya, Fury Shoals, Dahab, Rocky Island und Zabargad. Jede Abfahrt hat ihre eigene Route."
+    },
+    {
+      "id": "qualification",
+      "question": "Welches Tauchbrevet benötige ich?",
+      "answer": "Die Anforderungen an Tauchbrevets und absolvierte Tauchgänge hängen von der Route ab. Unser Team unterstützt Sie bei der Auswahl einer geeigneten Tauchsafari."
+    },
+    {
+      "id": "non-divers",
+      "question": "Können Nichttaucher teilnehmen?",
+      "answer": "Delfin-Schnorchelsafaris werden angeboten. Die Teilnahme von Nichttauchern an anderen Reisen muss individuell bestätigt werden."
+    },
+    {
+      "id": "groups",
+      "question": "Kann ich eine Gruppentauchreise organisieren?",
+      "answer": "Ja. Gruppenanfragen sind willkommen. Verfügbarkeit, Kabinenaufteilung und Konditionen werden individuell bestätigt."
+    },
+    {
+      "id": "charter",
+      "question": "Kann ich eine komplette Tauchsafari-Yacht chartern?",
+      "answer": "Ja. Private Vollcharter können abhängig von der Schiffsverfügbarkeit individuell angefragt werden."
+    },
+    {
+      "id": "price",
+      "question": "Was kostet eine Tauchsafari?",
+      "answer": "Die Preise hängen von Reisetermin, Route, Kabinenkategorie und Buchungsart ab. Fordern Sie ein individuelles Angebot an oder informieren Sie sich im offiziellen Reiseprogramm von Sea Pirates Egypt."
+    },
+    {
+      "id": "inclusions",
+      "question": "Welche Leistungen sind im Reisepreis enthalten?",
+      "answer": "Inklusivleistungen und Zusatzkosten variieren je nach Abfahrt und werden im individuellen Angebot aufgeführt."
+    },
+    {
+      "id": "wildlife",
+      "question": "Sind Begegnungen mit Haien oder Delfinen garantiert?",
+      "answer": "Nein. Begegnungen mit Meerestieren hängen von natürlichen Bedingungen und dem Verhalten der Tiere ab."
+    },
+    {
+      "id": "booking",
+      "question": "Wie kann ich eine Tauchsafari buchen?",
+      "answer": "Kontaktieren Sie Visit Hurghada mit Ihren bevorzugten Reisedaten, der gewünschten Route und der Anzahl der Gäste. Nach Prüfung Ihrer Anfrage erhalten Sie ein individuelles Angebot."
+    }
+  ],
+  "imageAlt": "Tauchsafari-Yacht im ägyptischen Roten Meer",
+  "seo": {
+    "title": "Tauchsafari Rotes Meer – Tauchreisen in Ägypten",
+    "description": "Entdecken Sie Tauchsafaris mit 3 oder 7 Nächten, Delfin-Schnorchelsafaris und private Charter mit Visit Hurghada und Sea Pirates Egypt."
+  }
+}

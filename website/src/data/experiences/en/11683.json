@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11683",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Private Abu Dabbab Snorkeling Tour from Hurghada",
+  "shortDescription": "Explore one of the Red Sea's most fascinating marine habitats. Discover coral reefs, search for sea turtles and dugongs, and enjoy a relaxing beach experience with private transportation and essential services included.",
+  "overview": [
+    "What makes Abu Dabbab different from many other Red Sea snorkeling destinations is its combination of coral reefs, sandy seabed and seagrass meadows. These habitats support an extraordinary variety of marine life, including sea turtles and the elusive dugong.",
+    "Located near Marsa Alam, Abu Dabbab Bay offers direct access to the underwater world from the beach. There is no need to board a snorkeling boat to explore its marine habitats.",
+    "With professional snorkeling assistance and included equipment, you can discover colorful reef fish, coral formations and the seagrass areas where marine animals may be encountered.",
+    "Your excursion includes private air-conditioned transportation, beach admission, snorkeling equipment, life jackets, lunch, beverages, sunbeds, umbrellas and applicable environmental fees.",
+    "Between snorkeling sessions, relax on the beach and enjoy your surroundings. The flexible duration allows the experience to be adapted to your preferences and agreed arrangements."
+  ],
+  "highlights": [
+    "Discover Abu Dabbab Bay near Marsa Alam.",
+    "Explore coral reefs directly from the beach.",
+    "Look for sea turtles in their natural habitat.",
+    "Enjoy the opportunity to encounter a rare dugong.",
+    "Benefit from professional snorkeling assistance.",
+    "Snorkeling equipment and life jackets included.",
+    "Relax with included sunbeds and umbrellas.",
+    "Enjoy lunch and beverages during your visit.",
+    "Travel with private air-conditioned transportation."
+  ],
+  "itinerary": [
+    {
+      "id": "pickup",
+      "title": "Hotel pickup",
+      "description": "Begin your excursion with private transportation from your accommodation towards Abu Dabbab."
+    },
+    {
+      "id": "arrival",
+      "title": "Arrival at Abu Dabbab Bay",
+      "description": "Discover the beach and its facilities before preparing for your snorkeling experience."
+    },
+    {
+      "id": "preparation",
+      "title": "Snorkeling equipment and preparation",
+      "description": "Prepare your included snorkeling equipment and life jacket, and follow the instructions of your snorkeling guide."
+    },
+    {
+      "id": "snorkeling",
+      "title": "Explore the coral reefs",
+      "description": "Enter the water directly from the beach and discover coral formations and colorful marine life, subject to suitable conditions."
+    },
+    {
+      "id": "wildlife",
+      "title": "Discover marine wildlife",
+      "description": "Explore suitable marine habitats with the opportunity to observe sea turtles and, with luck, a dugong. Wildlife encounters are never guaranteed."
+    },
+    {
+      "id": "lunch",
+      "title": "Lunch and refreshments",
+      "description": "Take a break from snorkeling and enjoy your included lunch and beverages."
+    },
+    {
+      "id": "relaxation",
+      "title": "Beach relaxation",
+      "description": "Relax on your sunbed, enjoy the beach or continue snorkeling when conditions permit."
+    },
+    {
+      "id": "return",
+      "title": "Return to your accommodation",
+      "description": "Return to your hotel in your private vehicle according to the agreed arrangements."
+    }
+  ],
+  "included": [
+    "Private air-conditioned transportation.",
+    "Hotel pickup and return transfer according to the applicable pickup-zone pricing.",
+    "Abu Dabbab beach entrance.",
+    "Snorkeling equipment.",
+    "Professional snorkeling guide.",
+    "Life jackets.",
+    "Lunch.",
+    "Beverages.",
+    "Sunbeds and umbrellas.",
+    "Applicable marine park and environmental fees."
+  ],
+  "excluded": [
+    "Personal purchases.",
+    "Additional activities outside the confirmed package."
+  ],
+  "importantInformation": [
+    "The experience has a flexible duration, subject to agreed arrangements.",
+    "Snorkeling takes place directly from the beach.",
+    "Private transportation does not imply exclusive use of the beach or an exclusively assigned snorkeling guide.",
+    "Sea turtles, dugongs and other marine animals live in their natural environment. Sightings cannot be guaranteed.",
+    "Snorkeling is subject to weather, sea conditions and the instructions of the snorkeling guide.",
+    "Participants should assess their swimming ability and inform the guide of any concerns before entering the water.",
+    "Children must remain under appropriate adult supervision.",
+    "Do not touch, chase, feed or disturb marine animals.",
+    "Do not stand on or touch coral formations.",
+    "Additional pickup charges may apply depending on your hotel location.",
+    "Your booking is subject to manual confirmation."
+  ],
+  "whatToBring": [
+    "Swimwear.",
+    "Beach towel.",
+    "Sun-protective clothing.",
+    "Sunscreen, sunglasses and a hat.",
+    "Comfortable clothing for the journey.",
+    "Underwater camera if available.",
+    "Money for personal purchases."
+  ],
+  "faqs": [
+    {
+      "id": "turtles",
+      "question": "Can I see sea turtles at Abu Dabbab?",
+      "answer": "Abu Dabbab is known for marine habitats that support sea turtles. Encounters are possible but depend on natural conditions and animal behavior."
+    },
+    {
+      "id": "dugong",
+      "question": "Will I see a dugong during the excursion?",
+      "answer": "Dugongs inhabit seagrass areas along this part of the Red Sea coast. An encounter is possible, but sightings cannot be guaranteed."
+    },
+    {
+      "id": "boat",
+      "question": "Do I need a boat to snorkel at Abu Dabbab?",
+      "answer": "No. This experience provides snorkeling access directly from the beach."
+    },
+    {
+      "id": "equipment",
+      "question": "Is snorkeling equipment included?",
+      "answer": "Yes. Snorkeling equipment and life jackets are included."
+    },
+    {
+      "id": "guide",
+      "question": "Is a snorkeling guide included?",
+      "answer": "Yes. Professional snorkeling assistance is included."
+    },
+    {
+      "id": "beginners",
+      "question": "Is Abu Dabbab suitable for beginners?",
+      "answer": "Direct beach access may be convenient for beginners. Participation depends on swimming ability, sea conditions and the snorkeling guide's instructions."
+    },
+    {
+      "id": "private",
+      "question": "Is the Abu Dabbab excursion private?",
+      "answer": "Your transportation is reserved exclusively for your own party. Beach facilities and snorkeling areas may be shared with other visitors."
+    },
+    {
+      "id": "duration",
+      "question": "How long does the Abu Dabbab excursion take?",
+      "answer": "The duration is flexible and depends on your preferences, transportation and agreed arrangements."
+    },
+    {
+      "id": "food",
+      "question": "Are lunch and beverages included?",
+      "answer": "Yes. Lunch and beverages are included in the confirmed excursion package."
+    },
+    {
+      "id": "fees",
+      "question": "Are beach entrance and environmental fees included?",
+      "answer": "Yes. Abu Dabbab beach admission and applicable marine park and environmental fees are included."
+    },
+    {
+      "id": "facilities",
+      "question": "Are sunbeds and umbrellas included?",
+      "answer": "Yes. Sunbeds and umbrellas are included."
+    },
+    {
+      "id": "pickup",
+      "question": "Is hotel pickup included?",
+      "answer": "Hotel pickup and return transportation are provided. Additional transfer charges may apply depending on your hotel location."
+    }
+  ],
+  "imageAlt": "Snorkeling and marine wildlife at Abu Dabbab Bay in Egypt",
+  "seo": {
+    "title": "Private Abu Dabbab Snorkeling Tour from Hurghada",
+    "description": "Explore Abu Dabbab's coral reefs and sea turtle habitats. Private transfers, beach entrance, snorkeling equipment, guide, lunch and beverages included."
+  }
+}

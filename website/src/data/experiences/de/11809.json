@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11809",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Parasailing in Hurghada",
+  "shortDescription": "Erleben Sie Hurghada aus der Vogelperspektive bei einem 5–10-minütigen Parasailing-Flug über dem Roten Meer. Einzel- und Tandemflüge, professionelle Betreuung und Hoteltransfer inklusive.",
+  "overview": [
+    "Entdecken Sie Hurghada aus einer völlig neuen Perspektive, während Sie bei einem Parasailing-Flug über dem Roten Meer schweben.",
+    "Genießen Sie den Panoramablick auf die Küste, das türkisfarbene Wasser und die umliegende Meereslandschaft, während Sie von einem Schnellboot gezogen werden.",
+    "Wählen Sie zwischen einem Einzelflug oder einem Tandemflug mit einer Begleitperson. Voraussetzung sind die Einhaltung der Teilnahmebedingungen und die abschließende Freigabe durch den Veranstalter.",
+    "Hoteltransfer, Schnellbootfahrt, professionelle Einweisung, Sicherheitsausrüstung, Schwimmwesten und Erfrischungen sind inklusive. Die reine Flugzeit beträgt etwa 5–10 Minuten, während die Gesamtdauer des Ausflugs flexibel ist."
+  ],
+  "highlights": [
+    "Panoramablick auf Hurghada und das Rote Meer",
+    "Etwa 5–10 Minuten reine Flugzeit",
+    "Einzel- und Tandemflüge möglich",
+    "Professionelle Einweisung",
+    "Sicherheitsausrüstung und Schwimmwesten inklusive",
+    "Hoteltransfer und Schnellbootfahrt inklusive",
+    "Alkoholfreie Getränke und Trinkwasser inklusive"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Abholung vom Hotel",
+      "description": "Ein klimatisiertes Fahrzeug bringt Sie von Ihrem Hotel zum Abfahrtsort."
+    },
+    {
+      "id": "safety-briefing",
+      "title": "Vorbereitung und Sicherheitseinweisung",
+      "description": "Lernen Sie den Instruktor kennen, erhalten Sie eine Sicherheitseinweisung und lassen Sie Ihre Flugkonstellation sowie die Teilnahmevoraussetzungen überprüfen."
+    },
+    {
+      "id": "speedboat",
+      "title": "Fahrt mit dem Schnellboot",
+      "description": "Gehen Sie an Bord des Schnellbootes und fahren Sie zum Bereich, in dem das Parasailing stattfindet."
+    },
+    {
+      "id": "parasailing",
+      "title": "Flug über dem Roten Meer",
+      "description": "Genießen Sie etwa 5–10 Minuten Parasailing mit Panoramablick auf Hurghada und die Küste."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Rückfahrt zum Hotel",
+      "description": "Nach Abschluss der Aktivität werden Sie mit einem klimatisierten Fahrzeug zu Ihrem Hotel zurückgebracht."
+    }
+  ],
+  "included": [
+    "Hotelabholung und Rücktransfer gemäß Transferzone",
+    "Klimatisierter Transport",
+    "Parasailing-Flug",
+    "Schnellbootfahrt",
+    "Professioneller Instruktor",
+    "Sicherheitsausrüstung und Schwimmwesten",
+    "Trinkwasser",
+    "Alkoholfreie Getränke"
+  ],
+  "excluded": [
+    "Foto- und Videoaufnahmen",
+    "Gegebenenfalls anfallende Transferzuschläge",
+    "Persönliche Einkäufe und Ausgaben",
+    "Freiwillige Trinkgelder"
+  ],
+  "importantInformation": [
+    "Die Gesamtdauer des Ausflugs ist flexibel.",
+    "Die reine Parasailing-Flugzeit beträgt etwa 5–10 Minuten.",
+    "Die planmäßige Abfahrt erfolgt täglich um 09:00 Uhr.",
+    "Ihre individuelle Hotelabholzeit wird separat bestätigt.",
+    "Das Mindestalter für die Teilnahme beträgt sechs Jahre.",
+    "Kinder dürfen ausschließlich bei einem Tandemflug in Begleitung eines Erwachsenen teilnehmen.",
+    "Das Mindestgewicht für einen Einzelflug beträgt 50 kg.",
+    "Das maximale Körpergewicht pro Teilnehmer beträgt 100 kg.",
+    "Das maximale Gesamtgewicht bei einem Tandemflug beträgt 200 kg.",
+    "Kleinkinder können an diesem Ausflug nicht teilnehmen.",
+    "Alle Flugkonstellationen unterliegen der abschließenden Freigabe durch den Veranstalter, den technischen Ausrüstungsgrenzen und den aktuellen Wetterbedingungen.",
+    "Bitte informieren Sie den Veranstalter vor der Teilnahme über relevante gesundheitliche oder mobilitätsbezogene Einschränkungen.",
+    "Bei ungeeigneten Bedingungen kann die Aktivität verschoben, angepasst oder abgesagt werden."
+  ],
+  "whatToBring": [
+    "Bequeme Kleidung",
+    "Badekleidung",
+    "Handtuch",
+    "Sonnenschutz",
+    "Kopfbedeckung und Sonnenbrille",
+    "Geld für persönliche Ausgaben"
+  ],
+  "faqs": [
+    {
+      "id": "flight-duration",
+      "question": "Wie lange dauert der Parasailing-Flug?",
+      "answer": "Die reine Flugzeit beträgt etwa 5–10 Minuten. Die Gesamtdauer des Ausflugs ist flexibel."
+    },
+    {
+      "id": "tandem",
+      "question": "Können zwei Personen gemeinsam fliegen?",
+      "answer": "Ja. Tandemflüge sind unter Einhaltung der individuellen und gemeinsamen Gewichtsgrenzen sowie nach Freigabe durch den Veranstalter möglich."
+    },
+    {
+      "id": "minimum-age",
+      "question": "Ab welchem Alter ist Parasailing möglich?",
+      "answer": "Das Mindestalter beträgt sechs Jahre. Kinder dürfen ausschließlich gemeinsam mit einem Erwachsenen im Tandem fliegen."
+    },
+    {
+      "id": "weight-restrictions",
+      "question": "Gibt es Gewichtsbeschränkungen?",
+      "answer": "Das Mindestgewicht für einen Einzelflug beträgt 50 kg. Das maximale Körpergewicht pro Teilnehmer beträgt 100 kg und das maximale Gesamtgewicht beim Tandemflug 200 kg. Jede Flugkonstellation muss vom Veranstalter freigegeben werden."
+    },
+    {
+      "id": "equipment",
+      "question": "Ist die Sicherheitsausrüstung inklusive?",
+      "answer": "Ja. Sicherheitsausrüstung, Schwimmwesten und eine professionelle Einweisung sind im Preis enthalten."
+    },
+    {
+      "id": "photography",
+      "question": "Sind Fotos und Videos inklusive?",
+      "answer": "Nein. Foto- und Videoaufnahmen sind nicht im Ausflugspreis enthalten."
+    },
+    {
+      "id": "weather",
+      "question": "Was passiert bei ungeeignetem Wetter?",
+      "answer": "Der Veranstalter beurteilt vor der Aktivität die Wetter- und Seebedingungen. Bei ungeeigneten Bedingungen kann der Ausflug verschoben, angepasst oder abgesagt werden."
+    },
+    {
+      "id": "pickup",
+      "question": "Ist der Hoteltransfer inklusive?",
+      "answer": "Ja. Hotelabholung und Rücktransfer sind gemäß der gewählten Transferzone enthalten. Für bestimmte Gebiete fallen Zuschläge an."
+    }
+  ],
+  "imageAlt": "Parasailing über der Küste des Roten Meeres bei Hurghada",
+  "seo": {
+    "title": "Parasailing in Hurghada mit Hoteltransfer",
+    "description": "Parasailing in Hurghada mit 5–10 Minuten Flugzeit über dem Roten Meer, Einzel- und Tandemflügen, professioneller Betreuung und Hoteltransfer."
+  }
+}

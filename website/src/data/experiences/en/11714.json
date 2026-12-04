@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11714",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Orange Bay Island Boat Trip from Hurghada",
+  "shortDescription": "Spend a full day exploring the Red Sea with two guided snorkeling stops, two hours at Orange Bay, lunch on board and hotel transfers.",
+  "overview": [
+    "Discover why Orange Bay is one of Hurghada's most popular island destinations. Spend eight hours combining a scenic boat journey, colorful coral reefs and time on a white sandy beach.",
+    "Explore the underwater world during two guided snorkeling stops before enjoying approximately two hours at Orange Bay. Swim in turquoise water, relax under an umbrella or simply enjoy the island atmosphere.",
+    "With snorkeling equipment, lunch, soft drinks, island entrance and hotel transportation included, this shared excursion offers a convenient way to experience the Red Sea without arranging every activity separately."
+  ],
+  "highlights": [
+    "Full-day Red Sea boat excursion",
+    "Approximately two hours at Orange Bay",
+    "Two guided snorkeling stops",
+    "Colorful coral reefs and tropical fish",
+    "Lunch and refreshments on board",
+    "Island entrance and snorkeling equipment included"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Hotel pickup",
+      "description": "Travel from your hotel to the departure marina in an air-conditioned vehicle."
+    },
+    {
+      "id": "boat-departure",
+      "title": "Departure onto the Red Sea",
+      "description": "Board the shared excursion boat and enjoy the coastal scenery as you head towards the island area."
+    },
+    {
+      "id": "snorkeling",
+      "title": "Two snorkeling stops",
+      "description": "Discover coral reefs and marine life with snorkeling equipment and a professional snorkeling guide."
+    },
+    {
+      "id": "island-visit",
+      "title": "Relax at Orange Bay",
+      "description": "Enjoy approximately two hours on the island, with time for swimming, sunbathing and relaxing."
+    },
+    {
+      "id": "lunch",
+      "title": "Lunch on board",
+      "description": "Enjoy an included lunch, drinking water and soft drinks during your boat excursion."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Return to your hotel",
+      "description": "Return to the marina and continue to your hotel by air-conditioned transportation."
+    }
+  ],
+  "included": [
+    "Hotel pickup and drop-off according to pickup-zone pricing",
+    "Air-conditioned transportation",
+    "Shared boat excursion",
+    "Orange Bay entrance fee",
+    "Snorkeling equipment",
+    "Professional snorkeling guide",
+    "Two snorkeling stops",
+    "Lunch on board",
+    "Soft drinks and drinking water",
+    "Environmental fees",
+    "Sunbeds and umbrellas at Orange Bay"
+  ],
+  "excluded": [
+    "Applicable pickup-zone surcharges",
+    "Personal purchases and expenses",
+    "Voluntary gratuities"
+  ],
+  "importantInformation": [
+    "The excursion lasts approximately eight hours.",
+    "The scheduled departure is daily at 08:00.",
+    "Your individual hotel pickup time will be confirmed separately.",
+    "This is a shared boat excursion, not a private charter.",
+    "The maximum booking size is 16 participants, including infants.",
+    "Snorkeling locations and the order of activities may change according to weather and sea conditions.",
+    "Marine wildlife sightings cannot be guaranteed.",
+    "Contact us before booking if you have specific flotation equipment or accessibility requirements.",
+    "Please do not touch coral reefs or disturb marine wildlife."
+  ],
+  "whatToBring": [
+    "Swimwear",
+    "Beach towel",
+    "Sun protection",
+    "Hat and sunglasses",
+    "Comfortable clothing",
+    "Waterproof phone pouch",
+    "Money for personal purchases"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "How long is the Orange Bay excursion?",
+      "answer": "The shared excursion lasts approximately eight hours, including transportation."
+    },
+    {
+      "id": "island-time",
+      "question": "How much time will we spend at Orange Bay?",
+      "answer": "Approximately two hours are planned for your island visit."
+    },
+    {
+      "id": "snorkeling",
+      "question": "Is snorkeling included?",
+      "answer": "Yes. Two snorkeling stops, snorkeling equipment and a professional snorkeling guide are included."
+    },
+    {
+      "id": "food",
+      "question": "Are lunch and drinks included?",
+      "answer": "Yes. Lunch on board, soft drinks and drinking water are included."
+    },
+    {
+      "id": "children",
+      "question": "Can children join the excursion?",
+      "answer": "Yes. Children and infants can be included in the booking. Please discuss any specific safety or equipment requirements with us in advance."
+    },
+    {
+      "id": "pickup",
+      "question": "Is hotel transportation included?",
+      "answer": "Hotel pickup and drop-off are included according to your selected pickup zone. Additional charges apply in certain areas."
+    },
+    {
+      "id": "private-option",
+      "question": "Can I visit Orange Bay on a private speedboat?",
+      "answer": "Yes. Visit Hurghada offers a separate private Orange Bay speedboat experience for groups of up to six guests."
+    }
+  ],
+  "imageAlt": "Turquoise Red Sea water and the beach at Orange Bay near Hurghada",
+  "seo": {
+    "title": "Orange Bay Island Boat Trip from Hurghada",
+    "description": "Discover Orange Bay on an 8-hour boat trip from Hurghada with two guided snorkeling stops, island entrance, lunch, drinks and hotel transfers."
+  }
+}

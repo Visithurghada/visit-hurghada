@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "3072",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Luxor Day Trip from Hurghada",
+  "shortDescription": "Explore the temples, royal tombs and ancient monuments of Luxor in one remarkable day. Choose a private or small-group tour with an Egyptologist guide, entrance tickets, transportation and lunch included.",
+  "overview": [
+    "Beyond the beaches of the Red Sea lies a different side of Egypt. Discover Luxor, the ancient city of Thebes, where monumental temples and royal tombs reveal the history of one of the world's most fascinating civilizations.",
+    "Walk through the towering columns of Karnak Temple, explore the royal burial grounds of the Valley of the Kings and discover the remarkable story of Queen Hatshepsut at her mortuary temple.",
+    "Your professional Egyptologist guide brings the monuments to life, explaining their history, symbolism and significance. Enjoy lunch at a local restaurant and visit the impressive Colossi of Memnon before returning to the Red Sea coast.",
+    "Choose a private experience for your own party or join a shared excursion with a maximum of eight guests. Entrance tickets to the scheduled historical sites, transportation and lunch are included."
+  ],
+  "highlights": [
+    "Explore the monumental Karnak Temple complex.",
+    "Discover the royal tombs of the Valley of the Kings.",
+    "Visit the mortuary temple of Queen Hatshepsut.",
+    "See the impressive Colossi of Memnon.",
+    "Learn about ancient Egypt with an Egyptologist guide.",
+    "Enjoy lunch at a local restaurant.",
+    "Choose between a private and small-group experience."
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Early morning hotel pickup",
+      "description": "Begin your journey with hotel pickup and travel towards Luxor in an air-conditioned vehicle."
+    },
+    {
+      "id": "karnak-temple",
+      "title": "Karnak Temple",
+      "description": "Discover the vast temple complex, monumental columns, ancient inscriptions and religious traditions of Thebes."
+    },
+    {
+      "id": "valley-of-the-kings",
+      "title": "Valley of the Kings",
+      "description": "Explore the ancient royal burial grounds and learn about the beliefs and burial traditions of Egypt's pharaohs."
+    },
+    {
+      "id": "hatshepsut-temple",
+      "title": "Temple of Hatshepsut",
+      "description": "Visit the terraced temple built against the cliffs of Deir el-Bahari and discover the story of one of ancient Egypt's most remarkable rulers."
+    },
+    {
+      "id": "lunch",
+      "title": "Lunch at a local restaurant",
+      "description": "Take a break from sightseeing and enjoy an included lunch. Beverages during lunch are not included."
+    },
+    {
+      "id": "colossi-of-memnon",
+      "title": "Colossi of Memnon",
+      "description": "See the monumental statues of Pharaoh Amenhotep III on Luxor's West Bank."
+    },
+    {
+      "id": "return",
+      "title": "Return to your hotel",
+      "description": "Travel back to the Red Sea coast after your day exploring ancient Thebes."
+    }
+  ],
+  "included": [
+    "Hotel pickup and drop-off according to the applicable pickup-zone pricing.",
+    "Air-conditioned transportation.",
+    "Professional Egyptologist guide.",
+    "Entrance tickets to the scheduled historical sites.",
+    "Lunch at a local restaurant."
+  ],
+  "excluded": [
+    "Beverages during lunch.",
+    "Banana Island visit."
+  ],
+  "importantInformation": [
+    "This is a full-day excursion involving an early start and a long road journey.",
+    "The order of sightseeing stops may vary.",
+    "Some archaeological sites involve stairs, uneven surfaces and walking in direct sunlight.",
+    "Pickup arrangements and applicable surcharges depend on your hotel location and selected booking option.",
+    "Your booking is subject to manual confirmation."
+  ],
+  "whatToBring": [
+    "Comfortable walking shoes.",
+    "Sunscreen and sunglasses.",
+    "A sun hat.",
+    "Drinking water.",
+    "A camera or smartphone.",
+    "Money for personal expenses and beverages."
+  ],
+  "faqs": [
+    {
+      "id": "worth-visiting",
+      "question": "Is Luxor worth visiting from Hurghada?",
+      "answer": "Luxor offers a remarkable contrast to the Red Sea resorts. A day trip allows you to explore major ancient Egyptian landmarks, including Karnak Temple, the Valley of the Kings and the Temple of Hatshepsut."
+    },
+    {
+      "id": "entrance-tickets",
+      "question": "Are entrance tickets included?",
+      "answer": "Yes. Entrance tickets to the historical sites included in the scheduled itinerary are covered by the tour price."
+    },
+    {
+      "id": "private-shared",
+      "question": "What is the difference between private and shared tours?",
+      "answer": "A private tour is reserved for your own party. A shared tour brings together guests from different bookings. The Nile boat crossing is included in the private option only."
+    },
+    {
+      "id": "lunch",
+      "question": "Is lunch included?",
+      "answer": "Yes. Lunch at a local restaurant is included. Beverages during lunch are not included."
+    },
+    {
+      "id": "hotel-pickup",
+      "question": "Will I be picked up from my hotel?",
+      "answer": "Yes. Hotel pickup and return transportation are provided according to the selected booking option. Any applicable pickup surcharge is calculated during checkout."
+    },
+    {
+      "id": "nile-crossing",
+      "question": "Does the tour include a boat trip on the Nile?",
+      "answer": "The private tour includes a boat crossing from the East Bank to the West Bank. This crossing is not included in the shared tour. A visit to Banana Island is not included in either option."
+    }
+  ],
+  "imageAlt": "Ancient Egyptian monuments in Luxor",
+  "seo": {
+    "title": "Luxor Day Trip from Hurghada | Private & Shared Tours",
+    "description": "Explore Karnak Temple, the Valley of the Kings and Hatshepsut Temple on a Luxor day trip from Hurghada. Guide, entrance tickets, transport and lunch included."
+  },
+  "modeSpecificServices": {
+    "private": {
+      "included": [
+        "Nile boat crossing from the East Bank to the West Bank."
+      ],
+      "excluded": []
+    },
+    "shared": {
+      "included": [],
+      "excluded": [
+        "Nile boat crossing."
+      ]
+    }
+  }
+}

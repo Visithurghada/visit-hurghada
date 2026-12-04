@@ -42,49 +42,55 @@
     "items": []
   },
   "11809": {
-    "title": "Soar High & Dive Deep – The Best Parasailing & Water Games",
+    "title": "Parasailing in Hurghada",
     "enabled": false,
     "currency": "EUR",
     "items": []
   },
   "11821": {
-    "title": "Experience the Magic of the Ultimate Mega Safari",
+    "title": "Mega Desert Safari in Hurghada",
     "enabled": false,
     "currency": "EUR",
     "items": []
   },
   "11851": {
-    "title": "Adventure Begins at Sunrise: Join the Ultimate Moto Safari",
+    "title": "Sunrise Quad Safari in Hurghada",
     "enabled": false,
     "currency": "EUR",
     "items": []
   },
   "11857": {
-    "title": "Adventure Begins at Sunset: Join the Ultimate Moto Safari",
+    "title": "Sunset Quad Safari in Hurghada",
     "enabled": false,
     "currency": "EUR",
     "items": []
   },
   "11882": {
-    "title": "A One-of-a-Kind Adventure – Ride & Swim with Beautiful Horses!",
+    "title": "Horse Riding & Swimming in Hurghada",
     "enabled": false,
     "currency": "EUR",
     "items": []
   },
   "11911": {
-    "title": "Topaz Floating Resort",
+    "title": "Red Sea Diving Liveaboard",
     "enabled": false,
     "currency": "EUR",
     "items": []
   },
   "11917": {
-    "title": "Mini Egypt Park – Explore Egypt’s Greatest Sites In One Place",
+    "title": "Mini Egypt Park Private Tour",
     "enabled": false,
     "currency": "EUR",
     "items": []
   },
   "12718": {
     "title": "Private Dolphin Trip with Speed Boat",
+    "enabled": false,
+    "currency": "EUR",
+    "items": []
+  },
+  "vh-000001": {
+    "title": "Private Orange Bay Speedboat Tour",
     "enabled": false,
     "currency": "EUR",
     "items": []

@@ -1,0 +1,171 @@
+---
+import { getExperiencePreviewPath } from '../../../../i18n/experience-preview-routes.ts';
+import {
+  getExperiencePreviewInventory,
+  getPublishedExperienceRoutes,
+  getExperiencePublicationStatus
+} from '../../../../i18n/experience-registry';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV
+    ? [{ params: { audit: 'registry' } }]
+    : [];
+}
+
+if (!import.meta.env.DEV) {
+  return new Response(null, { status: 404 });
+}
+
+const inventory = getExperiencePreviewInventory();
+const published = getPublishedExperienceRoutes();
+
+const experienceIds = [
+  ...new Set(inventory.map(item => item.id))
+];
+
+const statuses = experienceIds.map(id =>
+  getExperiencePublicationStatus(id)
+);
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Experience Registry Audit</title>
+  </head>
+  <body>
+    <main>
+      <h1>Experience Registry Audit</h1>
+
+      <p class="notice">
+        Development preview — not published content.
+      </p>
+
+      <div class="summary">
+        <article>
+          <strong>{experienceIds.length}</strong>
+          <span>Experiences</span>
+        </article>
+        <article>
+          <strong>{inventory.length}</strong>
+          <span>Localized documents</span>
+        </article>
+        <article>
+          <strong>{published.length}</strong>
+          <span>Published routes</span>
+        </article>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Language</th>
+              <th>Title</th>
+              <th>Localized URL</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {inventory.map(item => (
+              <tr>
+                <td>{item.id}</td>
+                <td>{item.language.toUpperCase()}</td>
+                <td>{item.content.title}</td>
+                <td>
+                  <a href={getExperiencePreviewPath(item.id, item.language)}>
+                    {item.pathname}
+                  </a>
+                </td>
+                <td>{item.published ? 'Published' : 'Draft'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Publication protection</h2>
+
+      <ul>
+        {statuses.map(status => (
+          <li>
+            {status.experienceId} —
+            {status.publishable ? 'Approved' : 'Blocked'}
+          </li>
+        ))}
+      </ul>
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    background: #FFFDF8;
+    color: #101B38;
+    font-family: Arial, sans-serif;
+  }
+
+  main {
+    max-width: 1280px;
+    margin: auto;
+    padding: 32px 20px;
+  }
+
+  .notice {
+    padding: 16px;
+    background: #FFF5DF;
+    border-radius: 12px;
+  }
+
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  article {
+    background: white;
+    padding: 24px;
+    border: 1px solid #E2E8F0;
+    border-radius: 16px;
+  }
+
+  article strong {
+    display: block;
+    font-size: 32px;
+    color: #0038E5;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+  }
+
+  th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #E2E8F0;
+  }
+
+  th {
+    background: #0038E5;
+    color: white;
+  }
+
+  @media (max-width: 600px) {
+    .summary {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

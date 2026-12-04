@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "3072",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Luxor Tagesausflug ab Hurghada",
+  "shortDescription": "Entdecken Sie die beeindruckenden Tempel und Königsgräber des alten Ägyptens. Wählen Sie zwischen einem privaten Ausflug und einer Kleingruppentour inklusive Ägyptologe, Eintrittsgeldern, Transport und Mittagessen.",
+  "overview": [
+    "Erleben Sie Ägypten abseits der Strände des Roten Meeres. Luxor, das antike Theben, begeistert mit monumentalen Tempelanlagen, faszinierenden Königsgräbern und jahrtausendealter Geschichte.",
+    "Spazieren Sie durch die gewaltigen Säulenhallen des Karnak-Tempels, entdecken Sie die Grabstätten der Pharaonen im Tal der Könige und erfahren Sie mehr über das Leben und die Herrschaft der Königin Hatschepsut.",
+    "Ihr professioneller Ägyptologe vermittelt Ihnen spannende Hintergründe zur Geschichte, Religion und Architektur des alten Ägyptens. Ein Mittagessen in einem lokalen Restaurant sowie ein Besuch der beeindruckenden Memnonkolosse runden Ihren Ausflug ab.",
+    "Ob als privater Ausflug mit Ihrer eigenen Reisegruppe oder als gemeinsame Tour mit maximal acht Gästen: Der Transport, die Eintrittsgelder für die vorgesehenen Sehenswürdigkeiten und das Mittagessen sind bereits im Reisepreis enthalten."
+  ],
+  "highlights": [
+    "Besichtigen Sie die monumentale Tempelanlage von Karnak.",
+    "Entdecken Sie die Königsgräber im Tal der Könige.",
+    "Besuchen Sie den Totentempel der Königin Hatschepsut.",
+    "Bestaunen Sie die beeindruckenden Memnonkolosse.",
+    "Erfahren Sie mehr über das alte Ägypten mit einem Ägyptologen.",
+    "Genießen Sie ein Mittagessen in einem lokalen Restaurant.",
+    "Wählen Sie zwischen einem privaten Ausflug und einer Kleingruppentour."
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Abholung am Hotel",
+      "description": "Ihr Ausflug beginnt früh am Morgen mit der Abholung am Hotel und der Fahrt nach Luxor in einem klimatisierten Fahrzeug."
+    },
+    {
+      "id": "karnak-temple",
+      "title": "Karnak-Tempel",
+      "description": "Entdecken Sie die weitläufige Tempelanlage mit ihren monumentalen Säulen, antiken Inschriften und religiösen Bauwerken."
+    },
+    {
+      "id": "valley-of-the-kings",
+      "title": "Tal der Könige",
+      "description": "Erkunden Sie die antiken Königsgräber und erfahren Sie mehr über die Jenseitsvorstellungen und Bestattungsrituale der Pharaonen."
+    },
+    {
+      "id": "hatshepsut-temple",
+      "title": "Hatschepsut-Tempel",
+      "description": "Besuchen Sie den beeindruckenden Terrassentempel vor der Felskulisse von Deir el-Bahari und entdecken Sie die Geschichte einer außergewöhnlichen Herrscherin."
+    },
+    {
+      "id": "lunch",
+      "title": "Mittagessen im lokalen Restaurant",
+      "description": "Genießen Sie eine Pause mit einem inkludierten Mittagessen. Getränke während des Essens sind nicht im Preis enthalten."
+    },
+    {
+      "id": "colossi-of-memnon",
+      "title": "Memnonkolosse",
+      "description": "Bestaunen Sie die monumentalen Statuen des Pharaos Amenophis III. am Westufer des Nils."
+    },
+    {
+      "id": "return",
+      "title": "Rückfahrt zum Hotel",
+      "description": "Nach einem erlebnisreichen Tag im antiken Theben fahren Sie zurück an die Küste des Roten Meeres."
+    }
+  ],
+  "included": [
+    "Hotelabholung und Rücktransfer gemäß der geltenden Transferzonenpreise.",
+    "Transport im klimatisierten Fahrzeug.",
+    "Professioneller Ägyptologe als Reiseleiter.",
+    "Eintrittsgelder für die vorgesehenen historischen Sehenswürdigkeiten.",
+    "Mittagessen in einem lokalen Restaurant."
+  ],
+  "excluded": [
+    "Getränke während des Mittagessens.",
+    "Besuch der Bananeninsel."
+  ],
+  "importantInformation": [
+    "Es handelt sich um einen Ganztagesausflug mit früher Abholung und längerer Fahrzeit.",
+    "Die Reihenfolge der Besichtigungen kann variieren.",
+    "Einige archäologische Stätten erfordern das Gehen auf unebenem Untergrund, das Treppensteigen und Aufenthalte in direkter Sonne.",
+    "Die Abholmodalitäten und mögliche Transferzuschläge richten sich nach Ihrem Hotelstandort und der gewählten Buchungsoption.",
+    "Ihre Buchung bedarf einer manuellen Bestätigung."
+  ],
+  "whatToBring": [
+    "Bequeme Schuhe.",
+    "Sonnencreme und Sonnenbrille.",
+    "Kopfbedeckung.",
+    "Trinkwasser.",
+    "Kamera oder Smartphone.",
+    "Geld für persönliche Ausgaben und Getränke."
+  ],
+  "faqs": [
+    {
+      "id": "worth-visiting",
+      "question": "Lohnt sich ein Tagesausflug von Hurghada nach Luxor?",
+      "answer": "Luxor bietet einen faszinierenden Kontrast zum Badeurlaub am Roten Meer. Bei einem Tagesausflug entdecken Sie bedeutende Sehenswürdigkeiten des alten Ägyptens, darunter den Karnak-Tempel, das Tal der Könige und den Hatschepsut-Tempel."
+    },
+    {
+      "id": "entrance-tickets",
+      "question": "Sind die Eintrittsgelder im Preis enthalten?",
+      "answer": "Ja. Die Eintrittsgelder für die im vorgesehenen Reiseprogramm enthaltenen historischen Sehenswürdigkeiten sind bereits im Ausflugspreis enthalten."
+    },
+    {
+      "id": "private-shared",
+      "question": "Was ist der Unterschied zwischen einem privaten Ausflug und einer Gruppentour?",
+      "answer": "Ein privater Ausflug ist ausschließlich für Ihre eigene Reisegruppe reserviert. Bei einer Gruppentour reisen Sie gemeinsam mit anderen Gästen. Die Bootsüberfahrt auf dem Nil ist ausschließlich beim privaten Ausflug enthalten."
+    },
+    {
+      "id": "lunch",
+      "question": "Ist das Mittagessen inklusive?",
+      "answer": "Ja. Ein Mittagessen in einem lokalen Restaurant ist im Preis enthalten. Getränke während des Mittagessens sind nicht inklusive."
+    },
+    {
+      "id": "hotel-pickup",
+      "question": "Werde ich direkt am Hotel abgeholt?",
+      "answer": "Ja. Die Hotelabholung und der Rücktransfer erfolgen entsprechend Ihrer gewählten Buchungsoption. Eventuelle Transferzuschläge werden während des Buchungsvorgangs berechnet."
+    },
+    {
+      "id": "nile-crossing",
+      "question": "Ist eine Bootsfahrt auf dem Nil enthalten?",
+      "answer": "Beim privaten Ausflug ist eine Bootsüberfahrt vom Ost- zum Westufer des Nils enthalten. Bei der Gruppentour ist diese Überfahrt nicht inklusive. Ein Besuch der Bananeninsel ist bei beiden Optionen nicht enthalten."
+    }
+  ],
+  "imageAlt": "Altägyptische Sehenswürdigkeiten in Luxor",
+  "seo": {
+    "title": "Luxor Tagesausflug ab Hurghada | Privat & Kleingruppe",
+    "description": "Entdecken Sie Karnak, das Tal der Könige und den Hatschepsut-Tempel. Luxor Tagesausflug ab Hurghada inklusive Eintritt, Ägyptologe, Transfer und Mittagessen."
+  },
+  "modeSpecificServices": {
+    "private": {
+      "included": [
+        "Bootsüberfahrt auf dem Nil vom Ost- zum Westufer."
+      ],
+      "excluded": []
+    },
+    "shared": {
+      "included": [],
+      "excluded": [
+        "Bootsüberfahrt auf dem Nil."
+      ]
+    }
+  }
+}

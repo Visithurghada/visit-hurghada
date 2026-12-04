@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11857",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Quad-Safari zum Sonnenuntergang in Hurghada",
+  "shortDescription": "Entdecken Sie Hurghadas Wüste am Nachmittag mit drei Stunden Quadfahren, einem Beduinendorf, Kamelreiten und traditionellem Tee.",
+  "overview": [
+    "Tauschen Sie den Hotelpool gegen die goldene Stunde in der Wüste.",
+    "Erkunden Sie die Wüste jenseits der Küste Hurghadas bei einer Quad-Safari am Nachmittag. Das Programm orientiert sich am Sonnenuntergang, wenn das wechselnde Licht die Landschaft in besondere Farben taucht.",
+    "Im Gegensatz zu kürzeren Quad-Aktivitäten beinhaltet dieses Erlebnis drei Stunden Quadfahren. Hoteltransfers, Dorfbesuche und weitere Aktivitäten kommen zur Fahrzeit hinzu.",
+    "Besuchen Sie ein Beduinendorf, genießen Sie traditionellen Tee und erleben Sie einen Kamelritt als Teil des Programms.",
+    "Professionelle Safaribegleitung, Schutzhelme, alkoholfreie Getränke, Trinkwasser und Hoteltransfer sind inklusive."
+  ],
+  "highlights": [
+    "Nachmittägliches Wüstenabenteuer rund um den Sonnenuntergang",
+    "Drei Stunden Quadfahren",
+    "Geführtes Offroad-Erlebnis in der Wüste",
+    "Besuch eines Beduinendorfes",
+    "Traditioneller Beduinentee",
+    "Kamelritt",
+    "Hotelabholung und Rücktransfer"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Abholung vom Hotel",
+      "description": "Ein klimatisiertes Fahrzeug bringt Sie zum Ausgangspunkt der Safari."
+    },
+    {
+      "id": "safety-briefing",
+      "title": "Sicherheitseinweisung",
+      "description": "Lernen Sie Ihren Safariguide kennen, erhalten Sie Ihren Schutzhelm und besprechen Sie die Fahrer- und Beifahrervoraussetzungen."
+    },
+    {
+      "id": "quad-riding",
+      "title": "Drei Stunden Quadfahren",
+      "description": "Erkunden Sie die Wüstenwege während der geführten Quad-Aktivität."
+    },
+    {
+      "id": "bedouin-village",
+      "title": "Besuch eines Beduinendorfes",
+      "description": "Besuchen Sie ein Beduinendorf und genießen Sie traditionellen Tee."
+    },
+    {
+      "id": "camel-ride",
+      "title": "Kamelritt",
+      "description": "Erleben Sie einen Kamelritt als Teil Ihres Wüstenabenteuers."
+    },
+    {
+      "id": "solar-event",
+      "title": "Wüstenlandschaft zum Sonnenuntergang",
+      "description": "Genießen Sie das wechselnde Farbenspiel der Wüste zum Sonnenuntergang, abhängig von Wetter und organisatorischen Bedingungen."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Rückfahrt zum Hotel",
+      "description": "Nach Abschluss des Programms werden Sie zu Ihrem Hotel zurückgebracht."
+    }
+  ],
+  "included": [
+    "Hotelabholung und Rücktransfer gemäß Transferzone",
+    "Klimatisierter Hoteltransfer",
+    "Drei Stunden Quadfahren",
+    "Besuch eines Beduinendorfes",
+    "Kamelritt",
+    "Traditioneller Beduinentee",
+    "Alkoholfreie Getränke",
+    "Trinkwasser",
+    "Professioneller Safariguide",
+    "Schutzhelm"
+  ],
+  "excluded": [
+    "Frühstück",
+    "Abendessen",
+    "Schutzbrille",
+    "Wüstenschal",
+    "Foto- und Videoaufnahmen",
+    "Gegebenenfalls anfallende Transferzuschläge"
+  ],
+  "importantInformation": [
+    "Die reine Quadfahrzeit beträgt drei Stunden, zuzüglich Hoteltransfers und weiterer Aktivitäten.",
+    "Die Gesamtdauer des Ausflugs ist flexibel.",
+    "Die Abfahrtszeiten werden saisonal angepasst und individuell bestätigt.",
+    "Das Mindestalter für die Teilnahme beträgt 10 Jahre.",
+    "Das Mindestalter zum selbstständigen Quadfahren beträgt 16 Jahre.",
+    "Ein Quad bietet Platz für maximal zwei Personen.",
+    "Kinder, die als Beifahrer teilnehmen, müssen mit einem Erwachsenen fahren.",
+    "Ein Führerschein ist nicht erforderlich.",
+    "Schutzhelme sind inklusive und müssen während der Quadfahrt getragen werden.",
+    "Schutzbrillen und Wüstenschals sind nicht enthalten.",
+    "Die Fahrer- und Beifahrerkonstellation unterliegt der Sicherheitsfreigabe des Veranstalters.",
+    "Die Reihenfolge der Aktivitäten und die Route können sich aus organisatorischen oder sicherheitsrelevanten Gründen ändern.",
+    "Die Sichtbarkeit des Sonnenaufgangs oder Sonnenuntergangs hängt von den Wetterbedingungen ab.",
+    "Bitte besprechen Sie relevante gesundheitliche oder mobilitätsbezogene Einschränkungen vor der Teilnahme mit dem Veranstalter."
+  ],
+  "whatToBring": [
+    "Bequeme, für die Wüste geeignete Kleidung",
+    "Geschlossene Schuhe",
+    "Schutzbrille",
+    "Wüstenschal",
+    "Sonnenschutz",
+    "Leichte Jacke für kühlere Temperaturen",
+    "Geld für persönliche Ausgaben"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "Wie lange dauert die Quad-Safari?",
+      "answer": "Das Programm beinhaltet drei Stunden Quadfahren. Hoteltransfers und weitere Aktivitäten verlängern die Gesamtdauer des Ausflugs."
+    },
+    {
+      "id": "departure",
+      "question": "Wann beginnt die Safari?",
+      "answer": "Die Abfahrtszeiten werden saisonal angepasst. Ihre genaue Abhol- und Abfahrtszeit wird individuell bestätigt."
+    },
+    {
+      "id": "minimum-age",
+      "question": "Wie hoch ist das Mindestalter für die Teilnahme?",
+      "answer": "Teilnehmer müssen mindestens 10 Jahre alt sein."
+    },
+    {
+      "id": "driving-age",
+      "question": "Ab welchem Alter darf ich selbst Quad fahren?",
+      "answer": "Das Mindestalter beträgt 16 Jahre, vorbehaltlich der Sicherheitsfreigabe durch den Veranstalter."
+    },
+    {
+      "id": "children",
+      "question": "Können Kinder teilnehmen?",
+      "answer": "Ja, ab 10 Jahren. Kinder, die als Beifahrer teilnehmen, müssen mit einem Erwachsenen fahren."
+    },
+    {
+      "id": "capacity",
+      "question": "Können zwei Personen gemeinsam ein Quad nutzen?",
+      "answer": "Ja. Ein Quad bietet Platz für maximal zwei Personen, vorbehaltlich der Freigabe durch den Veranstalter."
+    },
+    {
+      "id": "licence",
+      "question": "Benötige ich einen Führerschein?",
+      "answer": "Nein. Das Mindestalter und die Sicherheitsvorgaben des Veranstalters müssen jedoch eingehalten werden."
+    },
+    {
+      "id": "equipment",
+      "question": "Ist die Schutzausrüstung inklusive?",
+      "answer": "Schutzhelme sind inklusive. Schutzbrillen und Wüstenschals sind nicht enthalten."
+    },
+    {
+      "id": "refreshments",
+      "question": "Sind Mahlzeiten und Getränke inklusive?",
+      "answer": "Traditioneller Beduinentee, alkoholfreie Getränke und Trinkwasser sind inklusive. Frühstück und Abendessen sind nicht enthalten."
+    },
+    {
+      "id": "pickup",
+      "question": "Ist der Hoteltransfer inklusive?",
+      "answer": "Ja. Hotelabholung und Rücktransfer sind gemäß der gewählten Transferzone enthalten. Für bestimmte Gebiete fallen Zuschläge an."
+    },
+    {
+      "id": "mega-safari",
+      "question": "Was unterscheidet diese Tour von der Mega-Safari?",
+      "answer": "Bei dieser Tour stehen drei Stunden Quadfahren im Mittelpunkt. Die Mega-Safari kombiniert eine kürzere Quadfahrt mit Spider-Buggy, Jeep-Safari, BBQ-Abendessen und Abendunterhaltung."
+    }
+  ],
+  "imageAlt": "Nachmittägliche Quad-Safari in der Wüste von Hurghada",
+  "seo": {
+    "title": "Quad-Safari Sonnenuntergang Hurghada – 3 Stunden Quad",
+    "description": "Entdecken Sie Hurghadas Wüste zum Sonnenuntergang mit 3 Stunden Quadfahren, Kamelritt, Beduinendorf und Hoteltransfer."
+  }
+}

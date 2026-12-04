@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11464",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Private Stadtrundfahrt durch Hurghada",
+  "shortDescription": "Entdecken Sie Hurghada abseits der Hotelanlagen. Erleben Sie traditionelle Märkte, die Marina und kulturelle Sehenswürdigkeiten mit privatem Fahrer und flexiblem Besichtigungsprogramm.",
+  "overview": [
+    "Hurghada hat weit mehr zu bieten als Strände und Hotelanlagen. Entdecken Sie eine lebendige ägyptische Küstenstadt mit traditionellen Märkten, kulturellen Sehenswürdigkeiten und modernen Uferpromenaden.",
+    "Erleben Sie den Kontrast zwischen der modernen Hurghada Marina und den traditionellen Märkten, auf denen Einheimische frischen Fisch, Obst, Gemüse und Gewürze einkaufen.",
+    "Bestaunen Sie die beeindruckende El-Mina-Moschee, entdecken Sie das koptisch-christliche Erbe der Stadt und genießen Sie den Panoramablick auf Hurghada und das Rote Meer.",
+    "Mit einem privaten Fahrzeug und flexiblem Besichtigungsprogramm gestalten Sie Ihren Ausflug nach Ihren Interessen. Nehmen Sie sich Zeit für Ihre Lieblingsorte, einen Cafébesuch oder einen Einkaufsbummel."
+  ],
+  "highlights": [
+    "Entdecken Sie Hurghada abseits der Hotelanlagen.",
+    "Genießen Sie den Panoramablick auf das Rote Meer.",
+    "Erkunden Sie die Hurghada Marina.",
+    "Besuchen Sie traditionelle Fisch-, Obst- und Gemüsemärkte.",
+    "Entdecken Sie islamische und koptisch-christliche Sehenswürdigkeiten.",
+    "Gestalten Sie Ihre Einkaufs- und Besichtigungsstopps flexibel.",
+    "Reisen Sie privat mit Ihrer eigenen Gruppe."
+  ],
+  "itinerary": [
+    {
+      "id": "pickup",
+      "title": "Hotelabholung",
+      "description": "Ihr privater Ausflug beginnt mit der Abholung an Ihrer Unterkunft."
+    },
+    {
+      "id": "viewpoint",
+      "title": "Panorama-Aussichtspunkt",
+      "description": "Genießen Sie den Blick über Hurghada, die Wüstenlandschaft und das Rote Meer."
+    },
+    {
+      "id": "marina",
+      "title": "Hurghada Marina",
+      "description": "Erkunden Sie die Uferpromenade mit ihren Yachten, Cafés und Geschäften."
+    },
+    {
+      "id": "markets",
+      "title": "Traditionelle Märkte",
+      "description": "Entdecken Sie den Fischmarkt sowie die bunten Obst- und Gemüsestände."
+    },
+    {
+      "id": "mosque",
+      "title": "El-Mina-Moschee",
+      "description": "Bestaunen Sie die Architektur und Minarette der Moschee. Der Zutritt richtet sich nach den örtlichen Besucherregeln."
+    },
+    {
+      "id": "church",
+      "title": "Koptische Kirche St. Shenouda",
+      "description": "Entdecken Sie eine bedeutende Stätte der koptischen Gemeinde Hurghadas, sofern der Zutritt möglich ist."
+    },
+    {
+      "id": "shopping",
+      "title": "Einkaufsbummel und Cafébesuch",
+      "description": "Besuchen Sie Geschäfte oder Cafés nach Ihren Wünschen. Persönliche Ausgaben werden separat bezahlt."
+    },
+    {
+      "id": "return",
+      "title": "Rückfahrt zum Hotel",
+      "description": "Ihr Fahrer bringt Sie zurück zu Ihrer Unterkunft."
+    }
+  ],
+  "included": [
+    "Privater Transport im klimatisierten Fahrzeug.",
+    "Hotelabholung und Rücktransfer gemäß den geltenden Transferzonenpreisen.",
+    "Flexible Besichtigungsstopps nach Ihren Wünschen.",
+    "Einkaufsstopps auf Wunsch."
+  ],
+  "excluded": [
+    "Reiseleiter.",
+    "Eventuelle Eintrittsgelder.",
+    "Speisen und Getränke.",
+    "Persönliche Einkäufe."
+  ],
+  "importantInformation": [
+    "Es handelt sich um eine private Besichtigungstour mit Fahrer, nicht um eine geführte Tour.",
+    "Die Dauer und das Besichtigungsprogramm sind flexibel.",
+    "Der Zugang zu Sehenswürdigkeiten hängt von Öffnungszeiten und örtlichen Gegebenheiten ab.",
+    "Eventuelle Transferzuschläge richten sich nach Ihrem Hotelstandort.",
+    "Ihre Buchung bedarf einer manuellen Bestätigung."
+  ],
+  "whatToBring": [
+    "Bequeme Schuhe.",
+    "Sonnencreme und Sonnenbrille.",
+    "Trinkwasser.",
+    "Kamera oder Smartphone.",
+    "Geld für persönliche Einkäufe und zusätzliche Aktivitäten."
+  ],
+  "faqs": [
+    {
+      "id": "private",
+      "question": "Ist die Stadtrundfahrt privat?",
+      "answer": "Ja. Das Fahrzeug steht ausschließlich Ihrer eigenen Reisegruppe zur Verfügung."
+    },
+    {
+      "id": "duration",
+      "question": "Wie lange dauert die Stadtrundfahrt durch Hurghada?",
+      "answer": "Die Dauer ist flexibel und richtet sich nach Ihren gewünschten Besichtigungsstopps und den vereinbarten Modalitäten."
+    },
+    {
+      "id": "customize",
+      "question": "Kann ich das Programm individuell gestalten?",
+      "answer": "Ja. Die Besichtigungs- und Einkaufsstopps können nach Ihren Interessen und den praktischen Möglichkeiten angepasst werden."
+    },
+    {
+      "id": "guide",
+      "question": "Ist ein Reiseleiter inklusive?",
+      "answer": "Nein. Dieser Ausflug beinhaltet privaten Transport mit Fahrer, jedoch keine geführte Besichtigung."
+    },
+    {
+      "id": "shopping",
+      "question": "Sind Einkaufsstopps möglich?",
+      "answer": "Ja. Einkaufsstopps sind nach Ihren Wünschen möglich. Persönliche Einkäufe werden separat bezahlt."
+    },
+    {
+      "id": "religious-sites",
+      "question": "Welche Kleidung sollte ich beim Besuch religiöser Stätten tragen?",
+      "answer": "Tragen Sie respektvolle Kleidung, die Schultern und Knie bedeckt, und beachten Sie die jeweiligen Besucherregeln."
+    },
+    {
+      "id": "pickup",
+      "question": "Ist die Hotelabholung inklusive?",
+      "answer": "Hotelabholung und Rücktransfer werden angeboten. Je nach Hotelstandort können Transferzuschläge anfallen."
+    }
+  ],
+  "imageAlt": "Stadtrundfahrt durch Hurghada am Roten Meer",
+  "seo": {
+    "title": "Private Stadtrundfahrt Hurghada | Individueller Ausflug",
+    "description": "Entdecken Sie die Hurghada Marina, traditionelle Märkte und die El-Mina-Moschee mit privatem Fahrer, Hotelabholung und flexiblen Besichtigungsstopps."
+  }
+}

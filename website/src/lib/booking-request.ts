@@ -68,6 +68,7 @@ export function validateBookingRequest(
   input: BookingRequestInput,
   options: {
     preview?: boolean;
+    previewAgePricing?: boolean;
     now?: Date;
   } = {}
 ): BookingRequestResult {
@@ -134,7 +135,12 @@ export function validateBookingRequest(
   const draft = validateBookingDraft(
     dependencies.draft,
     input.draft,
-    now
+    now,
+    {
+      previewAgePricing:
+        options.preview === true &&
+        options.previewAgePricing === true
+    }
   );
 
   const legal = validateLegalAcceptance(
@@ -198,6 +204,24 @@ export function validateBookingRequest(
           : {})
       })
     ),
+
+    ...(experience.participantAges !== undefined
+      ? {
+          participantAges: [
+            ...experience.participantAges
+          ]
+        }
+      : {}),
+
+    ...(experience.ageExtras !== undefined
+      ? {
+          ageExtras: experience.ageExtras.map(
+            item => ({
+              id: item.id
+            })
+          )
+        }
+      : {}),
 
     promotionalCode:
       experience.promotionalCode ?? null,

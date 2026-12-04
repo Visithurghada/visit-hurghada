@@ -1,0 +1,32 @@
+---
+import ExperiencePage from '../../../components/experiences/ExperiencePage.astro';
+
+import {
+  getPublishedExperiences
+} from '../../../i18n/experience-registry';
+
+import {
+  supportedLanguages
+} from '../../../i18n/config';
+
+import {
+  buildSeoStaticPaths,
+  shouldGenerateSeoExperience
+} from '../../../i18n/seo-page-generation';
+
+export function getStaticPaths() {
+  const experiences = supportedLanguages.flatMap(
+    language => getPublishedExperiences(language)
+  );
+
+  return buildSeoStaticPaths(experiences);
+}
+
+const { experience } = Astro.props;
+
+if (!shouldGenerateSeoExperience(experience)) {
+  return new Response(null, { status: 404 });
+}
+---
+
+<ExperiencePage experience={experience} />

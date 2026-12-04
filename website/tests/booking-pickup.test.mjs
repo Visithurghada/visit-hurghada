@@ -1,3 +1,4 @@
+import { readFileSync as readPickupConfigFile } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -304,14 +305,28 @@ for (const [index, group] of invalidGroups.entries()) {
   });
 }
 
-test("All 15 pickup configurations confirmed", () => {
-  assert.equal(Object.keys(pickup).length, 15);
-
-  assert.ok(
-    Object.values(pickup).every(
-      tour => tour.confirmed
-    )
+test("15 standard pickup configurations confirmed and liveaboard requires individual confirmation", () => {
+  const configurations = JSON.parse(
+    readPickupConfigFile("src/data/pickup-config.json", "utf8")
   );
+
+  assert.equal(Object.keys(configurations).length, 16);
+
+  const confirmed = Object.entries(configurations)
+    .filter(([id, entry]) => entry.confirmed === true);
+
+  const unconfirmed = Object.entries(configurations)
+    .filter(([id, entry]) => entry.confirmed === false);
+
+  assert.equal(confirmed.length, 15);
+  assert.equal(unconfirmed.length, 1);
+
+  assert.deepEqual(
+    unconfirmed.map(([id]) => id),
+    ["11911"]
+  );
+
+  assert.equal(configurations["11911"].confirmed, false);
 });
 
 test("Floating Resort remains inquiry only", () => {

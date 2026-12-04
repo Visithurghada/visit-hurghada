@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11683",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Privater Schnorchelausflug nach Abu Dabbab ab Hurghada",
+  "shortDescription": "Entdecken Sie faszinierende Korallenriffe, beobachten Sie mit etwas Glück Meeresschildkröten und Dugongs und genießen Sie einen entspannten Strandaufenthalt mit privatem Transfer und zahlreichen Inklusivleistungen.",
+  "overview": [
+    "Abu Dabbab unterscheidet sich von vielen anderen Schnorchelrevieren am Roten Meer durch seine Kombination aus Korallenriffen, sandigem Meeresboden und Seegraswiesen. Diese Lebensräume bieten zahlreichen Meerestieren ein Zuhause, darunter Meeresschildkröten und seltene Dugongs.",
+    "Die Bucht liegt in der Nähe von Marsa Alam und ermöglicht einen direkten Zugang zur Unterwasserwelt vom Strand aus. Eine Bootsfahrt ist für dieses Schnorchelerlebnis nicht erforderlich.",
+    "Mit professioneller Schnorchelbegleitung und inkludierter Ausrüstung entdecken Sie farbenprächtige Rifffische, Korallenformationen und Seegraswiesen, in denen sich verschiedene Meerestiere beobachten lassen.",
+    "Ihr Ausflug beinhaltet privaten Transport im klimatisierten Fahrzeug, Strandeintritt, Schnorchelausrüstung, Schwimmwesten, Mittagessen, Getränke, Sonnenliegen, Sonnenschirme sowie die anfallenden Umweltschutzgebühren.",
+    "Zwischen den Schnorchelgängen können Sie am Strand entspannen. Dank der flexiblen Dauer lässt sich der Aufenthalt entsprechend Ihren Wünschen und den vereinbarten Modalitäten gestalten."
+  ],
+  "highlights": [
+    "Entdecken Sie die Bucht von Abu Dabbab bei Marsa Alam.",
+    "Erkunden Sie Korallenriffe direkt vom Strand aus.",
+    "Beobachten Sie mit etwas Glück Meeresschildkröten.",
+    "Nutzen Sie die Chance auf eine Begegnung mit einem seltenen Dugong.",
+    "Profitieren Sie von professioneller Schnorchelbegleitung.",
+    "Schnorchelausrüstung und Schwimmwesten inklusive.",
+    "Entspannen Sie auf inkludierten Sonnenliegen unter Sonnenschirmen.",
+    "Genießen Sie Mittagessen und Getränke.",
+    "Reisen Sie privat im klimatisierten Fahrzeug."
+  ],
+  "itinerary": [
+    {
+      "id": "pickup",
+      "title": "Hotelabholung",
+      "description": "Ihr Ausflug beginnt mit dem privaten Transfer von Ihrer Unterkunft nach Abu Dabbab."
+    },
+    {
+      "id": "arrival",
+      "title": "Ankunft in der Bucht von Abu Dabbab",
+      "description": "Entdecken Sie den Strand und seine Einrichtungen, bevor Sie sich auf Ihr Schnorchelerlebnis vorbereiten."
+    },
+    {
+      "id": "preparation",
+      "title": "Schnorchelausrüstung und Vorbereitung",
+      "description": "Bereiten Sie Ihre inkludierte Schnorchelausrüstung und Schwimmweste vor und beachten Sie die Anweisungen Ihrer Schnorchelbegleitung."
+    },
+    {
+      "id": "snorkeling",
+      "title": "Schnorcheln an den Korallenriffen",
+      "description": "Gehen Sie direkt vom Strand ins Wasser und entdecken Sie bei geeigneten Bedingungen Korallenformationen und farbenprächtige Meerestiere."
+    },
+    {
+      "id": "wildlife",
+      "title": "Entdeckung der Meereswelt",
+      "description": "Erkunden Sie geeignete Lebensräume mit der Chance, Meeresschildkröten und mit etwas Glück einen Dugong zu beobachten. Begegnungen mit Wildtieren sind nicht garantiert."
+    },
+    {
+      "id": "lunch",
+      "title": "Mittagessen und Getränke",
+      "description": "Genießen Sie eine Pause mit dem inkludierten Mittagessen und Getränken."
+    },
+    {
+      "id": "relaxation",
+      "title": "Entspannung am Strand",
+      "description": "Entspannen Sie auf Ihrer Sonnenliege, genießen Sie den Strand oder gehen Sie bei geeigneten Bedingungen erneut schnorcheln."
+    },
+    {
+      "id": "return",
+      "title": "Rückfahrt zur Unterkunft",
+      "description": "Ihr privater Fahrer bringt Sie entsprechend den vereinbarten Modalitäten zurück zu Ihrem Hotel."
+    }
+  ],
+  "included": [
+    "Privater Transport im klimatisierten Fahrzeug.",
+    "Hotelabholung und Rücktransfer gemäß den geltenden Transferzonenpreisen.",
+    "Strandeintritt in Abu Dabbab.",
+    "Schnorchelausrüstung.",
+    "Professionelle Schnorchelbegleitung.",
+    "Schwimmwesten.",
+    "Mittagessen.",
+    "Getränke.",
+    "Sonnenliegen und Sonnenschirme.",
+    "Anfallende Meeresschutz- und Umweltgebühren."
+  ],
+  "excluded": [
+    "Persönliche Einkäufe.",
+    "Zusätzliche Aktivitäten außerhalb des bestätigten Leistungspakets."
+  ],
+  "importantInformation": [
+    "Die Dauer des Ausflugs ist entsprechend den vereinbarten Modalitäten flexibel.",
+    "Der Einstieg zum Schnorcheln erfolgt direkt vom Strand aus.",
+    "Der private Transfer beinhaltet keine exklusive Strandnutzung oder ausschließlich Ihrer Gruppe zugeteilte Schnorchelbegleitung.",
+    "Meeresschildkröten, Dugongs und andere Meerestiere leben in ihrer natürlichen Umgebung. Sichtungen können nicht garantiert werden.",
+    "Das Schnorcheln hängt von den Wetter- und Meeresbedingungen sowie den Anweisungen der Schnorchelbegleitung ab.",
+    "Teilnehmer sollten ihre Schwimmfähigkeiten realistisch einschätzen und mögliche Bedenken vor dem Einstieg ins Wasser mitteilen.",
+    "Kinder müssen angemessen von Erwachsenen beaufsichtigt werden.",
+    "Meerestiere dürfen nicht berührt, verfolgt, gefüttert oder gestört werden.",
+    "Korallen dürfen weder berührt noch betreten werden.",
+    "Je nach Hotelstandort können zusätzliche Transferkosten anfallen.",
+    "Ihre Buchung bedarf einer manuellen Bestätigung."
+  ],
+  "whatToBring": [
+    "Badekleidung.",
+    "Strandtuch.",
+    "Sonnenschutzkleidung.",
+    "Sonnencreme, Sonnenbrille und Kopfbedeckung.",
+    "Bequeme Kleidung für die Fahrt.",
+    "Unterwasserkamera, falls vorhanden.",
+    "Geld für persönliche Einkäufe."
+  ],
+  "faqs": [
+    {
+      "id": "turtles",
+      "question": "Kann ich in Abu Dabbab Meeresschildkröten sehen?",
+      "answer": "Abu Dabbab ist für seine Lebensräume bekannt, in denen Meeresschildkröten vorkommen. Begegnungen sind möglich, hängen jedoch von natürlichen Bedingungen und dem Verhalten der Tiere ab."
+    },
+    {
+      "id": "dugong",
+      "question": "Werde ich bei diesem Ausflug einen Dugong sehen?",
+      "answer": "Dugongs leben in den Seegrasgebieten dieses Küstenabschnitts. Eine Begegnung ist möglich, kann aber nicht garantiert werden."
+    },
+    {
+      "id": "boat",
+      "question": "Benötige ich ein Boot zum Schnorcheln in Abu Dabbab?",
+      "answer": "Nein. Bei diesem Ausflug erfolgt der Einstieg zum Schnorcheln direkt vom Strand aus."
+    },
+    {
+      "id": "equipment",
+      "question": "Ist die Schnorchelausrüstung inklusive?",
+      "answer": "Ja. Schnorchelausrüstung und Schwimmwesten sind enthalten."
+    },
+    {
+      "id": "guide",
+      "question": "Ist eine Schnorchelbegleitung inklusive?",
+      "answer": "Ja. Eine professionelle Schnorchelbegleitung ist enthalten."
+    },
+    {
+      "id": "beginners",
+      "question": "Ist Abu Dabbab für Anfänger geeignet?",
+      "answer": "Der direkte Strandzugang kann für Anfänger von Vorteil sein. Die Teilnahme hängt von den Schwimmfähigkeiten, den Meeresbedingungen und den Anweisungen der Schnorchelbegleitung ab."
+    },
+    {
+      "id": "private",
+      "question": "Ist der Ausflug nach Abu Dabbab privat?",
+      "answer": "Der Transfer steht ausschließlich Ihrer eigenen Reisegruppe zur Verfügung. Strandeinrichtungen und Schnorchelbereiche können gemeinsam mit anderen Besuchern genutzt werden."
+    },
+    {
+      "id": "duration",
+      "question": "Wie lange dauert der Ausflug nach Abu Dabbab?",
+      "answer": "Die Dauer ist flexibel und richtet sich nach Ihren Wünschen, der Fahrtstrecke und den vereinbarten Modalitäten."
+    },
+    {
+      "id": "food",
+      "question": "Sind Mittagessen und Getränke inklusive?",
+      "answer": "Ja. Mittagessen und Getränke sind im bestätigten Leistungspaket enthalten."
+    },
+    {
+      "id": "fees",
+      "question": "Sind Strandeintritt und Umweltgebühren enthalten?",
+      "answer": "Ja. Der Strandeintritt in Abu Dabbab sowie die anfallenden Meeresschutz- und Umweltgebühren sind enthalten."
+    },
+    {
+      "id": "facilities",
+      "question": "Sind Sonnenliegen und Sonnenschirme inklusive?",
+      "answer": "Ja. Sonnenliegen und Sonnenschirme sind enthalten."
+    },
+    {
+      "id": "pickup",
+      "question": "Ist die Hotelabholung inklusive?",
+      "answer": "Hotelabholung und Rücktransfer werden angeboten. Je nach Hotelstandort können zusätzliche Transferkosten anfallen."
+    }
+  ],
+  "imageAlt": "Schnorcheln und Meereswelt in der Bucht von Abu Dabbab in Ägypten",
+  "seo": {
+    "title": "Abu Dabbab Schnorchelausflug ab Hurghada | Privat",
+    "description": "Entdecken Sie Korallenriffe und Meeresschildkröten in Abu Dabbab. Privater Transfer, Strandeintritt, Schnorchelausrüstung, Mittagessen und Getränke inklusive."
+  }
+}

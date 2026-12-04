@@ -99,14 +99,22 @@ const sharedTours = {
   "11714": "08:00",
   "11728": "08:00",
   "11809": "09:00",
-  "11821": "12:00",
-  "11851": "05:00",
-  "11857": "15:00"
+  "11821": "12:00"
 };
 
 for (const [id, departure] of Object.entries(sharedTours)) {
   verify(id, "shared", "2027-06-07", "scheduled", [departure]);
   verify(id, "shared", "2027-06-13", "scheduled", [departure]);
+  verify(id, "private", "2027-06-07", "unavailable", []);
+}
+
+// Seasonal Quad Safari schedules
+
+for (const id of ["11851", "11857"]) {
+  verify(id, "shared", "2027-06-07", "inquiry", []);
+  verify(id, "shared", "2027-06-13", "inquiry", []);
+  verify(id, "shared", "2027-01-15", "unavailable", []);
+  verify(id, "shared", "2027-12-15", "inquiry", []);
   verify(id, "private", "2027-06-07", "unavailable", []);
 }
 
@@ -116,8 +124,8 @@ verify("11882", "shared", "2027-06-07", "inquiry", []);
 verify("11917", "private", "2027-06-07", "inquiry", []);
 
 verify(
-  "12718", "private", "2027-06-07", "inquiry",
-  ["morning", "afternoon"]
+  "12718", "private", "2027-06-07", "scheduled",
+  ["08:00", "13:00"]
 );
 
 verify("11911", "private", "2027-06-07", "inquiry", []);
@@ -255,8 +263,8 @@ test("Calendar rejects invalid month", () => {
   assert.throws(() => month("private", "2027-00"));
 });
 
-test("Calendar generation for all 15 experiences", () => {
-  assert.equal(Object.keys(config).length, 15);
+test("Calendar generation for all 16 experiences", () => {
+  assert.equal(Object.keys(config).length, 16);
 
   for (const tour of Object.values(config)) {
     const mode = tour.private.enabled ? "private" : "shared";
@@ -289,5 +297,57 @@ test("Live reservations remain disabled", () => {
 
   for (const tour of Object.values(config)) {
     assert.equal(tour.bookingEnabled, false);
+  }
+});
+
+
+// NATIVE PRIVATE ORANGE BAY SPEEDBOAT
+
+for (const day of [
+  "07", "08", "09", "10", "11", "12", "13"
+]) {
+  verify(
+    "vh-000001",
+    "private",
+    `2027-06-${day}`,
+    "scheduled",
+    ["08:00"]
+  );
+}
+
+verify(
+  "vh-000001", "shared",
+  "2027-06-07", "unavailable", []
+);
+
+verify(
+  "vh-000001", "private",
+  "2027-06-01", "unavailable", []
+);
+
+verify(
+  "vh-000001", "private",
+  "2027-06-02", "unavailable", []
+);
+
+test("Private Orange Bay monthly calendar", () => {
+  const result = buildCalendarMonth(
+    config["vh-000001"],
+    policies,
+    "private",
+    "2027-06",
+    now
+  );
+
+  assert.equal(result.days.length, 30);
+
+  const selectable = result.days
+    .filter(day => day.selectable);
+
+  assert.equal(selectable.length, 28);
+
+  for (const day of selectable) {
+    assert.equal(day.status, "scheduled");
+    assert.deepEqual(day.departures, ["08:00"]);
   }
 });

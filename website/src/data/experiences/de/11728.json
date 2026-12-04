@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11728",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Paradise Island Bootsausflug ab Hurghada",
+  "shortDescription": "Entdecken Sie Paradise Island bei einem achtstündigen Bootsausflug auf dem Roten Meer mit zwei geführten Schnorchelstopps, zwei Stunden am Strand, Mittagessen an Bord und Hoteltransfer.",
+  "overview": [
+    "Verbinden Sie einen entspannten Inselaufenthalt mit einem Abenteuer unter Wasser. Dieser ganztägige Bootsausflug führt Sie von Hurghada nach Paradise Island.",
+    "Entdecken Sie farbenfrohe Korallenriffe und die tropische Unterwasserwelt bei zwei geführten Schnorchelstopps. Schnorchelausrüstung, Schwimmwesten und die Betreuung durch einen professionellen Schnorchelguide sind inklusive.",
+    "Verbringen Sie etwa zwei Stunden auf Paradise Island. Schwimmen Sie im türkisblauen Wasser, entspannen Sie auf einer Sonnenliege oder genießen Sie den Sandstrand.",
+    "Inseleintritt, Mittagessen an Bord, Erfrischungen und Hoteltransfer sind bereits enthalten. So erleben Sie einen abwechslungsreichen Tag auf dem Roten Meer, ohne jede Aktivität einzeln organisieren zu müssen."
+  ],
+  "highlights": [
+    "Achtstündiger Ausflug auf dem Roten Meer",
+    "Etwa zwei Stunden Aufenthalt auf Paradise Island",
+    "Zwei geführte Schnorchelstopps",
+    "Korallenriffe und tropische Unterwasserwelt",
+    "Sonnenliegen und Sonnenschirme inklusive",
+    "Mittagessen und Erfrischungen an Bord",
+    "Schnorchelausrüstung und Schwimmwesten inklusive"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Abholung vom Hotel",
+      "description": "Ein klimatisiertes Fahrzeug bringt Sie von Ihrem Hotel zum Abfahrtshafen."
+    },
+    {
+      "id": "boat-departure",
+      "title": "Bootsfahrt auf dem Roten Meer",
+      "description": "Gehen Sie an Bord des Ausflugsbootes und genießen Sie die Aussicht auf die Küste während der Fahrt in Richtung Inselgebiet."
+    },
+    {
+      "id": "snorkeling",
+      "title": "Zwei geführte Schnorchelstopps",
+      "description": "Entdecken Sie Korallenriffe und die Unterwasserwelt mit einem professionellen Schnorchelguide. Schnorchelausrüstung und Schwimmwesten werden bereitgestellt."
+    },
+    {
+      "id": "island-visit",
+      "title": "Entspannung auf Paradise Island",
+      "description": "Verbringen Sie etwa zwei Stunden auf der Insel mit Zeit zum Schwimmen, Sonnenbaden und Entspannen."
+    },
+    {
+      "id": "lunch",
+      "title": "Mittagessen an Bord",
+      "description": "Genießen Sie während des Bootsausflugs ein inkludiertes Mittagessen sowie alkoholfreie Getränke und Trinkwasser."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Rückfahrt zum Hotel",
+      "description": "Nach der Rückkehr zum Hafen werden Sie mit einem klimatisierten Fahrzeug zu Ihrem Hotel gebracht."
+    }
+  ],
+  "included": [
+    "Hotelabholung und Rücktransfer gemäß Transferzone",
+    "Klimatisierter Transport",
+    "Bootsausflug in einer Gruppe",
+    "Eintritt nach Paradise Island",
+    "Schnorchelausrüstung",
+    "Professioneller Schnorchelguide",
+    "Zwei Schnorchelstopps",
+    "Mittagessen an Bord",
+    "Alkoholfreie Getränke und Trinkwasser",
+    "Umweltgebühren",
+    "Sonnenliegen und Sonnenschirme auf Paradise Island",
+    "Schwimmwesten"
+  ],
+  "excluded": [
+    "Gegebenenfalls anfallende Transferzuschläge",
+    "Persönliche Einkäufe und Ausgaben",
+    "Freiwillige Trinkgelder"
+  ],
+  "importantInformation": [
+    "Der Ausflug dauert etwa acht Stunden.",
+    "Die planmäßige Abfahrt erfolgt täglich um 08:00 Uhr.",
+    "Ihre individuelle Hotelabholzeit wird separat bestätigt.",
+    "Es handelt sich um einen Gruppenausflug und nicht um einen privaten Bootscharter.",
+    "Pro Buchung sind maximal 16 Teilnehmer einschließlich Kleinkindern möglich.",
+    "Für den Inselaufenthalt sind etwa zwei Stunden vorgesehen.",
+    "Schnorchelplätze und die Reihenfolge der Aktivitäten können sich aufgrund der Wetter- und Seebedingungen ändern.",
+    "Sichtungen bestimmter Meerestiere können nicht garantiert werden.",
+    "Bitte informieren Sie uns vorab über besondere Anforderungen an Barrierefreiheit oder Ausrüstung.",
+    "Bitte berühren Sie keine Korallen und stören Sie keine Meerestiere."
+  ],
+  "whatToBring": [
+    "Badekleidung",
+    "Strandtuch",
+    "Sonnenschutz",
+    "Kopfbedeckung und Sonnenbrille",
+    "Bequeme Kleidung",
+    "Wasserdichte Handyhülle",
+    "Geld für persönliche Einkäufe"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "Wie lange dauert der Paradise Island Ausflug?",
+      "answer": "Der Ausflug dauert einschließlich Hoteltransfer etwa acht Stunden."
+    },
+    {
+      "id": "island-time",
+      "question": "Wie lange bleiben wir auf Paradise Island?",
+      "answer": "Für den Inselaufenthalt sind etwa zwei Stunden vorgesehen."
+    },
+    {
+      "id": "snorkeling",
+      "question": "Ist Schnorcheln im Preis enthalten?",
+      "answer": "Ja. Zwei Schnorchelstopps, Schnorchelausrüstung, Schwimmwesten und ein professioneller Schnorchelguide sind inklusive."
+    },
+    {
+      "id": "beginners",
+      "question": "Können Anfänger am Schnorcheln teilnehmen?",
+      "answer": "Ein professioneller Schnorchelguide und Schwimmwesten stehen zur Verfügung. Bitte informieren Sie den Guide vor dem Einstieg ins Wasser über Ihre Schwimmkenntnisse."
+    },
+    {
+      "id": "food",
+      "question": "Wo wird das Mittagessen serviert?",
+      "answer": "Das Mittagessen wird an Bord des Ausflugsbootes serviert. Alkoholfreie Getränke und Trinkwasser sind ebenfalls inklusive."
+    },
+    {
+      "id": "beach-facilities",
+      "question": "Sind Sonnenliegen und Sonnenschirme inklusive?",
+      "answer": "Ja. Sonnenliegen und Sonnenschirme auf Paradise Island sind im Preis enthalten."
+    },
+    {
+      "id": "children",
+      "question": "Können Kinder am Ausflug teilnehmen?",
+      "answer": "Ja. Kinder und Kleinkinder können mitgebucht werden. Besondere Anforderungen an Sicherheit und Ausrüstung sollten vorab mit uns besprochen werden."
+    },
+    {
+      "id": "pickup",
+      "question": "Ist der Hoteltransfer inklusive?",
+      "answer": "Hotelabholung und Rücktransfer sind gemäß der gewählten Transferzone enthalten. Für bestimmte Gebiete fallen Zuschläge an."
+    },
+    {
+      "id": "shared-boat",
+      "question": "Handelt es sich um einen privaten Bootsausflug?",
+      "answer": "Nein. Es handelt sich um einen Gruppenausflug mit weiteren Gästen an Bord."
+    }
+  ],
+  "imageAlt": "Sandstrand von Paradise Island und türkisblaues Wasser des Roten Meeres bei Hurghada",
+  "seo": {
+    "title": "Paradise Island Bootsausflug ab Hurghada",
+    "description": "8 Stunden Paradise Island ab Hurghada mit zwei Schnorchelstopps, Inseleintritt, Mittagessen, Getränken, Sonnenliegen und Hoteltransfer."
+  }
+}

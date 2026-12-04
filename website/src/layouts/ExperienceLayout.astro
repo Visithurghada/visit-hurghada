@@ -1,0 +1,233 @@
+---
+import { shouldNoindexExperience } from '../i18n/experience-preview-routes.ts';
+import BaseLayout from './BaseLayout.astro';
+
+import type {
+  getLocalizedExperience
+} from '../i18n/experience-registry';
+
+import {
+  getExperienceUI
+} from '../i18n/experience-ui';
+
+type LocalizedExperience = NonNullable<
+  ReturnType<typeof getLocalizedExperience>
+>;
+
+interface Props {
+  experience: LocalizedExperience;
+}
+
+const { experience } = Astro.props;
+
+const {
+  content,
+  language,
+  published
+} = experience;
+
+if (!published && !import.meta.env.DEV) {
+  throw new Error(
+    'Unpublished experience cannot be rendered in production.'
+  );
+}
+
+const ui = getExperienceUI(language);
+
+const title = content.seo.title
+  .replace(/\s*\|\s*Visit Hurghada\s*$/i, '')
+  .trim();
+---
+
+<BaseLayout
+  title={title}
+  description={content.seo.description}
+  lang={language}
+  noindex={shouldNoindexExperience(published, Astro.url.pathname)}
+>
+  <div class="experience-page container">
+
+    {!published && (
+      <div class="preview-notice" role="status">
+        {ui.previewNotice}
+      </div>
+    )}
+
+    <slot name="heading" />
+
+    <div class="experience-media">
+      <slot name="gallery" />
+    </div>
+
+    <div class="experience-grid">
+
+      <article class="experience-content">
+        <slot />
+      </article>
+
+      <aside
+        class="experience-sidebar"
+        aria-label={ui.booking}
+        id="experience-booking"
+        tabindex="-1"
+      >
+        <slot name="booking" />
+      </aside>
+
+    </div>
+
+    <div class="experience-related">
+      <slot name="related" />
+    </div>
+
+  </div>
+  <slot name="mobile-booking" />
+
+</BaseLayout>
+
+<script>
+  const header = document.querySelector<HTMLElement>(
+    'header.header'
+  );
+
+  const sidebar = document.querySelector<HTMLElement>(
+    '#experience-booking'
+  );
+
+  if (header && sidebar) {
+    const updateHeaderHeight = () => {
+      const height = Math.ceil(
+        header.getBoundingClientRect().height
+      );
+
+      sidebar.style.setProperty(
+        '--experience-header-height',
+        `${height}px`
+      );
+
+      const availableHeight =
+        window.innerHeight - height - 48;
+
+      sidebar.dataset.stickyReady = String(
+        height > 0 && availableHeight >= 320
+      );
+    };
+
+    updateHeaderHeight();
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(
+        updateHeaderHeight
+      );
+
+      observer.observe(header);
+    }
+
+    window.addEventListener(
+      'resize',
+      updateHeaderHeight,
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'pageshow',
+      updateHeaderHeight
+    );
+  }
+</script>
+
+
+<style>
+  .experience-page {
+    padding-block: 32px 80px;
+    color: var(--text);
+  }
+
+  .preview-notice {
+    background: var(--cream);
+    border: 1px solid var(--accent);
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .experience-media {
+    margin-block: 28px 36px;
+    min-width: 0;
+  }
+
+  .experience-grid {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(320px, 390px);
+    align-items: start;
+    gap: clamp(24px, 4vw, 56px);
+  }
+
+  .experience-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .experience-sidebar {
+    min-width: 0;
+    scroll-margin-top: calc(
+      var(--experience-header-height, 140px) + 24px
+    );
+  }
+
+  @media (min-width: 1001px) and (min-height: 500px) {
+    .experience-sidebar[data-sticky-ready="true"] {
+      position: sticky;
+      top: calc(var(--experience-header-height) + 24px);
+      align-self: start;
+      max-height: calc(
+        100vh - var(--experience-header-height) - 48px
+      );
+      max-height: calc(
+        100dvh - var(--experience-header-height) - 48px
+      );
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 transparent;
+      border-radius: 24px;
+      scroll-padding-block: 16px;
+    }
+  }
+
+  .experience-related {
+    margin-top: 64px;
+  }
+
+  .experience-related:empty {
+    display: none;
+  }
+
+  @media (max-width: 1000px) {
+    .experience-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+
+    .experience-page {
+      padding-block: 24px 48px;
+    }
+
+    .experience-media {
+      margin-block: 20px 28px;
+    }
+
+    .experience-related {
+      margin-top: 40px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .experience-page {
+      padding-top: 18px;
+    }
+  }
+</style>

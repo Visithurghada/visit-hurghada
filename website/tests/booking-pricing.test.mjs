@@ -52,14 +52,14 @@ verify("3072", "private", [
   [6,0,0,594],
   [7,0,0,693],
   [8,0,0,792],
-  [1,1,0,"invalid"],
+  [1,1,0,169],
   [1,0,1,"invalid"],
-  [2,1,0,338],
-  [2,2,0,338],
-  [2,0,1,"invalid"],
+  [2,1,0,310],
+  [2,2,0,360],
+  [2,0,1,260],
   [3,1,0,440],
   [3,0,1,390],
-  [4,2,0,620],
+  [4,2,0,496],
   [6,2,0,694],
   [9,0,0,"invalid"],
   [8,1,0,"invalid"],
@@ -243,10 +243,25 @@ verify("11882", "shared", [
   [4,0,0,196],
   [8,0,0,392],
   [16,0,0,784],
+
+  // Adult and child pricing
+  [1,1,0,98],
+  [2,1,0,147],
+  [2,2,0,196],
+  [4,4,0,392],
+  [8,8,0,784],
+  [1,15,0,784],
+
+  // Capacity and participant restrictions
   [17,0,0,"invalid"],
-  [1,1,0,"invalid"],
+  [16,1,0,"invalid"],
+  [8,9,0,"invalid"],
+  [1,16,0,"invalid"],
   [1,0,1,"invalid"],
-  [0,1,0,"invalid"]
+  [2,1,1,"invalid"],
+  [0,1,0,"invalid"],
+  [0,2,0,"invalid"],
+  [0,0,0,"invalid"]
 ]);
 
 // SHARED-ONLY EXPERIENCES
@@ -263,17 +278,39 @@ for (const id of [
 // MINI EGYPT PARK
 
 verify("11917", "private", [
-  [1,0,0,40],
-  [2,0,0,80],
-  [1,1,0,80],
-  [2,2,0,160],
-  [8,8,0,640],
-  [16,0,0,640],
-  [1,15,0,640],
+  // Minimum group requirements
+  [1,0,0,"invalid"],
+  [2,0,0,20],
+  [1,1,0,20],
+
+  // Adult pricing
+  [3,0,0,30],
+  [4,0,0,40],
+  [6,0,0,60],
+  [8,0,0,80],
+  [12,0,0,120],
+  [16,0,0,160],
+
+  // Family pricing
+  [2,1,0,30],
+  [1,2,0,30],
+  [2,2,0,40],
+  [4,4,0,80],
+  [8,8,0,160],
+  [1,15,0,160],
+
+  // Capacity restrictions
   [17,0,0,"invalid"],
   [16,1,0,"invalid"],
+  [8,9,0,"invalid"],
+  [1,16,0,"invalid"],
+
+  // Unsupported participant combinations
   [1,0,1,"invalid"],
-  [0,2,0,"invalid"]
+  [2,0,1,"invalid"],
+  [2,1,1,"invalid"],
+  [0,2,0,"invalid"],
+  [0,0,0,"invalid"]
 ]);
 
 verify("11917", "shared", [
@@ -291,9 +328,9 @@ verify("12718", "private", [
   [2,1,0,180],
   [2,2,0,240],
   [2,4,0,360],
-  [2,0,1,120],
-  [2,2,2,240],
-  [2,0,4,120],
+  [2,0,1,"invalid"],
+  [2,2,2,"invalid"],
+  [2,0,4,"invalid"],
   [1,0,0,"invalid"],
   [1,1,0,"invalid"],
   [1,4,1,"invalid"],
@@ -342,14 +379,14 @@ for (const [id, mode] of [
 
 // PLATFORM CONFIGURATION
 
-test("All 15 expected tour IDs exist", () => {
+test("All 16 expected experience IDs exist", () => {
   assert.deepEqual(
     Object.keys(config).sort(),
     [
       "3072", "11464", "11535", "11636",
       "11683", "11714", "11728", "11809",
       "11821", "11851", "11857", "11882",
-      "11911", "11917", "12718"
+      "11911", "11917", "12718", "vh-000001"
     ].sort()
   );
 });
@@ -366,12 +403,12 @@ test("Live reservations remain disabled", () => {
   }
 });
 
-test("14 experiences support automatic pricing", () => {
+test("15 experiences support automatic pricing", () => {
   assert.equal(
     Object.values(config).filter(
       t => t.private.enabled || t.shared.enabled
     ).length,
-    14
+    15
   );
 });
 
@@ -388,12 +425,19 @@ test("Dolphin Speedboat configuration", () => {
   assert.equal(tour.private.maximumGuests, 6);
   assert.equal(tour.participantRules.minimumAdults, 2);
 
+  assert.deepEqual(tour.availability.departurePeriods, []);
+
   assert.deepEqual(
-    tour.availability.departurePeriods,
-    ["morning", "afternoon"]
+    tour.availability.departureTimes,
+    ["08:00", "13:00"]
   );
 
-  assert.deepEqual(tour.availability.departureTimes, []);
+  assert.equal(tour.participantRules.infantsAllowed, false);
+  assert.equal(tour.participantRules.ageVerificationRequired, true);
+
+  for (const tier of tour.private.pricingTiers) {
+    assert.equal(tier.infantPrice, null);
+  }
   assert.deepEqual(tour.availability.operatingDays, ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]);
 });
 
@@ -421,27 +465,93 @@ test("Abu Dabbab operating schedule", () => {
   );
 });
 
-test("Moto Safari passenger restrictions", () => {
+test("Quad Safari participant and safety restrictions", () => {
   for (const id of ["11851", "11857"]) {
-    assert.equal(
-      config[id].participantRules.childParticipation,
-      "passengerOnly"
-    );
+    const rules = config[id].participantRules;
+
+    assert.equal(rules.pricingUnit, "person");
+    assert.equal(rules.minimumAdults, 1);
+    assert.equal(rules.minimumChildren, 0);
+    assert.equal(rules.minimumAgeYears, 10);
+    assert.equal(rules.childrenAllowed, true);
+    assert.equal(rules.infantsAllowed, false);
+    assert.equal(rules.minimumQuadDrivingAgeYears, 16);
+    assert.equal(rules.quadMaximumOccupants, 2);
 
     assert.equal(
-      config[id].participantRules.infantsAllowed,
-      false
+      rules.childParticipation,
+      "passengerWithAdultOnly"
     );
+
+    assert.equal(rules.drivingLicenceRequired, false);
+    assert.equal(rules.helmetIncluded, true);
+    assert.equal(rules.protectiveGogglesIncluded, false);
+    assert.equal(rules.desertScarfIncluded, false);
+    assert.equal(rules.quadDurationMinutes, 180);
+    assert.equal(rules.operatorSafetyApprovalRequired, true);
   }
 });
 
-test("Horse Riding unconfirmed safety limits", () => {
-  const rules = config["11882"].participantRules;
+test("Quad Safari seasonal scheduling configuration", () => {
+  const expected = {
+    "11851": {
+      event: "sunrise",
+      referenceTime: "05:00"
+    },
+    "11857": {
+      event: "sunset",
+      referenceTime: "15:00"
+    }
+  };
 
-  assert.equal(rules.minimumRidingAge, null);
-  assert.equal(rules.maximumRiderWeightKg, null);
-  assert.equal(rules.childrenAllowed, false);
+  for (const [id, details] of Object.entries(expected)) {
+    const availability = config[id].availability;
+    const seasonal = availability.seasonalSchedule;
+
+    assert.deepEqual(availability.departureTimes, []);
+    assert.deepEqual(availability.departurePeriods, []);
+
+    assert.equal(seasonal.enabled, true);
+    assert.equal(seasonal.solarEvent, details.event);
+    assert.equal(
+      seasonal.referenceDepartureTime,
+      details.referenceTime
+    );
+
+    assert.equal(seasonal.timezone, "Africa/Cairo");
+    assert.equal(seasonal.automaticCalculationEnabled, false);
+    assert.equal(seasonal.departureConfirmationRequired, true);
+    assert.equal(config[id].bookingEnabled, false);
+  }
+});
+
+test("Horse Riding confirmed safety limits", () => {
+  const experience = config["11882"];
+  const rules = experience.participantRules;
+
+  assert.equal(rules.pricingUnit, "rider");
+  assert.equal(rules.minimumAdults, 1);
+  assert.equal(rules.minimumRidingAge, 6);
+  assert.equal(rules.maximumRiderWeightKg, 90);
+  assert.equal(rules.childrenAllowed, true);
   assert.equal(rules.infantsAllowed, false);
+  assert.equal(rules.parentalSupervisionRequired, true);
+  assert.equal(rules.swimmingAbilityRequired, true);
+  assert.equal(rules.previousRidingExperienceRequired, false);
+  assert.equal(rules.helmetIncluded, true);
+  assert.equal(rules.ridingEquipmentIncluded, true);
+  assert.equal(rules.professionalInstructorIncluded, true);
+  assert.equal(rules.ridingDurationMinutes, 120);
+  assert.equal(rules.swimmingDurationMinutes, 30);
+  assert.equal(rules.operatorSafetyApprovalRequired, true);
+
+  assert.equal(experience.shared.adultPrice, 49);
+  assert.equal(experience.shared.childPrice, 49);
+  assert.equal(experience.shared.infantPrice, null);
+  assert.equal(experience.shared.maximumGuests, 16);
+
+  assert.equal(experience.bookingEnabled, false);
+  assert.deepEqual(experience.availability.departureTimes, []);
 });
 
 test("Mini Egypt Park confirmed inclusions", () => {
@@ -449,13 +559,47 @@ test("Mini Egypt Park confirmed inclusions", () => {
     config["11917"].confirmedInclusions,
     [
       "Hotel pickup and drop-off",
-      "Air-conditioned transportation"
+      "Air-conditioned transportation",
+      "Drinking water",
+      "Soft drinks"
     ]
   );
 });
 
+test("Mini Egypt Park commercial configuration", () => {
+  const experience = config["11917"];
+
+  assert.equal(experience.bookingEnabled, false);
+  assert.equal(experience.private.enabled, true);
+  assert.equal(experience.shared.enabled, false);
+
+  assert.equal(experience.private.minimumGuests, 2);
+  assert.equal(experience.private.maximumGuests, 16);
+  assert.equal(experience.private.pricingBasis, "payingGuests");
+
+  assert.equal(experience.participantRules.minimumAdults, 1);
+  assert.equal(experience.participantRules.minimumAgeYears, 1);
+  assert.equal(experience.participantRules.childrenAllowed, true);
+  assert.equal(experience.participantRules.infantsAllowed, false);
+
+  assert.equal(experience.durationMinutes, 240);
+  assert.equal(experience.parkVisitDurationMinutes, 120);
+
+  assert.equal(
+    experience.accessibility.parkWheelchairAccessible,
+    true
+  );
+
+  assert.equal(
+    experience.accessibility.wheelchairAccessibleTransportationConfirmed,
+    false
+  );
+
+  assert.deepEqual(experience.availability.departureTimes, []);
+});
+
 test("Unconfirmed departure times remain unset", () => {
-  for (const id of ["11882", "11911", "11917", "12718"]) {
+  for (const id of ["11882", "11911", "11917"]) {
     assert.deepEqual(
       config[id].availability.departureTimes,
       []
@@ -510,4 +654,59 @@ test("Private pricing tiers do not overlap", () => {
       }
     }
   }
+});
+
+
+// NATIVE PRIVATE ORANGE BAY SPEEDBOAT
+
+const orangeBayCases = [];
+
+for (let adults = 0; adults <= 7; adults++) {
+  for (let children = 0; children <= 7; children++) {
+    for (let infants = 0; infants <= 7; infants++) {
+
+      const valid =
+        adults >= 2 &&
+        adults + children + infants <= 6;
+
+      orangeBayCases.push([
+        adults,
+        children,
+        infants,
+        valid
+          ? adults * 60 + children * 30
+          : "invalid"
+      ]);
+    }
+  }
+}
+
+verify("vh-000001", "private", orangeBayCases);
+
+verify("vh-000001", "shared", [
+  [2,0,0,"invalid"]
+]);
+
+test("Private Orange Bay commercial configuration", () => {
+  const tour = config["vh-000001"];
+
+  assert.equal(tour.currency, "EUR");
+  assert.equal(tour.bookingEnabled, false);
+  assert.equal(tour.private.enabled, true);
+  assert.equal(tour.shared.enabled, false);
+  assert.equal(tour.private.minimumGuests, 2);
+  assert.equal(tour.private.maximumGuests, 6);
+  assert.equal(tour.private.pricingBasis, "adults");
+  assert.equal(tour.participantRules.minimumAdults, 2);
+  assert.equal(tour.durationMinutes, 240);
+
+  assert.deepEqual(tour.sourcePackageIds, []);
+
+  assert.deepEqual(tour.private.pricingTiers, [{
+    minAdults: 2,
+    maxAdults: 6,
+    adultPrice: 60,
+    childPrice: 30,
+    infantPrice: 0
+  }]);
 });

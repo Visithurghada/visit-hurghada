@@ -1,0 +1,178 @@
+---
+import RelatedExperiences from './RelatedExperiences.astro';
+import {
+  resolveExperienceRenderingContext
+} from '../../i18n/experience-rendering-context.ts';
+import ExperienceLayout from '../../layouts/ExperienceLayout.astro';
+import BookingWidget from '../tours/BookingWidget.astro';
+import LiveaboardInquiry from '../booking/LiveaboardInquiry.astro';
+import BookingReassurance from '../booking/BookingReassurance.astro';
+import MobileBookingBar from '../booking/MobileBookingBar.astro';
+
+
+import ExperienceHeader from './ExperienceHeader.astro';
+import ExperienceGallery from './ExperienceGallery.astro';
+import ExperienceFacts from './ExperienceFacts.astro';
+import ExperienceOverview from './ExperienceOverview.astro';
+import ExperienceHighlights from './ExperienceHighlights.astro';
+import ExperienceItinerary from './ExperienceItinerary.astro';
+import ExperienceServices from './ExperienceServices.astro';
+import ExperienceImportantInformation from './ExperienceImportantInformation.astro';
+import ExperiencePreparation from './ExperiencePreparation.astro';
+import ExperienceFAQ from './ExperienceFAQ.astro';
+import { getExperienceInformation } from '../../lib/experience-information';
+
+
+import type {
+  getLocalizedExperience
+} from '../../i18n/experience-registry';
+
+import {
+  getExperienceUI
+} from '../../i18n/experience-ui';
+
+type LocalizedExperience = NonNullable<
+  ReturnType<typeof getLocalizedExperience>
+>;
+
+interface Props {
+  experience: LocalizedExperience;
+}
+
+const { experience } = Astro.props;
+
+const renderingContext = resolveExperienceRenderingContext({
+  pathname: Astro.url.pathname,
+  development: import.meta.env.DEV,
+  published: experience.published
+});
+
+const {
+  id,
+  language,
+  metadata
+} = experience;
+
+const ui = getExperienceUI(language);
+---
+
+<ExperienceLayout experience={experience}>
+
+  <div slot="heading">
+    <ExperienceHeader experience={experience} />
+  </div>
+
+  <div slot="gallery">
+    <ExperienceGallery experience={experience} />
+  </div>
+
+  <ExperienceFacts experience={experience} />
+
+  <ExperienceOverview experience={experience} />
+
+  <ExperienceHighlights experience={experience} />
+
+  <ExperienceItinerary experience={experience} />
+
+  <ExperienceServices experience={experience} />
+
+  <ExperienceImportantInformation
+    items={getExperienceInformation(experience.content).importantInformation}
+    language={experience.language}
+  />
+
+  <ExperiencePreparation
+    items={getExperienceInformation(experience.content).whatToBring}
+    language={experience.language}
+  />
+
+  <ExperienceFAQ
+    items={getExperienceInformation(experience.content).faqs}
+    language={experience.language}
+  />
+
+
+  <section class="booking-panel" slot="booking">
+
+    <h2>{ui.booking}</h2>
+
+    {metadata.inquiryOnly && (
+      <p>{ui.departureSpecific}</p>
+    )}
+
+    {id === '11911' && metadata.inquiryOnly ? (
+      <LiveaboardInquiry language={language} />
+    ) : (
+      <BookingWidget
+        tourId={id}
+        lang={language}
+      />
+    )}
+
+    <BookingReassurance
+      language={language}
+      inquiryOnly={metadata.inquiryOnly}
+    />
+
+  </section>
+
+  <MobileBookingBar
+    slot="mobile-booking"
+    language={language}
+    inquiryOnly={metadata.inquiryOnly}
+  />
+
+
+
+  <div slot="related">
+    <RelatedExperiences renderingContext={renderingContext}
+      experience={experience}
+      type="similar"
+    />
+
+    <RelatedExperiences renderingContext={renderingContext}
+      experience={experience}
+      type="complementary"
+    />
+  </div>
+
+</ExperienceLayout>
+
+<style>
+  .booking-panel {
+    padding: 24px;
+    border: 1px solid #E2E8F0;
+    border-radius: 24px;
+    background: white;
+    box-shadow: 0 12px 40px #101b3810;
+  }
+
+  .booking-panel h2 {
+    color: #101B38;
+    font-size: 24px;
+    margin: 0 0 20px;
+  }
+
+  .booking-panel p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #475569;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 600px) {
+    .booking-panel {
+      padding: 18px;
+    }
+  }
+
+  /* Compact booking panel on narrow screens */
+
+  @media (max-width: 380px) {
+    .booking-panel {
+      padding: 12px;
+      border-radius: 16px;
+    }
+  }
+
+</style>

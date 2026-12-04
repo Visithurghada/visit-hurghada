@@ -163,3 +163,47 @@ test("Personal information is not retained", () => {
 
   assert.deepEqual(result, base);
 });
+
+test("Native experience checkout selection", () => {
+  const result = parse({
+    tourId: "vh-000001",
+    mode: "private",
+    departure: "08:00"
+  });
+
+  assert.ok(result);
+  assert.equal(result.tourId, "vh-000001");
+  assert.equal(result.mode, "private");
+  assert.equal(result.departure, "08:00");
+});
+
+for (const tourId of [
+  "vh-000000",
+  "vh-1",
+  "VH-000001",
+  "vh-abcdef",
+  "vh-000001/extra",
+  "../vh-000001",
+  "vh-000001 "
+]) {
+  test(`Reject malformed native checkout ID: ${tourId}`, () => {
+    assert.equal(parse({ tourId }), null);
+  });
+}
+
+test("Native checkout selection discards untrusted pricing", () => {
+  const result = parse({
+    tourId: "vh-000001",
+    mode: "private",
+    total: 1,
+    bookingConfirmed: true
+  });
+
+  assert.ok(result);
+  assert.equal(result.tourId, "vh-000001");
+  assert.equal(Object.hasOwn(result, "total"), false);
+  assert.equal(
+    Object.hasOwn(result, "bookingConfirmed"),
+    false
+  );
+});

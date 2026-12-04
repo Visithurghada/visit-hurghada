@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+
+import ExperienceCard from '../../../../components/experiences/ExperienceCard.astro';
+
+import {
+  getExperiencePreviewInventory,
+  getLocalizedExperience
+} from '../../../../i18n/experience-registry';
+
+if (!import.meta.env.DEV) {
+  return new Response(null, { status: 404 });
+}
+
+export function getStaticPaths() {
+  return import.meta.env.DEV
+    ? [
+        { params: { lang: 'en' } },
+        { params: { lang: 'de' } }
+      ]
+    : [];
+}
+
+const language =
+  Astro.params.lang === 'de' ? 'de' : 'en';
+
+const inventory = getExperiencePreviewInventory();
+
+const ids = [...new Set(
+  inventory.map(item => item.id)
+)];
+
+const experiences = ids
+  .map(id => getLocalizedExperience(
+    id,
+    language,
+    { preview: true }
+  ))
+  .filter(
+    (item): item is NonNullable<typeof item> =>
+      item !== null && item !== undefined
+  );
+---
+
+<BaseLayout
+  title="Experience card showroom"
+  description="Development-only experience card preview."
+  lang={language}
+  noindex={true}
+>
+  <section class="showroom">
+
+    <span class="eyebrow">
+      DEVELOPMENT PREVIEW
+    </span>
+
+    <h1>Experience cards</h1>
+
+    <p>
+      {experiences.length} experiences ·
+      {language.toUpperCase()}
+    </p>
+
+    <nav aria-label="Preview language">
+      <a href="/dev/experiences/cards/en/">English</a>
+      <a href="/dev/experiences/cards/de/">Deutsch</a>
+    </nav>
+
+    <div class="card-grid">
+      {experiences.map(experience => (
+        <ExperienceCard experience={experience}/>
+      ))}
+    </div>
+
+  </section>
+</BaseLayout>
+
+<style>
+  .showroom {
+    max-width: 1440px;
+    margin: auto;
+    padding: 40px 24px 80px;
+  }
+
+  .eyebrow {
+    color: #0038E5;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+  }
+
+  h1 {
+    color: #101B38;
+    font-size: clamp(30px, 5vw, 48px);
+    margin: 12px 0;
+  }
+
+  nav {
+    display: flex;
+    gap: 16px;
+    margin: 20px 0 32px;
+  }
+
+  nav a {
+    color: #0038E5;
+    font-weight: 700;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns:
+      repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  @media (max-width: 1200px) {
+    .card-grid {
+      grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 900px) {
+    .card-grid {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .showroom {
+      padding: 24px 16px 48px;
+    }
+
+    .card-grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+  }
+</style>

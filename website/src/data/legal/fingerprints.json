@@ -32,7 +32,7 @@
         "status": "draft",
         "effectiveDate": null,
         "published": false,
-        "contentHash": "f255d28569ffe390b977a9a7e77fdb6d43143a56ba46968f21969a870d66d853"
+        "contentHash": "7e5aa29db733a71669717f761725e0f5765c4f7fb3733afce0b90b92f5490b13"
       },
       "de": {
         "documentId": "privacy",
@@ -41,7 +41,7 @@
         "status": "draft",
         "effectiveDate": null,
         "published": false,
-        "contentHash": "cbb98068aa944ced9786153ea1fa29772c521fb670192bf6c4fcd7ab8906fdb3"
+        "contentHash": "f5d7560a1deaf9577fdc101130bbd91180e426c7c74ce951941d757f758a3b64"
       }
     },
     "cancellation": {
@@ -92,7 +92,7 @@
         "status": "draft",
         "effectiveDate": null,
         "published": false,
-        "contentHash": "1001edddc559ee2236534e1f0bb1009f07f455566a75077139eea0c43f78a1f7"
+        "contentHash": "1ac3f8f1ffcf59938d5cf5eb3df2724e41ea284cf338fee81a2ef0ff184a35c6"
       },
       "de": {
         "documentId": "cookies",
@@ -101,7 +101,7 @@
         "status": "draft",
         "effectiveDate": null,
         "published": false,
-        "contentHash": "c3fa02ca124e28323333dd696065a641ea37a3b2336473fdfb772e4e21fc58fb"
+        "contentHash": "6fdde1173901ea4f79cb2420de0d9d8e33ac7540223170e5d5e350ef6880493b"
       }
     }
   }

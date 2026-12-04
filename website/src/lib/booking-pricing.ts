@@ -1,3 +1,8 @@
+import {
+  getMinimumAdults,
+  type ParticipantConfig
+} from "./booking-participants.ts";
+
 export interface Participants {
   adults: number;
   children: number;
@@ -17,7 +22,7 @@ export interface PrivateTier extends Rates {
   maximumInfants?: number;
 }
 
-export interface BookingConfig {
+export interface BookingConfig extends ParticipantConfig {
   currency: string | null;
   bookingEnabled: boolean;
   private: {
@@ -49,14 +54,34 @@ export function calculatePrice(
 
   if (
     ![adults, children, infants].every(
-      n => Number.isInteger(n) && n >= 0
+      n => Number.isSafeInteger(n) && n >= 0
     )
   ) {
     return fail("Invalid participant count");
   }
 
-  if (adults < 1) {
-    return fail("At least one adult is required");
+  const minimumAdults = getMinimumAdults(config);
+
+  if (adults < minimumAdults) {
+    return fail(
+      minimumAdults === 1
+        ? "At least one adult is required"
+        : `At least ${minimumAdults} adults are required`
+    );
+  }
+
+  if (
+    children > 0 &&
+    config.participantRules?.childrenAllowed === false
+  ) {
+    return fail("Children are not permitted");
+  }
+
+  if (
+    infants > 0 &&
+    config.participantRules?.infantsAllowed === false
+  ) {
+    return fail("Infants are not permitted");
   }
 
   const option = config[mode];

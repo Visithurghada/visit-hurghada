@@ -74,6 +74,8 @@
       "heading": "Browser storage inventory",
       "paragraphs": [
         "vh-checkout-selection: sessionStorage used to transfer the selected experience, departure, participant numbers and currency to checkout. Intended retention is the browser session.",
+        "vh-checkout-language-transfer: temporary sessionStorage used to preserve checkout details during a user-initiated language change. It may contain customer contact details, country, special requests, pickup information, booking selection identity, payment-method preference and language-transition information.",
+        "The transfer is valid for a maximum of 60 seconds and is intended for single-use restoration. Removal is attempted after consumption, expiry or cancellation. Browser suspension or storage errors may delay actual removal. Expired data cannot be restored. The transfer mechanism does not transmit the data to a server and does not include payment credentials, legal acceptance records or calculated quotation amounts. It is not used for advertising or analytics.",
         "vh-currency: consent-controlled localStorage containing the selected currency, creation date and expiration date.",
         "Persistent currency preferences have a maximum validity of 12 months and cannot remain valid beyond the applicable consent expiry. Invalid or expired preferences are rejected when checked.",
         "vh-consent: implemented localStorage record used to remember consent decisions with a maximum validity of 12 months. Production activation remains pending.",

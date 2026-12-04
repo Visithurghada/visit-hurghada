@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11535",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Private El Gouna City Tour",
+  "shortDescription": "Discover El Gouna's elegant marinas, turquoise lagoons and charming town centre with private transportation and flexible sightseeing stops.",
+  "overview": [
+    "Discover a different side of Egypt's Red Sea coast in El Gouna, a coastal town known for its distinctive architecture, interconnected lagoons and elegant waterfront neighbourhoods.",
+    "Explore Abu Tig Marina, where yachts, waterfront cafés and boutiques create a relaxed atmosphere. Continue to Tamr Henna Square to discover the town centre, local shops and inviting cafés.",
+    "Enjoy scenic views of El Gouna's waterways and waterfront villas. For an additional charge, you can choose an optional lagoon boat trip, subject to availability.",
+    "Your private driver allows you to explore at your own pace, with flexible sightseeing, photography and shopping stops according to your preferences."
+  ],
+  "highlights": [
+    "Discover the distinctive architecture of El Gouna.",
+    "Explore Abu Tig Marina.",
+    "Visit Tamr Henna Square.",
+    "Enjoy views of turquoise lagoons and waterfront villas.",
+    "Choose an optional lagoon boat trip.",
+    "Enjoy flexible shopping and café stops.",
+    "Travel with private transportation."
+  ],
+  "itinerary": [
+    {
+      "id": "pickup",
+      "title": "Hotel pickup",
+      "description": "Begin your private excursion with pickup from your accommodation."
+    },
+    {
+      "id": "marina",
+      "title": "Abu Tig Marina",
+      "description": "Explore the elegant marina, waterfront cafés, yachts and boutiques."
+    },
+    {
+      "id": "downtown",
+      "title": "Tamr Henna Square",
+      "description": "Discover El Gouna's town centre, shops and relaxed atmosphere."
+    },
+    {
+      "id": "lagoons",
+      "title": "El Gouna lagoons",
+      "description": "Enjoy scenic views of the waterways and waterfront architecture."
+    },
+    {
+      "id": "boat",
+      "title": "Optional lagoon boat trip",
+      "description": "Explore El Gouna from the water if you choose this optional activity. The boat trip is paid separately and subject to availability."
+    },
+    {
+      "id": "shopping",
+      "title": "Shopping and café stops",
+      "description": "Enjoy additional stops according to your interests. Personal purchases are paid separately."
+    },
+    {
+      "id": "return",
+      "title": "Return to your hotel",
+      "description": "Your driver takes you back to your accommodation."
+    }
+  ],
+  "included": [
+    "Private air-conditioned transportation.",
+    "Hotel pickup and return transfer according to the applicable pickup-zone pricing.",
+    "Flexible sightseeing stops according to your preferences.",
+    "Shopping stops on request."
+  ],
+  "excluded": [
+    "Tour guide.",
+    "Entrance tickets where applicable.",
+    "Meals and beverages.",
+    "Personal purchases.",
+    "Optional lagoon boat trip."
+  ],
+  "importantInformation": [
+    "This is a private sightseeing experience with a driver, not a guided tour.",
+    "The duration and sightseeing itinerary are flexible.",
+    "Attraction access depends on opening hours and local conditions.",
+    "Applicable pickup surcharges depend on your hotel location.",
+    "Your booking is subject to manual confirmation."
+  ],
+  "whatToBring": [
+    "Comfortable walking shoes.",
+    "Sunscreen and sunglasses.",
+    "Drinking water.",
+    "Camera or smartphone.",
+    "Money for personal purchases and additional activities."
+  ],
+  "faqs": [
+    {
+      "id": "private",
+      "question": "Is the El Gouna city tour private?",
+      "answer": "Yes. Transportation is reserved exclusively for your own party."
+    },
+    {
+      "id": "duration",
+      "question": "How long does the El Gouna city tour take?",
+      "answer": "The duration is flexible and depends on your preferred stops and agreed arrangements."
+    },
+    {
+      "id": "boat",
+      "question": "Is the lagoon boat trip included?",
+      "answer": "No. The lagoon boat trip is an optional activity, paid separately and subject to availability."
+    },
+    {
+      "id": "guide",
+      "question": "Is a tour guide included?",
+      "answer": "No. This is a private sightseeing experience with a driver."
+    },
+    {
+      "id": "shopping",
+      "question": "Can we stop for shopping or coffee?",
+      "answer": "Yes. Stops can be arranged according to your preferences. Purchases, food and beverages are paid separately."
+    },
+    {
+      "id": "pickup",
+      "question": "Is hotel pickup available?",
+      "answer": "Hotel pickup and return transportation are provided. Additional transfer charges may apply depending on your hotel location."
+    }
+  ],
+  "imageAlt": "El Gouna marina and coastal lagoons",
+  "seo": {
+    "title": "Private El Gouna City Tour | Marinas & Lagoons",
+    "description": "Discover Abu Tig Marina, Tamr Henna Square and El Gouna's lagoons with private transportation, flexible sightseeing and an optional boat trip."
+  }
+}

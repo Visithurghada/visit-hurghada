@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11809",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Parasailing in Hurghada",
+  "shortDescription": "See Hurghada from above during a 5–10-minute parasailing flight over the Red Sea, with single and tandem flights, professional instruction and hotel transfers included.",
+  "overview": [
+    "Discover a completely different perspective of Hurghada as you rise above the Red Sea during a parasailing flight.",
+    "Enjoy panoramic views of the coastline, turquoise water and surrounding seascape while being towed by a speedboat.",
+    "Choose between a single flight or a tandem flight with a companion, subject to the applicable participation requirements and final operator approval.",
+    "The experience includes hotel transportation, speedboat transportation, professional instruction, safety equipment, life jackets and refreshments. The actual flight lasts approximately 5–10 minutes, while the overall excursion duration is flexible."
+  ],
+  "highlights": [
+    "Panoramic views of Hurghada and the Red Sea",
+    "Approximately 5–10 minutes of flight time",
+    "Single and tandem flight arrangements",
+    "Professional instruction",
+    "Safety equipment and life jackets included",
+    "Hotel and speedboat transportation included",
+    "Soft drinks and drinking water included"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Hotel pickup",
+      "description": "Travel from your hotel to the departure location in an air-conditioned vehicle."
+    },
+    {
+      "id": "safety-briefing",
+      "title": "Preparation and safety briefing",
+      "description": "Meet the instructor, receive a safety briefing and have your flight arrangement and participation requirements checked."
+    },
+    {
+      "id": "speedboat",
+      "title": "Speedboat experience",
+      "description": "Board the speedboat and travel to the parasailing activity area."
+    },
+    {
+      "id": "parasailing",
+      "title": "Fly above the Red Sea",
+      "description": "Enjoy approximately 5–10 minutes of parasailing, with panoramic views of Hurghada and the coastline."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Return to your hotel",
+      "description": "After completing the activity, return to your hotel by air-conditioned transportation."
+    }
+  ],
+  "included": [
+    "Hotel pickup and drop-off according to pickup-zone pricing",
+    "Air-conditioned transportation",
+    "Parasailing flight",
+    "Speedboat transportation",
+    "Professional instructor",
+    "Safety equipment and life jackets",
+    "Drinking water",
+    "Soft drinks"
+  ],
+  "excluded": [
+    "Photography and video services",
+    "Applicable pickup-zone surcharges",
+    "Personal purchases and expenses",
+    "Voluntary gratuities"
+  ],
+  "importantInformation": [
+    "The overall excursion duration is flexible.",
+    "The actual parasailing flight lasts approximately 5–10 minutes.",
+    "The scheduled departure is daily at 09:00.",
+    "Your individual hotel pickup time will be confirmed separately.",
+    "The minimum participant age is six years.",
+    "Children may participate only in a tandem flight accompanied by an adult.",
+    "The minimum weight for a single flight is 50 kg.",
+    "The maximum individual participant weight is 100 kg.",
+    "The maximum combined weight for a tandem flight is 200 kg.",
+    "Infants cannot participate in this experience.",
+    "All flight arrangements are subject to final operator approval, equipment limitations and prevailing weather conditions.",
+    "Please disclose any relevant health or mobility concerns to the operator before participating.",
+    "The activity may be postponed, modified or cancelled when conditions do not permit safe operation."
+  ],
+  "whatToBring": [
+    "Comfortable clothing",
+    "Swimwear",
+    "Towel",
+    "Sun protection",
+    "Hat and sunglasses",
+    "Money for personal expenses"
+  ],
+  "faqs": [
+    {
+      "id": "flight-duration",
+      "question": "How long is the parasailing flight?",
+      "answer": "The actual flight lasts approximately 5–10 minutes. The overall excursion duration is flexible."
+    },
+    {
+      "id": "tandem",
+      "question": "Can two people fly together?",
+      "answer": "Yes. Tandem flights are available, subject to individual and combined weight limits and final operator approval."
+    },
+    {
+      "id": "minimum-age",
+      "question": "What is the minimum age for parasailing?",
+      "answer": "The minimum age is six years. Children must fly in tandem with an accompanying adult."
+    },
+    {
+      "id": "weight-restrictions",
+      "question": "Are there weight restrictions?",
+      "answer": "The minimum weight for a single flight is 50 kg. The maximum individual weight is 100 kg, and the maximum combined tandem weight is 200 kg. The operator must approve each flight arrangement."
+    },
+    {
+      "id": "equipment",
+      "question": "Is safety equipment included?",
+      "answer": "Yes. Safety equipment, life jackets and professional instruction are included."
+    },
+    {
+      "id": "photography",
+      "question": "Are photos and videos included?",
+      "answer": "No. Photography and video services are not included in the excursion price."
+    },
+    {
+      "id": "weather",
+      "question": "What happens if the weather is unsuitable?",
+      "answer": "The operator assesses weather and sea conditions before the activity. If conditions are unsuitable, the experience may be postponed, modified or cancelled."
+    },
+    {
+      "id": "pickup",
+      "question": "Is hotel transportation included?",
+      "answer": "Yes. Hotel pickup and drop-off are included according to your selected pickup zone. Additional charges apply in certain areas."
+    }
+  ],
+  "imageAlt": "Parasailing above the Red Sea coastline in Hurghada",
+  "seo": {
+    "title": "Parasailing in Hurghada with Hotel Transfer",
+    "description": "Experience parasailing in Hurghada with a 5–10-minute Red Sea flight, single or tandem options, professional instruction and hotel transfers."
+  }
+}

@@ -1,0 +1,56 @@
+---
+import ExperiencePage from '../../../components/experiences/ExperiencePage.astro';
+
+import {
+  getPublishedExperiences
+} from '../../../i18n/experience-registry';
+
+import {
+  supportedLanguages
+} from '../../../i18n/config';
+
+import {
+  shouldGenerateSeoExperience
+} from '../../../i18n/seo-page-generation';
+
+export function getStaticPaths() {
+
+  return supportedLanguages.flatMap(language =>
+    getPublishedExperiences(language)
+      .filter(experience =>
+        !shouldGenerateSeoExperience(experience)
+      )
+      .map(experience => {
+
+      const slug = experience.pathname
+        .split('/')
+        .filter(Boolean)
+        .at(-1);
+
+      if (!slug) {
+        throw new Error(
+          `Missing published slug: ${experience.id}`
+        );
+      }
+
+      return {
+        params: {
+          lang: language,
+          slug
+        },
+        props: {
+          experience
+        }
+      };
+    })
+  );
+}
+
+const { experience } = Astro.props;
+
+if (!experience.published) {
+  return new Response(null, { status: 404 });
+}
+---
+
+<ExperiencePage experience={experience} />

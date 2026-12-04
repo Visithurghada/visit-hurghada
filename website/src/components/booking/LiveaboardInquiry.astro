@@ -1,0 +1,386 @@
+---
+import config from '../../data/liveaboard-config.json';
+import type { Language } from '../../i18n/config';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const de = language === 'de';
+
+const operator = config.operators['sea-pirates-egypt'];
+
+const scheduleUrl =
+  'https://seapiratesegypt.com/liveaboard-schedule/';
+
+const descriptions: Record<string, { en: string; de: string }> = {
+  'seven-night-diving': {
+    en: 'A full week exploring offshore reefs, wrecks and remote islands.',
+    de: 'Eine ganze Woche voller Hochseeriffe, Wracks und abgelegener Inseln.'
+  },
+  'three-night-diving': {
+    en: 'Experience liveaboard diving on a shorter getaway.',
+    de: 'Entdecken Sie das Tauchsafari-Erlebnis auf einer kürzeren Reise.'
+  },
+  'dolphin-snorkeling': {
+    en: 'Discover coral reefs and the natural habitats of wild dolphins.',
+    de: 'Entdecken Sie Korallenriffe und den natürlichen Lebensraum wild lebender Delfine.'
+  },
+  'group-booking': {
+    en: 'Personalised arrangements for dive clubs, friends and organised groups.',
+    de: 'Individuelle Angebote für Tauchclubs, Freunde und organisierte Gruppen.'
+  },
+  'full-charter': {
+    en: 'Request an entire yacht for your private group.',
+    de: 'Fragen Sie eine komplette Yacht für Ihre private Gruppe an.'
+  }
+};
+
+const subject = de
+  ? 'Anfrage Tauchsafari – Visit Hurghada'
+  : 'Liveaboard inquiry – Visit Hurghada';
+
+const body = de
+  ? [
+      'Guten Tag liebes Visit Hurghada Team,',
+      '',
+      'Ich interessiere mich für eine Tauchsafari.',
+      '',
+      'Gewünschtes Programm:',
+      'Bevorzugter Reisezeitraum:',
+      'Anzahl der Gäste:',
+      'Gewünschte Route:',
+      'Tauchqualifikation (falls zutreffend):',
+      'Absolvierte Tauchgänge (falls zutreffend):',
+      'Weitere Wünsche:',
+      '',
+      'Mit freundlichen Grüßen'
+    ].join('\r\n')
+  : [
+      'Dear Visit Hurghada Team,',
+      '',
+      'I am interested in a Red Sea liveaboard experience.',
+      '',
+      'Preferred programme:',
+      'Preferred travel dates:',
+      'Number of guests:',
+      'Preferred itinerary:',
+      'Diving qualification (if applicable):',
+      'Logged dives (if applicable):',
+      'Additional requests:',
+      '',
+      'Kind regards'
+    ].join('\r\n');
+
+const inquiryUrl =
+  'mailto:info@visit-hurghada.de' +
+  '?subject=' + encodeURIComponent(subject) +
+  '&body=' + encodeURIComponent(body);
+---
+
+<section
+  class="liveaboard-inquiry"
+  data-liveaboard-inquiry
+  aria-labelledby="liveaboard-inquiry-heading"
+>
+  <div class="liveaboard-intro">
+    <span class="eyebrow">
+      RED SEA LIVEABOARDS
+    </span>
+
+    <h3 id="liveaboard-inquiry-heading">
+      {de
+        ? 'Ihr nächstes Abenteuer im Roten Meer'
+        : 'Your next Red Sea adventure'}
+    </h3>
+
+    <p>
+      {de
+        ? 'Entdecken Sie mehrtägige Tauchsafaris, Delfinreisen und private Yachtcharter.'
+        : 'Discover multi-day diving safaris, dolphin experiences and private yacht charters.'}
+    </p>
+  </div>
+
+  <ul class="liveaboard-products">
+    {config.products.map(product => (
+      <li data-liveaboard-product={product.id}>
+        <span class="product-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            {product.type === 'group' ? (
+              <>
+                <circle cx="9" cy="7" r="3" />
+                <path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5" />
+              </>
+            ) : product.type === 'charter' ? (
+              <>
+                <path d="M12 3v12M12 3l7 10h-7M10 5 4 13h6M3 17h18l-3 4H6z" />
+              </>
+            ) : product.type === 'snorkeling' ? (
+              <>
+                <path d="M3 12c5-7 11-7 16 0-5 7-11 7-16 0ZM19 12l3-4v8z" />
+                <circle cx="8" cy="11" r="0.7" />
+              </>
+            ) : (
+              <>
+                <path d="M2 7c3-4 5 4 10 0s7 4 10 0M2 12c3-4 5 4 10 0s7 4 10 0M2 17c3-4 5 4 10 0s7 4 10 0" />
+              </>
+            )}
+          </svg>
+        </span>
+
+        <div>
+          <strong>{product.name[language]}</strong>
+          <p>
+            {descriptions[product.id]?.[language]}
+          </p>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <div class="liveaboard-pricing">
+    <span>
+      {de ? 'Individuelle Reisepreise' : 'Individual cruise pricing'}
+    </span>
+
+    <strong data-liveaboard-price>
+      {de ? 'Auf Anfrage' : 'On request'}
+    </strong>
+
+    <p>
+      {de
+        ? 'Preise, Kabinen und Verfügbarkeit hängen von der jeweiligen Abfahrt ab.'
+        : 'Prices, cabins and availability depend on your selected departure.'}
+    </p>
+  </div>
+
+  <div class="liveaboard-actions">
+    <a
+      href={scheduleUrl}
+      class="primary-action"
+      data-liveaboard-schedule
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {de
+        ? 'Reisetermine entdecken'
+        : 'Explore liveaboard departures'}
+
+      <span aria-hidden="true">↗</span>
+    </a>
+
+    <p class="external-notice">
+      {de
+        ? `Reiseprogramm unseres Partners ${operator.name}. Öffnet in einem neuen Tab.`
+        : `Departure schedule from our partner ${operator.name}. Opens in a new tab.`}
+    </p>
+
+    <a
+      href={inquiryUrl}
+      class="secondary-action"
+      data-liveaboard-email
+    >
+      {de
+        ? 'Individuelles Angebot anfragen'
+        : 'Request a personalised offer'}
+    </a>
+
+    <p class="email-notice">
+      {de
+        ? 'Öffnet Ihr E-Mail-Programm mit einer vorbereiteten Anfrage.'
+        : 'Opens your email application with a prepared inquiry.'}
+    </p>
+  </div>
+
+  <div class="liveaboard-notice">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12 3 3 5-6" />
+    </svg>
+
+    <span>
+      {de
+        ? 'Unverbindliche Anfrage. Keine Zahlung erforderlich.'
+        : 'No booking commitment. No payment required to enquire.'}
+    </span>
+  </div>
+</section>
+
+<style>
+  .liveaboard-inquiry {
+    display: grid;
+    gap: 22px;
+    min-width: 0;
+    color: #101B38;
+  }
+
+  .eyebrow {
+    color: #0038E5;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+  }
+
+  h3 {
+    font-size: 25px;
+    line-height: 1.2;
+    margin: 10px 0;
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #475569;
+    overflow-wrap: anywhere;
+  }
+
+  .liveaboard-products {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 18px;
+  }
+
+  .liveaboard-products li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .product-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #EDF2FF;
+    color: #0038E5;
+    display: grid;
+    place-items: center;
+  }
+
+  .product-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .liveaboard-products strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .liveaboard-pricing {
+    background: #EDF2FF;
+    border: 1px solid #DCE5FF;
+    padding: 18px;
+    border-radius: 16px;
+    display: grid;
+    gap: 7px;
+  }
+
+  .liveaboard-pricing > span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .liveaboard-pricing > strong {
+    font-size: 28px;
+    color: #0038E5;
+    letter-spacing: -0.04em;
+  }
+
+  .liveaboard-actions {
+    display: grid;
+    gap: 10px;
+  }
+
+  .primary-action,
+  .secondary-action {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 14px;
+    border-radius: 12px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .primary-action {
+    color: white;
+    background: #0038E5;
+    border: 1px solid #0038E5;
+  }
+
+  .secondary-action {
+    color: #0038E5;
+    background: white;
+    border: 1px solid #0038E5;
+  }
+
+  .primary-action:hover {
+    background: #002DC2;
+  }
+
+  .secondary-action:hover {
+    background: #EDF2FF;
+  }
+
+  a:focus-visible {
+    outline: 3px solid #0038E5;
+    outline-offset: 3px;
+  }
+
+  .external-notice,
+  .email-notice {
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .external-notice {
+    margin-bottom: 5px;
+  }
+
+  .liveaboard-notice {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #475569;
+  }
+
+  .liveaboard-notice svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: #15803D;
+  }
+</style>

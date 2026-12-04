@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11917",
+  "language": "de",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Mini Egypt Park – Privatausflug",
+  "shortDescription": "Entdecken Sie Ägyptens berühmte Sehenswürdigkeiten im Miniaturformat mit privatem Hoteltransfer zum Mini Egypt Park in Makadi Bay und optionalen Eintrittskarten.",
+  "overview": [
+    "Entdecken Sie Ägyptens architektonisches Erbe im Mini Egypt Park in Makadi Bay.",
+    "Bewundern Sie berühmte ägyptische Bauwerke im Miniaturformat, ohne zwischen den großen Sehenswürdigkeiten des Landes reisen zu müssen.",
+    "Genießen Sie einen privaten, klimatisierten Hoteltransfer und etwa zwei Stunden Aufenthalt im Park.",
+    "Wählen Sie zwischen einem reinen Transfer und einem Transfer mit optionalen Eintrittskarten für alle Teilnehmer."
+  ],
+  "highlights": [
+    "Ägyptische Sehenswürdigkeiten im Miniaturformat",
+    "Privater, klimatisierter Hoteltransfer",
+    "Etwa zwei Stunden Aufenthalt im Park",
+    "Familienfreundlicher Ausflug ab einem Jahr",
+    "Optionale Eintrittskarten nach Altersgruppen",
+    "Rollstuhlgerechter Park"
+  ],
+  "itinerary": [
+    {
+      "id": "hotel-pickup",
+      "title": "Private Abholung vom Hotel",
+      "description": "Ihr Fahrer holt Sie zur bestätigten Abfahrtszeit von Ihrem Hotel ab."
+    },
+    {
+      "id": "park-visit",
+      "title": "Mini Egypt Park entdecken",
+      "description": "Entdecken Sie etwa zwei Stunden lang ägyptische Sehenswürdigkeiten im Miniaturformat."
+    },
+    {
+      "id": "hotel-return",
+      "title": "Rückfahrt zum Hotel",
+      "description": "Kehren Sie mit einem privaten, klimatisierten Fahrzeug zu Ihrer Unterkunft zurück."
+    }
+  ],
+  "included": [
+    "Privater, klimatisierter Transport",
+    "Abholung vom Hotel und Rücktransfer",
+    "Trinkwasser",
+    "Alkoholfreie Getränke"
+  ],
+  "excluded": [
+    "Eintrittskarten für den Mini Egypt Park",
+    "Fotografiedienstleistungen"
+  ],
+  "importantInformation": [
+    "Der Ausflug dauert etwa vier Stunden.",
+    "Der Aufenthalt im Park beträgt etwa zwei Stunden.",
+    "Der Transfer kostet 10 EUR pro Teilnehmer.",
+    "Mindestens zwei zahlende Teilnehmer sind erforderlich.",
+    "Mindestens ein Teilnehmer muss 18 Jahre oder älter sein.",
+    "Das Mindestalter beträgt ein Jahr.",
+    "Die maximale Gruppengröße beträgt 16 Teilnehmer.",
+    "Optionaler Eintritt: 1–5 Jahre kostenlos, 6–11 Jahre 15 EUR, ab 12 Jahren 30 EUR.",
+    "Maßgeblich ist das Alter am Ausflugstag.",
+    "Je nach Abholregion können Transferzuschläge anfallen.",
+    "Der Park ist rollstuhlgerecht. Ein barrierefreier Transfer muss separat bestätigt werden.",
+    "Abfahrtszeit und Endpreis müssen bestätigt werden."
+  ],
+  "whatToBring": [
+    "Bequeme Schuhe",
+    "Sonnenschutz",
+    "Bequeme Kleidung",
+    "Kamera oder Smartphone"
+  ],
+  "faqs": [
+    {
+      "id": "duration",
+      "question": "Wie lange dauert der Ausflug?",
+      "answer": "Etwa vier Stunden, einschließlich rund zwei Stunden im Park."
+    },
+    {
+      "id": "transport-price",
+      "question": "Wie viel kostet der Transfer?",
+      "answer": "10 EUR pro Teilnehmer bei mindestens zwei zahlenden Teilnehmern. Regionale Transferzuschläge können anfallen."
+    },
+    {
+      "id": "admission",
+      "question": "Sind die Eintrittskarten inklusive?",
+      "answer": "Nein. Eintrittskarten können optional für alle Teilnehmer hinzugebucht werden."
+    },
+    {
+      "id": "admission-prices",
+      "question": "Wie viel kostet der Eintritt?",
+      "answer": "Kinder von 1–5 Jahren haben freien Eintritt. Von 6–11 Jahren kostet der Eintritt 15 EUR und ab 12 Jahren 30 EUR."
+    },
+    {
+      "id": "children",
+      "question": "Können Kinder teilnehmen?",
+      "answer": "Ja, ab einem Jahr. Mindestens ein Erwachsener ab 18 Jahren muss die Gruppe begleiten."
+    },
+    {
+      "id": "private",
+      "question": "Ist dies ein privater Ausflug?",
+      "answer": "Ja. Der Transfer erfolgt privat für maximal 16 Teilnehmer."
+    },
+    {
+      "id": "accessibility",
+      "question": "Ist der Park rollstuhlgerecht?",
+      "answer": "Ja. Ein barrierefreier Transfer muss separat bestätigt werden."
+    },
+    {
+      "id": "departure",
+      "question": "Wann findet der Ausflug statt?",
+      "answer": "Täglich auf Anfrage. Die Abfahrtszeit wird individuell bestätigt."
+    }
+  ],
+  "imageAlt": "Ägyptische Bauwerke im Miniaturformat im Mini Egypt Park in Makadi Bay",
+  "seo": {
+    "title": "Mini Egypt Park Hurghada – Privater Ausflug",
+    "description": "Entdecken Sie den Mini Egypt Park mit privatem Hoteltransfer ab 10 EUR pro Person und optionalen Eintrittskarten für die ganze Familie."
+  }
+}

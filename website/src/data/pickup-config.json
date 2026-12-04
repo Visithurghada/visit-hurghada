@@ -151,7 +151,7 @@
     "notes": null
   },
   "11809": {
-    "title": "Soar High & Dive Deep – The Best Parasailing & Water Games",
+    "title": "Parasailing in Hurghada",
     "confirmed": true,
     "model": "standard",
     "allowedZones": [
@@ -169,7 +169,7 @@
     "notes": null
   },
   "11821": {
-    "title": "Experience the Magic of the Ultimate Mega Safari",
+    "title": "Mega Desert Safari in Hurghada",
     "confirmed": true,
     "model": "standard",
     "allowedZones": [
@@ -187,7 +187,7 @@
     "notes": null
   },
   "11851": {
-    "title": "Adventure Begins at Sunrise: Join the Ultimate Moto Safari",
+    "title": "Sunrise Quad Safari in Hurghada",
     "confirmed": true,
     "model": "standard",
     "allowedZones": [
@@ -205,7 +205,7 @@
     "notes": null
   },
   "11857": {
-    "title": "Adventure Begins at Sunset: Join the Ultimate Moto Safari",
+    "title": "Sunset Quad Safari in Hurghada",
     "confirmed": true,
     "model": "standard",
     "allowedZones": [
@@ -223,7 +223,7 @@
     "notes": null
   },
   "11882": {
-    "title": "A One-of-a-Kind Adventure – Ride & Swim with Beautiful Horses!",
+    "title": "Horse Riding & Swimming in Hurghada",
     "confirmed": true,
     "model": "standard",
     "allowedZones": [
@@ -241,8 +241,8 @@
     "notes": null
   },
   "11911": {
-    "title": "Topaz Floating Resort",
-    "confirmed": true,
+    "title": "Red Sea Diving Liveaboard",
+    "confirmed": false,
     "model": "standard",
     "allowedZones": [
       "hurghada",
@@ -256,10 +256,10 @@
     "participantMultipliers": null,
     "hotelNameRequired": true,
     "roomNumberRequired": false,
-    "notes": null
+    "notes": "Liveaboard transfers must be confirmed according to the selected departure. Standard day-trip pickup rates do not constitute a liveaboard transfer quotation."
   },
   "11917": {
-    "title": "Mini Egypt Park – Explore Egypt’s Greatest Sites In One Place",
+    "title": "Mini Egypt Park Private Tour",
     "confirmed": true,
     "model": "standard",
     "allowedZones": [
@@ -278,6 +278,24 @@
   },
   "12718": {
     "title": "Private Dolphin Trip with Speed Boat",
+    "confirmed": true,
+    "model": "standard",
+    "allowedZones": [
+      "hurghada",
+      "el-gouna",
+      "sahl-hasheesh",
+      "makadi-bay",
+      "soma-bay",
+      "safaga"
+    ],
+    "customZoneRates": {},
+    "participantMultipliers": null,
+    "hotelNameRequired": true,
+    "roomNumberRequired": false,
+    "notes": null
+  },
+  "vh-000001": {
+    "title": "Private Orange Bay Speedboat Tour",
     "confirmed": true,
     "model": "standard",
     "allowedZones": [

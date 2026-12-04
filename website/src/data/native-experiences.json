@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "experiences": {
+    "vh-000001": {
+      "category": "island",
+      "destination": "orange-bay",
+      "durationMinutes": 240,
+      "durationStatus": "confirmed",
+      "durationScope": "on-water",
+      "durationOptionsNights": [],
+      "image": null,
+      "gallery": [],
+      "imageStatus": "missing",
+      "inquiryOnly": false
+    }
+  }
+}

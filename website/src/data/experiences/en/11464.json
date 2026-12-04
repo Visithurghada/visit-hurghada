@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "experienceId": "11464",
+  "language": "en",
+  "version": "1.0.0",
+  "status": "draft",
+  "title": "Private Hurghada City Tour",
+  "shortDescription": "Leave the resort behind and discover the real Hurghada. Explore waterfront promenades, traditional markets and cultural landmarks with a private driver and a flexible itinerary.",
+  "overview": [
+    "Hurghada is more than beaches and all-inclusive resorts. Beyond the hotel entrances, you will find bustling markets, fishing traditions, religious landmarks and a vibrant coastal city waiting to be explored.",
+    "Discover the contrast between modern Hurghada Marina and the traditional markets where local residents shop for fresh seafood, fruit, vegetables and spices.",
+    "Visit the impressive El Mina Mosque, discover Hurghada's Coptic Christian heritage and enjoy panoramic views of the city and the Red Sea.",
+    "With private transportation and a flexible itinerary, you decide which places interest you most. Spend more time exploring your favourite locations, stop for a coffee or browse local shops without following a shared group schedule."
+  ],
+  "highlights": [
+    "Discover Hurghada beyond the tourist resorts.",
+    "Enjoy panoramic views of the city and Red Sea.",
+    "Explore Hurghada Marina and its waterfront promenade.",
+    "Experience traditional fish and produce markets.",
+    "Discover Islamic and Coptic Christian landmarks.",
+    "Enjoy flexible shopping and sightseeing stops.",
+    "Travel privately with your own party."
+  ],
+  "itinerary": [
+    {
+      "id": "pickup",
+      "title": "Hotel pickup",
+      "description": "Begin your private city tour with pickup from your accommodation."
+    },
+    {
+      "id": "viewpoint",
+      "title": "Panoramic viewpoint",
+      "description": "Enjoy views across Hurghada, the desert landscape and the Red Sea."
+    },
+    {
+      "id": "marina",
+      "title": "Hurghada Marina",
+      "description": "Explore the waterfront promenade, yachts, cafés and shops."
+    },
+    {
+      "id": "markets",
+      "title": "Traditional markets",
+      "description": "Discover the local fish market and colourful fruit and vegetable stalls."
+    },
+    {
+      "id": "mosque",
+      "title": "El Mina Mosque",
+      "description": "Admire the mosque's architecture and minarets. Interior access is subject to local visitor rules."
+    },
+    {
+      "id": "church",
+      "title": "Coptic Church of St. Shenouda",
+      "description": "Discover a landmark of Hurghada's Coptic Christian community, subject to visitor access."
+    },
+    {
+      "id": "shopping",
+      "title": "Shopping and café stops",
+      "description": "Browse local shops or take a break at a café according to your preferences. Purchases are paid separately."
+    },
+    {
+      "id": "return",
+      "title": "Return to your hotel",
+      "description": "Your driver takes you back to your accommodation."
+    }
+  ],
+  "included": [
+    "Private air-conditioned transportation.",
+    "Hotel pickup and return transfer according to the applicable pickup-zone pricing.",
+    "Flexible sightseeing stops according to your preferences.",
+    "Shopping stops on request."
+  ],
+  "excluded": [
+    "Tour guide.",
+    "Entrance tickets where applicable.",
+    "Meals and beverages.",
+    "Personal purchases."
+  ],
+  "importantInformation": [
+    "This is a private sightseeing experience with a driver, not a guided tour.",
+    "The duration and sightseeing itinerary are flexible.",
+    "Attraction access depends on opening hours and local conditions.",
+    "Applicable pickup surcharges depend on your hotel location.",
+    "Your booking is subject to manual confirmation."
+  ],
+  "whatToBring": [
+    "Comfortable walking shoes.",
+    "Sunscreen and sunglasses.",
+    "Drinking water.",
+    "Camera or smartphone.",
+    "Money for personal purchases and additional activities."
+  ],
+  "faqs": [
+    {
+      "id": "private",
+      "question": "Is this a private city tour?",
+      "answer": "Yes. Transportation is reserved exclusively for your own party."
+    },
+    {
+      "id": "duration",
+      "question": "How long does the Hurghada city tour take?",
+      "answer": "The duration is flexible and depends on your preferred sightseeing stops and agreed arrangements."
+    },
+    {
+      "id": "customize",
+      "question": "Can I customize the itinerary?",
+      "answer": "Yes. Sightseeing and shopping stops can be adapted to your interests, subject to practical arrangements."
+    },
+    {
+      "id": "guide",
+      "question": "Is a tour guide included?",
+      "answer": "No. This experience provides private transportation with a driver rather than a guided sightseeing service."
+    },
+    {
+      "id": "shopping",
+      "question": "Can we stop for shopping?",
+      "answer": "Yes. Shopping stops are included according to your preferences. Personal purchases are paid separately."
+    },
+    {
+      "id": "religious-sites",
+      "question": "What should I wear when visiting religious sites?",
+      "answer": "Dress respectfully, covering shoulders and knees, and follow the visitor requirements at each religious site."
+    },
+    {
+      "id": "pickup",
+      "question": "Is hotel pickup included?",
+      "answer": "Hotel pickup and return transportation are provided. Additional transfer charges may apply depending on your hotel location."
+    }
+  ],
+  "imageAlt": "Hurghada city and Red Sea sightseeing",
+  "seo": {
+    "title": "Private Hurghada City Tour | Flexible Sightseeing",
+    "description": "Explore Hurghada Marina, local markets and El Mina Mosque with private transportation, hotel pickup and flexible sightseeing and shopping stops."
+  }
+}

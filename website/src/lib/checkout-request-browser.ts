@@ -1,4 +1,8 @@
 import {
+  requiresParticipantAges
+} from "./checkout-participant-ages-browser";
+
+import {
   validateBookingRequest,
   type BookingRequestDependencies,
   type BookingRequestInput
@@ -10,6 +14,10 @@ import {
   refreshCheckoutQuotation,
   CHECKOUT_QUOTATION_EVENT
 } from "./checkout-quotation-browser";
+
+import {
+  getIndicativePricing
+} from "./checkout-indicative-pricing";
 
 import checkout from "../data/checkout-config.json";
 import fingerprints from "../data/legal/fingerprints.json";
@@ -117,7 +125,12 @@ export function initializeCheckoutRequest() {
       input: quote.input,
       breakdown: quote.result?.breakdown,
       convertedTotal: quote.result?.convertedTotal,
-      exchangeRate: quote.result?.exchangeRate
+      exchangeRate: quote.result?.exchangeRate,
+
+      indicativePricing:
+        import.meta.env.DEV
+          ? getIndicativePricing(quote)
+          : null
     });
   }
 
@@ -302,6 +315,12 @@ export function initializeCheckoutRequest() {
         input,
         {
           preview: true,
+
+          previewAgePricing:
+            import.meta.env.DEV &&
+            requiresParticipantAges(quote.input.tourId) &&
+            checkout.checkoutEnabled === false,
+
           now: new Date()
         }
       );

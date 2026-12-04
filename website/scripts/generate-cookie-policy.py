@@ -192,6 +192,8 @@ def make_document(lang):
             "Verzeichnis der Browserspeicher",
             [
                 "vh-checkout-selection: sessionStorage used to transfer the selected experience, departure, participant numbers and currency to checkout. Intended retention is the browser session.",
+                "vh-checkout-language-transfer: temporary sessionStorage used to preserve checkout details during a user-initiated language change. It may contain customer contact details, country, special requests, pickup information, booking selection identity, payment-method preference and language-transition information.",
+                "The transfer is valid for a maximum of 60 seconds and is intended for single-use restoration. Removal is attempted after consumption, expiry or cancellation. Browser suspension or storage errors may delay actual removal. Expired data cannot be restored. The transfer mechanism does not transmit the data to a server and does not include payment credentials, legal acceptance records or calculated quotation amounts. It is not used for advertising or analytics.",
                 "vh-currency: consent-controlled localStorage containing the selected currency, creation date and expiration date.",
                 f"Persistent currency preferences have a maximum validity of {months} months and cannot remain valid beyond the applicable consent expiry. Invalid or expired preferences are rejected when checked.",
                 f"{consent_key}: implemented localStorage record used to remember consent decisions with a maximum validity of {months} months. Production activation remains pending.",
@@ -199,6 +201,8 @@ def make_document(lang):
             ],
             [
                 "vh-checkout-selection: sessionStorage zur Übertragung des ausgewählten Erlebnisses, Abfahrtstermins, der Teilnehmeranzahl und Währung in den Buchungsprozess. Die vorgesehene Speicherdauer entspricht der Browsersitzung.",
+                "vh-checkout-language-transfer: vorübergehender sessionStorage-Eintrag zur Erhaltung der Buchungsangaben bei einem vom Nutzer ausgelösten Sprachwechsel. Er kann Kontaktdaten, Land, besondere Wünsche, Abholinformationen, die Identifikation der Buchungsauswahl, die bevorzugte Zahlungsmethode und Informationen zum Sprachwechsel enthalten.",
+                "Die Übertragung ist höchstens 60 Sekunden gültig und zur einmaligen Wiederherstellung vorgesehen. Die Entfernung wird nach Verwendung, Ablauf oder Abbruch versucht. Eine Unterbrechung der Browserausführung oder Speicherfehler können die tatsächliche Entfernung verzögern. Abgelaufene Daten können nicht wiederhergestellt werden. Der Übertragungsmechanismus übermittelt die Daten nicht an einen Server und enthält weder Zahlungszugangsdaten noch Angaben zur Zustimmung zu rechtlichen Bedingungen oder berechnete Angebotsbeträge. Eine Nutzung für Werbung oder Analysezwecke erfolgt nicht.",
                 "vh-currency: einwilligungsabhängiger localStorage-Eintrag mit ausgewählter Währung, Erstellungsdatum und Ablaufdatum.",
                 f"Dauerhafte Währungseinstellungen sind höchstens {months} Monate und nicht über den Ablauf der maßgeblichen Einwilligung hinaus gültig. Ungültige oder abgelaufene Einstellungen werden bei der Prüfung zurückgewiesen.",
                 f"{consent_key}: implementierter localStorage-Eintrag zur Speicherung von Einwilligungsentscheidungen mit einer Gültigkeit von höchstens {months} Monaten. Die Aktivierung im Produktivbetrieb steht noch aus.",

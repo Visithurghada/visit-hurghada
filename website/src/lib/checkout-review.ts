@@ -6,6 +6,10 @@ import {
   formatPrice
 } from "./currency";
 
+import {
+  renderIndicativePricing
+} from "./checkout-indicative-display";
+
 export function renderCheckoutReview() {
 
   const container = document.getElementById(
@@ -345,6 +349,19 @@ export function renderCheckoutReview() {
         )
       );
     }
+
+  } else if (
+    import.meta.env.DEV &&
+    renderIndicativePricing(
+      quotation,
+      lang,
+      (label, content, total) =>
+        row(pricing, label, content, total)
+    )
+  ) {
+
+    // Indicative pricing rendered above.
+    // The quotation remains an inquiry.
 
   } else {
 

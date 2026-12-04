@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 1,
+  "experiences": {
+    "3072": {
+      "id": "3072",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": "/images/tours/3072.webp",
+      "gallery": [],
+      "imageStatus": "available",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "culture",
+      "destination": "luxor",
+      "durationMinutes": 1080,
+      "pickupTime": "04:00",
+      "estimatedReturn": {
+        "from": "21:00",
+        "to": "22:00"
+      },
+      "origin": "wordpress"
+    },
+    "11464": {
+      "id": "11464",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": "/images/tours/11464.webp",
+      "gallery": [],
+      "imageStatus": "available",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "city-tour",
+      "destination": "hurghada",
+      "durationMinutes": null,
+      "durationType": "flexible",
+      "origin": "wordpress"
+    },
+    "11535": {
+      "id": "11535",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": "/images/tours/11535.webp",
+      "gallery": [],
+      "imageStatus": "available",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "city-tour",
+      "destination": "el-gouna",
+      "durationMinutes": null,
+      "durationType": "flexible",
+      "origin": "wordpress"
+    },
+    "11636": {
+      "id": "11636",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": "/images/tours/11636.webp",
+      "gallery": [],
+      "imageStatus": "available",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "culture",
+      "destination": "cairo",
+      "durationMinutes": 1020,
+      "origin": "wordpress"
+    },
+    "11683": {
+      "id": "11683",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": "/images/tours/11683.webp",
+      "gallery": [],
+      "imageStatus": "available",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "snorkeling",
+      "destination": "abu-dabbab",
+      "durationMinutes": null,
+      "durationType": "flexible",
+      "origin": "wordpress"
+    },
+    "11714": {
+      "id": "11714",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": "/images/tours/11714.webp",
+      "gallery": [],
+      "imageStatus": "available",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "island",
+      "destination": "orange-bay",
+      "durationMinutes": 480,
+      "durationScope": "total-experience",
+      "origin": "wordpress"
+    },
+    "11728": {
+      "id": "11728",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": "/images/tours/11728.webp",
+      "gallery": [],
+      "imageStatus": "available",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "island",
+      "destination": "paradise-island",
+      "durationMinutes": 480,
+      "durationScope": "total-experience",
+      "origin": "wordpress"
+    },
+    "11809": {
+      "id": "11809",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": null,
+      "gallery": [],
+      "imageStatus": "missing",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "water-sports",
+      "destination": "hurghada",
+      "durationMinutes": null,
+      "durationType": "flexible",
+      "origin": "wordpress"
+    },
+    "11821": {
+      "id": "11821",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": null,
+      "gallery": [],
+      "imageStatus": "missing",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "desert-safari",
+      "destination": "hurghada",
+      "durationMinutes": 420,
+      "durationScope": "total-experience",
+      "origin": "wordpress"
+    },
+    "11851": {
+      "id": "11851",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": "/images/tours/11851.webp",
+      "gallery": [],
+      "imageStatus": "available",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "desert-safari",
+      "destination": "hurghada",
+      "durationMinutes": null,
+      "durationType": "flexible",
+      "activityDurationMinutes": 180,
+      "origin": "wordpress"
+    },
+    "11857": {
+      "id": "11857",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": "/images/tours/11857.webp",
+      "gallery": [],
+      "imageStatus": "available",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "desert-safari",
+      "destination": "hurghada",
+      "durationMinutes": null,
+      "durationType": "flexible",
+      "activityDurationMinutes": 180,
+      "origin": "wordpress"
+    },
+    "11882": {
+      "id": "11882",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": null,
+      "gallery": [],
+      "imageStatus": "missing",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "horse-riding",
+      "destination": "hurghada",
+      "durationMinutes": 240,
+      "durationScope": "total-experience",
+      "origin": "wordpress"
+    },
+    "11911": {
+      "id": "11911",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [
+        3,
+        7
+      ],
+      "image": null,
+      "gallery": [],
+      "imageStatus": "missing",
+      "inquiryOnly": true,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "diving-liveaboard",
+      "destination": "red-sea",
+      "durationMinutes": null,
+      "partner": "Sea Pirates Egypt",
+      "partnerWebsite": "https://seapiratesegypt.com/",
+      "origin": "wordpress"
+    },
+    "11917": {
+      "id": "11917",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": null,
+      "gallery": [],
+      "imageStatus": "missing",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "attraction",
+      "destination": "makadi-bay",
+      "durationMinutes": 240,
+      "durationScope": "total-experience",
+      "activityDurationMinutes": 120,
+      "entranceTicketIncluded": false,
+      "origin": "wordpress"
+    },
+    "12718": {
+      "id": "12718",
+      "durationStatus": "confirmed",
+      "durationOptionsNights": [],
+      "image": "/images/tours/12718.jpeg",
+      "gallery": [],
+      "imageStatus": "available",
+      "inquiryOnly": false,
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ],
+      "category": "wildlife",
+      "destination": "hurghada",
+      "durationMinutes": 240,
+      "durationScope": "on-water",
+      "origin": "wordpress"
+    },
+    "vh-000001": {
+      "durationStatus": "confirmed",
+      "durationMinutes": 240,
+      "durationOptionsNights": [],
+      "image": null,
+      "gallery": [],
+      "imageStatus": "missing",
+      "inquiryOnly": false,
+      "category": "island",
+      "destination": "orange-bay",
+      "durationScope": "on-water",
+      "id": "vh-000001",
+      "origin": "native",
+      "contentStatus": "draft",
+      "publicationApproved": false,
+      "supportedLanguages": [
+        "en",
+        "de"
+      ]
+    }
+  }
+}
