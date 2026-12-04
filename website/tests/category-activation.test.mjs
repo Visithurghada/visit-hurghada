@@ -88,3 +88,52 @@ test('synthetic activation through actual runtime routing, isolated Vite registr
     await server.close();
   }
 });
+
+test('duplicate localized paths fail at module initialization', async () => {
+  const duplicate = structuredClone(registry);
+  duplicate.categories.activities.localized.en.slug = duplicate.categories.tours.localized.en.slug;
+  duplicate.categories.activities.localized.en.pathname = duplicate.categories.tours.localized.en.pathname;
+  const server = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, watch: null, hmr: false },
+    appType: 'custom',
+    plugins: [{
+      name: 'synthetic-duplicate-category-registry',
+      enforce: 'pre',
+      load(id) {
+        if (id.endsWith('/src/data/category-registry.json')) return JSON.stringify(duplicate);
+      }
+    }]
+  });
+  try {
+    await assert.rejects(
+      server.ssrLoadModule('/src/i18n/category-routes.mjs'),
+      /Invalid or duplicate category pathname/
+    );
+  } finally {
+    await server.close();
+  }
+});
+
+test('category publication is independent of experience migration', () => {
+  assert.equal(registry.availabilityPolicy.requireExperienceMigrationActive, false);
+  for (const id of categories.getCategoryIds()) {
+    for (const language of registry.supportedLanguages) {
+      for (const migrationActive of [false, true]) {
+        assert.ok(categories.resolveCategoryDestination(id, language, { ...active, migrationActive }));
+        assert.equal(categories.resolveCategoryDestination(id, language, { ...active, enabled: false, migrationActive }), null);
+      }
+    }
+  }
+});
+
+test('actual registry remains unpublished and category destinations never fall back', () => {
+  for (const language of registry.supportedLanguages) {
+    assert.deepEqual(categories.getAvailableCategoryRoutes(language), []);
+    for (const id of categories.getCategoryIds()) {
+      assert.equal(categories.getPublicCategoryRoute(id, language), null);
+      assert.equal(categories.getPublicCategoryPath(id, language), null);
+    }
+  }
+  assert.equal(categories.identifyCategoryRoute('/de/touren/'), null);
+});
