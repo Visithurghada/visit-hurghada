@@ -9,6 +9,11 @@ import {
 } from './routes.ts';
 
 import {
+  identifyCategoryRoute,
+  getPublicCategoryPath
+} from './category-routes.mjs';
+
+import {
   getLocalizedExperience
 } from './experience-registry.ts';
 
@@ -79,8 +84,24 @@ export function isImplementedGeneralPath(
 ): boolean {
   const normalized = normalizeSeoPath(pathname);
 
-  return normalized !== null &&
-    implementedGeneralPaths.has(normalized);
+  if (normalized === null) {
+    return false;
+  }
+
+  if (implementedGeneralPaths.has(normalized)) {
+    return true;
+  }
+
+  const category = identifyCategoryRoute(normalized);
+
+  if (!category) {
+    return false;
+  }
+
+  return getPublicCategoryPath(
+    category.id,
+    category.language
+  ) === normalized;
 }
 
 export function isAvailableLegacyPath(
