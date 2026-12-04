@@ -5,34 +5,38 @@ import {
 
 import type { Language } from './config.ts';
 
+import {
+  getPlannedCategoryPath
+} from './category-routes.mjs';
+
 export const pageRoutes = {
   home: {
     en: '/en/',
     de: '/de/',
   },
   activities: {
-    en: '/en/activities/',
-    de: '/de/aktivitaeten/',
+    en: getPlannedCategoryPath('activities', 'en'),
+    de: getPlannedCategoryPath('activities', 'de'),
   },
   tours: {
-    en: '/en/tours/',
-    de: '/de/touren/',
+    en: getPlannedCategoryPath('tours', 'en'),
+    de: getPlannedCategoryPath('tours', 'de'),
   },
   hotels: {
-    en: '/en/hotels/',
-    de: '/de/hotels/',
+    en: getPlannedCategoryPath('hotels', 'en'),
+    de: getPlannedCategoryPath('hotels', 'de'),
   },
   transfers: {
-    en: '/en/transfers/',
-    de: '/de/flughafentransfer/',
+    en: getPlannedCategoryPath('transfers', 'en'),
+    de: getPlannedCategoryPath('transfers', 'de'),
   },
   diving: {
-    en: '/en/diving/',
-    de: '/de/tauchen/',
+    en: getPlannedCategoryPath('diving', 'en'),
+    de: getPlannedCategoryPath('diving', 'de'),
   },
   guide: {
-    en: '/en/guide/',
-    de: '/de/reisefuehrer/',
+    en: getPlannedCategoryPath('guide', 'en'),
+    de: getPlannedCategoryPath('guide', 'de'),
   },
   checkout: {
     en: '/en/checkout/',
