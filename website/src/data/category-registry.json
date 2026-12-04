@@ -1,0 +1,258 @@
+{
+  "schemaVersion": 1,
+  "siteUrl": "https://visit-hurghada.de",
+  "defaultLanguage": "en",
+  "supportedLanguages": [
+    "en",
+    "de"
+  ],
+  "availabilityPolicy": {
+    "requirePublishedContent": true,
+    "requirePublicationApproval": true,
+    "requireImplementedRoute": true,
+    "requireEnabledCategory": true,
+    "requireExperienceMigrationActive": false,
+    "allowUnavailableDestinationLinks": false,
+    "allowHomepageFallback": false,
+    "allowCrossLanguageCategoryFallback": false
+  },
+  "categories": {
+    "activities": {
+      "id": "activities",
+      "image": "/images/activities.jpg",
+      "localized": {
+        "en": {
+          "slug": "activities",
+          "pathname": "/en/activities/",
+          "label": "Things to Do",
+          "searchAliases": [
+            "activities",
+            "things to do",
+            "attractions"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        },
+        "de": {
+          "slug": "aktivitaeten",
+          "pathname": "/de/aktivitaeten/",
+          "label": "Aktivitäten",
+          "searchAliases": [
+            "aktivitäten",
+            "aktivitaeten",
+            "freizeit"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        }
+      },
+      "registeredExperienceIds": [
+        "11809",
+        "11882",
+        "11917"
+      ],
+      "legacyDestinationCount": 3
+    },
+    "tours": {
+      "id": "tours",
+      "image": "/images/tours.jpg",
+      "localized": {
+        "en": {
+          "slug": "tours",
+          "pathname": "/en/tours/",
+          "label": "Tours & Excursions",
+          "searchAliases": [
+            "tours",
+            "excursions",
+            "trips"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        },
+        "de": {
+          "slug": "ausfluege",
+          "pathname": "/de/ausfluege/",
+          "label": "Touren & Ausflüge",
+          "searchAliases": [
+            "touren",
+            "ausflüge",
+            "ausfluege"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        }
+      },
+      "registeredExperienceIds": [
+        "3072",
+        "11464",
+        "11535",
+        "11636",
+        "11683",
+        "11714",
+        "11728",
+        "11821",
+        "11851",
+        "11857",
+        "12718",
+        "vh-000001"
+      ],
+      "legacyDestinationCount": 11
+    },
+    "hotels": {
+      "id": "hotels",
+      "image": "/images/hotels.jpg",
+      "localized": {
+        "en": {
+          "slug": "hotels",
+          "pathname": "/en/hotels/",
+          "label": "Hotels & Resorts",
+          "searchAliases": [
+            "hotels",
+            "resorts",
+            "accommodation"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        },
+        "de": {
+          "slug": "hotels",
+          "pathname": "/de/hotels/",
+          "label": "Hotels & Resorts",
+          "searchAliases": [
+            "hotels",
+            "resorts",
+            "unterkünfte"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        }
+      },
+      "registeredExperienceIds": [],
+      "legacyDestinationCount": 0
+    },
+    "transfers": {
+      "id": "transfers",
+      "image": "/images/transfers.jpg",
+      "localized": {
+        "en": {
+          "slug": "transfers",
+          "pathname": "/en/transfers/",
+          "label": "Airport Transfers",
+          "searchAliases": [
+            "transfers",
+            "airport",
+            "shuttle"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        },
+        "de": {
+          "slug": "flughafentransfer",
+          "pathname": "/de/flughafentransfer/",
+          "label": "Flughafentransfer",
+          "searchAliases": [
+            "transfers",
+            "flughafen",
+            "flughafentransfer"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        }
+      },
+      "registeredExperienceIds": [],
+      "legacyDestinationCount": 0
+    },
+    "diving": {
+      "id": "diving",
+      "image": "/images/diving.jpg",
+      "localized": {
+        "en": {
+          "slug": "diving",
+          "pathname": "/en/diving/",
+          "label": "Diving & Snorkelling",
+          "searchAliases": [
+            "diving",
+            "snorkeling",
+            "snorkelling"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        },
+        "de": {
+          "slug": "tauchen",
+          "pathname": "/de/tauchen/",
+          "label": "Tauchen & Schnorcheln",
+          "searchAliases": [
+            "tauchen",
+            "schnorcheln"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        }
+      },
+      "registeredExperienceIds": [
+        "11911"
+      ],
+      "legacyDestinationCount": 1
+    },
+    "guide": {
+      "id": "guide",
+      "image": "/images/guide.jpg",
+      "localized": {
+        "en": {
+          "slug": "guide",
+          "pathname": "/en/guide/",
+          "label": "Travel Guide",
+          "searchAliases": [
+            "guide",
+            "travel guide",
+            "travel tips"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        },
+        "de": {
+          "slug": "reisefuehrer",
+          "pathname": "/de/reisefuehrer/",
+          "label": "Reiseführer",
+          "searchAliases": [
+            "reiseführer",
+            "reisefuehrer",
+            "reisetipps"
+          ],
+          "contentStatus": "draft",
+          "publicationApproved": false,
+          "routeImplemented": false,
+          "enabled": false
+        }
+      },
+      "registeredExperienceIds": [],
+      "legacyDestinationCount": 0
+    }
+  },
+  "previousGeneralPaths": {
+    "/de/touren/": "/de/ausfluege/"
+  }
+}
