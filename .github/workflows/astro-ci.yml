@@ -1,0 +1,51 @@
+name: Astro CI
+
+on:
+  push:
+    branches:
+      - development
+      - 'feature/**'
+  pull_request:
+    branches:
+      - development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: website
+    env:
+      CI: 'true'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.22.2'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Validate registered tests
+        run: npm run test:registration
+      - name: Run regression suite
+        run: npm test
+      - name: Build production
+        run: npm run build
+      - name: Verify development routes excluded
+        run: |
+          test -f dist/index.html
+          test ! -e dist/dev
+          test ! -e src/pages/dev
+          echo "Production HTML pages:"
+          find dist -type f -name '*.html' | wc -l
