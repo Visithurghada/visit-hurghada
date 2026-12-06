@@ -96,7 +96,8 @@
     "build:booking-server": "VH_BOOKING_SERVER=1 PUBLIC_VH_BOOKING_SERVER=1 astro build",
     "start:booking-server": "node dist/server/entry.mjs",
     "booking:send-notifications": "node src/server/send-booking-notifications.ts",
-    "check:booking-server": "node scripts/smoke-booking-server.mjs"
+    "check:booking-server": "node scripts/smoke-booking-server.mjs",
+    "check:booking-storage": "node scripts/smoke-booking-storage.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",

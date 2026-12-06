@@ -55,3 +55,41 @@ jobs:
         run: |
           npm run build:booking-server
           npm run check:booking-server
+
+  booking-storage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: website
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: booking_ci
+          MARIADB_USER: booking_ci
+          MARIADB_PASSWORD: fixture-only-booking
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      BOOKING_DB_HOST: '127.0.0.1'
+      BOOKING_DB_NAME: booking_ci
+      BOOKING_DB_USER: booking_ci
+      BOOKING_DB_PASSWORD: fixture-only-booking
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.22.2'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm run check:booking-storage
