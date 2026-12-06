@@ -1,5 +1,222 @@
 {
   "currency": "EUR",
-  "routes": {},
+  "routes": {
+    "airport:hurghada": {
+      "sedan": {
+        "cents": 1200,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 1500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "hurghada:airport": {
+      "sedan": {
+        "cents": 1200,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 1500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "airport:sahl-hasheesh": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "sahl-hasheesh:airport": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "airport:el-gouna": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "el-gouna:airport": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "airport:makadi-bay": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "makadi-bay:airport": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "airport:soma-bay": {
+      "sedan": {
+        "cents": 3000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 3500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "soma-bay:airport": {
+      "sedan": {
+        "cents": 3000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 3500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "airport:safaga": {
+      "sedan": {
+        "cents": 3000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 3500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "safaga:airport": {
+      "sedan": {
+        "cents": 3000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 3500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "airport:marsa-alam": {
+      "sedan": {
+        "cents": 4000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 5500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "marsa-alam:airport": {
+      "sedan": {
+        "cents": 4000,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 5500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "hurghada:luxor": {
+      "sedan": {
+        "cents": 14900,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 17500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "luxor:hurghada": {
+      "sedan": {
+        "cents": 14900,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 14900,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "hurghada:cairo": {
+      "sedan": {
+        "cents": 14900,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 17500,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    },
+    "cairo:hurghada": {
+      "sedan": {
+        "cents": 14900,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      },
+      "minivan": {
+        "cents": 14900,
+        "approved": true,
+        "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
+      }
+    }
+  },
   "extras": {}
 }
