@@ -67,7 +67,11 @@ test("invalid routes, capacities, and flight or itinerary details cannot be pric
 });
 
 test("missing and unapproved prices fail closed", () => {
-  assert.equal(quotePrivateTransfer(selection, undefined, now).status, "unpriced");
+  const intercity = {
+    from: "hurghada", to: "el-gouna",
+    outbound: { ...outbound, flightNumber: undefined }
+  };
+  assert.equal(quotePrivateTransfer({ ...selection, ...intercity }, undefined, now).status, "unpriced");
   for (const price of [null, approved(0), approved(20.5), { ...approved(2000), approved: false }]) {
     assert.equal(quote({}, { ...tariffs, routes: { "airport:hurghada": { sedan: price } } }).status, "unpriced");
   }
@@ -82,4 +86,23 @@ test("guide and ticket add-ons are restricted to cultural routes and require ind
   assert.equal(quote({ ...city, extras: ["guide"] }).totalCents, 9000);
   assert.equal(quote({ ...city, extras: ["guide", "guide"] }).status, "invalid");
   assert.equal(quote({ ...city, extras: ["tickets"] }).status, "unpriced");
+});
+
+test("approved catalogue preserves asymmetric minivan tariffs in both directions", () => {
+  for (const to of ["luxor", "cairo"]) {
+    const round = quotePrivateTransfer({
+      ...selection,
+      from: "hurghada",
+      to,
+      vehicle: "minivan",
+      trip: "round-trip",
+      outbound: { ...outbound, flightNumber: undefined },
+      returning: { ...returning, flightNumber: undefined }
+    }, undefined, now);
+
+    assert.equal(round.status, "priced");
+    assert.equal(round.outboundCents, 17500);
+    assert.equal(round.returnCents, 14900);
+    assert.equal(round.totalCents, 32400);
+  }
 });

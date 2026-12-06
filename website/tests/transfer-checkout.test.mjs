@@ -38,6 +38,12 @@ test("localized transfer checkout reviews itineraries and blocks unpriced routes
     await review.click();
     const summary = page.locator("[data-summary]");
     assert.match(await summary.textContent(), /EX123/);
+    assert.match(await summary.textContent(), language === "en" ? /€30\.00/ : /30,00\s*€/);
+    assert.equal(await summary.locator("a, button").count(), 0);
+
+    await page.selectOption('[name="from"]', "hurghada");
+    await page.selectOption('[name="to"]', "el-gouna");
+    await review.click();
     assert.match(await summary.textContent(), language === "en" ? /approved fare is missing/ : /freigegebener Preis/);
     assert.equal(await summary.locator("a, button").count(), 0);
 

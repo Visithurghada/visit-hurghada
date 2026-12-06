@@ -8,7 +8,7 @@
 
 ## Private transfers
 
-The transfer catalog defines seven airport and eight intercity connections in both directions. Sedan capacity is three passengers and two suitcases. Minivan capacity is eight passengers and eight suitcases. A one-way quote uses one vehicle tariff. A round trip requires both directional vehicle tariffs. The catalog accepts approved EUR amounts in integer cents, with a source reference for every tariff. Guide and ticket entries for Luxor and Cairo also require an explicit charging basis. The regression fixtures contain synthetic prices. The production tariff file contains zero prices.
+The transfer catalog defines seven airport and eight intercity connections in both directions. Sedan capacity is three passengers and two suitcases. Minivan capacity is eight passengers and eight suitcases. A one-way quote uses one vehicle tariff. A round trip requires both directional vehicle tariffs. The catalog accepts approved EUR amounts in integer cents, with a source reference for every tariff. Guide and ticket entries for Luxor and Cairo also require an explicit charging basis. On 2026-12-06, the owner supplied approved EUR fares for 18 directional routes, with both vehicle rates for each. The 12 other intercity directions and the Luxor and Cairo add-ons remain unpriced.
 
 The English and German development-only checkout previews live at `/dev/transfers-en/` and `/dev/transfers-de/`. They use the existing checkout currency configuration and conversion functions. They validate Egypt-local travel times, vehicle capacity, per-leg pickup, drop-off and airport flight details, and display a review summary. The previews do not route transfer data through the tour-specific participant and pickup pricing contracts. No transfer contact, legal consent, request persistence, reservation or payment is active.
 
@@ -20,7 +20,7 @@ Legacy WordPress pages continue to render from the existing migration data. Thei
 
 ## Activation dependencies
 
-- Supply the approved tariff sheet by vehicle, currency and direction, plus the Luxor and Cairo guide and ticket catalogue and charging rules. Confirm transfer availability, operating constraints, request handling and applicable legal terms.
+- Supply tariffs for any remaining intercity directions that should be bookable, plus the Luxor and Cairo guide and ticket catalogue and charging rules. Confirm transfer availability, operating constraints, request handling and applicable legal terms.
 - Approve category copy, localized experiences and legal documents using the existing registries. Verify each legacy redirect target before activation.
 - Enable the authorized booking-request backend, persistent consent records and availability confirmation before accepting requests. Configure transaction and payment integrations only once authorized providers and credentials exist. The repository currently disables production checkout, the request backend and legal submission.
 - No deployment was performed. Hosting-level redirects, production performance and transaction smoke tests remain pending.
