@@ -56,3 +56,30 @@ The WordPress export dated 2026-12-06 supplied the source IDs and previous URLs 
 Public pages, sitemap entries, footer links, language alternates and legacy redirects respect the editorial catalogue in `src/data/editorial/pages.json`. Each locale requires independent approval. An old WordPress URL also requires explicit redirect approval. The production static host needs HTTP redirect rules at cutover.
 
 The dedicated `npm run build:editorial-review` build adds the editorial review routes only. It is for the password-protected staging site. Review starts at `/dev/content/en/index/` or `/dev/content/de/index/`. The normal production build excludes the review routes. Both protected Hostinger indexes returned HTTP 401 without credentials after the preview files were installed.
+
+### Private Hostinger booking staging
+
+The Hostinger Astro preset built the booking server successfully but did not serve
+the temporary app with a blank entry setting. With `dist/server/entry.mjs`, its
+post-build validation reported `Entry file not found`. Hostinger support confirmed
+that Business Web Hosting has no app-wide authentication toggle for Node.js.
+
+Use a separate Node.js Web App on the temporary domain. Use the **Other** preset
+with Node 24, npm, root directory `website`, build command
+`npm run build:booking-staging`, output directory `dist`, and entry file
+`booking-staging.cjs`. The launcher is present in both the source root and build
+output. Use this launcher as the only HTTP entry point. Configure the runtime
+environment in hPanel with a staging-only username and a strong unique password
+as `BOOKING_STAGING_USER` and `BOOKING_STAGING_PASSWORD`, plus
+`BOOKING_SITE_ORIGIN` set to the temporary HTTPS origin.
+
+The launcher requires credentials before passing any request to Astro's static
+or dynamic handler. It refuses to start without credentials. Verify the hosting
+configuration independently after deploy. From an unauthenticated HTTPS session,
+check that the homepage, an actual fingerprinted asset, and a POST to
+`/api/booking-requests` all return 401, including after an authenticated request.
+Confirm authenticated navigation and that a synthetic submission still returns
+503 while publication gates are closed. If the host serves files directly around
+the launcher, take the staging deployment offline and correct HTTP routing
+before adding database or email credentials. Keep production traffic on WordPress
+throughout this check.
