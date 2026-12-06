@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import { createBookingSmtpTransport } from "./booking-smtp.mjs";
 import type { RowDataPacket } from "mysql2/promise";
 import business from "../data/business-config.json" with { type: "json" };
 import infrastructure from "../data/infrastructure-config.json" with { type: "json" };
@@ -36,21 +36,9 @@ function experienceDetails(record: Extract<PendingRequest, { product: "experienc
 }
 
 async function main() {
-  const { BOOKING_SMTP_HOST, BOOKING_SMTP_USER, BOOKING_SMTP_PASSWORD } = process.env;
+  const { BOOKING_SMTP_USER } = process.env;
   if (!infrastructure.communication.transactionalEmail.enabled) return;
-  if (!BOOKING_SMTP_HOST || !BOOKING_SMTP_USER || !BOOKING_SMTP_PASSWORD) {
-    throw new Error("Booking email configuration is incomplete");
-  }
-
-  const transport = nodemailer.createTransport({
-    host: BOOKING_SMTP_HOST,
-    port: 465,
-    secure: true,
-    auth: { user: BOOKING_SMTP_USER, pass: BOOKING_SMTP_PASSWORD },
-    connectionTimeout: 8000,
-    greetingTimeout: 8000,
-    socketTimeout: 15000
-  });
+  const transport = createBookingSmtpTransport();
   const pool = connectBookingDatabase();
   try {
     for (let count = 0; count < 10; count++) {

@@ -7,6 +7,18 @@ const { existsSync } = require("node:fs");
 const packed = existsSync(join(__dirname, "server", "entry.mjs"));
 const astroEntry = join(__dirname, packed ? "" : "dist", "server", "entry.mjs");
 
+async function verifySmtp() {
+  const smtpModule = join(__dirname, packed ? "staging" : "src/server", "booking-smtp.mjs");
+  const { createBookingSmtpTransport } = await import(pathToFileURL(smtpModule).href);
+  const transport = createBookingSmtpTransport();
+  try {
+    await transport.verify();
+    console.log("Staging booking SMTP connection and login verified.");
+  } finally {
+    transport.close();
+  }
+}
+
 async function start() {
   const { createHash, timingSafeEqual } = require("node:crypto");
   const { createServer } = require("node:http");
@@ -68,6 +80,11 @@ async function start() {
 
   server.listen(Number(process.env.PORT ?? 4321), process.env.HOST ?? "0.0.0.0", () => {
     console.log("Private booking staging server listening.");
+    if (process.env.BOOKING_STAGING_CHECK_SMTP === "1") {
+      verifySmtp().catch(error => {
+        console.error(`Staging booking SMTP check failed (${error.code ?? "check SMTP configuration"}).`);
+      });
+    }
   });
 }
 

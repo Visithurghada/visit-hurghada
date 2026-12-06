@@ -98,3 +98,8 @@ connection. To verify the booking store on staging, set
 `Staging booking storage insert, replay and rollback verified.` The check
 uses a synthetic request inside an InnoDB transaction and verifies rollback.
 It neither opens checkout nor delivers email. Remove the flag after verification.
+
+Set `BOOKING_STAGING_CHECK_SMTP=1` for a private staging redeploy to verify the
+configured SMTP server and login using the same TLS transport as the booking
+worker. Look for `Staging booking SMTP connection and login verified.` in runtime
+logs. This check sends no email and leaves checkout disabled.
