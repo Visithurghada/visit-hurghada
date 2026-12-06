@@ -56,3 +56,9 @@ The WordPress export dated 2026-12-06 supplied the source IDs and previous URLs 
 Public pages, sitemap entries, footer links, language alternates and legacy redirects respect the editorial catalogue in `src/data/editorial/pages.json`. Each locale requires independent approval. An old WordPress URL also requires explicit redirect approval. The production static host needs HTTP redirect rules at cutover.
 
 The dedicated `npm run build:editorial-review` build adds the editorial review routes only. It is for the password-protected staging site. Review starts at `/dev/content/en/index/` or `/dev/content/de/index/`. The normal production build excludes the review routes. Both protected Hostinger indexes returned HTTP 401 without credentials after the preview files were installed.
+
+## Owner approval for booking documents
+
+The owner approved publication of version `1.0.0` of the English and German Terms and Conditions, Privacy Policy and Cancellation Policy as recorded on `main` at commit `e942c4b`. The owner specified the calendar date of the public Astro cutover as the effective date for all six documents. The date remains unset until the cutover date is confirmed. A preview or staging deployment does not establish that date.
+
+At cutover, use the actual launch date for these documents in the manifest and in each localized file, regenerate the legal fingerprints, and validate the metadata and approval gates before building. This publication approval covers the six named versions. The existing verification checklist separately records completion of the underlying legal checks.
