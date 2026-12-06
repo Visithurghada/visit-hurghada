@@ -216,6 +216,150 @@
         "approved": true,
         "source": "Approved by Visit Hurghada in the transfer tariff sheet shared on 2026-12-06"
       }
+    },
+    "hurghada:el-gouna": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:el-gouna vehicle fare"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:el-gouna vehicle fare"
+      }
+    },
+    "el-gouna:hurghada": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match el-gouna:airport vehicle fare"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match el-gouna:airport vehicle fare"
+      }
+    },
+    "hurghada:sahl-hasheesh": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:sahl-hasheesh vehicle fare"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:sahl-hasheesh vehicle fare"
+      }
+    },
+    "sahl-hasheesh:hurghada": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match sahl-hasheesh:airport vehicle fare"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match sahl-hasheesh:airport vehicle fare"
+      }
+    },
+    "hurghada:makadi-bay": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:makadi-bay vehicle fare"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:makadi-bay vehicle fare"
+      }
+    },
+    "makadi-bay:hurghada": {
+      "sedan": {
+        "cents": 2000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match makadi-bay:airport vehicle fare"
+      },
+      "minivan": {
+        "cents": 2500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match makadi-bay:airport vehicle fare"
+      }
+    },
+    "hurghada:soma-bay": {
+      "sedan": {
+        "cents": 3000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:soma-bay vehicle fare"
+      },
+      "minivan": {
+        "cents": 3500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:soma-bay vehicle fare"
+      }
+    },
+    "soma-bay:hurghada": {
+      "sedan": {
+        "cents": 3000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match soma-bay:airport vehicle fare"
+      },
+      "minivan": {
+        "cents": 3500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match soma-bay:airport vehicle fare"
+      }
+    },
+    "hurghada:safaga": {
+      "sedan": {
+        "cents": 3000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:safaga vehicle fare"
+      },
+      "minivan": {
+        "cents": 3500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:safaga vehicle fare"
+      }
+    },
+    "safaga:hurghada": {
+      "sedan": {
+        "cents": 3000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match safaga:airport vehicle fare"
+      },
+      "minivan": {
+        "cents": 3500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match safaga:airport vehicle fare"
+      }
+    },
+    "hurghada:marsa-alam": {
+      "sedan": {
+        "cents": 4000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:marsa-alam vehicle fare"
+      },
+      "minivan": {
+        "cents": 5500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match airport:marsa-alam vehicle fare"
+      }
+    },
+    "marsa-alam:hurghada": {
+      "sedan": {
+        "cents": 4000,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match marsa-alam:airport vehicle fare"
+      },
+      "minivan": {
+        "cents": 5500,
+        "approved": true,
+        "source": "Owner approval 2026-12-06: match marsa-alam:airport vehicle fare"
+      }
     }
   },
   "extras": {}
