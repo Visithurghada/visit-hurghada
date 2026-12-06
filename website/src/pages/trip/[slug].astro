@@ -7,6 +7,11 @@ import {
   getExperienceDestination
 } from '../../i18n/runtime-experience-destinations';
 
+import { defaultLanguage } from '../../i18n/config';
+import { getLocalizedExperience } from '../../i18n/experience-registry';
+import { isSeoMigrationActive } from '../../i18n/seo-experience-routes.mjs';
+import { getActiveExperienceMigrationRedirect } from '../../i18n/experience-migration-redirects';
+
 export function getStaticPaths() {
   return tours.map(tour => ({
     params: {
@@ -18,6 +23,11 @@ export function getStaticPaths() {
 }
 
 const { tour } = Astro.props;
+if (isSeoMigrationActive()) {
+  const experience = getLocalizedExperience(String(tour.id), defaultLanguage);
+  const redirect = experience && getActiveExperienceMigrationRedirect(Astro.url.pathname, experience);
+  if (redirect) return Astro.redirect(redirect.destination, redirect.status);
+}
 
 const relatedExperiences = tours
   .filter(t => t.id !== tour.id)

@@ -5,19 +5,18 @@ import { dev } from "astro";
 
 const registryPath = new URL("../src/data/category-registry.json", import.meta.url);
 
-async function startSite(t, registry) {
+async function startSite(t, fixtures = {}) {
   const server = await dev({
     server: { host: "127.0.0.1", port: 0 },
     vite: {
-      plugins: registry ? [{
+      plugins: [{
         name: "category-page-test-registry",
         enforce: "pre",
         transform(_source, id) {
-          if (id.endsWith("/src/data/category-registry.json")) {
-            return JSON.stringify(registry);
-          }
+          const fixture = Object.entries(fixtures).find(([file]) => id.endsWith(`/src/data/${file}`));
+          return fixture ? JSON.stringify(fixture[1]) : undefined;
         }
-      }] : []
+      }]
     }
   });
   t.after(() => server.stop());
@@ -55,7 +54,7 @@ test("category rendering and discovery follow independent language approvals", {
     routeImplemented: true,
     enabled: true
   });
-  const get = await startSite(t, registry);
+  const get = await startSite(t, { "category-registry.json": registry });
   const response = await get("/de/ausfluege/");
   const page = await response.text();
   assert.equal(response.status, 200);
@@ -70,4 +69,37 @@ test("category rendering and discovery follow independent language approvals", {
   assert.equal(redirect.headers.get("location"), "/de/ausfluege/");
   assert.match(await (await get("/de/")).text(), /href="\/de\/ausfluege\/"/);
   assert.match(await (await get("/sitemap.xml")).text(), /<loc>https:\/\/visit-hurghada.de\/de\/ausfluege\/<\/loc>/);
+});
+
+test("approved localized experience destinations receive direct legacy redirects", { timeout: 30000 }, async t => {
+  const fixtures = {};
+  for (const file of [
+    "seo-url-registry.json", "experiences/metadata.json",
+    "experiences/en/3072.json", "experiences/de/3072.json"
+  ]) {
+    fixtures[file] = JSON.parse(await readFile(new URL(`../src/data/${file}`, import.meta.url), "utf8"));
+  }
+
+  const registry = fixtures["seo-url-registry.json"];
+  const entry = registry.experiences["3072"];
+  registry.migrationActive = true;
+  Object.assign(entry, { publicationApproved: true, contentStatus: "published", redirectActive: true });
+  Object.assign(fixtures["experiences/metadata.json"].experiences["3072"], {
+    publicationApproved: true, contentStatus: "published"
+  });
+  fixtures["experiences/en/3072.json"].status = "published";
+  fixtures["experiences/de/3072.json"].status = "published";
+
+  const get = await startSite(t, fixtures);
+  for (const language of ["en", "de"]) {
+    const localized = entry.localized[language];
+    const page = await get(localized.pathname);
+    assert.equal(page.status, 200);
+    assert.equal(await page.text().then(html => html.includes(`href="${localized.absoluteUrl}"`)), true);
+    for (const source of [localized.previousPath, ...(language === "en" ? [entry.legacyPath] : [])]) {
+      const redirect = await fetch(new URL(source, page.url), { redirect: "manual" });
+      assert.equal(redirect.status, 301);
+      assert.equal(redirect.headers.get("location"), localized.pathname);
+    }
+  }
 });

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import TransferCheckoutForm from "../../components/booking/checkout/TransferCheckoutForm.astro";
 import ExperienceCard from "../../components/experiences/ExperienceCard.astro";
 import {
   getAvailableCategoryRoutes,
@@ -57,6 +58,7 @@ const alternates = supportedLanguages.flatMap(lang => {
 ---
 
 <BaseLayout title={title} description={title} lang={language} canonical={route.absoluteUrl} alternates={alternates}>
+  {id === "transfers" ? <TransferCheckoutForm lang={language} preview={false} /> : (
   <section class="container category-page">
     <h1>{title}</h1>
     {experiences.length ? (
@@ -67,6 +69,7 @@ const alternates = supportedLanguages.flatMap(lang => {
       <p>{language === "de" ? "Derzeit sind keine Angebote verfügbar." : "No listings are currently available."}</p>
     )}
   </section>
+  )}
 </BaseLayout>
 
 <style>

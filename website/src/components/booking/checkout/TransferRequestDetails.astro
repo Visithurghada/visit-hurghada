@@ -1,0 +1,14 @@
+---
+import ContactDetails from "./ContactDetails.astro";
+import PaymentDetails from "./PaymentDetails.astro";
+import LegalAcceptance from "./LegalAcceptance.astro";
+import type { Language } from "../../../i18n/config";
+
+const { lang } = Astro.props as { lang: Language };
+---
+
+<section data-transfer-request hidden>
+  <ContactDetails lang={lang} includeOptional={false} />
+  <PaymentDetails lang={lang} />
+  <LegalAcceptance lang={lang} />
+</section>

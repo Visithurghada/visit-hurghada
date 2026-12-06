@@ -1,18 +1,27 @@
 ---
+import TransferRequestDetails from "./TransferRequestDetails.astro";
+import { getLegalDocuments, isLegalDocumentPublished } from "../../../lib/legal-documents";
 import checkout from "../../../data/checkout-config.json";
 import { transferExtras, transferPlaces, transferVehicles } from "../../../lib/private-transfers";
 
 interface Props {
   lang: "en" | "de";
+  preview?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, preview = true } = Astro.props;
 const t = (en: string, de: string) => lang === "de" ? de : en;
 const places = [
   t("Hurghada Airport", "Flughafen Hurghada"), "Hurghada", "El Gouna",
   "Sahl Hasheesh", "Makadi Bay", "Soma Bay", "Safaga", "Marsa Alam", "Luxor", t("Cairo", "Kairo")
 ];
-const title = t("Private transfer checkout preview", "Buchungsvorschau für Privattransfers");
+const title = preview
+  ? t("Private transfer checkout preview", "Buchungsvorschau für Privattransfers")
+  : t("Private transfers", "Privattransfers");
+const canSubmit = !preview && import.meta.env.PUBLIC_VH_BOOKING_SERVER === "1"
+  && checkout.checkoutEnabled && checkout.privateTransferRequestsEnabled && checkout.legalAcceptance.submissionEnabled
+  && getLegalDocuments().filter(document => Object.hasOwn(checkout.legalAcceptance.documents, document.id))
+    .filter(document => isLegalDocumentPublished(document.id)).length === Object.keys(checkout.legalAcceptance.documents).length;
 const messages = {
   route: t("Select a supported connection.", "Bitte eine verfügbare Verbindung auswählen."),
   capacity: t("Choose a vehicle with enough space.", "Bitte ein Fahrzeug mit ausreichend Platz auswählen."),
@@ -30,7 +39,7 @@ const messages = {
 <section class="transfer-checkout">
   <h1>{title}</h1>
   <p>{t("Times are local to Egypt. Availability and prices require confirmation.", "Alle Zeiten gelten in ägyptischer Ortszeit. Verfügbarkeit und Preise müssen bestätigt werden.")}</p>
-  <p>{t("This preview cannot send a request or take payment.", "Über diese Vorschau sind keine Buchungsanfragen oder Zahlungen möglich.")}</p>
+  {!canSubmit && <p>{t("Booking requests are currently unavailable.", "Buchungsanfragen sind derzeit nicht verfügbar.")}</p>}
 
   <form data-transfer-checkout data-messages={JSON.stringify(messages)}>
     <fieldset class="fields">
@@ -103,6 +112,7 @@ const messages = {
     <button type="submit" disabled>{t("Review transfer", "Transfer prüfen")}</button>
     <div role="status" aria-atomic="true" data-summary></div>
   </form>
+  {canSubmit && <TransferRequestDetails lang={lang} />}
 </section>
 
 <script>

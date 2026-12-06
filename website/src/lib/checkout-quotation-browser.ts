@@ -7,36 +7,14 @@ import {
   readCheckoutSelection
 } from "./checkout-selection";
 
-import type {
-  CheckoutDependencies
-} from "./booking-checkout";
-
 import {
   readCheckoutParticipantAges,
   renderParticipantAgeValidation,
   requiresParticipantAges
 } from "./checkout-participant-ages-browser";
 
-import checkout from "../data/checkout-config.json";
-import policies from "../data/booking-policies.json";
-import tours from "../data/booking-config.json";
-import pickup from "../data/pickup-config.json";
-import extras from "../data/extras-config.json";
-import promotions from "../data/promotions-config.json";
-
-import participantAges from "../data/participant-age-config.json";
-import ageExtras from "../data/age-pricing-config.json";
-
-export const checkoutDependencies = {
-  checkout,
-  policies,
-  tours,
-  pickup,
-  extras,
-  promotions,
-  participantAges,
-  ageExtras
-} as unknown as CheckoutDependencies;
+import { checkoutDependencies } from "./checkout-dependencies";
+export { checkoutDependencies } from "./checkout-dependencies";
 
 export const CHECKOUT_QUOTATION_EVENT =
   "vh:checkout-quotation-change";

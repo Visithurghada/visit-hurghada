@@ -380,3 +380,196 @@ test("Preview cannot authorize booking or payment", () => {
   assert.equal(result.serverTimestampRequired, true);
   assert.equal(result.permanentRecordRequired, true);
 });
+
+test("server intake keeps submission off until checkout and legal approval gates are enabled", async () => {
+  const { receiveBookingRequest } = await import("../src/server/booking-request-intake.ts");
+  const store = async () => assert.fail("Disabled or invalid requests must not be stored");
+  const key = "test_request_key_202706010001";
+  const config = structuredClone(dependencies);
+  assert.deepEqual(await receiveBookingRequest(config, store, key, createInput(), now), {
+    status: "unavailable"
+  });
+
+  config.draft.checkout.checkoutEnabled = true;
+  config.legalPolicy.submissionEnabled = true;
+  assert.deepEqual(await receiveBookingRequest(config, store, key, createInput(), now), {
+    status: "invalid"
+  });
+});
+
+test("server intake stores a normalized request and notification for manual approval", async () => {
+  const { receiveBookingRequest } = await import("../src/server/booking-request-intake.ts");
+  const config = structuredClone(dependencies);
+  config.draft.checkout.checkoutEnabled = true;
+  config.legalPolicy.submissionEnabled = true;
+  config.fingerprints.documentsApproved = true;
+  const key = "test_request_key_202706010001";
+
+  for (const payment of ["cash", "online"]) {
+    const input = createInput("en", payment);
+    for (const entry of input.legal.entries) {
+      entry.effectiveDate = "2027-01-01";
+      Object.assign(config.fingerprints.documents[entry.documentId].en, {
+        effectiveDate: entry.effectiveDate,
+        published: true,
+        status: "published"
+      });
+    }
+
+    const store = async (id, request) => {
+      assert.equal(id, key);
+      assert.equal(request.receivedAt, now.toISOString());
+      assert.equal(request.draft.paymentPreference, payment);
+      assert.equal(request.quotation.breakdown.total, 270.5);
+      assert.equal(request.legalAcceptance.length, 3);
+      assert.equal(request.notification.recipient, "info@visit-hurghada.de");
+      return { status: "created", reference: "VH-TEST" };
+    };
+
+    assert.deepEqual(await receiveBookingRequest(config, store, key, input, now), {
+      status: "pending-approval", reference: "VH-TEST", paymentDueNow: false
+    });
+  }
+});
+
+test("booking endpoint rejects cross-origin and oversized requests, then accepts approved checkout", async () => {
+  const { createBookingRequestHandler } = await import("../src/server/booking-request-http.ts");
+  const config = structuredClone(dependencies);
+  config.draft.checkout.checkoutEnabled = true;
+  config.legalPolicy.submissionEnabled = true;
+  config.fingerprints.documentsApproved = true;
+  const input = createInput();
+  for (const entry of input.legal.entries) {
+    entry.effectiveDate = "2027-01-01";
+    Object.assign(config.fingerprints.documents[entry.documentId].en, {
+      effectiveDate: entry.effectiveDate,
+      published: true,
+      status: "published"
+    });
+  }
+
+  const origin = "https://booking.example.test";
+  const key = "test_request_key_202706010001";
+  let saved = 0;
+  let allowRequest = true;
+  const handle = createBookingRequestHandler(config, origin, async (id, record) => {
+    saved++;
+    assert.equal(id, key);
+    assert.equal(record.notification.recipient, "info@visit-hurghada.de");
+    assert.equal(record.quotation.breakdown.total, 270.5);
+    return { status: "created", reference: "VH-TEST" };
+  }, () => allowRequest, () => now);
+  const post = (body, headers = {}) => handle(new Request(origin + "/api/booking-requests", {
+    method: "POST",
+    body,
+    headers: {
+      Origin: origin,
+      "Content-Type": "application/json",
+      "Idempotency-Key": key,
+      ...headers
+    }
+  }), "192.0.2.1");
+
+  assert.equal((await post("{}", { Origin: "https://other.example.test" })).status, 403);
+  assert.equal((await post("{}", { "Content-Type": "text/plain" })).status, 415);
+  assert.equal((await post("{")).status, 400);
+  assert.equal((await post(" ".repeat(16385))).status, 413);
+  assert.equal((await post("{}")).status, 422);
+  allowRequest = false;
+  assert.equal((await post(JSON.stringify(input))).status, 429);
+  assert.equal(saved, 0);
+
+  allowRequest = true;
+  const response = await post(JSON.stringify(input));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await response.json(), {
+    status: "pending-approval", reference: "VH-TEST", paymentDueNow: false
+  });
+  assert.equal(saved, 1);
+});
+
+test("database adapter returns the original reference for identical retries and rejects altered intent", async () => {
+  const { createBookingRequestStore } = await import("../src/server/booking-request-store.ts");
+  let stored;
+  const store = createBookingRequestStore({
+    async execute(sql, params) {
+      if (sql.startsWith("INSERT")) {
+        if (stored) throw Object.assign(new Error("Duplicate"), { code: "ER_DUP_ENTRY" });
+        stored = { key: params[0], reference: params[1], intent_hash: params[2] };
+        return [];
+      }
+      assert.equal(params[0], stored.key);
+      return [[stored]];
+    }
+  });
+
+  const request = {
+    receivedAt: now.toISOString(),
+    draft: createInput().draft,
+    legalAcceptance: createInput().legal.entries,
+    quotation: { total: 99 },
+    notification: { recipient: "info@visit-hurghada.de" }
+  };
+  const key = "test_request_key_202706010001";
+  const created = await store(key, request);
+  assert.equal(created.status, "created");
+
+  const retry = await store(key, {
+    ...request, receivedAt: "2027-06-02T10:00:00Z", quotation: { total: 100 }
+  });
+  assert.deepEqual(retry, { status: "replayed", reference: created.reference });
+  assert.deepEqual(await store(key, {
+    ...request, draft: { ...request.draft, paymentPreference: "online" }
+  }), { status: "conflict" });
+});
+
+test("transfer intake prices both approved legs and rejects unpriced or unapproved requests", async () => {
+  const { receiveBookingRequest } = await import("../src/server/booking-request-intake.ts");
+  const config = structuredClone(dependencies);
+  config.draft.checkout.checkoutEnabled = true;
+  config.legalPolicy.submissionEnabled = true;
+  config.fingerprints.documentsApproved = true;
+  const { draft, legal } = createInput("en", "online");
+  for (const entry of legal.entries) {
+    entry.effectiveDate = "2027-01-01";
+    Object.assign(config.fingerprints.documents[entry.documentId].en, {
+      effectiveDate: entry.effectiveDate, published: true, status: "published"
+    });
+  }
+  const input = {
+    product: "transfer", customer: draft.customer, paymentPreference: "online",
+    currency: "EUR", language: "en", legal,
+    transfer: {
+      from: "hurghada", to: "luxor", trip: "round-trip", vehicle: "minivan",
+      passengers: 8, suitcases: 8, price: 1,
+      outbound: { dateTime: "2027-06-07T08:30", pickup: "Hotel", dropoff: "Museum" },
+      returning: { dateTime: "2027-06-07T17:00", pickup: "Museum", dropoff: "Hotel" }
+    }
+  };
+  const key = "test_request_key_202706010001";
+  const noStore = async () => assert.fail("Invalid transfer cannot reach the database");
+
+  for (const transfer of [
+    { ...input.transfer, to: "el-gouna" },
+    { ...input.transfer, extras: ["guide"] },
+    { ...input.transfer, suitcases: 9 }
+  ]) {
+    assert.equal((await receiveBookingRequest(config, noStore, key, { ...input, transfer }, now)).status, "invalid");
+  }
+
+  const result = await receiveBookingRequest(config, async (_key, record) => {
+    assert.equal(record.product, "transfer");
+    assert.equal(record.quotation.outboundCents, 17500);
+    assert.equal(record.quotation.returnCents, 14900);
+    assert.equal(record.quotation.totalCents, 32400);
+    assert.equal(record.draft.transfer.price, undefined);
+    assert.equal(record.draft.paymentPreference, "online");
+    assert.equal(record.notification.recipient, "info@visit-hurghada.de");
+    return { status: "created", reference: "VH-TRANSFER-TEST" };
+  }, key, input, now);
+
+  assert.deepEqual(result, {
+    status: "pending-approval", reference: "VH-TRANSFER-TEST", paymentDueNow: false
+  });
+});

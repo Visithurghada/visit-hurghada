@@ -54,6 +54,11 @@ const available =
     document => document.published
   );
 
+const submissionEnabled = !preview && available
+  && import.meta.env.PUBLIC_VH_BOOKING_SERVER === '1'
+  && checkout.checkoutEnabled === true
+  && checkout.legalAcceptance.submissionEnabled === true;
+
 const metadata = available
   ? documents.map(document => ({
       documentId: document.id,
@@ -145,6 +150,7 @@ const copy = {
   class="checkout-legal"
   data-preview={String(preview)}
   data-available={String(available)}
+  data-submission-enabled={String(submissionEnabled)}
   data-legal-metadata={JSON.stringify(metadata)}
 >
   <h2>{copy.title}</h2>
@@ -250,15 +256,15 @@ const copy = {
     </p>
   )}
 
-  {preview && available && (
+  {(preview && available || submissionEnabled) && (
     <button
       id="validate-booking-request"
       type="button"
       disabled
     >
-      {de
-        ? 'Buchungsanfrage prüfen'
-        : 'Validate booking request'}
+      {submissionEnabled
+        ? (de ? 'Buchungsanfrage senden' : 'Send booking request')
+        : (de ? 'Buchungsanfrage prüfen' : 'Validate booking request')}
     </button>
   )}
 

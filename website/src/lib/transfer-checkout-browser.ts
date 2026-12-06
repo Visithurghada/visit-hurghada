@@ -1,4 +1,5 @@
 import checkout from "../data/checkout-config.json";
+import { initializeTransferRequest } from "./transfer-request-browser";
 import { convertPrice, formatPrice } from "./currency";
 import {
   getTransferExtrasCity,
@@ -13,6 +14,7 @@ import {
 export function initializeTransferCheckout() {
   const form = document.querySelector<HTMLFormElement>("[data-transfer-checkout]");
   if (!form) return;
+  const showRequest = initializeTransferRequest();
 
   const messages = JSON.parse(form.dataset.messages ?? "{}") as Record<string, string>;
   const select = (name: string) => form.elements.namedItem(name) as HTMLSelectElement;
@@ -46,10 +48,14 @@ export function initializeTransferCheckout() {
     input("suitcases").max = String(limits.suitcases);
   }
 
-  form.addEventListener("input", () => summary.replaceChildren());
+  form.addEventListener("input", () => {
+    summary.replaceChildren();
+    showRequest?.();
+  });
   form.addEventListener("change", updateFields);
   form.addEventListener("submit", event => {
     event.preventDefault();
+    showRequest?.();
     const data = new FormData(form);
     const value = (name: string) => String(data.get(name) ?? "").trim();
     const leg = (direction: string) => ({
@@ -113,6 +119,7 @@ export function initializeTransferCheckout() {
       } else {
         const lang = document.documentElement.lang;
         line(`${messages.review} · ${formatPrice(converted.amount, converted.currency, lang)}`);
+        showRequest?.(selection, currency);
       }
     } catch {
       line(messages.currency);
