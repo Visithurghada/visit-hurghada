@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { quotePrivateTransfer, transferRoutes } from "../src/lib/private-transfers.ts";
+
+const now = new Date("2030-01-01T10:00:00Z");
+const outbound = {
+  dateTime: "2030-01-02T13:00",
+  pickup: "Airport terminal",
+  dropoff: "Hotel entrance",
+  flightNumber: "EX123"
+};
+const returning = {
+  dateTime: "2030-01-03T13:00",
+  pickup: outbound.dropoff,
+  dropoff: outbound.pickup,
+  flightNumber: "EX124"
+};
+const selection = {
+  from: "airport", to: "hurghada", trip: "one-way",
+  vehicle: "sedan", passengers: 3, suitcases: 2, outbound
+};
+const approved = cents => ({ cents, approved: true, source: "Test fixture" });
+const tariffs = {
+  currency: "EUR",
+  routes: {
+    "airport:hurghada": { sedan: approved(2000), minivan: approved(3500) },
+    "hurghada:airport": { sedan: approved(2500) },
+    "hurghada:luxor": { sedan: approved(6000) }
+  },
+  extras: { luxor: { guide: { ...approved(3000), basis: "booking" } } }
+};
+const quote = (changes = {}, prices = tariffs) =>
+  quotePrivateTransfer({ ...selection, ...changes }, prices, now);
+
+test("catalog contains exactly the requested bidirectional airport and intercity routes", () => {
+  const expected = {
+    airport: ["hurghada", "el-gouna", "sahl-hasheesh", "makadi-bay", "soma-bay", "safaga", "marsa-alam"],
+    hurghada: ["el-gouna", "sahl-hasheesh", "makadi-bay", "soma-bay", "safaga", "marsa-alam", "luxor", "cairo"]
+  };
+  assert.deepEqual(transferRoutes.map(route => route.id).sort(),
+    Object.entries(expected).flatMap(([from, cities]) =>
+      cities.flatMap(to => [`${from}:${to}`, `${to}:${from}`])).sort());
+});
+
+test("quotes once per vehicle and separately prices each round-trip direction", () => {
+  assert.equal(quote().totalCents, 2000);
+  assert.equal(quote({ passengers: 1, suitcases: 0 }).totalCents, 2000);
+  assert.equal(quote({ vehicle: "minivan", passengers: 8, suitcases: 8 }).totalCents, 3500);
+  const round = quote({ trip: "round-trip", returning });
+  assert.equal(round.totalCents, 4500);
+  assert.equal(round.inventoryConfirmed, false);
+  assert.equal(round.canPay, false);
+  assert.equal(quote({ trip: "round-trip", returning, vehicle: "minivan" }).status, "unpriced");
+});
+
+test("invalid routes, capacities, and flight or itinerary details cannot be priced", () => {
+  for (const changes of [
+    { to: "cairo" }, { to: "airport" }, { vehicle: "constructor" },
+    { passengers: 4 }, { passengers: 1.5 }, { suitcases: 3 }, { suitcases: -1 },
+    { vehicle: "minivan", passengers: 9 }, { vehicle: "minivan", suitcases: 9 },
+    { outbound: { ...outbound, flightNumber: "" } },
+    { outbound: { ...outbound, pickup: "  " } },
+    { outbound: { ...outbound, dateTime: "2030-02-31T13:00" } },
+    { outbound: { ...outbound, dateTime: "2030-01-01T12:00" } },
+    { returning }, { trip: "round-trip" }, { trip: "round-trip", returning: outbound }
+  ]) assert.equal(quote(changes).status, "invalid", JSON.stringify(changes));
+});
+
+test("missing and unapproved prices fail closed", () => {
+  assert.equal(quotePrivateTransfer(selection, undefined, now).status, "unpriced");
+  for (const price of [null, approved(0), approved(20.5), { ...approved(2000), approved: false }]) {
+    assert.equal(quote({}, { ...tariffs, routes: { "airport:hurghada": { sedan: price } } }).status, "unpriced");
+  }
+});
+
+test("guide and ticket add-ons are restricted to cultural routes and require independent prices", () => {
+  const city = {
+    from: "hurghada", to: "luxor",
+    outbound: { ...outbound, flightNumber: undefined }
+  };
+  assert.equal(quote({ extras: ["guide"] }).status, "invalid");
+  assert.equal(quote({ ...city, extras: ["guide"] }).totalCents, 9000);
+  assert.equal(quote({ ...city, extras: ["guide", "guide"] }).status, "invalid");
+  assert.equal(quote({ ...city, extras: ["tickets"] }).status, "unpriced");
+});
