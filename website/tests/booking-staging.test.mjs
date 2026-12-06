@@ -23,6 +23,7 @@ test("private staging gates pages, fingerprinted assets and booking requests", a
     PORT: String(port),
     BOOKING_SITE_ORIGIN: origin,
     BOOKING_STAGING_CHECK_DB: "",
+    BOOKING_STAGING_CHECK_WRITE: "",
     BOOKING_STAGING_USER: "fixture",
     BOOKING_STAGING_PASSWORD: "fixture:password"
   };
@@ -33,7 +34,7 @@ test("private staging gates pages, fingerprinted assets and booking requests", a
   const authorization = "Basic " + Buffer.from("fixture:fixture:password").toString("base64");
   for (const entry of ["booking-staging.cjs", "dist/booking-staging.cjs"]) {
     await assert.rejects(promisify(execFile)(process.execPath, [entry], {
-      env: { ...env, BOOKING_STAGING_CHECK_DB: "1", BOOKING_DB_NAME: "" }
+      env: { ...env, BOOKING_STAGING_CHECK_WRITE: "1", BOOKING_DB_NAME: "" }
     }), /Booking database configuration is incomplete/);
     const server = spawn(process.execPath, [entry], { env, stdio: "inherit" });
     const closed = once(server, "close");

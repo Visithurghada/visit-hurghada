@@ -91,3 +91,10 @@ This check uses the app's MySQL credentials and checks the imported columns. If
 the check fails, the staging launcher exits before listening and reports the
 database error code without logging connection values. This does not exercise
 booking writes or notifications.
+
+Hostinger staging required `BOOKING_DB_HOST=127.0.0.1` for the local MySQL
+connection. To verify the booking store on staging, set
+`BOOKING_STAGING_CHECK_WRITE=1` and redeploy. Look for
+`Staging booking storage insert, replay and rollback verified.` The check
+uses a synthetic request inside an InnoDB transaction and verifies rollback.
+It neither opens checkout nor delivers email. Remove the flag after verification.

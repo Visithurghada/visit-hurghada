@@ -20,14 +20,23 @@ async function start() {
   const hash = value => createHash("sha256").update(value).digest();
   const expected = hash(Buffer.from(`${username}:${password}`).toString("base64"));
 
-  if (process.env.BOOKING_STAGING_CHECK_DB === "1") {
-    const databaseModule = join(__dirname, packed ? "staging" : "src/server", "booking-database.ts");
+  const checkWrite = process.env.BOOKING_STAGING_CHECK_WRITE === "1";
+  if (process.env.BOOKING_STAGING_CHECK_DB === "1" || checkWrite) {
+    const moduleDirectory = join(__dirname, packed ? "staging" : "src/server");
+    const databaseModule = join(moduleDirectory, "booking-database.ts");
     const { connectBookingDatabase } = await import(pathToFileURL(databaseModule).href);
     const pool = connectBookingDatabase();
     try {
       await pool.query(
         "SELECT request_key, reference, intent_hash, received_at, payload, notification_sent_at FROM booking_requests LIMIT 0"
       );
+      if (checkWrite) {
+        const { checkStagingBookingWrite } = await import(
+          pathToFileURL(join(moduleDirectory, "check-staging-booking-write.mjs")).href
+        );
+        await checkStagingBookingWrite(pool);
+        console.log("Staging booking storage insert, replay and rollback verified.");
+      }
     } catch (error) {
       throw new Error(`Staging booking database check failed (${error.code ?? "unknown error"}).`);
     } finally {
