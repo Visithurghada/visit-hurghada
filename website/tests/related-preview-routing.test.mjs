@@ -219,6 +219,7 @@ test(
         join(workspace, 'node_modules/.bin/astro'),
         [
           'dev',
+          '--ignore-lock',
           '--host', '127.0.0.1',
           '--port', String(port)
         ],
