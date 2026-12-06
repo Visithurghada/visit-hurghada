@@ -103,3 +103,43 @@ test("approved localized experience destinations receive direct legacy redirects
     }
   }
 });
+
+test("editorial review gates keep drafts out of production navigation and index discovery", { timeout: 30000 }, async t => {
+  const get = await startSite(t);
+  for (const language of ["en", "de"]) {
+    const index = await get(`/dev/content/${language}/index/`);
+    assert.equal(index.status, 200);
+    const html = await index.text();
+    assert.match(html, /name="robots" content="noindex, nofollow"/);
+    for (const page of ["about", "contact", "faq", "blog", "arabic-phrases", "egypt-travel-tips"]) {
+      assert.match(html, new RegExp(`href="/dev/content/${language}/${page}/"`));
+      const preview = await get(`/dev/content/${language}/${page}/`);
+      assert.equal(preview.status, 200);
+      assert.match(await preview.text(), /name="robots" content="noindex, nofollow"/);
+    }
+    assert.equal((await get(`/${language}/faq/`)).status, 404);
+    assert.doesNotMatch(await (await get(`/${language}/`)).text(), new RegExp(`href="/${language}/faq/"`));
+  }
+  assert.equal((await get("/faqs-2/")).status, 404);
+  assert.doesNotMatch(await (await get("/sitemap.xml")).text(), /\/(?:faq|blog)\//);
+});
+
+test("approved editorial locale and its approved alias render without substituting a draft translation", { timeout: 30000 }, async t => {
+  const pages = JSON.parse(await readFile(new URL("../src/data/editorial/pages.json", import.meta.url), "utf8"));
+  pages.faq.redirectApproved = true;
+  pages.faq.localized.en.publicationApproved = true;
+  const get = await startSite(t, { "editorial/pages.json": pages });
+  const result = await get("/en/faq/");
+  assert.equal(result.status, 200);
+  const html = await result.text();
+  assert.match(html, /canonical" href="https:\/\/visit-hurghada.de\/en\/faq\/"/);
+  assert.match(html, /<summary\b[^>]*>How do I pay\?<\/summary>/);
+  assert.doesNotMatch(html, /<link rel="alternate" hreflang="de"/);
+  assert.equal((await get("/de/faq/")).status, 404);
+  assert.match(await (await get("/en/")).text(), /href="\/en\/faq\/"/);
+  assert.match(await (await get("/sitemap.xml")).text(), /<loc>https:\/\/visit-hurghada.de\/en\/faq\/<\/loc>/);
+
+  const redirect = await fetch(new URL("/faqs-2/", result.url), { redirect: "manual" });
+  assert.equal(redirect.status, 301);
+  assert.equal(redirect.headers.get("location"), "/en/faq/");
+});

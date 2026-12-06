@@ -2,12 +2,14 @@ import { getAvailableCategoryRoutes } from "../i18n/category-routes.mjs";
 import { internationalizationConfig, supportedLanguages } from "../i18n/config";
 import { getPublishedExperiences } from "../i18n/experience-registry";
 import { getPageUrl } from "../i18n/routes";
+import { getEditorialRoutes } from "../i18n/editorial-routes";
 import { getLegalRoutes } from "../lib/legal-documents";
 
 export function GET() {
   const paths = supportedLanguages.flatMap(language => [
     getPageUrl("home", language),
     ...getAvailableCategoryRoutes(language).map(route => route.pathname),
+    ...getEditorialRoutes(language).map(route => route.pathname),
     ...getPublishedExperiences(language).flatMap(experience =>
       experience.publicPathname ? [experience.publicPathname] : []
     )

@@ -6,6 +6,7 @@ import developmentRoutes
   from '../integrations/development-routes.mjs';
 
 const expected = [
+  ['/dev/content/[lang]/[page]', 'content/[lang]/[page].astro'],
   ['/dev/transfers-[lang]', 'transfers-[lang].astro'],
   ['/dev/consent-[lang]', 'consent-[lang].astro'],
   ['/dev/currency-consent/[test]', 'currency-consent/[test].astro'],
@@ -96,3 +97,13 @@ for (const command of [
     }
   });
 }
+
+test('Private review build includes only editorial previews', async () => {
+  const routes = [];
+  await developmentRoutes({ editorialReview: true }).hooks['astro:config:setup']({
+    command: 'build',
+    injectRoute(route) { routes.push(route); },
+    logger: { info() {} }
+  });
+  assert.deepEqual(routes, [expected[0]]);
+});

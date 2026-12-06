@@ -27,8 +27,7 @@ import {
 } from './seo-experience-routes.mjs';
 
 import {
-  resolvePublicLanguageSwitch,
-  getPublicLanguageAlternatives
+  resolvePublicLanguageSwitch
 } from './public-language-switching.ts';
 
 import type {
@@ -36,6 +35,7 @@ import type {
   PublicLanguageSwitchResult
 } from './public-language-switching.ts';
 
+import { findEditorialRoute, getEditorialRoute } from './editorial-routes.ts';
 import tours from '../data/tours.json';
 
 // Only implemented general pages belong here.
@@ -170,6 +170,15 @@ export function resolveRuntimeLanguageSwitch(
   language: Language,
   development = false
 ): PublicLanguageSwitchResult {
+  const editorial = typeof pathname === "string" ? findEditorialRoute(pathname, development === true) : null;
+  if (editorial) {
+    const preview = development === true && pathname.startsWith('/dev/content/');
+    const localized = getEditorialRoute(editorial.id, language, preview);
+    return localized
+      ? { language, pathname: preview ? localized.previewPath : localized.pathname, kind: preview ? 'preview' : 'page', equivalent: true }
+      : { language, pathname: getPageUrl('home', language), kind: 'fallback', equivalent: false };
+  }
+
   return resolvePublicLanguageSwitch(
     pathname,
     language,
@@ -181,8 +190,5 @@ export function getRuntimeLanguageAlternatives(
   pathname: string,
   development = false
 ): PublicLanguageSwitchResult[] {
-  return getPublicLanguageAlternatives(
-    pathname,
-    createRuntimeLanguageContext(development)
-  );
+  return supportedLanguages.map(language => resolveRuntimeLanguageSwitch(pathname, language, development));
 }

@@ -13,16 +13,18 @@ const { lang } = Astro.props;
 const categoryRoutes = getAvailableCategoryRoutes(lang);
 const home = lang === 'en' ? '/en/' : '/de/';
 
+const allowLanguagePreview = import.meta.env.DEV
+  || import.meta.env.PUBLIC_VH_EDITORIAL_REVIEW === "1" && Astro.url.pathname.startsWith("/dev/content/");
 const languageSwitchPaths = {
   en: resolveRuntimeLanguageSwitch(
     Astro.url.pathname,
     'en',
-    import.meta.env.DEV
+    allowLanguagePreview
   ).pathname,
   de: resolveRuntimeLanguageSwitch(
     Astro.url.pathname,
     'de',
-    import.meta.env.DEV
+    allowLanguagePreview
   ).pathname
 };
 

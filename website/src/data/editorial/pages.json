@@ -1,0 +1,674 @@
+{
+  "about": {
+    "sourceId": 2553,
+    "sourcePath": "/about-us-2/",
+    "kind": "page",
+    "redirectApproved": false,
+    "localized": {
+      "en": {
+        "slug": "about",
+        "title": "About Visit Hurghada",
+        "description": "Local tours and private transfers in Hurghada and across Egypt.",
+        "publicationApproved": false,
+        "sections": [
+          {
+            "heading": "Based in Hurghada",
+            "paragraphs": [
+              "Visit Hurghada is a local travel company offering Red Sea experiences and excursions in Egypt. The catalogue includes snorkeling, desert safaris and cultural trips to Luxor and Cairo."
+            ]
+          },
+          {
+            "heading": "Planning your trip",
+            "paragraphs": [
+              "Contact our team if you have questions about a specific experience or would like to discuss a private itinerary."
+            ]
+          }
+        ]
+      },
+      "de": {
+        "slug": "ueber-uns",
+        "title": "Über Visit Hurghada",
+        "description": "Ausflüge und Privattransfers in Hurghada und Ägypten.",
+        "publicationApproved": false,
+        "sections": [
+          {
+            "heading": "Vor Ort in Hurghada",
+            "paragraphs": [
+              "Visit Hurghada ist ein lokales Reiseunternehmen für Erlebnisse am Roten Meer und Ausflüge in Ägypten. Das Angebot umfasst Schnorchelausflüge, Wüstensafaris und Kulturreisen nach Luxor und Kairo."
+            ]
+          },
+          {
+            "heading": "Deine Reise planen",
+            "paragraphs": [
+              "Unser Team beantwortet Fragen zu einzelnen Erlebnissen und hilft dir bei der Planung einer privaten Route."
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "contact": {
+    "sourceId": 2873,
+    "sourcePath": "/contact-us-2/",
+    "kind": "contact",
+    "redirectApproved": false,
+    "localized": {
+      "en": {
+        "slug": "contact",
+        "title": "Contact Visit Hurghada",
+        "description": "Contact our team in Hurghada by email or phone.",
+        "publicationApproved": false
+      },
+      "de": {
+        "slug": "kontakt",
+        "title": "Kontakt zu Visit Hurghada",
+        "description": "Kontaktiere unser Team in Hurghada per E-Mail oder telefonisch.",
+        "publicationApproved": false
+      }
+    }
+  },
+  "faq": {
+    "sourceId": 2875,
+    "sourcePath": "/faqs-2/",
+    "kind": "faq",
+    "redirectApproved": false,
+    "localized": {
+      "en": {
+        "slug": "faq",
+        "title": "Frequently asked questions",
+        "description": "Information about experience pickup, booking requests and payment.",
+        "publicationApproved": false,
+        "sections": [
+          {
+            "heading": "How is pickup arranged?",
+            "paragraphs": [
+              "Check the pickup details for your chosen experience. For private transfers, include the pickup and drop-off locations and flight details where applicable."
+            ]
+          },
+          {
+            "heading": "How do I pay?",
+            "paragraphs": [
+              "You can pay cash on the trip day or pay online using a payment link our team emails after approving your request."
+            ]
+          },
+          {
+            "heading": "What should I bring?",
+            "paragraphs": [
+              "Check the preparation information for the experience you choose."
+            ]
+          },
+          {
+            "heading": "Can I arrange a private itinerary?",
+            "paragraphs": [
+              "Contact our team to discuss your plans."
+            ]
+          }
+        ]
+      },
+      "de": {
+        "slug": "faq",
+        "title": "Häufig gestellte Fragen",
+        "description": "Informationen zu Abholung, Buchungsanfragen und Zahlung.",
+        "publicationApproved": false,
+        "sections": [
+          {
+            "heading": "Wie wird die Abholung organisiert?",
+            "paragraphs": [
+              "Prüfe die Abholhinweise zum gewählten Erlebnis. Gib bei Privattransfers den Abholort, das Ziel und gegebenenfalls die Flugdaten an."
+            ]
+          },
+          {
+            "heading": "Wie bezahle ich?",
+            "paragraphs": [
+              "Du kannst am Reisetag bar bezahlen oder einen Zahlungslink nutzen, den unser Team nach Freigabe deiner Anfrage per E-Mail sendet."
+            ]
+          },
+          {
+            "heading": "Was sollte ich mitbringen?",
+            "paragraphs": [
+              "Beachte die Vorbereitungshinweise für das gewählte Erlebnis."
+            ]
+          },
+          {
+            "heading": "Kann ich eine private Route planen?",
+            "paragraphs": [
+              "Kontaktiere unser Team, um deine Pläne zu besprechen."
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "blog": {
+    "sourceId": 2546,
+    "sourcePath": "/blog/",
+    "kind": "blog",
+    "redirectApproved": false,
+    "localized": {
+      "en": {
+        "slug": "blog",
+        "title": "Visit Hurghada Blog",
+        "description": "Travel articles for visitors to Hurghada and Egypt.",
+        "publicationApproved": false
+      },
+      "de": {
+        "slug": "blog",
+        "title": "Visit Hurghada Blog",
+        "description": "Reiseartikel für Besucher von Hurghada und Ägypten.",
+        "publicationApproved": false
+      }
+    }
+  },
+  "arabic-phrases": {
+    "sourceId": 4942,
+    "sourcePath": "/top-10-arabic-phrases-for-egypt-travel/",
+    "kind": "article",
+    "redirectApproved": false,
+    "localized": {
+      "en": {
+        "slug": "arabic-phrases-for-egypt",
+        "title": "Top 10 + bonus Arabic Phrases Every Traveler Should Know for Egypt",
+        "description": "Egypt is a land of timeless wonders, from the Pyramids of Giza to the bustling streets of Cairo. While English is widely spoken in tourist areas,…",
+        "publicationApproved": false,
+        "sections": [
+          {
+            "heading": "Introduction",
+            "paragraphs": [
+              "Egypt is a land of timeless wonders, from the Pyramids of Giza to the bustling streets of Cairo. While English is widely spoken in tourist areas, knowing a few Arabic phrases can transform your travel experience. Not only will it help you navigate daily interactions, but it will also open doors to deeper connections with locals. Here are 10 essential Arabic phrases to learn before your trip to Egypt."
+            ]
+          },
+          {
+            "heading": "1. مرحباً (Marhaba) – Hello",
+            "paragraphs": [
+              "Pronunciation: Mar-ha-ba",
+              "\"Marhaba\" is the go-to greeting in Egypt, used to say \"Hello\" in a friendly and welcoming way. Whether you’re entering a shop, meeting your tour guide, or starting a conversation with a local, this word is your first step to making a connection. Pair it with a warm smile, and you’ll instantly feel the hospitality Egypt is known for."
+            ]
+          },
+          {
+            "heading": "2. شكراً (Shukran) – Thank You",
+            "paragraphs": [
+              "Pronunciation: Shook-ran",
+              "\"Shukran\" is the Arabic word for \"Thank you,\" and it’s one of the most important phrases to know. Egyptians appreciate politeness, and saying \"Shukran\" after receiving help, service, or even directions will go a long way. For extra emphasis, you can say \"Shukran Jazeelan\" (Thank you very much)."
+            ]
+          },
+          {
+            "heading": "3. لو سمحت (Law Samaht) – Please / Excuse Me",
+            "paragraphs": [
+              "Pronunciation: Law Sa-maht",
+              "\"Law Samaht\" is a versatile phrase that means both \"Please\" and \"Excuse me.\" Use it to politely ask for something, like ordering food or requesting assistance. It’s also handy for getting someone’s attention in a respectful way. This phrase shows good manners and is sure to earn you smiles from locals. Shopping in Egypt’s bustling markets, like Khan El Khalili, is a must-do experience. \"Kam el-sa’er?\" means \"How much is this?\" and is essential for negotiating prices. Bargaining is a common practice in Egypt, so don’t be shy to use this phrase and haggle for a good deal!"
+            ]
+          },
+          {
+            "heading": "4. كم السعر؟ (Kam el-sa’er?) – How Much Is This?",
+            "paragraphs": [
+              "Pronunciation: Kam el-sa-er",
+              "Shopping in Egypt’s bustling markets, like Khan El Khalili, is a must-do experience. \"Kam el-sa’er?\" means \"How much is this?\" and is essential for negotiating prices. Bargaining is a common practice in Egypt, so don’t be shy to use this phrase and haggle for a good deal!"
+            ]
+          },
+          {
+            "heading": "5. أين الحمام؟ (Ayna el-hammam?) – Where Is the Bathroom?",
+            "paragraphs": [
+              "Pronunciation: Ay-na el-ha-mam",
+              "\"Ayna el-hammam?\" is a practical phrase that means \"Where is the bathroom?\" Whether you’re exploring ancient sites or dining at a local restaurant, this phrase will come in handy. If you’re unsure about pronunciation, a simple hand gesture can help get your message across."
+            ]
+          },
+          {
+            "heading": "6. ماء (Maa’) – Water",
+            "paragraphs": [
+              "Pronunciation: Ma-a",
+              "\"Ayna el-hammam?\" is a practical phrase that means \"Where is the bathroom?\" Whether you’re exploring ancient sites oStaying hydrated is key, especially in Egypt’s warm climate. \"Maa’\" means \"Water,\" and you’ll use it often when ordering drinks or buying bottled water. For mineral water, ask for \"Maa’ ma’dani.\" This simple word ensures you stay refreshed during your adventures."
+            ]
+          },
+          {
+            "heading": "7. بخير (Bikheir) – I’m Fine",
+            "paragraphs": [
+              "Pronunciation: Bi-kheir",
+              "When someone asks \"Kayf halak?\" (How are you?), respond with \"Bikheir,\" which means \"I’m fine.\" This polite exchange is a common greeting in Egypt and shows that you’re friendly and approachable. It’s a great way to start conversations with locals."
+            ]
+          },
+          {
+            "heading": "8. مع السلامة (Ma’a el-salama) – Goodbye",
+            "paragraphs": [
+              "Pronunciation: Ma-a el-sa-la-ma",
+              "\"Ma’a el-salama\" is a respectful way to say \"Goodbye\" in Arabic. Use it when leaving a shop, ending a conversation, or saying farewell to new friends. For a more formal goodbye, you can also say \"Wada’an.\" Either way, it leaves a positive impression."
+            ]
+          },
+          {
+            "heading": "9. أنا جائع (Ana ga’ean) – I’m Hungry",
+            "paragraphs": [
+              "Pronunciation: A-na ga-e-an",
+              "\"Ma’a el-salama\" is a respectful way to say \"Goodbye\" in Arabic. Use it when leaving a shop, ending a conversation, or If you’re ready to indulge in Egypt’s delicious cuisine, use \"Ana ga’ean\" to say \"I’m hungry.\" Whether you’re at a restaurant or with a local host, this phrase lets them know you’re ready to eat. Pair it with \"Oreed an akol\" (I want to eat) for extra clarity."
+            ]
+          },
+          {
+            "heading": "10. جميل (Gameel) – Beautiful",
+            "paragraphs": [
+              "Pronunciation: Ga-meel",
+              "\"Gameel\" means \"Beautiful,\" and it’s a wonderful word to express admiration. Use it to compliment Egypt’s stunning landmarks, delicious food, or even someone’s hospitality. Egyptians love hearing visitors appreciate their culture, and this word will surely bring smiles."
+            ]
+          },
+          {
+            "heading": "11. Yalla: Let’s go (يللا)",
+            "paragraphs": [
+              "For many travelers, an Egyptologist guide is the highlight of their trip to Egypt. When exploring with one of these experts, each new monument is contextualized and interpreted with skill, sensitivity, and critical thought around what these sites mean for Egyptians and for the world at large. As I learned more on my journey through the country, I didn’t need as much explanation to situate the sights in history, but each morning still started with an overview of what I would see, ending with a wave and a quick “ yalla ”—“let’s go”—from my guide. I now associate the phrase with the giddy anticipation of new experiences, and I encourage you to do the same. Yalla!"
+            ]
+          },
+          {
+            "heading": "12. Habibi: My love (حبيبي)",
+            "paragraphs": [
+              "I was in a dusty spice shop in Aswan trying to smell my way through the list of seasonings I wanted to take home, and the fast-talking spice dealer was adding items to my bag faster than I could say “ shukran .” The price was mounting quickly and I couldn’t get his attention until, in a move I only had the privilege to get away with as a foreign woman, I dropped “ habibi ,” a term of endearment widely used for all manner of sweet talking. Mothers use it with their kids, close friends use it with each other, and it’s ubiquitous in Egyptian pop music. In my case, the shopkeeper broke into a huge smile, told me he had underestimated me, and gave me a better price for my spices—plus he threw in a free bag of candy."
+            ]
+          }
+        ]
+      },
+      "de": {
+        "slug": "arabische-redensarten-fuer-aegypten",
+        "title": "Arabische Redewendungen für deine Ägyptenreise",
+        "description": "Begrüßungen und nützliche arabische Ausdrücke für unterwegs.",
+        "publicationApproved": false,
+        "sections": [
+          {
+            "heading": "Ein paar Wörter für unterwegs",
+            "paragraphs": [
+              "Mit ein paar arabischen Ausdrücken kannst du Menschen begrüßen, dich bedanken oder im Alltag nach etwas fragen."
+            ]
+          },
+          {
+            "heading": "مرحباً (Marhaba) · Hallo",
+            "paragraphs": [
+              "Eine freundliche Begrüßung, etwa im Geschäft oder wenn du deinen Reiseleiter triffst."
+            ]
+          },
+          {
+            "heading": "شكراً (Shukran) · Danke",
+            "paragraphs": [
+              "Damit bedankst du dich für Hilfe oder einen Service. „Shukran jazeelan“ bedeutet „Vielen Dank“."
+            ]
+          },
+          {
+            "heading": "لو سمحت (Law samaht) · Bitte oder Entschuldigung",
+            "paragraphs": [
+              "Damit kannst du höflich um etwas bitten oder jemanden ansprechen."
+            ]
+          },
+          {
+            "heading": "كم السعر؟ (Kam el-sa’er?) · Wie viel kostet das?",
+            "paragraphs": [
+              "Mit dieser Frage erkundigst du dich auf dem Markt oder im Geschäft nach dem Preis."
+            ]
+          },
+          {
+            "heading": "أين الحمام؟ (Ayna el-hammam?) · Wo ist die Toilette?",
+            "paragraphs": [
+              "Eine praktische Frage im Restaurant oder unterwegs."
+            ]
+          },
+          {
+            "heading": "ماء (Maa’) · Wasser",
+            "paragraphs": [
+              "So fragst du unterwegs nach Wasser."
+            ]
+          },
+          {
+            "heading": "بخير (Bikheir) · Mir geht es gut",
+            "paragraphs": [
+              "Eine Antwort, wenn jemand fragt, wie es dir geht."
+            ]
+          },
+          {
+            "heading": "مع السلامة (Ma’a el-salama) · Auf Wiedersehen",
+            "paragraphs": [
+              "Eine gängige Verabschiedung."
+            ]
+          },
+          {
+            "heading": "أنا جائع (Ana ga’ean) · Ich habe Hunger",
+            "paragraphs": [
+              "Damit kannst du sagen, dass du etwas essen möchtest."
+            ]
+          },
+          {
+            "heading": "جميل (Gameel) · Schön",
+            "paragraphs": [
+              "Ein Ausdruck, um etwas Schönes zu beschreiben."
+            ]
+          },
+          {
+            "heading": "يللا (Yalla) · Los geht’s",
+            "paragraphs": [
+              "Ein kurzer Ausruf, wenn es Zeit ist, aufzubrechen."
+            ]
+          },
+          {
+            "heading": "حبيبي (Habibi) · Mein Lieber",
+            "paragraphs": [
+              "Eine vertraute Anrede, die du im Gespräch hören kannst."
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "egypt-travel-tips": {
+    "sourceId": 12110,
+    "sourcePath": "/egypt-travel-hacks-how-to-make-your-trip-unforgettable/",
+    "kind": "article",
+    "redirectApproved": false,
+    "localized": {
+      "en": {
+        "slug": "egypt-travel-tips",
+        "title": "Egypt Travel Hacks: How to Make Your Trip Unforgettable",
+        "description": "If you are planning a trip to Egypt, there is no doubt that you have a lot of questions. Should you hire a guide? What places should you visit? What do…",
+        "publicationApproved": false,
+        "sections": [
+          {
+            "heading": "Egypt Travel Tips: Things to Know Before You Travel to Egypt",
+            "paragraphs": [
+              "If you are planning a trip to Egypt, there is no doubt that you have a lot of questions. Should you hire a guide? What places should you visit? What do you need to pack? And the most popular question of all…is Egypt safe to visit?",
+              "As a local, who has spent his whole life in Egypt. Along the way, we gathered valuable insights and travel tips to help you make the most of your journey. This guide covers everything you need to know before you go, ensuring a seamless and unforgettable experience."
+            ]
+          },
+          {
+            "heading": "1. Visa Requirements in Egypt",
+            "paragraphs": [
+              "Most travelers can obtain a renewable single-entry tourist visa upon arrival in Egypt for $25, valid for 30 days . Ensure your passport has at least six months' validity remaining. You can also apply for an e-visa in advance for added convenience.",
+              "For those planning a longer stay or multiple entries, consider a multi-entry visa, which can be obtained before arrival at an Egyptian consulate. Keep multiple copies of your passport and visa in case of loss or theft.",
+              "In the Hurgahda International Airport , just before passport control, there is a bank window where you will purchase your visa. It costs $25 USD and you will pay cash. Take the visa and your passport to passport control. The officer will add this visa to your passport and stamp your passport. It’s a very easy process."
+            ]
+          },
+          {
+            "heading": "2. What is the best Time to Visit Egypt",
+            "paragraphs": [
+              "The ideal time to explore Egypt is between November and March when temperatures are milder . This period offers comfortable conditions for sightseeing, especially in regions like Luxor and Aswan. Summers (June to August) can be extremely hot , particularly in desert areas.",
+              "Spring (April to May) and autumn (September to October) are also good times to visit, with moderate crowds and pleasant weather. If you plan to visit coastal regions like Hurghada or Sharm El Sheikh, summer can still be enjoyable with access to the sea and water-based activities.",
+              "Cairo (Northern Egypt, Nile Delta Region)",
+              "Spring (March-May): Avg. Low: 12–18°C / 54–64°F",
+              "Avg. High: 24–32°C / 75–90°F",
+              "Summer (June–August): Avg. Low: 20–22°C / 68–72°F",
+              "Avg. High: 35–36°C / 95–97°F",
+              "Autumn (September–November): Avg. Low: 14–20°C / 57–68°F",
+              "Avg. High: 25–33°C / 77–91°F",
+              "Winter (December–February): Avg. Low: 9–10°C / 48–50°F",
+              "Avg. High: 19–21°C / 66–70°F",
+              "Luxor (Southern Egypt, Upper Egypt Region)",
+              "Spring (March-May): Avg. Low: 12–21°C / 54–70°F",
+              "Avg. High: 30–39°C / 86–102°F",
+              "Summer (June–August): Avg. Low: 23–24°C / 73–75°F",
+              "Avg. High: 41°C / 106°F",
+              "Autumn (September–November): Avg. Low: 13–22°C / 55–72°F",
+              "Avg. High: 29–39°C / 84–102°F",
+              "Winter (December–February): Avg. Low: 7–8°C / 45–46°F",
+              "Avg. High: 23–25°C / 73–77°F",
+              "Hurghada (Red Sea Coast)",
+              "Spring (March-May): Avg. Low: 14–21°C / 57–70°F",
+              "Avg. High: 25–32°C / 77–90°F",
+              "Summer (June–August): Avg. Low: 23–25°C / 73–77°F",
+              "Avg. High: 34–36°C / 93–97°F",
+              "Autumn (September–November): Avg. Low: 16–23°C / 61–73°F",
+              "Avg. High: 27–34°C / 81–93°F",
+              "Winter (December–February): Avg. Low: 11–12°C / 52–54°F",
+              "Avg. High: 22–23°C / 72–73°F"
+            ]
+          },
+          {
+            "heading": "3. Cultural Sensitivity & Dress Code in Egypt",
+            "paragraphs": [
+              "Egypt is a conservative country. Dress modestly, covering shoulders and knees, especially when visiting religious sites. Light, breathable clothing is recommended due to the warm climate. Public displays of affection are frowned upon; avoiding intimate behavior in public spaces is advisable.",
+              "Women may feel more comfortable wearing loose-fitting clothing, and carrying a scarf can be useful for covering hair when visiting mosques. Men should avoid wearing sleeveless shirts in public places.",
+              "Wear loose-fitting clothing",
+              "Tops should cover your shoulders and not be too revealing in the chest area",
+              "Skirts and dresses should cover the knee but the longer, midi, ankle, or full length is best (Avoid short skirts and shorts)",
+              "Avoid wearing tight-fitting or ripped pants, jeans, trousers",
+              "Avoid wearing anything to sheer",
+              "Shawls, cardigans, and scarves are great accessories to have on hand just in case!"
+            ]
+          },
+          {
+            "heading": "4. Health Precautions",
+            "paragraphs": [
+              "Do not drink the tap water, brush your teeth with the tap water, or eat uncooked foods that may have been washed with tap water (such as lettuce, uncooked fruits & vegetables, etc.).",
+              "Be cautious with street food and ensure it's freshly prepared to prevent stomach ailments. It's also wise to carry a basic medical kit for minor health issues. Sun protection, including sunscreen, hats, and sunglasses, is essential to avoid sunburn and heat exhaustion.",
+              "It's advisable to have travel insurance that covers medical emergencies. Pharmacies are widely available in Egypt, and many medications can be purchased over the counter without a prescription."
+            ]
+          },
+          {
+            "heading": "5. Currency and Payments",
+            "paragraphs": [
+              "The Egyptian Pound (EGP) is the local currency. While major hotels and restaurants accept credit cards, cash is essential for markets, small eateries, and tipping. ATMs are widely available in urban areas, but it's advisable to carry small denominations for daily transactions.",
+              "Currently is 1 USD equal to 50 EGP, which means for you, that you're rich here in Egypt. You have more possibilities to enjoy your vacation, than back in 2 - 5 years ago.",
+              "Currently is 1 Euro equal to 52 EGP, which means for you, that you're rich here in Egypt.",
+              "Exchange money at official currency exchange offices or banks, and avoid exchanging money with unauthorized vendors to prevent scams. If you're paying with credit cards, always choose to pay with local currency for the best conversion rate from your country's currency to EGP."
+            ]
+          },
+          {
+            "heading": "6. Tipping Etiquette",
+            "paragraphs": [
+              "Tipping, known locally as \"baksheesh,\" is customary in Egypt. It's appropriate to tip service staff, guides, drivers, and even restroom attendants. Keeping small denominations handy will make this easier. A general rule is to tip around 10-15% in restaurants and a small amount for other services.",
+              "For tour guides and drivers, a daily tip is expected, with amounts varying based on the length and quality of service."
+            ]
+          },
+          {
+            "heading": "7. Transportation Insights",
+            "paragraphs": [
+              "For intercity travel, domestic flights are time-efficient. Within cities, consider using reputable ride-hailing services like Uber or Careem or arranging transportation through your hotel. Public transportation can be crowded and may not meet Western standards, so it's best avoided unless you're familiar with the local system.",
+              "For a more immersive experience, try a Nile River cruise or a traditional felucca ride. Trains and buses are available for budget travelers, but booking in advance is recommended for long-distance travel."
+            ]
+          },
+          {
+            "heading": "8. Safety Considerations",
+            "paragraphs": [
+              "While many travelers visit Egypt without issues, it's essential to stay vigilant. Avoid political gatherings, be cautious in crowded places, and always be aware of your surroundings. Registering with your country's embassy upon arrival can provide an added layer of security.",
+              "Women traveling alone may experience unwanted attention; dressing conservatively and staying in well-lit, populated areas can help. Hiring a local guide can also provide a sense of security and enhance the travel experience."
+            ]
+          },
+          {
+            "heading": "Bring your own toilet paper",
+            "paragraphs": [
+              "The bathrooms at the tourist sites are not typically stocked with toilet paper, so it is a very good idea to bring some with you."
+            ]
+          },
+          {
+            "heading": "Be Prepared to Tip the Bathroom Attendant",
+            "paragraphs": [
+              "In Egypt, most bathrooms have an attendant, a person who keeps the stalls clean, provides a small amount of toilet paper, and hands you a towel to dry your hands (in some cases). It is customary to tip this attendant before or after you use the bathroom. It doesn’t have to be much, 5 EGP is sufficient. But small change can be hard to come by, so save this for when you need to use the bathroom."
+            ]
+          },
+          {
+            "heading": "9. Local SIM Cards & Internet Access",
+            "paragraphs": [
+              "Purchasing a local SIM card upon arrival can be cost-effective for communication and internet access. Major providers like Vodafone and Orange have kiosks in airports and cities. Ensure your phone is unlocked before purchasing a local SIM. Free Wi-Fi is available in many hotels, but having mobile data is useful when exploring.",
+              "Alternatively, portable Wi-Fi devices or eSIM services can be arranged before travel for seamless connectivity.",
+              "Some of our guests have tried using Airalo and they were happy with the services. Airalo is a company that sells e-SIM cards, in various countries in Europe. You can purchase your e-SIM prior to your trip and it activates automatically once you're in Egypt. This saves you time, since you don’t have to buy a SIM card once you arrive in Egypt."
+            ]
+          },
+          {
+            "heading": "10. Respecting Photography Rules",
+            "paragraphs": [
+              "While many historical sites allow photography, some may require an additional fee for camera use. Always ask for permission before photographing locals, especially in rural areas. Be aware that photography is prohibited in certain areas, such as military installations and some government buildings."
+            ]
+          },
+          {
+            "heading": "11. Must-See Attractions",
+            "paragraphs": [
+              "Egypt is home to some of the world’s most famous historical and cultural sites, including:",
+              "The Pyramids of Giza and the Sphinx",
+              "The temples of Luxor and Karnak",
+              "The Valley of the Kings",
+              "Abu Simbel’s colossal statues",
+              "The Egyptian Museum in Cairo",
+              "The vibrant markets of Khan El Khalili",
+              "The stunning beaches and coral reefs of the Red Sea in Hurghada and Sharm El Sheikh"
+            ]
+          },
+          {
+            "heading": "12. Food & Dining Tips",
+            "paragraphs": [
+              "Egyptian cuisine is rich and flavorful. Must-try dishes include:",
+              "Koshari – A mix of pasta, rice, lentils, and crispy onions",
+              "Ful Medames – A traditional fava bean dish",
+              "Molokhia – A green soup made from jute leaves",
+              "Shawarma & Kebabs – Popular street food options",
+              "Baklava & Basbousa – Delicious Middle Eastern desserts",
+              "Always check food hygiene standards and choose well-reviewed restaurants to avoid foodborne illnesses."
+            ]
+          },
+          {
+            "heading": "13. Shopping & Bargaining",
+            "paragraphs": [
+              "Bargaining is common in Egyptian markets (souks). Don’t hesitate to negotiate prices, especially for souvenirs, spices, and textiles. Popular souvenirs include papyrus artwork, perfumes, handcrafted jewelry, and Alabaster statues."
+            ]
+          },
+          {
+            "heading": "14. Language & Communication",
+            "paragraphs": [
+              "Arabic is the official language of Egypt, but English is widely spoken in tourist areas. Learning a few basic Arabic phrases can enhance your experience and interactions with locals. We have a blog about basic words, that would help you to connect with locals and create long-lasting memories"
+            ]
+          },
+          {
+            "heading": "15. Essential Packing List",
+            "paragraphs": [
+              "Comfortable walking shoes",
+              "Lightweight, breathable clothing",
+              "A scarf or shawl for religious sites",
+              "Sun protection (sunscreen, sunglasses, hat)",
+              "Travel adapter (Egypt uses Type C and F plugs)",
+              "Reusable water bottle with a filter",
+              "Small backpack for daily excursions"
+            ]
+          },
+          {
+            "heading": "General Tips for All Seasons",
+            "paragraphs": [
+              "Respect Local Culture: Egypt is a conservative country, especially outside tourist areas. Avoid revealing clothing like short shorts, tank tops, or low-cut tops.",
+              "For women, loose-fitting, long-sleeved tops and long skirts or pants are ideal. A lightweight scarf is useful for covering shoulders or hair when visiting mosques.",
+              "Men should avoid sleeveless shirts and very short shorts.",
+              "Comfortable Footwear: Bring comfortable walking shoes or sandals, especially for exploring archaeological sites like the Pyramids or Luxor temples.",
+              "Sun Protection: A wide-brimmed hat, sunglasses, and sunscreen are essential year-round.",
+              "Layering: Evenings can be cooler, especially in winter, so bring a light jacket or sweater."
+            ]
+          },
+          {
+            "heading": "Spring (March-May)",
+            "paragraphs": [
+              "Weather: Warm days and mild nights.",
+              "Recommended Clothing: Lightweight, breathable fabrics like cotton or linen.",
+              "Long-sleeved shirts and long pants or maxi dresses for sun protection.",
+              "A light jacket or cardigan for cooler evenings.",
+              "Comfortable walking shoes for sightseeing."
+            ]
+          },
+          {
+            "heading": "Summer (June–August)",
+            "paragraphs": [
+              "Weather: Extremely hot, especially in Luxor and Cairo. Hurghada is slightly cooler due to the Red Sea breeze.",
+              "Recommended Clothing: Light, loose-fitting clothing in natural fabrics (cotton, linen) to stay cool.",
+              "Long, flowy skirts or pants and loose tops for sun protection.",
+              "A wide-brimmed hat and sunglasses.",
+              "Swimwear for Hurghada (resort areas are fine, but cover up when leaving the beach or pool).",
+              "Light scarf or shawl for covering shoulders in conservative areas."
+            ]
+          },
+          {
+            "heading": "Autumn (September–November)",
+            "paragraphs": [
+              "Weather: Warm days and cooler evenings.",
+              "Recommended Clothing: Lightweight clothing for daytime (similar to spring).",
+              "A light jacket or sweater for evenings, especially in Cairo and Luxor.",
+              "Comfortable walking shoes for exploring.",
+              "Swimwear if visiting Hurghada or other coastal areas."
+            ]
+          },
+          {
+            "heading": "Winter (December–February)",
+            "paragraphs": [
+              "Weather: Mild days and cooler nights. Cairo and Luxor can get chilly at night, while Hurghada remains relatively warm.",
+              "Recommended Clothing: Light layers for daytime (long-sleeved shirts, light sweaters).",
+              "A warm jacket or coat for evenings, especially in Cairo and Luxor.",
+              "Jeans or long pants.",
+              "Comfortable closed-toe shoes.",
+              "Swimwear for Hurghada (the Red Sea remains warm enough for swimming)."
+            ]
+          },
+          {
+            "heading": "Additional Packing Tips",
+            "paragraphs": [
+              "For Sightseeing: A small backpack for carrying water, sunscreen, and a hat.",
+              "Comfortable, breathable clothing for walking and climbing (e.g., at the Pyramids or Valley of the Kings).",
+              "For Mosques: Women should bring a scarf to cover their hair and wear long sleeves and long skirts or pants.",
+              "Men should avoid shorts and sleeveless shirts.",
+              "For the Red Sea (Hurghada): Swimwear, flip-flops, and a cover-up for beach or pool areas.",
+              "Light, breathable clothing for evenings.",
+              "For Desert Excursions: Long sleeves and pants to protect against the sun and sand.",
+              "A scarf or bandana to cover your face in case of sandstorms.",
+              "Sturdy shoes for walking on uneven terrain.",
+              "By keeping these tips in mind, you'll be well-prepared to experience the rich history, culture, and hospitality that Egypt offers. Enjoy your journey through this timeless land!",
+              "If you still have questions, let us know in the comment section at the end of this post."
+            ]
+          }
+        ]
+      },
+      "de": {
+        "slug": "aegypten-reisetipps",
+        "title": "Reisetipps für Ägypten",
+        "description": "Praktische Hinweise zu Reisevorbereitung, Fortbewegung und Alltag in Ägypten.",
+        "publicationApproved": false,
+        "sections": [
+          {
+            "heading": "Vor der Reise",
+            "paragraphs": [
+              "Prüfe vor der Abreise die aktuellen Einreisebestimmungen für deine Staatsangehörigkeit und die Gültigkeit deines Reisepasses."
+            ]
+          },
+          {
+            "heading": "Reisezeit und Kleidung",
+            "paragraphs": [
+              "Plane Kleidung für die Jahreszeit und die Regionen ein, die du besuchen möchtest. Für Besuche religiöser Stätten ist zurückhaltende Kleidung sinnvoll."
+            ]
+          },
+          {
+            "heading": "Unterwegs in Ägypten",
+            "paragraphs": [
+              "Plane die Fahrzeiten zu deinem Hotel und zu den Ausflugszielen vorab. Vereinbare bei einer Abholung einen klaren Treffpunkt."
+            ]
+          },
+          {
+            "heading": "Geld und Trinkgeld",
+            "paragraphs": [
+              "Informiere dich vor Ort über Bezahlmöglichkeiten und halte etwas Bargeld für kleinere Ausgaben und Trinkgeld bereit."
+            ]
+          },
+          {
+            "heading": "Internet und Kommunikation",
+            "paragraphs": [
+              "Informiere dich vor der Reise über Roaming oder eine lokale SIM-Karte. Ein paar arabische Redewendungen erleichtern die Verständigung."
+            ]
+          },
+          {
+            "heading": "Fotografieren",
+            "paragraphs": [
+              "Beachte Hinweise zu Fotoverboten und frage Menschen um Erlaubnis, bevor du sie fotografierst."
+            ]
+          },
+          {
+            "heading": "Ausflüge planen",
+            "paragraphs": [
+              "Der ursprüngliche Reiseführer stellt Ziele wie die Pyramiden, Luxor und das Rote Meer vor. Plane Zeit für die Wege zwischen diesen Regionen ein."
+            ]
+          },
+          {
+            "heading": "Essen und Einkaufen",
+            "paragraphs": [
+              "Probiere lokale Gerichte aus und erkundige dich beim Einkauf nach dem Preis. Auf Märkten kann Handeln üblich sein."
+            ]
+          },
+          {
+            "heading": "Packliste",
+            "paragraphs": [
+              "Denke an Sonnenschutz, bequeme Schuhe und Kleidung, die zum Wetter und zu deinen geplanten Besichtigungen passt."
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
