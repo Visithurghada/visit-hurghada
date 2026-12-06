@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { dev } from "astro";
+import { chromium } from "playwright";
+
+test("localized transfer checkout reviews itineraries and blocks unpriced routes", { timeout: 60000 }, async t => {
+  const server = await dev({ server: { host: "127.0.0.1", port: 0 } });
+  t.after(() => server.stop());
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const url = `http://127.0.0.1:${server.address.port}`;
+  const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+
+  for (const language of ["en", "de"]) {
+    const response = await page.goto(`${url}/dev/transfers-${language}/`);
+    assert.equal(response.status(), 200);
+    assert.equal(await page.locator("html").getAttribute("lang"), language);
+    assert.match(await page.locator('meta[name="robots"]').getAttribute("content"), /noindex/);
+    const review = page.locator('button[type="submit"]');
+    await review.click({ trial: true });
+    assert.equal(await page.locator('[name="to"]').inputValue(), "hurghada");
+
+    await page.selectOption('[name="trip"]', "round-trip");
+    assert.equal(await page.locator('[name="returning-flight"]').isVisible(), true);
+    await page.selectOption('[name="vehicle"]', "minivan");
+    assert.equal(await page.locator('[name="suitcases"]').getAttribute("max"), "8");
+
+    const year = new Date().getUTCFullYear() + 1;
+    for (const [leg, day] of [["outbound", "01"], ["returning", "02"]]) {
+      await page.fill(`[name="${leg}-date"]`, `${year}-06-${day}T13:00`);
+      await page.fill(`[name="${leg}-pickup"]`, "Pickup A");
+      await page.fill(`[name="${leg}-dropoff"]`, "Drop-off B");
+      await page.fill(`[name="${leg}-flight"]`, "EX123");
+    }
+
+    await review.click();
+    const summary = page.locator("[data-summary]");
+    assert.match(await summary.textContent(), /EX123/);
+    assert.match(await summary.textContent(), language === "en" ? /approved fare is missing/ : /freigegebener Preis/);
+    assert.equal(await summary.locator("a, button").count(), 0);
+
+    await page.selectOption('[name="from"]', "hurghada");
+    await page.selectOption('[name="to"]', "luxor");
+    assert.equal(await page.locator('[name="outbound-flight"]').isVisible(), false);
+    assert.equal(await page.locator('[name="extras"][value="guide"]').isEnabled(), true);
+    await page.selectOption('[name="trip"]', "one-way");
+    assert.equal(await page.locator('[name="returning-date"]').isVisible(), false);
+    assert.equal(await summary.textContent(), "");
+    assert.equal(await page.locator("[data-transfer-checkout]").evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  }
+  assert.deepEqual(errors, []);
+});

@@ -2,6 +2,10 @@
 
 const routes = Object.freeze([
   {
+    pattern: "/dev/transfers-[lang]",
+    entrypoint: "./src/development-pages/dev/transfers-[lang].astro"
+  },
+  {
     pattern: "/dev/consent-[lang]",
     entrypoint: "./src/development-pages/dev/consent-[lang].astro"
   },

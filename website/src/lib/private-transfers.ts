@@ -1,0 +1,165 @@
+import tariffData from "../data/transfer-tariffs.json" with { type: "json" };
+
+export const transferVehicles = {
+  sedan: { passengers: 3, suitcases: 2 },
+  minivan: { passengers: 8, suitcases: 8 }
+} as const;
+
+export const transferPlaces = [
+  "airport", "hurghada", "el-gouna", "sahl-hasheesh", "makadi-bay",
+  "soma-bay", "safaga", "marsa-alam", "luxor", "cairo"
+] as const;
+
+export type TransferPlace = typeof transferPlaces[number];
+export type TransferVehicle = keyof typeof transferVehicles;
+type Extra = "guide" | "tickets";
+type CulturalCity = "luxor" | "cairo";
+
+export const transferExtras = ["guide", "tickets"] as const;
+
+const airportDestinations = transferPlaces.slice(1, 8);
+const cityDestinations = transferPlaces.slice(2);
+const connections = [
+  ...airportDestinations.map(to => ["airport", to] as const),
+  ...cityDestinations.map(to => ["hurghada", to] as const)
+];
+
+export const transferRoutes = connections.flatMap(([from, to]) => [
+  { id: `${from}:${to}`, from, to },
+  { id: `${to}:${from}`, from: to, to: from }
+]);
+
+interface TransferLeg {
+  dateTime: string;
+  pickup: string;
+  dropoff: string;
+  flightNumber?: string;
+}
+
+export interface TransferSelection {
+  from: TransferPlace;
+  to: TransferPlace;
+  trip: "one-way" | "round-trip";
+  vehicle: TransferVehicle;
+  passengers: number;
+  suitcases: number;
+  outbound: TransferLeg;
+  returning?: TransferLeg;
+  extras?: Extra[];
+}
+
+interface ApprovedAmount {
+  cents: number;
+  approved: true;
+  source: string;
+}
+
+export interface TransferTariffs {
+  currency: string;
+  routes: Record<string, Partial<Record<TransferVehicle, ApprovedAmount>>>;
+  extras: Partial<Record<CulturalCity, Partial<Record<Extra, ApprovedAmount & { basis: "booking" | "passenger" }>>>>;
+}
+
+const egyptTime = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "Africa/Cairo",
+  dateStyle: "short",
+  timeStyle: "short"
+});
+
+function validDateTime(value: string) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
+    return false;
+  }
+  const timestamp = new Date(`${value}:00Z`);
+  if (!Number.isFinite(timestamp.getTime()) || timestamp.toISOString().slice(0, 16) !== value) {
+    return false;
+  }
+  // Egypt's daylight-saving transition can skip local times.
+  const instant = timestamp.getTime();
+  return [2, 3].some(offset =>
+    egyptTime.format(new Date(instant - offset * 3_600_000)).replace(" ", "T") === value
+  );
+}
+
+function hasText(value: unknown, limit: number) {
+  return typeof value === "string" && value.trim().length > 0 && value.length <= limit;
+}
+
+function validLeg(leg: TransferLeg | undefined, airport: boolean, after: string) {
+  return !!leg && validDateTime(leg.dateTime) && leg.dateTime > after
+    && hasText(leg.pickup, 200) && hasText(leg.dropoff, 200)
+    && (airport ? hasText(leg.flightNumber, 30) : !leg.flightNumber);
+}
+
+function approvedCents(amount: ApprovedAmount | undefined) {
+  return amount?.approved === true && hasText(amount.source, 500)
+    && Number.isSafeInteger(amount.cents) && amount.cents > 0
+    ? amount.cents : null;
+}
+
+export function getTransferExtrasCity(from: string, to: string) {
+  return [from, to].find((place): place is CulturalCity => place === "luxor" || place === "cairo");
+}
+
+export function quotePrivateTransfer(
+  selection: TransferSelection,
+  tariffs: TransferTariffs = tariffData,
+  now = new Date()
+) {
+  const { from, to, trip, vehicle, passengers, suitcases, outbound, returning, extras = [] } = selection;
+  const route = transferRoutes.find(candidate => candidate.from === from && candidate.to === to);
+  if (!route || (trip !== "one-way" && trip !== "round-trip")) {
+    return { status: "invalid", reason: "route" } as const;
+  }
+  const limits = Object.hasOwn(transferVehicles, vehicle) ? transferVehicles[vehicle] : undefined;
+  if (!limits || !Number.isInteger(passengers) || passengers < 1 || passengers > limits.passengers
+    || !Number.isInteger(suitcases) || suitcases < 0 || suitcases > limits.suitcases) {
+    return { status: "invalid", reason: "capacity" } as const;
+  }
+
+  const airport = from === "airport" || to === "airport";
+  if (!Number.isFinite(now.getTime()) || !validLeg(outbound, airport, egyptTime.format(now).replace(" ", "T"))
+    || (trip === "round-trip" ? !validLeg(returning, airport, outbound.dateTime) : returning !== undefined)) {
+    return { status: "invalid", reason: "itinerary" } as const;
+  }
+
+  const city = getTransferExtrasCity(from, to);
+  if (!Array.isArray(extras) || new Set(extras).size !== extras.length
+    || extras.some(extra => !city || !transferExtras.includes(extra))) {
+    return { status: "invalid", reason: "extras" } as const;
+  }
+
+  // Amounts are explicitly approved EUR cents per vehicle leg or with an explicit charging basis for add-ons.
+  const outboundCents = approvedCents(tariffs.routes[route.id]?.[vehicle]);
+  const returnCents = trip === "round-trip"
+    ? approvedCents(tariffs.routes[`${to}:${from}`]?.[vehicle]) : 0;
+  if (tariffs.currency !== "EUR" || outboundCents === null || returnCents === null) {
+    return { status: "unpriced", reason: "tariff" } as const;
+  }
+  let extrasCents = 0;
+  for (const extra of extras) {
+    const amount = city ? tariffs.extras[city]?.[extra] : undefined;
+    const cents = approvedCents(amount);
+    if (cents === null || (amount?.basis !== "booking" && amount?.basis !== "passenger")) {
+      return { status: "unpriced", reason: "addon" } as const;
+    }
+    extrasCents += cents * (amount.basis === "passenger" ? passengers : 1);
+  }
+  const totalCents = outboundCents + returnCents + extrasCents;
+  if (!Number.isSafeInteger(totalCents)) {
+    return { status: "unpriced", reason: "tariff" } as const;
+  }
+
+  return {
+    status: "priced",
+    currency: "EUR",
+    outboundCents,
+    returnCents,
+    extrasCents,
+    totalCents,
+    inventoryConfirmed: false,
+    manualApprovalRequired: true,
+    canReserve: false,
+    canPay: false
+  } as const;
+}

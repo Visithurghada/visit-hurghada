@@ -3,14 +3,14 @@ import { resolveRuntimeLanguageSwitch } from '../i18n/runtime-language-routing';
 
 import CurrencySelector from './CurrencySelector.astro';
 import ResponsiveImage from './images/ResponsiveImage.astro';
-import { useTranslations } from '../i18n/utils';
+import { getAvailableCategoryRoutes, getCategoryLabel } from '../i18n/category-routes.mjs';
 
 interface Props {
   lang: 'en' | 'de';
 }
 
 const { lang } = Astro.props;
-const t = useTranslations(lang);
+const categoryRoutes = getAvailableCategoryRoutes(lang);
 const home = lang === 'en' ? '/en/' : '/de/';
 
 const languageSwitchPaths = {
@@ -47,13 +47,15 @@ const checkoutLanguageSwitch =
       />
     </a>
 
-    <nav aria-label={lang === 'en' ? 'Main navigation' : 'Hauptnavigation'}>
-      <a href={`${home}activities/`}>{t('nav.activities')}</a>
-      <a href={`${home}tours/`}>{t('nav.tours')}</a>
-      <a href={`${home}hotels/`}>{t('nav.hotels')}</a>
-      <a href={`${home}transfers/`}>{t('nav.transfers')}</a>
-      <a href={`${home}guide/`}>{t('nav.guide')}</a>
-    </nav>
+    {categoryRoutes.length > 0 && (
+      <nav aria-label={lang === 'en' ? 'Main navigation' : 'Hauptnavigation'}>
+        {categoryRoutes.map(route => (
+          <a href={route.pathname} aria-current={Astro.url.pathname === route.pathname ? 'page' : undefined}>
+            {getCategoryLabel(route.id, lang)}
+          </a>
+        ))}
+      </nav>
+    )}
 
     <div class="languages">
       <CurrencySelector lang={lang} />

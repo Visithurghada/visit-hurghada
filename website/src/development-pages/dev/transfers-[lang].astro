@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import TransferCheckoutForm from "../../components/booking/checkout/TransferCheckoutForm.astro";
+import { supportedLanguages } from "../../i18n/config";
+
+export function getStaticPaths() {
+  return supportedLanguages.map(lang => ({ params: { lang }, props: { lang } }));
+}
+
+const { lang } = Astro.props;
+const title = lang === "de" ? "Privattransfers" : "Private transfers";
+---
+
+<BaseLayout title={title} description={title} lang={lang} noindex>
+  <TransferCheckoutForm lang={lang} />
+</BaseLayout>
