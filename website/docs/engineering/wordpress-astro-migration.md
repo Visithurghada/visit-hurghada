@@ -83,3 +83,11 @@ Confirm authenticated navigation and that a synthetic submission still returns
 the launcher, take the staging deployment offline and correct HTTP routing
 before adding database or email credentials. Keep production traffic on WordPress
 throughout this check.
+
+To verify Hostinger's configured database without opening checkout or writing
+a request, set `BOOKING_STAGING_CHECK_DB=1` for the private app and redeploy.
+Runtime logs should report `Staging booking database connection and schema verified.`
+This check uses the app's MySQL credentials and checks the imported columns. If
+the check fails, the staging launcher exits before listening and reports the
+database error code without logging connection values. This does not exercise
+booking writes or notifications.
