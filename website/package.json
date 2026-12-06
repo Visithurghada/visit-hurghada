@@ -92,14 +92,22 @@
     "test:category-activation": "node --test tests/category-activation.test.mjs",
     "test:private-transfers": "node --test tests/private-transfers.test.mjs",
     "test:transfer-checkout": "node --test tests/transfer-checkout.test.mjs",
-    "test:category-pages": "node --test tests/category-pages.test.mjs"
+    "test:category-pages": "node --test tests/category-pages.test.mjs",
+    "build:booking-server": "VH_BOOKING_SERVER=1 PUBLIC_VH_BOOKING_SERVER=1 astro build",
+    "start:booking-server": "node dist/server/entry.mjs",
+    "booking:send-notifications": "node src/server/send-booking-notifications.ts",
+    "check:booking-server": "node scripts/smoke-booking-server.mjs"
   },
   "dependencies": {
+    "@astrojs/node": "^11.1.15",
     "astro": "^7.4.13",
+    "mysql2": "^3.26.1",
+    "nodemailer": "^10.6.4",
     "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
+    "@types/nodemailer": "^8.0.2",
     "playwright": "1.65.2",
     "typescript": "5.9.3"
   }

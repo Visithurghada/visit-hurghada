@@ -50,7 +50,7 @@ export interface TransferSelection {
 
 interface ApprovedAmount {
   cents: number;
-  approved: true;
+  approved: boolean;
   source: string;
 }
 

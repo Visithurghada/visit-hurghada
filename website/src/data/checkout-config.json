@@ -1,5 +1,6 @@
 {
   "checkoutEnabled": false,
+  "privateTransferRequestsEnabled": false,
   "bookingConfirmation": "manual",
   "timezone": "Africa/Cairo",
   "currency": {

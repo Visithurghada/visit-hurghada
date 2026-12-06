@@ -144,6 +144,19 @@ function validPhone(
     .test(value);
 }
 
+export function normalizeRequiredBookingContact(data: CustomerDetails | undefined) {
+  const customer = {
+    firstName: clean(data?.firstName),
+    lastName: clean(data?.lastName),
+    email: clean(data?.email),
+    phone: normalizePhone(clean(data?.phone))
+  };
+
+  return validName(customer.firstName) && validName(customer.lastName)
+    && validEmail(customer.email) && validPhone(customer.phone)
+    ? customer : null;
+}
+
 export function validateBookingDraft(
   dependencies: DraftDependencies,
   input: BookingDraftInput,

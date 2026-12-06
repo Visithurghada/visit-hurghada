@@ -51,3 +51,7 @@ jobs:
           test ! -e src/pages/dev
           echo "Production HTML pages:"
           find dist -type f -name '*.html' | wc -l
+      - name: Build and verify booking server
+        run: |
+          npm run build:booking-server
+          npm run check:booking-server

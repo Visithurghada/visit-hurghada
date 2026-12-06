@@ -1,9 +1,10 @@
 ---
 interface Props {
   lang: "en" | "de";
+  includeOptional?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, includeOptional = true } = Astro.props;
 const de = lang === "de";
 ---
 
@@ -74,6 +75,7 @@ const de = lang === "de";
       </small>
     </label>
 
+    {includeOptional && (<>
     <label class="full-width">
       <span>
         {de
@@ -104,6 +106,7 @@ const de = lang === "de";
           : "Is there anything we should know?"}
       ></textarea>
     </label>
+    </>)}
 
   </div>
 

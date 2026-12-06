@@ -19,6 +19,8 @@ import {
   getIndicativePricing
 } from "./checkout-indicative-pricing";
 
+import { createBookingRequestSender } from "./booking-request-client";
+
 import checkout from "../data/checkout-config.json";
 import fingerprints from "../data/legal/fingerprints.json";
 
@@ -53,12 +55,13 @@ export function initializeCheckoutRequest() {
     !button || !terms || !privacy
   ) return;
 
-  // Draft validation is strictly development-only.
-  if (
-    !import.meta.env.DEV ||
-    legal.dataset.preview !== "true" ||
-    legal.dataset.available !== "true"
-  ) return;
+  const preview = import.meta.env.DEV && legal.dataset.preview === "true";
+  const submissionEnabled = legal.dataset.submissionEnabled === "true";
+  if ((!preview && !submissionEnabled) || legal.dataset.available !== "true") return;
+
+  let busy = false;
+  let sent = false;
+  const send = createBookingRequestSender();
 
   const lang = document.documentElement.lang === "de"
     ? "de"
@@ -85,6 +88,7 @@ export function initializeCheckoutRequest() {
   function updateButton() {
 
     button!.disabled =
+      busy || sent ||
       !terms!.checked ||
       !privacy!.checked ||
       !getCheckoutQuotation().canReview ||
@@ -101,6 +105,7 @@ export function initializeCheckoutRequest() {
 
   function resetAcceptance() {
 
+    sent = false;
     terms!.checked = false;
     privacy!.checked = false;
 
@@ -200,7 +205,8 @@ export function initializeCheckoutRequest() {
     resetAcceptance
   );
 
-  button.addEventListener("click", () => {
+  button.addEventListener("click", async () => {
+    if (busy || sent) return;
 
     const quote = refreshCheckoutQuotation();
 
@@ -310,6 +316,27 @@ export function initializeCheckoutRequest() {
         }
       };
 
+      if (submissionEnabled) {
+        busy = true;
+        updateButton();
+
+        const reference = await send(input);
+        if (!reference) {
+          showMessage(t(
+            "We could not confirm receipt. Check your details and try again.",
+            "Der Eingang konnte nicht bestätigt werden. Bitte prüfe deine Angaben und versuche es erneut."
+          ), "error");
+          return;
+        }
+
+        sent = true;
+        showMessage(t(
+          `Request received. Our team will review it. Reference ${reference}.`,
+          `Anfrage erhalten. Unser Team prüft sie. Referenz ${reference}.`
+        ), "success");
+        return;
+      }
+
       const result = validateBookingRequest(
         dependencies,
         input,
@@ -350,10 +377,18 @@ export function initializeCheckoutRequest() {
 
     } catch {
 
-      showMessage(t(
-        "The booking preview could not be validated. Please review your details.",
-        "Die Buchungsvorschau konnte nicht geprüft werden. Bitte überprüfe deine Angaben."
-      ), "error");
+      showMessage(submissionEnabled
+        ? t(
+            "We could not confirm receipt. You can try again.",
+            "Der Eingang konnte nicht bestätigt werden. Du kannst es erneut versuchen."
+          )
+        : t(
+            "The booking preview could not be validated. Please review your details.",
+            "Die Buchungsvorschau konnte nicht geprüft werden. Bitte überprüfe deine Angaben."
+          ), "error");
+    } finally {
+      busy = false;
+      updateButton();
     }
   });
 
