@@ -125,6 +125,14 @@ export function getCategoryLabel(id, language) {
   return requireCategory(id, language).label;
 }
 
+export function getCategoryExperienceIds(id) {
+  if (!isCategoryId(id)) {
+    throw new Error('Invalid category identity.');
+  }
+
+  return [...categories[id].registeredExperienceIds];
+}
+
 export function getCategorySearchAliases(id, language) {
   return [...requireCategory(id, language).searchAliases];
 }
@@ -145,4 +153,19 @@ export function getAvailableCategoryRoutes(language) {
   return identities
     .map(id => getPublicCategoryRoute(id, language))
     .filter(route => route !== null);
+}
+
+export function getPublicCategoryRedirects() {
+  return Object.entries(registry.previousGeneralPaths).flatMap(([source, destination]) => {
+    const target = routeIndex.get(destination);
+    if (!target || normalizeCategoryPath(source) !== source || routeIndex.has(source)
+      || source.split('/').filter(Boolean).length !== 2
+      || source.split('/')[1] !== target.language) {
+      throw new Error('Invalid previous category pathname.');
+    }
+
+    return getPublicCategoryPath(target.id, target.language)
+      ? [{ ...target, source }]
+      : [];
+  });
 }

@@ -4,7 +4,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import SearchBar from './SearchBar.astro';
 import ResponsiveImage from './images/ResponsiveImage.astro';
 import HeroPicture from './images/HeroPicture.astro';
+import { internationalizationConfig, supportedLanguages } from '../i18n/config';
+import { getPageUrl } from '../i18n/routes';
 import { useTranslations } from '../i18n/utils';
+import { getCategoryIds, getCategoryLabel, getCategoryImage, getCategorySearchAliases, getPublicCategoryPath } from '../i18n/category-routes.mjs';
 
 interface Props {
   lang: 'en' | 'de';
@@ -12,18 +15,22 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const homeUrl = (language: typeof lang) =>
+  new URL(getPageUrl('home', language), internationalizationConfig.siteUrl).href;
+const alternates = supportedLanguages.map(language => ({ lang: language, href: homeUrl(language) }));
 
-const categories = [
-  { icon: '☀️', en: 'Things to Do', de: 'Aktivitäten', path: 'activities' },
-  { icon: '⛵', en: 'Tours & Excursions', de: 'Touren & Ausflüge', path: 'tours' },
-  { icon: '🏨', en: 'Hotels & Resorts', de: 'Hotels & Resorts', path: 'hotels' },
-  { icon: '🚐', en: 'Airport Transfers', de: 'Flughafentransfer', path: 'transfers' },
-  { icon: '🤿', en: 'Diving & Snorkelling', de: 'Tauchen & Schnorcheln', path: 'diving' },
-  { icon: '🗺️', en: 'Travel Guide', de: 'Reiseführer', path: 'guide' },
-];
+const categories = getCategoryIds().map(id => ({
+  label: getCategoryLabel(id, lang),
+  image: getCategoryImage(id),
+  aliases: getCategorySearchAliases(id, lang),
+  href: getPublicCategoryPath(id, lang)
+}));
 ---
 
-<BaseLayout title={t('hero.title')} lang={lang} description={t('hero.subtitle')}>
+<BaseLayout title={t('hero.title')} lang={lang} description={t('hero.subtitle')}
+  canonical={homeUrl(lang)}
+  alternates={[...alternates, { lang: 'x-default', href: homeUrl(internationalizationConfig.defaultLanguage) }]}
+>
 
   <section class="hero">
     <HeroPicture alt="" class="hero-image" />
@@ -51,25 +58,26 @@ const categories = [
     </p>
 
     <div class="category-grid">
-      {categories.map(category => (
-        <a class="card category"
-           href={`/${lang}/${category.path}/`}>
-          <ResponsiveImage
-            class="category-image"
-            src={`/images/${category.path}.jpg`}
-            alt={category[lang]}
-            sizes="(max-width: 480px) calc(46vw - 6px), (max-width: 900px) calc(46vw - 8px), (max-width: 1391px) calc(30.667vw - 16px), 411px"
-            fallbackWidth={640}
-            loading="lazy"
-            fetchpriority="auto"
-            decoding="async"
-          />
-          <h3>{category[lang]}</h3>
-          <span class="explore">
-            {t('common.explore')} →
-          </span>
-        </a>
-      ))}
+      {categories.map(category => {
+        const Card = category.href ? 'a' : 'article';
+        return (
+          <Card class="card category" href={category.href ?? undefined}
+            data-category-search={category.aliases.join(' ')}>
+            <ResponsiveImage
+              class="category-image"
+              src={category.image}
+              alt=""
+              sizes="(max-width: 480px) calc(46vw - 6px), (max-width: 900px) calc(46vw - 8px), (max-width: 1391px) calc(30.667vw - 16px), 411px"
+              fallbackWidth={640}
+              loading="lazy"
+              fetchpriority="auto"
+              decoding="async"
+            />
+            <h3>{category.label}</h3>
+            {category.href && <span class="explore">{t('common.explore')} →</span>}
+          </Card>
+        );
+      })}
     </div>
   </section>
 
@@ -144,7 +152,7 @@ const categories = [
     transition: transform 0.2s;
   }
 
-  .category:hover {
+  a.category:hover {
     transform: translateY(-5px);
   }
 
@@ -314,15 +322,15 @@ const categories = [
     font-size: 13px;
   }
 
-  .category:hover {
+  a.category:hover {
     transform: translateY(-4px);
   }
 
-  .category:hover :global(.category-image) {
+  a.category:hover :global(.category-image) {
     transform: scale(1.07);
   }
 
-  .category:hover .explore {
+  a.category:hover .explore {
     color: #FFB366;
   }
 
@@ -362,8 +370,8 @@ const categories = [
       transition: none;
     }
 
-    .category:hover,
-    .category:hover :global(.category-image) {
+    a.category:hover,
+    a.category:hover :global(.category-image) {
       transform: none;
     }
   }

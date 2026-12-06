@@ -1,0 +1,83 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ExperienceCard from "../../components/experiences/ExperienceCard.astro";
+import {
+  getAvailableCategoryRoutes,
+  getCategoryExperienceIds,
+  getCategoryLabel,
+  getPublicCategoryRedirects,
+  getPublicCategoryRoute
+} from "../../i18n/category-routes.mjs";
+import { getLocalizedExperience } from "../../i18n/experience-registry";
+import { getLegalRoutes } from "../../lib/legal-documents";
+import { supportedLanguages } from "../../i18n/config";
+
+export function getStaticPaths() {
+  const reserved = new Set([
+    ...getLegalRoutes(true).map(route => route.path),
+    ...supportedLanguages.map(lang => `/${lang}/checkout/`)
+  ]);
+
+  const paths = supportedLanguages.flatMap(lang =>
+    getAvailableCategoryRoutes(lang).map(route => ({
+      pathname: route.pathname,
+      route,
+      redirect: null as string | null
+    }))
+  ).concat(getPublicCategoryRedirects().map(route => ({
+    pathname: route.source,
+    route,
+    redirect: route.pathname
+  })));
+
+  return paths.map(({ pathname, route, redirect }) => {
+    if (reserved.has(pathname)) {
+      throw new Error(`Category route conflicts with an existing page: ${pathname}`);
+    }
+
+    return {
+      params: { lang: route.language, category: pathname.split("/")[2] },
+      props: { route, redirect }
+    };
+  });
+}
+
+const { route, redirect } = Astro.props;
+if (redirect) return Astro.redirect(redirect, 301);
+const { id, language } = route;
+const title = getCategoryLabel(id, language);
+const experiences = getCategoryExperienceIds(id).flatMap(experienceId => {
+  const experience = getLocalizedExperience(experienceId, language);
+  return experience?.publicPathname ? [experience] : [];
+});
+const alternates = supportedLanguages.flatMap(lang => {
+  const localized = getPublicCategoryRoute(id, lang);
+  return localized ? [{ lang, href: localized.absoluteUrl }] : [];
+});
+---
+
+<BaseLayout title={title} description={title} lang={language} canonical={route.absoluteUrl} alternates={alternates}>
+  <section class="container category-page">
+    <h1>{title}</h1>
+    {experiences.length ? (
+      <div class="category-experiences">
+        {experiences.map(experience => <ExperienceCard experience={experience} renderingContext="public" />)}
+      </div>
+    ) : (
+      <p>{language === "de" ? "Derzeit sind keine Angebote verfügbar." : "No listings are currently available."}</p>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .category-page {
+    padding-block: 2rem;
+  }
+
+  .category-experiences {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+</style>

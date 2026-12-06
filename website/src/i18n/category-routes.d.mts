@@ -75,6 +75,8 @@ export function getCategoryLabel(
   language: Language
 ): string;
 
+export function getCategoryExperienceIds(id: CategoryId): string[];
+
 export function getCategorySearchAliases(
   id: CategoryId,
   language: Language
@@ -87,3 +89,5 @@ export function getCategoryImage(
 export function getAvailableCategoryRoutes(
   language: Language
 ): PublicCategoryRoute[];
+
+export function getPublicCategoryRedirects(): (CategoryRouteIdentity & { source: string })[];

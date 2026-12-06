@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import LegalNavigation from '../components/legal/LegalNavigation.astro';
 import LegalContact from '../components/legal/LegalContact.astro';
 import manifest from '../data/legal/manifest.json';
+import { internationalizationConfig, supportedLanguages } from '../i18n/config';
 import { isLegalDocumentPublished } from '../lib/legal-documents';
 
 interface Props {
@@ -35,6 +36,11 @@ const languagePath = (language: 'en' | 'de') =>
     ? `/dev/legal/${language}/${documentId}/`
     : document[language].path;
 
+const alternates = published ? supportedLanguages.map(language => ({
+  lang: language,
+  href: new URL(document[language].path, internationalizationConfig.siteUrl).href
+})) : [];
+
 const effectiveDate = document.effectiveDate
   ? new Intl.DateTimeFormat(
       de ? 'de-DE' : 'en-GB',
@@ -51,6 +57,8 @@ const effectiveDate = document.effectiveDate
   description={localized.description}
   lang={lang}
   noindex={preview || !published}
+  canonical={alternates.find(alternate => alternate.lang === lang)?.href}
+  alternates={alternates}
 >
   <section class="legal-hero">
     <div class="legal-container">

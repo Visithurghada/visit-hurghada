@@ -51,7 +51,7 @@ const isDE = lang === 'de';
     cards.forEach(card => {
       const content = (
         (card.textContent || '') + ' ' +
-        (card.getAttribute('href') || '')
+        (card.dataset.categorySearch || '')
       ).toLowerCase();
 
       card.hidden = !content.includes(term);

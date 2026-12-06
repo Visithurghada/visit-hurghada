@@ -2,11 +2,14 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { getLanguageConfig, type Language } from '../i18n/config';
 
 interface Props {
   title: string;
   description?: string;
-  lang?: 'en' | 'de';
+  lang?: Language;
+  canonical?: string;
+  alternates?: { lang: Language | 'x-default'; href: string }[];
   noindex?: boolean;
 }
 
@@ -14,7 +17,9 @@ const {
   title,
   description = 'Discover Hurghada and the Red Sea. Explore tours, excursions, hotels and unforgettable experiences in Egypt.',
   lang = 'en',
-  noindex = false
+  noindex = false,
+  canonical,
+  alternates = []
 } = Astro.props;
 ---
 
@@ -25,6 +30,10 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {!noindex && canonical && <link rel="canonical" href={canonical} />}
+    {!noindex && alternates.map(({ lang: alternate, href }) => (
+      <link rel="alternate" hreflang={alternate === 'x-default' ? alternate : getLanguageConfig(alternate).hreflang} href={href} />
+    ))}
     <meta name="generator" content={Astro.generator} />
     <title>{title} | Visit Hurghada</title>
   </head>

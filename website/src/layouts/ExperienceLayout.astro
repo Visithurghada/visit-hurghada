@@ -2,6 +2,9 @@
 import { shouldNoindexExperience } from '../i18n/experience-preview-routes.ts';
 import BaseLayout from './BaseLayout.astro';
 
+import { supportedLanguages } from "../i18n/config";
+import { getPublicExperienceAbsoluteUrl } from "../i18n/public-experience-routes";
+
 import type {
   getLocalizedExperience
 } from '../i18n/experience-registry';
@@ -32,6 +35,13 @@ if (!published && !import.meta.env.DEV) {
   );
 }
 
+const noindex = shouldNoindexExperience(published, Astro.url.pathname);
+const canonical = noindex ? null : getPublicExperienceAbsoluteUrl(experience);
+const alternates = canonical ? supportedLanguages.flatMap(lang => {
+  const href = getPublicExperienceAbsoluteUrl({ id: experience.id, language: lang, published });
+  return href ? [{ lang, href }] : [];
+}) : [];
+
 const ui = getExperienceUI(language);
 
 const title = content.seo.title
@@ -43,7 +53,9 @@ const title = content.seo.title
   title={title}
   description={content.seo.description}
   lang={language}
-  noindex={shouldNoindexExperience(published, Astro.url.pathname)}
+  noindex={noindex}
+  canonical={canonical ?? undefined}
+  alternates={alternates}
 >
   <div class="experience-page container">
 

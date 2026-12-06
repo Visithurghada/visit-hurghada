@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { dev } from "astro";
+
+const registryPath = new URL("../src/data/category-registry.json", import.meta.url);
+
+async function startSite(t, registry) {
+  const server = await dev({
+    server: { host: "127.0.0.1", port: 0 },
+    vite: {
+      plugins: registry ? [{
+        name: "category-page-test-registry",
+        enforce: "pre",
+        transform(_source, id) {
+          if (id.endsWith("/src/data/category-registry.json")) {
+            return JSON.stringify(registry);
+          }
+        }
+      }] : []
+    }
+  });
+  t.after(() => server.stop());
+  return pathname => fetch(`http://127.0.0.1:${server.address.port}${pathname}`);
+}
+
+test("unapproved categories stay out of public navigation and the sitemap", { timeout: 30000 }, async t => {
+  const get = await startSite(t);
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  for (const language of ["en", "de"]) {
+    const home = await (await get(`/${language}/`)).text();
+    assert.match(home, new RegExp(`rel="canonical" href="https://visit-hurghada.de/${language}/"`));
+    assert.match(home, /hreflang="en"/);
+    assert.match(home, /hreflang="de"/);
+    for (const category of Object.values(registry.categories)) {
+      const { pathname } = category.localized[language];
+      assert.doesNotMatch(home, new RegExp(`href="${pathname}"`));
+      assert.equal((await get(pathname)).status, 404);
+    }
+  }
+
+  const sitemap = await (await get("/sitemap.xml")).text();
+  assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]), [
+    "https://visit-hurghada.de/de/",
+    "https://visit-hurghada.de/en/"
+  ]);
+  assert.match(await (await get("/en/checkout/")).text(), /name="robots" content="noindex, nofollow"/);
+});
+
+test("category rendering and discovery follow independent language approvals", { timeout: 30000 }, async t => {
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  Object.assign(registry.categories.tours.localized.de, {
+    contentStatus: "published",
+    publicationApproved: true,
+    routeImplemented: true,
+    enabled: true
+  });
+  const get = await startSite(t, registry);
+  const response = await get("/de/ausfluege/");
+  const page = await response.text();
+  assert.equal(response.status, 200);
+  assert.match(page, /<h1\b[^>]*>Touren &amp; Ausflüge<\/h1>/);
+  assert.match(page, /rel="canonical" href="https:\/\/visit-hurghada.de\/de\/ausfluege\/"/);
+  assert.match(page, /hreflang="de" href="https:\/\/visit-hurghada.de\/de\/ausfluege\/"/);
+  assert.doesNotMatch(page, /<link rel="alternate" hreflang="en"/);
+  assert.doesNotMatch(page, /href="\/de\/trip\//);
+  assert.equal((await get("/en/tours/")).status, 404);
+  const redirect = await fetch(new URL("/de/touren/", response.url), { redirect: "manual" });
+  assert.equal(redirect.status, 301);
+  assert.equal(redirect.headers.get("location"), "/de/ausfluege/");
+  assert.match(await (await get("/de/")).text(), /href="\/de\/ausfluege\/"/);
+  assert.match(await (await get("/sitemap.xml")).text(), /<loc>https:\/\/visit-hurghada.de\/de\/ausfluege\/<\/loc>/);
+});
