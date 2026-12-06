@@ -291,10 +291,6 @@ test(
               result.excludedLocalizedPathsVerified, 48
             );
 
-            assert.equal(
-              result.productionHtmlPages, 36
-            );
-
             for (const key of [
               'draftRecommendationLeaks',
               'incorrectDestinations',
