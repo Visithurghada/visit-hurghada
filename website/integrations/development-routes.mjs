@@ -1,6 +1,12 @@
 // @ts-check
 
+const editorialRoute = Object.freeze({
+  pattern: "/dev/content/[lang]/[page]",
+  entrypoint: "./src/development-pages/dev/content/[lang]/[page].astro"
+});
+
 const routes = Object.freeze([
+  editorialRoute,
   {
     pattern: "/dev/transfers-[lang]",
     entrypoint: "./src/development-pages/dev/transfers-[lang].astro"
@@ -43,8 +49,11 @@ const routes = Object.freeze([
   }
 ].map(route => Object.freeze(route)));
 
-/** @returns {import("astro").AstroIntegration} */
-export default function developmentRoutes() {
+/**
+ * @param {{ editorialReview?: boolean }} options
+ * @returns {import("astro").AstroIntegration}
+ */
+export default function developmentRoutes({ editorialReview = false } = {}) {
   return {
     name: "visit-hurghada-development-routes",
 
@@ -54,12 +63,14 @@ export default function developmentRoutes() {
         injectRoute,
         logger
       }) => {
-        if (command !== "dev") {
+        const selected = command === "dev" ? routes
+          : command === "build" && editorialReview === true ? [editorialRoute] : [];
+        if (selected.length === 0) {
           logger.info("Development routes excluded.");
           return;
         }
 
-        for (const route of routes) {
+        for (const route of selected) {
           injectRoute({
             pattern: route.pattern,
             entrypoint: route.entrypoint,
@@ -68,7 +79,7 @@ export default function developmentRoutes() {
         }
 
         logger.info(
-          `Registered ${routes.length} development routes.`
+          `Registered ${selected.length} review or development routes.`
         );
       }
     }

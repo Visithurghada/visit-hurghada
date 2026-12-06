@@ -1,0 +1,30 @@
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import EditorialPage from "../../../../components/EditorialPage.astro";
+import { supportedLanguages, type Language } from "../../../../i18n/config";
+import { getEditorialRoutes, type EditorialRoute } from "../../../../i18n/editorial-routes";
+
+export function getStaticPaths() {
+  return supportedLanguages.flatMap(lang => [
+    { params: { lang, page: "index" }, props: { lang, route: null } },
+    ...getEditorialRoutes(lang, true).map(route => ({
+      params: { lang, page: route.id }, props: { lang, route }
+    }))
+  ]);
+}
+
+const { lang, route } = Astro.props as { lang: Language; route: EditorialRoute | null };
+const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for editorial review";
+---
+
+{route ? <EditorialPage route={route} preview /> : (
+  <BaseLayout title={title} description={title} lang={lang} noindex>
+    <section class="container">
+      <h1>{title}</h1>
+      <ul>
+        {getEditorialRoutes(lang, true).map(page => <li><a href={page.previewPath}>{page.title}</a></li>)}
+      </ul>
+      <a href={`/dev/content/${lang === "en" ? "de" : "en"}/index/`}>{lang === "en" ? "Deutsch" : "English"}</a>
+    </section>
+  </BaseLayout>
+)}

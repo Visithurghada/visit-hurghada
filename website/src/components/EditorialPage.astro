@@ -1,0 +1,84 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import business from "../data/business-config.json";
+import { supportedLanguages } from "../i18n/config";
+import { getEditorialRoute, getEditorialRoutes, type EditorialRoute } from "../i18n/editorial-routes";
+
+interface Props {
+  route: EditorialRoute;
+  preview?: boolean;
+}
+
+const { route, preview = false } = Astro.props;
+const { language, title, description, kind, sections = [] } = route;
+const de = language === "de";
+const articles = kind === "blog"
+  ? getEditorialRoutes(language, preview).filter(item => item.kind === "article") : [];
+const alternates = preview ? [] : supportedLanguages.flatMap(lang => {
+  const localized = getEditorialRoute(route.id, lang);
+  return localized ? [{ lang, href: localized.absoluteUrl }] : [];
+});
+const contact = getEditorialRoute("contact", language, preview);
+const blog = getEditorialRoute("blog", language, preview);
+const link = (item: EditorialRoute) => preview ? item.previewPath : item.pathname;
+---
+
+<BaseLayout title={title} description={description} lang={language} noindex={preview}
+  canonical={preview ? undefined : route.absoluteUrl} alternates={alternates}>
+  <article class="container editorial">
+    {preview && <p class="review-label">{de ? "Vorschau zur redaktionellen Prüfung" : "Editorial review preview"}</p>}
+    {kind === "article" && blog && <a href={link(blog)}>{de ? "Alle Artikel" : "All articles"}</a>}
+    <h1>{title}</h1>
+    {kind !== "article" && <p class="intro">{description}</p>}
+
+    {kind === "contact" && (
+      <address>
+        <p>{business.legalName}<br />{business.address.streetAddress}<br />
+          {business.address.city}, {business.address.postalCode}<br />{de ? "Ägypten" : "Egypt"}</p>
+        <p><a href={`mailto:${business.contact.email}`}>{business.contact.email}</a><br />
+          <a href={`tel:${business.contact.telephone}`}>{business.contact.telephoneDisplay}</a></p>
+      </address>
+    )}
+
+    {kind === "blog" && (articles.length ? (
+      <ul class="article-list">
+        {articles.map(article => (
+          <li>
+            <h2><a href={link(article)}>{article.title}</a></h2>
+            <p>{article.description}</p>
+          </li>
+        ))}
+      </ul>
+    ) : <p>{de ? "Derzeit sind keine Artikel verfügbar." : "No articles are currently available."}</p>)}
+
+    {sections.map(section => kind === "faq" ? (
+      <details>
+        <summary>{section.heading}</summary>
+        {section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+      </details>
+    ) : (
+      <section>
+        {section.heading && <h2>{section.heading}</h2>}
+        {section.paragraphs.map(paragraph => <p>{paragraph}</p>)}
+      </section>
+    ))}
+
+    {(kind === "page" || kind === "faq") && contact && (
+      <p class="contact-link"><a href={link(contact)}>{de ? "Kontaktiere unser Team" : "Contact our team"}</a></p>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .editorial { max-width: 52rem; padding-block: clamp(2rem, 6vw, 5rem); overflow-wrap: anywhere; }
+  h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin-block: .5em; line-height: 1.15; }
+  h2 { font-size: clamp(1.25rem, 3vw, 1.75rem); line-height: 1.35; }
+  .intro { font-size: 1.15rem; }
+  section, address, .contact-link { margin-block: 1.8rem; }
+  address { font-style: normal; }
+  details, .article-list li { border-block-end: 1px solid var(--border); padding-block: 1rem; }
+  summary { font-weight: 700; cursor: pointer; min-height: 2rem; }
+  .article-list { list-style: none; padding: 0; }
+  .review-label { color: var(--muted); }
+  a { color: var(--primary); text-decoration: underline; }
+</style>

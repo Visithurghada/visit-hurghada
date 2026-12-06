@@ -11,6 +11,7 @@ import {
   getFooterExperienceDestination
 } from '../i18n/runtime-footer-experience-destinations.ts';
 
+import { getEditorialRoutes } from "../i18n/editorial-routes";
 import business from '../data/business-config.json';
 import ResponsiveImage from './images/ResponsiveImage.astro';
 import privacy from '../data/privacy-config.json';
@@ -29,6 +30,7 @@ const de = lang === 'de';
 const home = `/${lang}/`;
 const year = new Date().getFullYear();
 
+const editorialLinks = getEditorialRoutes(lang).filter(route => route.kind !== "article");
 const legalDocuments = getLegalDocuments();
 
 const consentEnabled =
@@ -128,16 +130,18 @@ const footerExperiences = experiences.map(experience => ({
   )
 }));
 
+const allowLanguagePreview = import.meta.env.DEV
+  || import.meta.env.PUBLIC_VH_EDITORIAL_REVIEW === "1" && Astro.url.pathname.startsWith("/dev/content/");
 const languageSwitchPaths = {
   en: resolveRuntimeLanguageSwitch(
     Astro.url.pathname,
     'en',
-    import.meta.env.DEV
+    allowLanguagePreview
   ).pathname,
   de: resolveRuntimeLanguageSwitch(
     Astro.url.pathname,
     'de',
-    import.meta.env.DEV
+    allowLanguagePreview
   ).pathname
 };
 
@@ -247,11 +251,12 @@ const checkoutLanguageSwitch =
         <h3>{copy.support}</h3>
 
         <ul>
-          <li>
-            <a href={`mailto:${business.contact.email}`}>
-              {copy.contact}
-            </a>
-          </li>
+          {editorialLinks.map(route => (
+            <li><a href={route.pathname}>{route.title}</a></li>
+          ))}
+          {!editorialLinks.some(route => route.id === "contact") && (
+            <li><a href={`mailto:${business.contact.email}`}>{copy.contact}</a></li>
+          )}
 
           <li>
             <a href={`mailto:${business.contact.email}`}>

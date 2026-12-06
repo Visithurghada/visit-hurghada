@@ -1,0 +1,12 @@
+---
+import { getEditorialRedirects } from "../i18n/editorial-routes";
+
+export function getStaticPaths() {
+  return getEditorialRedirects().map(route => ({
+    params: { editorialAlias: route.sourcePath.slice(1, -1) },
+    props: { destination: route.pathname }
+  }));
+}
+
+return Astro.redirect(Astro.props.destination, 301);
+---

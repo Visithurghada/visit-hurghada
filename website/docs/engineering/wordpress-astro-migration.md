@@ -48,3 +48,11 @@ The operator notification job uses SMTP over TLS on port 465. Configure `BOOKING
 Before enabling requests, approve the actual bilingual legal documents and confirm applicable terms for each booking product. Deploy the booking runtime privately, apply the database schema and verify one synthetic request through received email. The current static staging site and existing payment preferences remain available for frontend review. Transfer submission also requires the transfer category to be published in the request language and `privateTransferRequestsEnabled` to be enabled after its terms and operator availability workflow are approved. Unpriced directions and add-ons fail validation on the server.
 
 The GitHub storage job applies the schema to an isolated MariaDB instance and checks that concurrent retries leave one pending request and one notification.
+
+## Customer information and editorial pages
+
+The WordPress export dated 2026-12-06 supplied the source IDs and previous URLs for About, Contact, FAQs, the blog and two travel articles. The Astro pages are available as independent English and German drafts. About and FAQ copy was adapted for editorial review. The FAQ uses the operator's confirmed cash and manually emailed payment-link process. The English articles use plain-text extracts, and the German drafts use localized editions. Review the travel advice before publication. WordPress scripts, page-builder widgets, customer records and media binaries were excluded from this import.
+
+Public pages, sitemap entries, footer links, language alternates and legacy redirects respect the editorial catalogue in `src/data/editorial/pages.json`. Each locale requires independent approval. An old WordPress URL also requires explicit redirect approval. The production static host needs HTTP redirect rules at cutover.
+
+The dedicated `npm run build:editorial-review` build adds the editorial review routes only. It is for the password-protected staging site. Review starts at `/dev/content/en/index/` or `/dev/content/de/index/`. The normal production build excludes the review routes. Both protected Hostinger indexes returned HTTP 401 without credentials after the preview files were installed.

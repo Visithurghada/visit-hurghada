@@ -1,0 +1,16 @@
+---
+import EditorialPage from "../../components/EditorialPage.astro";
+import { supportedLanguages } from "../../i18n/config";
+import { getEditorialRoutes } from "../../i18n/editorial-routes";
+
+export function getStaticPaths() {
+  return supportedLanguages.flatMap(lang => getEditorialRoutes(lang).map(route => ({
+    params: { lang, editorial: route.slug },
+    props: { route }
+  })));
+}
+
+const { route } = Astro.props;
+---
+
+<EditorialPage route={route} />

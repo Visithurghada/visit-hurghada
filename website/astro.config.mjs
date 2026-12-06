@@ -8,7 +8,7 @@ const bookingServer = process.env.VH_BOOKING_SERVER === '1';
 export default defineConfig({
   ...(bookingServer ? { adapter: node({ mode: 'standalone' }) } : {}),
   integrations: [
-    developmentRoutes(),
+    developmentRoutes({ editorialReview: process.env.PUBLIC_VH_EDITORIAL_REVIEW === "1" && !bookingServer }),
     {
       name: 'visit-hurghada-booking-endpoint',
       hooks: {
