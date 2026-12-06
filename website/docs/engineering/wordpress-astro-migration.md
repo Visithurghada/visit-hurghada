@@ -16,7 +16,7 @@ The English and German development-only checkout previews live at `/dev/transfer
 
 Category pages use the existing independent locale publication gates. The homepage, header, sitemap and prior category alias share these gates. The localized page uses the registered experience membership and published experience cards. Canonicals and alternate links use resolved public destinations. The sitemap lists the canonical homepages and any approved categories, experiences and legal pages. The category alias test checks the Astro development server's 301 response. A production HTTP 301 for a static build requires hosting support.
 
-Legacy WordPress pages continue to render from the existing migration data. Their experience redirects remain gated and are pending a verified destination mapping and the production serving configuration. The checkout pages are excluded from indexing. Existing responsive image components and optimization tooling are reused.
+Legacy WordPress pages continue to render from the existing migration data. Experience redirects resolve directly to approved localized destinations once both the global SEO migration and the individual redirect gates are enabled. The Astro development server returns 301 in synthetic tests. The production static host still needs HTTP redirect rules for the final cutover. The checkout pages are excluded from indexing. Existing responsive image components and optimization tooling are reused.
 
 ## Activation dependencies
 
@@ -46,3 +46,5 @@ The same-origin endpoint accepts published experience and private transfer reque
 The operator notification job uses SMTP over TLS on port 465. Configure `BOOKING_SMTP_HOST`, `BOOKING_SMTP_USER` and `BOOKING_SMTP_PASSWORD` on the server. Schedule `npm run booking:send-notifications` after transactional email is enabled. The job leaves failed messages pending and uses a stable message identifier on retries. SMTP cannot guarantee exactly-once delivery if the server accepts mail and recording that delivery fails.
 
 Before enabling requests, approve the actual bilingual legal documents and confirm applicable terms for each booking product. Deploy the booking runtime privately, apply the database schema and verify one synthetic request through received email. The current static staging site and existing payment preferences remain available for frontend review. Transfer submission also requires the transfer category to be published in the request language and `privateTransferRequestsEnabled` to be enabled after its terms and operator availability workflow are approved. Unpriced directions and add-ons fail validation on the server.
+
+The GitHub storage job applies the schema to an isolated MariaDB instance and checks that concurrent retries leave one pending request and one notification.

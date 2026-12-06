@@ -13,12 +13,15 @@ import {
   shouldGenerateSeoExperience
 } from '../../../i18n/seo-page-generation';
 
+import { getActiveExperienceMigrationRedirect } from '../../../i18n/experience-migration-redirects';
+
 export function getStaticPaths() {
 
   return supportedLanguages.flatMap(language =>
     getPublishedExperiences(language)
       .filter(experience =>
         !shouldGenerateSeoExperience(experience)
+        || getActiveExperienceMigrationRedirect(experience.pathname, experience) !== null
       )
       .map(experience => {
 
@@ -51,6 +54,8 @@ const { experience } = Astro.props;
 if (!experience.published) {
   return new Response(null, { status: 404 });
 }
+const redirect = getActiveExperienceMigrationRedirect(Astro.url.pathname, experience);
+if (redirect) return Astro.redirect(redirect.destination, redirect.status);
 ---
 
 <ExperiencePage experience={experience} />

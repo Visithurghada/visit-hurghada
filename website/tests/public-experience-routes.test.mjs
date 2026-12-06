@@ -339,3 +339,18 @@ test('Native experience supports category-specific routing', () => {
     '/de/ausfluege/private-orange-bay-speedboot/'
   );
 });
+
+test("real registry leaves experience migration redirects disabled", async () => {
+  const { getActiveExperienceMigrationRedirect, resolveExperienceMigrationRedirect } =
+    await import("../src/i18n/experience-migration-redirects.ts");
+  const experience = { id: "3072", language: "en", published: true };
+  const entry = registry.experiences[experience.id];
+  assert.equal(getActiveExperienceMigrationRedirect(entry.legacyPath, experience), null);
+  assert.equal(resolveExperienceMigrationRedirect(entry.legacyPath, experience, true), null,
+    "a per-URL switch cannot override the SEO migration publication gates");
+  for (const language of ["en", "de"]) {
+    assert.equal(getActiveExperienceMigrationRedirect(entry.localized[language].previousPath, {
+      ...experience, language
+    }), null);
+  }
+});
