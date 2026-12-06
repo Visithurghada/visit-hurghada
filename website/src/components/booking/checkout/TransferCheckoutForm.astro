@@ -1,0 +1,174 @@
+---
+import checkout from "../../../data/checkout-config.json";
+import { transferExtras, transferPlaces, transferVehicles } from "../../../lib/private-transfers";
+
+interface Props {
+  lang: "en" | "de";
+}
+
+const { lang } = Astro.props;
+const t = (en: string, de: string) => lang === "de" ? de : en;
+const places = [
+  t("Hurghada Airport", "Flughafen Hurghada"), "Hurghada", "El Gouna",
+  "Sahl Hasheesh", "Makadi Bay", "Soma Bay", "Safaga", "Marsa Alam", "Luxor", t("Cairo", "Kairo")
+];
+const title = t("Private transfer checkout preview", "Buchungsvorschau für Privattransfers");
+const messages = {
+  route: t("Select a supported connection.", "Bitte eine verfügbare Verbindung auswählen."),
+  capacity: t("Choose a vehicle with enough space.", "Bitte ein Fahrzeug mit ausreichend Platz auswählen."),
+  itinerary: t("Check the travel dates, pickup, drop-off and flight details.", "Bitte Reisedaten, Abholort, Ziel und Flugdaten prüfen."),
+  extras: t("Check your selected extras.", "Bitte die gewählten Zusatzleistungen prüfen."),
+  tariff: t("An approved fare is missing for this itinerary.", "Für diese Fahrt fehlt ein freigegebener Preis."),
+  addon: t("An approved price is missing for a selected extra.", "Für eine gewählte Zusatzleistung fehlt ein freigegebener Preis."),
+  currency: t("Currency conversion is unavailable.", "Die Währungsumrechnung ist nicht verfügbar."),
+  passengers: t("Passengers", "Fahrgäste"),
+  suitcases: t("Suitcases", "Koffer"),
+  review: t("Indicative total", "Vorläufiger Gesamtpreis")
+};
+---
+
+<section class="transfer-checkout">
+  <h1>{title}</h1>
+  <p>{t("Times are local to Egypt. Availability and prices require confirmation.", "Alle Zeiten gelten in ägyptischer Ortszeit. Verfügbarkeit und Preise müssen bestätigt werden.")}</p>
+  <p>{t("This preview cannot send a request or take payment.", "Über diese Vorschau sind keine Buchungsanfragen oder Zahlungen möglich.")}</p>
+
+  <form data-transfer-checkout data-messages={JSON.stringify(messages)}>
+    <fieldset class="fields">
+      <legend>{t("Route and vehicle", "Verbindung und Fahrzeug")}</legend>
+      <label>{t("From", "Von")}
+        <select name="from">
+          {transferPlaces.map((place, index) => <option value={place}>{places[index]}</option>)}
+        </select>
+      </label>
+      <label>{t("To", "Nach")}
+        <select name="to" required>
+          {transferPlaces.map((place, index) => <option value={place}>{places[index]}</option>)}
+        </select>
+      </label>
+      <label>{t("Trip", "Fahrt")}
+        <select name="trip">
+          <option value="one-way">{t("One way", "Hinfahrt")}</option>
+          <option value="round-trip">{t("Round trip", "Hin- und Rückfahrt")}</option>
+        </select>
+      </label>
+      <label>{t("Vehicle", "Fahrzeug")}
+        <select name="vehicle">
+          {Object.entries(transferVehicles).map(([id, limits]) => (
+            <option value={id}>{id === "sedan" ? t("Sedan", "Limousine") : "Minivan"} · {limits.passengers} {t("passengers", "Fahrgäste")} · {limits.suitcases} {t("suitcases", "Koffer")}</option>
+          ))}
+        </select>
+      </label>
+      <label>{t("Passengers", "Fahrgäste")}
+        <input type="number" name="passengers" min="1" max="3" value="1" required />
+      </label>
+      <label>{t("Suitcases", "Koffer")}
+        <input type="number" name="suitcases" min="0" max="2" value="0" required />
+      </label>
+    </fieldset>
+
+    {["outbound", "returning"].map(leg => (
+      <fieldset class="fields" data-leg={leg} hidden={leg === "returning"} disabled={leg === "returning"}>
+        <legend>{leg === "outbound" ? t("Outbound trip", "Hinfahrt") : t("Return trip", "Rückfahrt")}</legend>
+        <label>{t("Pickup date and time", "Abholdatum und Uhrzeit")}
+          <input type="datetime-local" name={leg + "-date"} required />
+        </label>
+        <label>{t("Pickup location", "Abholort")}
+          <input name={leg + "-pickup"} required maxlength="200" />
+        </label>
+        <label>{t("Drop-off location", "Zieladresse")}
+          <input name={leg + "-dropoff"} required maxlength="200" />
+        </label>
+        <label data-flight>{t("Flight number", "Flugnummer")}
+          <input name={leg + "-flight"} required maxlength="30" />
+        </label>
+      </fieldset>
+    ))}
+
+    <fieldset data-extras hidden disabled>
+      <legend>{t("Optional services", "Zusatzleistungen")}</legend>
+      {transferExtras.map(extra => (
+        <label class="extra">
+          <input type="checkbox" name="extras" value={extra} />
+          {extra === "guide" ? t("Tour guide", "Reiseleitung") : t("Entrance tickets", "Eintrittskarten")}
+        </label>
+      ))}
+    </fieldset>
+
+    <label>{t("Display currency", "Anzeigewährung")}
+      <select name="currency">
+        {checkout.currency.paymentCurrencies.map(currency => <option>{currency}</option>)}
+      </select>
+    </label>
+
+    <button type="submit" disabled>{t("Review transfer", "Transfer prüfen")}</button>
+    <div role="status" aria-atomic="true" data-summary></div>
+  </form>
+</section>
+
+<script>
+  import { initializeTransferCheckout } from "../../../lib/transfer-checkout-browser";
+  initializeTransferCheckout();
+</script>
+
+<style>
+  .transfer-checkout {
+    max-width: 56rem;
+    padding: 2rem 1rem;
+    margin: auto;
+  }
+
+  form, label {
+    display: grid;
+    gap: .5rem;
+  }
+
+  form {
+    gap: 1.25rem;
+  }
+
+  fieldset {
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    padding: 1rem;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+  }
+
+  legend {
+    font-weight: 700;
+    padding-inline: .5rem;
+  }
+
+  input, select, button {
+    font: inherit;
+    min-width: 0;
+  }
+
+  input:not([type="checkbox"]), select, button {
+    min-height: 2.75rem;
+    padding: .5rem;
+  }
+
+  .extra {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  button {
+    justify-self: start;
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  [data-summary] {
+    overflow-wrap: anywhere;
+  }
+</style>

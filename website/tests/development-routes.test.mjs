@@ -6,6 +6,7 @@ import developmentRoutes
   from '../integrations/development-routes.mjs';
 
 const expected = [
+  ['/dev/transfers-[lang]', 'transfers-[lang].astro'],
   ['/dev/consent-[lang]', 'consent-[lang].astro'],
   ['/dev/currency-consent/[test]', 'currency-consent/[test].astro'],
   ['/dev/experiences/[audit]', 'experiences/[audit]/index.astro'],
@@ -67,7 +68,7 @@ for (const command of [
     );
 
     if (command === 'dev') {
-      assert.equal(routes.length, 9);
+      assert.equal(routes.length, expected.length);
 
       assert.deepEqual(
         sortRoutes(routes),
@@ -76,12 +77,12 @@ for (const command of [
 
       assert.equal(
         new Set(routes.map(route => route.pattern)).size,
-        9
+        expected.length
       );
 
       assert.equal(
         new Set(routes.map(route => route.entrypoint)).size,
-        9
+        expected.length
       );
 
       for (const route of routes) {
