@@ -20,4 +20,3 @@ export const checkoutDependencies = {
   participantAges,
   ageExtras
 } as unknown as CheckoutDependencies;
-
