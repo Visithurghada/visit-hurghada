@@ -3,7 +3,7 @@ import test from "node:test";
 import { dev } from "astro";
 import { chromium } from "playwright";
 
-test("localized transfer checkout reviews itineraries and blocks unpriced routes", { timeout: 60000 }, async t => {
+test("localized transfer checkout reviews itineraries and blocks unpriced add-ons", { timeout: 60000 }, async t => {
   const server = await dev({ server: { host: "127.0.0.1", port: 0 } });
   t.after(() => server.stop());
   const browser = await chromium.launch();
@@ -44,7 +44,7 @@ test("localized transfer checkout reviews itineraries and blocks unpriced routes
     await page.selectOption('[name="from"]', "hurghada");
     await page.selectOption('[name="to"]', "el-gouna");
     await review.click();
-    assert.match(await summary.textContent(), language === "en" ? /approved fare is missing/ : /freigegebener Preis/);
+    assert.match(await summary.textContent(), language === "en" ? /€50\.00/ : /50,00\s*€/);
     assert.equal(await summary.locator("a, button").count(), 0);
 
     await page.selectOption('[name="from"]', "hurghada");
@@ -54,6 +54,10 @@ test("localized transfer checkout reviews itineraries and blocks unpriced routes
     await page.selectOption('[name="trip"]', "one-way");
     assert.equal(await page.locator('[name="returning-date"]').isVisible(), false);
     assert.equal(await summary.textContent(), "");
+    await page.check('[name="extras"][value="guide"]');
+    await review.click();
+    assert.match(await summary.textContent(), language === "en" ? /approved price is missing for a selected extra/ : /gewählte Zusatzleistung/);
+    assert.equal(await summary.locator("a, button").count(), 0);
     assert.equal(await page.locator("[data-transfer-checkout]").evaluate(el => el.scrollWidth <= el.clientWidth), true);
   }
   assert.deepEqual(errors, []);

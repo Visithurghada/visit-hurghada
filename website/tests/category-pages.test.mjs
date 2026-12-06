@@ -41,7 +41,9 @@ test("unapproved categories stay out of public navigation and the sitemap", { ti
   const sitemap = await (await get("/sitemap.xml")).text();
   assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]), [
     "https://visit-hurghada.de/de/",
-    "https://visit-hurghada.de/en/"
+    "https://visit-hurghada.de/de/kontakt/",
+    "https://visit-hurghada.de/en/",
+    "https://visit-hurghada.de/en/contact/"
   ]);
   assert.match(await (await get("/en/checkout/")).text(), /name="robots" content="noindex, nofollow"/);
 });
@@ -142,4 +144,21 @@ test("approved editorial locale and its approved alias render without substituti
   const redirect = await fetch(new URL("/faqs-2/", result.url), { redirect: "manual" });
   assert.equal(redirect.status, 301);
   assert.equal(redirect.headers.get("location"), "/en/faq/");
+});
+
+test("approved Contact pages link to each other in English and German", { timeout: 30000 }, async t => {
+  const get = await startSite(t);
+  for (const [language, path, alternate] of [
+    ["en", "/en/contact/", "/de/kontakt/"],
+    ["de", "/de/kontakt/", "/en/contact/"]
+  ]) {
+    const response = await get(path);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes('href="mailto:info@visit-hurghada.de"'));
+    assert.ok(html.includes('rel="alternate" hreflang="' + (language === "en" ? "de" : "en")
+      + '" href="https://visit-hurghada.de' + alternate + '"'));
+    assert.ok((await (await get("/" + language + "/")).text()).includes('href="' + path + '"'));
+  }
+  assert.equal((await get("/contact-us-2/")).status, 404);
 });

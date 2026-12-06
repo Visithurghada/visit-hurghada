@@ -67,11 +67,6 @@ test("invalid routes, capacities, and flight or itinerary details cannot be pric
 });
 
 test("missing and unapproved prices fail closed", () => {
-  const intercity = {
-    from: "hurghada", to: "el-gouna",
-    outbound: { ...outbound, flightNumber: undefined }
-  };
-  assert.equal(quotePrivateTransfer({ ...selection, ...intercity }, undefined, now).status, "unpriced");
   for (const price of [null, approved(0), approved(20.5), { ...approved(2000), approved: false }]) {
     assert.equal(quote({}, { ...tariffs, routes: { "airport:hurghada": { sedan: price } } }).status, "unpriced");
   }
@@ -104,5 +99,23 @@ test("approved catalogue preserves asymmetric minivan tariffs in both directions
     assert.equal(round.outboundCents, 17500);
     assert.equal(round.returnCents, 14900);
     assert.equal(round.totalCents, 32400);
+  }
+});
+
+
+test("every directional route has both approved prices and resort city fares match airport fares", async () => {
+  const { default: catalogue } = await import("../src/data/transfer-tariffs.json", { with: { type: "json" } });
+  assert.equal(Object.keys(catalogue.routes).length, transferRoutes.length);
+  for (const { id, from, to } of transferRoutes) {
+    for (const vehicle of ["sedan", "minivan"]) {
+      const rate = catalogue.routes[id]?.[vehicle];
+      assert.equal(rate?.approved, true, id + " " + vehicle);
+      assert.ok(Number.isSafeInteger(rate.cents) && rate.cents > 0);
+      if (from === "hurghada" && catalogue.routes["airport:" + to]) {
+        assert.equal(rate.cents, catalogue.routes["airport:" + to][vehicle].cents);
+        assert.equal(catalogue.routes[to + ":hurghada"][vehicle].cents,
+          catalogue.routes[to + ":airport"][vehicle].cents);
+      }
+    }
   }
 });

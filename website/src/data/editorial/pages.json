@@ -57,13 +57,13 @@
         "slug": "contact",
         "title": "Contact Visit Hurghada",
         "description": "Contact our team in Hurghada by email or phone.",
-        "publicationApproved": false
+        "publicationApproved": true
       },
       "de": {
         "slug": "kontakt",
         "title": "Kontakt zu Visit Hurghada",
         "description": "Kontaktiere unser Team in Hurghada per E-Mail oder telefonisch.",
-        "publicationApproved": false
+        "publicationApproved": true
       }
     }
   },

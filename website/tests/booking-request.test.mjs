@@ -524,7 +524,7 @@ test("database adapter returns the original reference for identical retries and 
   }), { status: "conflict" });
 });
 
-test("transfer intake prices both approved legs and rejects unpriced or unapproved requests", async () => {
+test("transfer intake prices both approved legs and rejects invalid routes and unpriced add-ons", async () => {
   const { receiveBookingRequest } = await import("../src/server/booking-request-intake.ts");
   const config = structuredClone(dependencies);
   config.draft.checkout.checkoutEnabled = true;
@@ -551,7 +551,7 @@ test("transfer intake prices both approved legs and rejects unpriced or unapprov
   const noStore = async () => assert.fail("Invalid transfer cannot reach the database");
 
   for (const transfer of [
-    { ...input.transfer, to: "el-gouna" },
+    { ...input.transfer, from: "el-gouna", to: "cairo" },
     { ...input.transfer, extras: ["guide"] },
     { ...input.transfer, suitcases: 9 }
   ]) {
