@@ -45,7 +45,7 @@ function execute(command, args, cwd, env) {
       cwd,
       env: {
         ...process.env,
-      EDITORIAL_PAGE_COUNT: String(approvedEditorialPages),
+        EDITORIAL_PAGE_COUNT: String(approvedEditorialPages),
         ...env,
         ASTRO_TELEMETRY_DISABLED: '1'
       },
