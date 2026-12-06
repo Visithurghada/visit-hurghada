@@ -28,3 +28,11 @@ Legacy WordPress pages continue to render from the existing migration data. Thei
 ## Verification commands
 
 Run `npm run test:private-transfers`, `npm run test:transfer-checkout`, `npm run test:category-pages`, `npm run test:registration`, `npm run images:validate` and `npm run validate` from `website/`. The GitHub Astro CI workflow additionally verifies the production build excludes development routes.
+
+## Booking intake and notifications
+
+The booking intake service reuses the existing quotation and legal validation. It requires both checkout and legal submission to be enabled and accepts only verified legal fingerprints. The storage adapter must commit the normalized request and notification to `info@visit-hurghada.de` in one transaction. Duplicate submission keys must be handled atomically so retries do not send duplicate emails.
+
+Customers select either cash on the trip day or an online payment link. The operator approves the request first and emails the link manually. The intake service neither sends a payment link nor takes payment.
+
+The service is covered by the booking request suite using an in-memory test callback and synthetic legal approvals. The HTTP transport, durable storage adapter and email delivery are still required. The static Hostinger staging build does not expose a booking submission endpoint. Booking, legal and email activation settings remain disabled.
