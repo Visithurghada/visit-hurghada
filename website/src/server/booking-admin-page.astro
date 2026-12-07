@@ -85,7 +85,8 @@ try {
   if (session) {
     if (!canReadBookings(session.role)) {
       const home = session.role === "pricing-editor" ? "/admin/pricing/"
-        : session.role === "availability-editor" ? "/admin/availability/" : "/admin/products/";
+        : session.role === "availability-editor" ? "/admin/availability/"
+          : session.role === "supplier-editor" ? "/admin/suppliers/" : "/admin/products/";
       return reference ? respond(403, "Booking access required") : respond(303, null, home);
     }
     if (reference) {

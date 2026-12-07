@@ -47,6 +47,11 @@ export default defineConfig({
               prerender: false
             });
             injectRoute({
+              pattern: '/admin/suppliers/[...id]',
+              entrypoint: './src/server/supplier-admin-page.astro',
+              prerender: false
+            });
+            injectRoute({
               pattern: '/api/booking-requests',
               entrypoint: './src/server/booking-request-endpoint.ts',
               prerender: false
