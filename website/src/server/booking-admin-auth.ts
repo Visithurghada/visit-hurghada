@@ -2,11 +2,14 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import type { Pool, RowDataPacket } from "mysql2/promise";
 
-const roles = ["viewer", "reviewer", "catalog-editor", "administrator"] as const;
+const roles = ["viewer", "reviewer", "catalog-editor", "pricing-editor", "administrator"] as const;
 export type AdminRole = typeof roles[number];
-export const canReadBookings = (role: AdminRole) => role !== "catalog-editor";
+export const canReadBookings = (role: AdminRole) => role === "viewer" || role === "reviewer" || role === "administrator";
 export const canDecideBookings = (role: AdminRole) => role === "reviewer" || role === "administrator";
 export const canEditProducts = (role: AdminRole) => role === "catalog-editor" || role === "administrator";
+
+export const canEditPricing = (role: AdminRole) => role === "pricing-editor" || role === "administrator";
+export const canApprovePricing = (role: AdminRole) => role === "administrator";
 
 export const adminHeaders = {
   "Cache-Control": "no-store",

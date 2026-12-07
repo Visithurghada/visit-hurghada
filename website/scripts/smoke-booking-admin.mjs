@@ -11,6 +11,8 @@ import { chromium } from "playwright";
 import { connectBookingDatabase } from "../src/server/booking-database.ts";
 import { receiveBookingRequest } from "../src/server/booking-request-intake.ts";
 import { createBookingRequestStore } from "../src/server/booking-request-store.ts";
+import { getCatalogRate, getCatalogRates } from "../src/server/admin-pricing-catalog.ts";
+import { recordRateRevision } from "../src/server/admin-pricing-revisions.ts";
 import { reviewBooking } from "../src/server/booking-review.ts";
 import { checkoutDependencies } from "../src/lib/checkout-dependencies.ts";
 
@@ -21,7 +23,7 @@ const certDir = await mkdtemp(join(tmpdir(), "vh-admin-test-"));
 let server;
 let browser;
 try {
-  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts"]) {
+  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
   }
@@ -97,7 +99,7 @@ try {
   await new Promise(resolve => socket.close(resolve));
   const origin = `https://localhost:${port}`;
   const password = randomBytes(24).toString("base64url");
-  const accounts = ["viewer", "reviewer", "catalog-editor"].map(role => {
+  const accounts = ["viewer", "reviewer", "catalog-editor", "pricing-editor", "administrator"].map(role => {
     const salt = randomBytes(16);
     return { id: role, role, salt: salt.toString("hex"), passwordHash: scryptSync(password, salt, 64).toString("hex") };
   });
@@ -266,6 +268,94 @@ try {
     assert.ok(await editor.locator("html").evaluate(el => el.scrollWidth <= el.clientWidth));
   }
 
+  const pricingRoot = origin + "/admin/pricing/";
+  assert.equal((await viewerContext.request.get(pricingRoot)).status(), 403);
+  assert.equal((await editorContext.request.get(pricingRoot)).status(), 403);
+  assert.ok(getCatalogRates().some(rate => rate.id === "transfer:cairo:hurghada:minivan"));
+  assert.ok(getCatalogRates().some(rate => rate.id === "age-extra:11917:mini-egypt-park-admission:child"));
+  assert.ok(!getCatalogRates().some(rate => rate.id.startsWith("experience:11911:")));
+
+  const priceContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  const approverContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  priceContext.setDefaultTimeout(7500);
+  approverContext.setDefaultTimeout(7500);
+  const pricingEditor = await login(priceContext, "pricing-editor", "Pricing");
+  const approver = await login(approverContext, "administrator");
+  assert.equal((await priceContext.request.get(base + experience + "/")).status(), 403);
+  const rateId = "experience:3072:shared:adultPrice";
+  const rateUrl = pricingRoot + encodeURIComponent(rateId) + "/";
+  await pricingEditor.getByLabel("Search rates").fill(rateId);
+  await pricingEditor.getByRole("button", { name: "Search" }).click();
+  await pricingEditor.getByRole("link", { name: "Adult · shared", exact: true }).click();
+  assert.equal(await pricingEditor.locator("main h1").textContent(), "Adult · shared");
+  const pricingForm = pricingEditor.locator("form").filter({ has: pricingEditor.getByRole("button", { name: "Save price draft" }) });
+  const pricingCsrf = await pricingForm.locator("input[name=csrf]").inputValue();
+  const fingerprint = await pricingForm.locator("input[name=catalogFingerprint]").inputValue();
+  const baseRevision = Number(await pricingForm.locator("input[name=revision]").inputValue());
+  const syntheticRate = {
+    action: "save", csrf: pricingCsrf, revision: String(baseRevision), catalogFingerprint: fingerprint, currency: "EUR",
+    minorUnits: "12345", effectiveFrom: day, effectiveThrough: day, departureTime: "05:00"
+  };
+  const submitRate = (context, url, form) => context.request.post(url, {
+    headers: { Origin: origin }, form, maxRedirects: 0
+  });
+  for (const patch of [
+    { minorUnits: "12.34" }, { minorUnits: "-1" }, { minorUnits: "1000000000000000" },
+    { currency: "USD" }, { effectiveFrom: "2027-02-30" }, { effectiveThrough: "1900-01-01" }, { departureTime: "04:23" }
+  ]) {
+    assert.equal((await submitRate(priceContext, rateUrl, { ...syntheticRate, ...patch })).status(), 422);
+  }
+  assert.equal((await submitRate(priceContext, rateUrl, { ...syntheticRate, catalogFingerprint: "stale" })).status(), 409);
+  assert.equal((await submitRate(priceContext, rateUrl, { ...syntheticRate, csrf: "invalid" })).status(), 403);
+  const saves = await Promise.all([submitRate(priceContext, rateUrl, syntheticRate), submitRate(priceContext, rateUrl, syntheticRate)]);
+  assert.deepEqual(saves.map(result => result.status()).sort(), [303, 409]);
+  const draftRevision = baseRevision + 1;
+  assert.equal((await submitRate(priceContext, rateUrl, {
+    action: "approve", csrf: pricingCsrf, revision: String(draftRevision), confirm: "yes"
+  })).status(), 403);
+  const catalogRate = getCatalogRate(rateId);
+  assert.equal(await recordRateRevision(pool, { ...catalogRate, minorUnits: catalogRate.minorUnits + 1 }, draftRevision,
+    { type: "approve" }, "administrator"), "catalog-changed");
+
+  await approver.goto(rateUrl);
+  assert.match(await approver.locator("main").textContent(), /Change from current catalog/);
+  const approvalForm = approver.locator("form").filter({ has: approver.getByRole("button", { name: "Approve revision" }) });
+  const approvalCsrf = await approvalForm.locator("input[name=csrf]").inputValue();
+  const approval = { action: "approve", csrf: approvalCsrf, revision: String(draftRevision), confirm: "yes" };
+  assert.equal((await submitRate(approverContext, rateUrl, { ...approval, confirm: "" })).status(), 422);
+  const approvals = await Promise.all([submitRate(approverContext, rateUrl, approval), submitRate(approverContext, rateUrl, approval)]);
+  assert.deepEqual(approvals.map(result => result.status()).sort(), [303, 409]);
+  await approver.goto(rateUrl);
+  assert.match(await approver.locator("main").textContent(), /approved · €123\.45/);
+  const [history] = await pool.execute(
+    "SELECT status, minor_units, operator_id FROM admin_pricing_revisions WHERE rate_id = ? AND revision > ? ORDER BY revision",
+    [rateId, baseRevision]
+  );
+  assert.deepEqual(history.map(row => [row.status, Number(row.minor_units), row.operator_id]), [
+    ["draft", 12345, "pricing-editor"], ["approved", 12345, "administrator"]
+  ]);
+  assert.deepEqual(await snapshot(), existingQuote);
+  const newExperience = await seed("experience", "en");
+  const [quoteRows] = await pool.execute("SELECT payload FROM booking_requests WHERE reference = ?", [newExperience]);
+  const quote = value => (typeof value === "string" ? JSON.parse(value) : value).quotation.breakdown;
+  assert.deepEqual(quote(quoteRows[0].payload), quote(existingQuote));
+
+  const transferRateUrl = pricingRoot + encodeURIComponent("transfer:airport:hurghada:sedan") + "/";
+  await pricingEditor.goto(transferRateUrl);
+  const transferForm = pricingEditor.locator("form").filter({ has: pricingEditor.getByRole("button", { name: "Save price draft" }) });
+  await transferForm.locator("input[name=minorUnits]").fill("1400");
+  await transferForm.locator("input[name=effectiveFrom]").fill(day);
+  await transferForm.getByRole("button", { name: "Save price draft" }).click();
+  await pricingEditor.getByRole("status").filter({ hasText: "Saved revision" }).waitFor();
+  const newTransfer = await seed("transfer", "en");
+  const [transferQuotes] = await pool.execute("SELECT payload FROM booking_requests WHERE reference = ?", [newTransfer]);
+  const transferPayload = transferQuotes[0].payload;
+  assert.equal((typeof transferPayload === "string" ? JSON.parse(transferPayload) : transferPayload).quotation.totalCents, 1200);
+  for (const width of [360, 1280]) {
+    await pricingEditor.setViewportSize({ width, height: 900 });
+    assert.ok(await pricingEditor.locator("html").evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+
   const oldCookie = (await reviewerContext.cookies()).find(item => item.name === "__Host-vh-booking-admin");
   await reviewer.getByRole("button", { name: "Sign out" }).click();
   await reviewer.getByRole("heading", { name: "Operator sign-in" }).waitFor();
@@ -281,7 +371,7 @@ try {
   }
   assert.equal(failures[0], 401);
   assert.equal(failures.at(-1), 429);
-  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, revision conflicts, audit, logout and responsive layout.");
+  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, pricing approvals, historical quote integrity, revision conflicts, audit, logout and responsive layout.");
 } finally {
   await browser?.close();
   if (server && server.exitCode === null && server.signalCode === null) {
