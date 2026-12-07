@@ -8,7 +8,7 @@ import {
 
 export function getStaticPaths() {
 
-  if (!import.meta.env.DEV) {
+  if (!import.meta.env.DEV && import.meta.env.PUBLIC_VH_EDITORIAL_REVIEW !== "1") {
     return [];
   }
 
@@ -37,7 +37,7 @@ export function getStaticPaths() {
   });
 }
 
-if (!import.meta.env.DEV) {
+if (!import.meta.env.DEV && import.meta.env.PUBLIC_VH_EDITORIAL_REVIEW !== "1") {
   return new Response(null, { status: 404 });
 }
 

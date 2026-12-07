@@ -1,5 +1,7 @@
 ---
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getExperiencePreviewInventory } from "../../../../i18n/experience-registry";
+import { getExperiencePreviewPath } from "../../../../i18n/experience-preview-routes";
 import EditorialPage from "../../../../components/EditorialPage.astro";
 import { supportedLanguages, type Language } from "../../../../i18n/config";
 import { getEditorialRoutes, type EditorialRoute } from "../../../../i18n/editorial-routes";
@@ -14,6 +16,7 @@ export function getStaticPaths() {
 }
 
 const { lang, route } = Astro.props as { lang: Language; route: EditorialRoute | null };
+const experiences = route ? [] : getExperiencePreviewInventory().filter(experience => experience.language === lang);
 const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for editorial review";
 ---
 
@@ -23,6 +26,12 @@ const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for 
       <h1>{title}</h1>
       <ul>
         {getEditorialRoutes(lang, true).map(page => <li><a href={page.previewPath}>{page.title}</a></li>)}
+      </ul>
+      <h2>{lang === "de" ? "Erlebnisse" : "Experiences"}</h2>
+      <ul>
+        {experiences.map(experience => (
+          <li><a href={getExperiencePreviewPath(experience.id, lang)}>{experience.content.title}</a></li>
+        ))}
       </ul>
       <a href={`/dev/content/${lang === "en" ? "de" : "en"}/index/`}>{lang === "en" ? "Deutsch" : "English"}</a>
     </section>
