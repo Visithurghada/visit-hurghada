@@ -1,3 +1,4 @@
+import { checkBookingNotificationFlow } from "./smoke-booking-notification-flow.mjs";
 import { checkStagingBookingWrite } from "../src/server/check-staging-booking-write.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -15,6 +16,7 @@ try {
   const schema = await readFile(new URL("../database/booking-requests.sql", import.meta.url), "utf8");
   await pool.query(schema);
   await checkStagingBookingWrite(pool);
+  await checkBookingNotificationFlow(pool);
   const store = createBookingRequestStore(pool);
   const request = {
     product: "transfer",

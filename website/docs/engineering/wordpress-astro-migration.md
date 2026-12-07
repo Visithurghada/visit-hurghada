@@ -109,3 +109,9 @@ confirmed two inbox copies. The temporary send guard was scoped to a deployment.
 The startup send trigger was removed after the test. The SMTP login check
 remains available without sending mail. Checkout-to-worker delivery remains
 to be verified separately.
+
+The isolated MariaDB CI job also exercises a synthetic transfer checkout
+through the HTTP handler, the booking store, and the notification worker.
+Fixture-only approval values stay in memory. The test captures email locally
+and checks retry de-duplication, payment timing, the approved directional fare,
+and that an SMTP rejection leaves the notification pending for a retry.

@@ -35,72 +35,82 @@ function experienceDetails(record: Extract<PendingRequest, { product: "experienc
   ];
 }
 
+export async function sendPendingBookingNotifications(
+  pool: ReturnType<typeof connectBookingDatabase>,
+  transport: Pick<ReturnType<typeof createBookingSmtpTransport>, "sendMail">,
+  sender: string
+) {
+  for (let count = 0; count < 10; count++) {
+    const connection = await pool.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [rows] = await connection.execute<RowDataPacket[]>(
+        `SELECT reference, payload FROM booking_requests
+         WHERE notification_sent_at IS NULL
+         ORDER BY received_at LIMIT 1 FOR UPDATE`
+      );
+      const row = rows[0];
+      if (!row) {
+        await connection.commit();
+        break;
+      }
+
+      const record = (typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload) as PendingRequest;
+      const { customer, paymentPreference, language } = record.draft;
+      const quotation = record.quotation;
+      const details = record.product === "transfer"
+        ? transferDetails(record)
+        : experienceDetails(record);
+      const message = await transport.sendMail({
+        from: sender,
+        to: business.contact.email,
+        subject: `Visit Hurghada booking request ${row.reference}`,
+        messageId: `<booking-${row.reference}@visit-hurghada.de>`,
+        text: [
+          `Pending manual approval. Reference ${row.reference}`,
+          `Customer: ${customer.firstName} ${customer.lastName}`,
+          `Email: ${customer.email}`,
+          `Phone: ${customer.phone}`,
+          `Language: ${language}`,
+          ...details,
+          `Requested currency: ${quotation.requestedCurrency}`,
+          paymentPreference === "cash"
+            ? "Payment preference: cash on the trip day."
+            : "Payment preference: team emails payment link after approval."
+        ].join("\n")
+      });
+      if (message.accepted.length === 0) throw new Error("Booking email was rejected");
+
+      await connection.execute(
+        "UPDATE booking_requests SET notification_sent_at = UTC_TIMESTAMP(3) WHERE reference = ?",
+        [row.reference]
+      );
+      await connection.commit();
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  }
+}
+
 async function main() {
-  const { BOOKING_SMTP_USER } = process.env;
   if (!infrastructure.communication.transactionalEmail.enabled) return;
-  const transport = createBookingSmtpTransport();
   const pool = connectBookingDatabase();
   try {
-    for (let count = 0; count < 10; count++) {
-      const connection = await pool.getConnection();
-      try {
-        await connection.beginTransaction();
-        const [rows] = await connection.execute<RowDataPacket[]>(
-          `SELECT reference, payload FROM booking_requests
-           WHERE notification_sent_at IS NULL
-           ORDER BY received_at LIMIT 1 FOR UPDATE`
-        );
-        const row = rows[0];
-        if (!row) {
-          await connection.commit();
-          break;
-        }
-
-        const record = (typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload) as PendingRequest;
-        const { customer, paymentPreference, language } = record.draft;
-        const quotation = record.quotation;
-        const details = record.product === "transfer"
-          ? transferDetails(record)
-          : experienceDetails(record);
-        const message = await transport.sendMail({
-          from: BOOKING_SMTP_USER,
-          to: business.contact.email,
-          subject: `Visit Hurghada booking request ${row.reference}`,
-          messageId: `<booking-${row.reference}@visit-hurghada.de>`,
-          text: [
-            `Pending manual approval. Reference ${row.reference}`,
-            `Customer: ${customer.firstName} ${customer.lastName}`,
-            `Email: ${customer.email}`,
-            `Phone: ${customer.phone}`,
-            `Language: ${language}`,
-            ...details,
-            `Requested currency: ${quotation.requestedCurrency}`,
-            paymentPreference === "cash"
-              ? "Payment preference: cash on the trip day."
-              : "Payment preference: team emails payment link after approval."
-          ].join("\n")
-        });
-        if (message.accepted.length === 0) throw new Error("Booking email was rejected");
-
-        await connection.execute(
-          "UPDATE booking_requests SET notification_sent_at = UTC_TIMESTAMP(3) WHERE reference = ?",
-          [row.reference]
-        );
-        await connection.commit();
-      } catch (error) {
-        await connection.rollback();
-        throw error;
-      } finally {
-        connection.release();
-      }
+    const transport = createBookingSmtpTransport();
+    try {
+      await sendPendingBookingNotifications(pool, transport, process.env.BOOKING_SMTP_USER!);
+    } finally {
+      transport.close();
     }
   } finally {
-    transport.close();
     await pool.end();
   }
 }
 
-main().catch(() => {
+if (import.meta.main) main().catch(() => {
   // Avoid exposing request payloads or credentials in cron logs.
   console.error("Booking notification job failed; unsent requests remain pending.");
   process.exitCode = 1;
