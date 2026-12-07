@@ -1,0 +1,253 @@
+---
+import AdminLayout from "../components/admin/AdminLayout.astro";
+import { catalogProduct, catalogProductIds, type ProductCopy } from "./admin-product-catalog";
+import { getCatalogRate } from "./admin-pricing-catalog";
+import {
+  createCatalogRelease, getActiveCatalogRelease, listCatalogReleases, listReleaseSources,
+  parseReleaseReferences, privateReleasesEnabled, transitionCatalogRelease, type ReleaseAction
+} from "./private-catalog-releases";
+import { currentCatalogBaseline, hashCatalogArtifact, quoteReleasedExperience } from "./private-catalog-rates";
+import { checkoutDependencies } from "../lib/checkout-dependencies";
+import { addCalendarDays, getLocalDate, getSchedule, getWeekday } from "../lib/booking-availability";
+import { isSafeImagePath } from "../lib/responsive-images";
+import { isBookingReference } from "./booking-review";
+import {
+  adminCookie, adminHeaders, adminResponse as respond, getAdminSession, loadAdminConfig, readAdminForm, validAdminCsrf
+} from "./booking-admin-auth";
+import { getAdminPool } from "./booking-admin-data";
+
+export const prerender = false;
+const root = "/admin/catalog-releases/";
+const config = loadAdminConfig();
+if (!privateReleasesEnabled() || !config || Astro.url.origin !== config.origin) return respond(404, "Not found");
+const method = Astro.request.method;
+if (method !== "GET" && method !== "POST") return respond(405, "Method not allowed");
+if (method === "POST" && Astro.request.headers.get("origin") !== config.origin) return respond(403, "Invalid request origin");
+const id = Astro.params.id?.replace(/\/$/, "") || "";
+if (id && id !== "active" && !isBookingReference(id)) return respond(404, "Release not found");
+const preview = id === "active";
+const link = (target: string) => root + target + "/";
+for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
+
+const actionLabels: Record<ReleaseAction, string> = {
+  editorial: "Record editorial review",
+  commercial: "Record commercial approval",
+  scheduled: "Schedule private activation",
+  activate: "Activate in private preview",
+  rollback: "Restore this version in private preview"
+};
+const currentActions: Partial<Record<string, ReleaseAction>> = {
+  draft: "editorial", editorial: "commercial", commercial: "scheduled", scheduled: "activate", superseded: "rollback"
+};
+const statusLabels = {
+  draft: "Draft", editorial: "Editorial review recorded", commercial: "Commercially approved",
+  scheduled: "Scheduled", active: "Active in private preview", superseded: "Superseded"
+};
+const notices: Record<string, string> = {
+  conflict: "The release or active version changed. Reload and review before continuing.",
+  "baseline-changed": "The base catalog changed. Create and review a new release.",
+  "not-due-or-stale": "The scheduled time is still in the future or another release replaced the base version.",
+  "invalid-time": "Choose a valid activation date and time in UTC.",
+  "unreviewed-product": "A selected product is no longer the current reviewed revision.",
+  "unapproved-rate": "A selected rate is no longer comparable to the source catalog or lacks approval.",
+  overlap: "A rate has overlapping effective dates or departure scope.",
+  invalid: "Provide a release name and select valid revisions."
+};
+
+let session: NonNullable<Awaited<ReturnType<typeof getAdminSession>>>;
+let data: Awaited<ReturnType<typeof listCatalogReleases>> | undefined;
+let sources: Awaited<ReturnType<typeof listReleaseSources>> | undefined;
+let active: Awaited<ReturnType<typeof getActiveCatalogRelease>> | undefined;
+try {
+  const pool = getAdminPool();
+  const authenticated = await getAdminSession(pool, config.accounts, Astro.cookies.get(adminCookie)?.value);
+  if (!authenticated) return method === "GET" ? respond(303, null, "/admin/bookings/") : respond(403, "Forbidden");
+  session = authenticated;
+  if (session.role !== "administrator") return respond(403, "Private release access requires an administrator.");
+
+  const baseline = hashCatalogArtifact({
+    rules: currentCatalogBaseline, products: catalogProductIds.map(productId => catalogProduct(productId))
+  });
+  if (method === "POST") {
+    if (preview) return respond(405, "Method not allowed");
+    const form = await readAdminForm(Astro.request, 32768);
+    if (!form) return respond(400, "Invalid form");
+    if (!validAdminCsrf(session.csrf, form.get("csrf") ?? "")) return respond(403, "Forbidden");
+    const action = form.get("action") ?? "";
+    if (!id && action === "create") {
+      const products = parseReleaseReferences(form.getAll("product"), /^(?:\d{1,32}|draft-[\da-f-]{36})$/);
+      const rates = parseReleaseReferences(form.getAll("rate"), /^[\w:-]{1,128}$/);
+      if (!products || !rates) return respond(422, notices.invalid);
+      const result = await createCatalogRelease(pool, { name: form.get("name")?.trim() ?? "", products, rates }, session.id, baseline);
+      if (result.status !== "created") return respond(422, notices[result.status]);
+      return respond(303, null, link(result.id));
+    }
+    const revision = form.get("pointer") ?? "";
+    if (!id || !Object.hasOwn(actionLabels, action) || !/^\d{1,10}$/.test(revision) || form.get("confirm") !== "yes") {
+      return respond(422, "Confirm the action after reviewing the release.");
+    }
+    const value = action === "scheduled" ? form.get("activates_at") ?? "" : "";
+    const activation = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) ? new Date(value + ":00Z") : null;
+    if (action === "scheduled" && (!activation || !Number.isFinite(activation.getTime()) || activation.toISOString().slice(0, 16) !== value)) {
+      return respond(422, notices["invalid-time"]);
+    }
+    const result = await transitionCatalogRelease(pool, id, action as ReleaseAction, Number(revision), session.id, baseline, activation);
+    if (result !== "saved") return respond(409, notices[result]);
+    return respond(303, null, link(id));
+  }
+
+  data = preview ? undefined : await listCatalogReleases(pool, id || undefined);
+  sources = id ? undefined : await listReleaseSources(pool);
+  active = preview ? await getActiveCatalogRelease(pool, baseline) : undefined;
+  if (Astro.url.searchParams.get("download") === "1") {
+    if (!active) return respond(404, "No compatible private catalog release is active");
+    return Response.json(active, {
+      headers: { ...adminHeaders, "Content-Disposition": `attachment; filename="catalog-${active.id}.json"` }
+    });
+  }
+} catch {
+  return respond(503, "Catalog release administration is temporarily unavailable");
+}
+if (id && !preview && (!data?.release || !data.artifact)) return respond(404, "Release not found");
+if (preview && !active) return respond(404, "No compatible private catalog release is active");
+
+const action = data?.release ? currentActions[data.release.status] : undefined;
+const query = Astro.url.searchParams;
+const locale = query.get("language") === "de" ? "de" : "en";
+const products = active ? [...new Set([...active.artifact.products.map(product => product.id),
+  ...active.artifact.rates.flatMap(rate => {
+    const [kind, product] = rate.id.split(":");
+    return kind === "experience" || kind === "extra" || kind === "age-extra" ? [product] : [];
+  })])] : [];
+const product = query.get("product") || products[0] || "";
+if (preview && product && !products.includes(product)) return respond(404, "Product is outside this release preview");
+const draft = active?.artifact.products.find(item => item.id === product)?.draft ?? catalogProduct(product)?.draft;
+const tour = Object.hasOwn(checkoutDependencies.tours, product) ? checkoutDependencies.tours[product] : undefined;
+const modes = (["shared", "private"] as const).filter(mode => tour?.[mode].enabled);
+const mode = query.get("mode") || modes[0];
+const date = query.get("date") || "";
+const departure = query.get("departure") || undefined;
+const pickupZoneId = query.get("pickup") || null;
+const adults = Number(query.get("adults") || 1);
+const today = getLocalDate(new Date(), checkoutDependencies.policies.timezone);
+const schedules = tour ? [...new Set(modes.flatMap(mode => getSchedule(tour, mode)?.departureTimes ?? []))] : [];
+let quote: ReturnType<typeof quoteReleasedExperience> | null = null;
+if (active && date) {
+  if (query.get("version") !== active.id) return respond(409, "The active release changed. Open the active preview to get a current quote.");
+  if (!getWeekday(date) || date < today || date > addCalendarDays(today, checkoutDependencies.policies.maximumAdvanceBookingDays)
+    || !Number.isSafeInteger(adults) || adults < 1 || adults > 150 || (mode !== "private" && mode !== "shared")) {
+    return respond(422, "Enter a valid future departure and participant count.");
+  }
+  quote = quoteReleasedExperience(active.artifact.rates, {
+    tourId: product, date, departure, mode, participants: { adults, children: 0, infants: 0 },
+    pickupZoneId, currency: "EUR"
+  });
+}
+const copyLabels: Partial<Record<keyof ProductCopy, { en: string; de: string }>> = {
+  highlights: { en: "Highlights", de: "Highlights" }, itinerary: { en: "Itinerary", de: "Ablauf" },
+  included: { en: "Included", de: "Inklusive" }, excluded: { en: "Excluded", de: "Nicht inklusive" },
+  requirements: { en: "Requirements", de: "Voraussetzungen" }, pickup: { en: "Pickup", de: "Abholung" }
+};
+const eur = (amount: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR" }).format(amount);
+---
+<AdminLayout title="Private catalog releases" section="releases" {session}>
+  {preview && active ? <>
+    <h1>Private catalog preview</h1>
+    <p>Active version <code>{active.id}</code></p>
+    <p><a href={link("active") + "?download=1"}>Download the active review artifact</a></p>
+    <nav class="links" aria-label="Preview language">
+      <a href={link("active") + "?" + new URLSearchParams({ product, language: "en" })} lang="en">English</a>
+      <a href={link("active") + "?" + new URLSearchParams({ product, language: "de" })} lang="de">Deutsch</a>
+    </nav>
+    <ul class="links">
+      {products.map(item => <li><a href={link("active") + "?" + new URLSearchParams({ product: item, language: locale })}>
+        {active.artifact.products.find(entry => entry.id === item)?.draft.locales[locale].title ?? catalogProduct(item)?.draft.locales[locale].title ?? item}
+      </a></li>)}
+    </ul>
+    {draft && <article lang={locale}>
+      {draft.image && isSafeImagePath(draft.image) && <img src={draft.image} alt="" width="900" height="450" />}
+      <h2>{draft.locales[locale].title}</h2>
+      <p class="copy">{draft.locales[locale].description}</p>
+      {(Object.keys(copyLabels) as (keyof ProductCopy)[]).filter(key => draft.locales[locale][key]).map(key => <section>
+        <h3>{copyLabels[key]?.[locale]}</h3><p class="copy">{draft.locales[locale][key]}</p>
+      </section>)}
+    </article>}
+    {tour && modes.length > 0 && <form method="get" class="quote" action={link("active")}>
+      <input type="hidden" name="product" value={product} />
+      <input type="hidden" name="language" value={locale} />
+      <input type="hidden" name="version" value={active.id} />
+      <label>Travel date <input name="date" type="date" min={today} value={date} required /></label>
+      <label>Mode <select name="mode">{modes.map(item => <option value={item} selected={mode === item}>{item}</option>)}</select></label>
+      <label>Departure <select name="departure"><option value="">Select departure</option>
+        {schedules.map(time => <option selected={departure === time}>{time}</option>)}
+      </select></label>
+      <label>Pickup <select name="pickup"><option value="">Select pickup zone</option>
+        {checkoutDependencies.checkout.pickup.zones.map(zone => <option value={zone.id} selected={pickupZoneId === zone.id}>{zone.name}</option>)}
+      </select></label>
+      <label>Adults <input name="adults" type="number" min="1" max="150" value={adults} required /></label>
+      <button>Calculate private quotation</button>
+    </form>}
+    {quote && <p role="status">{quote.status === "priced" && quote.breakdown ? eur(quote.breakdown.total) : quote.reason}</p>}
+  </> : <>
+    <h1>{data?.release?.name ?? "Private catalog releases"}</h1>
+    <p>Review and activate a version for the private preview. Git remains the source for public pages and bookings.</p>
+    {data?.head?.release_id && <p><a href={link("active")}>Open active private preview</a></p>}
+    {data?.release && data.artifact ? <>
+      <p><strong>{statusLabels[data.release.status]}</strong>{data.release.activates_at && <> · <time datetime={data.release.activates_at.toISOString()}>{data.release.activates_at.toISOString()}</time></>}</p>
+      <p>Version <code>{data.release.release_id}</code></p>
+      <h2>Reviewed product versions</h2>
+      <ul>{data.artifact.products.map(item => <li>{item.draft.locales.en.title} / {item.draft.locales.de.title} · Revision {item.revision}</li>)}</ul>
+      <h2>Approved rate versions</h2>
+      <ul>{data.artifact.rates.map(item => <li>{item.id} · {eur(item.minorUnits / 100)} · Revision {item.revision}
+        · {item.effectiveFrom} to {item.effectiveThrough ?? "open-ended"}{item.departureTime && <> · {item.departureTime}</>}</li>)}</ul>
+      {action && <form method="post" class="transition">
+        <input type="hidden" name="csrf" value={session.csrf} />
+        <input type="hidden" name="action" value={action} />
+        <input type="hidden" name="pointer" value={data.head.revision} />
+        {action === "scheduled" && <label>Activation time (UTC) <input name="activates_at" type="datetime-local" required /></label>}
+        <label><input type="checkbox" name="confirm" value="yes" required /> I reviewed the versions and confirm this action.</label>
+        <button>{actionLabels[action]}</button>
+      </form>}
+      <h2>Release history</h2>
+      <ol>{data.history.map(item => <li>{item.occurred_at.toISOString()} · {item.operator_id} · {item.action}</li>)}</ol>
+    </> : <>
+      {data?.releases.length ? <ul>{data.releases.map(release =>
+        <li><a href={link(release.release_id)}>{release.name}</a> · {statusLabels[release.status]}</li>)}</ul> : <p>No release candidates yet.</p>}
+      <h2>Create release candidate</h2>
+      <form method="post" class="transition">
+        <input type="hidden" name="csrf" value={session.csrf} />
+        <input type="hidden" name="action" value="create" />
+        <label>Release name <input name="name" required maxlength="120" /></label>
+        <fieldset>
+          <legend>Product revisions in editorial review</legend>
+          {sources?.products.length ? sources.products.map(item => <label>
+            <input type="checkbox" name="product" value={`${item.product_id}@${item.revision}`} /> {item.title_en} · Revision {item.revision}
+          </label>) : <p>No products in review</p>}
+        </fieldset>
+        <fieldset>
+          <legend>Approved rate revisions</legend>
+          {sources?.rates.length ? sources.rates.map(item => <label>
+            <input type="checkbox" name="rate" value={`${item.rate_id}@${item.revision}`} />
+            {getCatalogRate(item.rate_id)?.label ?? item.rate_id} · {item.effective_from} to {item.effective_through ?? "open-ended"}
+            {item.departure_time && <> · {item.departure_time}</>} · Revision {item.revision}
+          </label>) : <p>No approved rates</p>}
+        </fieldset>
+        <button>Create release candidate</button>
+      </form>
+    </>}
+  </>}
+</AdminLayout>
+
+<style>
+  .transition, .quote { display: grid; gap: .75rem; align-items: end; margin-block: 1rem; }
+  .quote { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+  label { display: block; min-width: 0; }
+  fieldset { display: grid; gap: .35rem; min-width: 0; }
+  button, input:not([type="checkbox"]), select { display: block; min-height: 44px; padding: .55rem; font: inherit; max-width: 100%; }
+  button { justify-self: start; color: white; background: #082762; border: 0; border-radius: .35rem; }
+  .links { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .copy { white-space: pre-line; }
+  img { width: 100%; max-height: 25rem; object-fit: cover; border-radius: .6rem; }
+  code { overflow-wrap: anywhere; }
+  :is(a, button, input, select):focus-visible { outline: 3px solid #b54800; outline-offset: 3px; }
+</style>

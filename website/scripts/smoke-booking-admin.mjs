@@ -23,7 +23,7 @@ const certDir = await mkdtemp(join(tmpdir(), "vh-admin-test-"));
 let server;
 let browser;
 try {
-  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory"]) {
+  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
   }
@@ -137,7 +137,7 @@ try {
   });
   server = spawn(process.execPath, ["dist/server/entry.mjs"], {
     env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), SERVER_CERT_PATH: cert, SERVER_KEY_PATH: key,
-      BOOKING_INVENTORY_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
+      BOOKING_INVENTORY_ENABLED: "1", BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
     stdio: "inherit"
   });
   browser = await chromium.launch();
@@ -447,6 +447,103 @@ try {
     assert.ok(await inventory.locator("html").evaluate(el => el.scrollWidth <= el.clientWidth));
   }
 
+  const releaseRoot = origin + "/admin/catalog-releases/";
+  const activePreview = releaseRoot + "active/";
+  assert.equal((await viewerContext.request.get(releaseRoot)).status(), 403);
+  assert.equal((await editorContext.request.get(releaseRoot)).status(), 403);
+  assert.equal((await approverContext.request.get(activePreview)).status(), 404);
+  await editor.goto(products + "3072/");
+  await editor.locator("form.editor select[name=status]").selectOption("review");
+  await editor.locator('input[name="confirm"]').check();
+  await editor.getByRole("button", { name: "Save revision" }).click();
+  await editor.getByRole("status").filter({ hasText: `Saved revision ${sourceRevision + 2}` }).waitFor();
+  await approver.goto(releaseRoot);
+  const releaseCsrf = await approver.locator(".transition input[name=csrf]").inputValue();
+  const postRelease = (url, form, requestOrigin = origin) => approverContext.request.post(url, {
+    headers: { Origin: requestOrigin, "Content-Type": "application/x-www-form-urlencoded" },
+    data: new URLSearchParams({ csrf: releaseCsrf, ...form }).toString(), maxRedirects: 0
+  });
+  const firstProduct = `3072@${sourceRevision + 2}`;
+  const firstRate = `${rateId}@${draftRevision + 1}`;
+  const candidate = { action: "create", name: "Synthetic catalog version", product: firstProduct, rate: firstRate };
+  assert.equal((await postRelease(releaseRoot, candidate, "https://other.example.test")).status(), 403);
+  assert.equal((await postRelease(releaseRoot, { ...candidate, csrf: "invalid" })).status(), 403);
+  assert.equal((await postRelease(releaseRoot, { ...candidate, product: `3072@${sourceRevision + 1}` })).status(), 422);
+  assert.equal((await postRelease(releaseRoot, { ...candidate, rate: `${rateId}@${draftRevision}` })).status(), 422);
+  const createVersion = async form => {
+    const response = await postRelease(releaseRoot, { ...candidate, ...form });
+    assert.equal(response.status(), 303, await response.text());
+    return origin + response.headers()["location"];
+  };
+  const first = await createVersion({});
+  const future = await createVersion({ name: "Synthetic future version" });
+  const firstId = new URL(first).pathname.split("/").filter(Boolean).at(-1);
+  const action = (url, verb, pointer, options = {}) => postRelease(url, {
+    action: verb, pointer: String(pointer), confirm: "yes", ...options
+  });
+  const schedule = async (version, pointer, timestamp = new Date()) => {
+    assert.equal((await action(version, "editorial", pointer)).status(), 303);
+    assert.equal((await action(version, "commercial", pointer)).status(), 303);
+    assert.equal((await action(version, "scheduled", pointer, { activates_at: timestamp.toISOString().slice(0, 16) })).status(), 303);
+  };
+  assert.equal((await action(first, "activate", 0)).status(), 409);
+  await schedule(future, 0, new Date(Date.now() + 3600000));
+  assert.equal((await action(future, "activate", 0)).status(), 409);
+  await schedule(first, 0);
+  assert.equal((await action(first, "activate", 0)).status(), 303);
+  assert.equal((await action(future, "activate", 0)).status(), 409);
+  assert.equal((await action(future, "activate", 1)).status(), 409);
+  const previewQuote = (version, language) => activePreview + "?" + new URLSearchParams({
+    version, language, product: "3072", mode: "shared", date: day, departure: "05:00", adults: "2", pickup: "el-gouna"
+  });
+  await approver.goto(previewQuote(firstId, "en"));
+  assert.match(await approver.locator("article").textContent(), /Updated private draft, using synthetic copy/);
+  assert.equal(await approver.getByRole("status").textContent(), "€256.90");
+  const download = await approverContext.request.get(activePreview + "?download=1");
+  assert.match(download.headers()["content-disposition"], /attachment/);
+  const artifact = await download.json();
+  assert.equal(artifact.id, firstId);
+  assert.equal(artifact.artifact.rates[0].minorUnits, 12345);
+  assert.match(artifact.artifact.products[0].draft.locales.de.description, /Testtext/);
+  assert.equal((await reviewerContext.request.get(activePreview + "?download=1")).status(), 403);
+  await approver.goto(previewQuote(firstId, "de"));
+  assert.match(await approver.locator("article").textContent(), /Aktualisierter privater Entwurf mit Testtext/);
+  assert.match(await approver.getByRole("status").textContent(), /256,90/);
+
+  const revised = draftRevision + 2;
+  const proposal = { currency: "EUR", minorUnits: 15555, effectiveFrom: day, effectiveThrough: day, departureTime: "05:00" };
+  assert.equal(await recordRateRevision(pool, catalogRate, revised - 1, { type: "save", proposal }, "pricing-editor"), "saved");
+  assert.equal(await recordRateRevision(pool, catalogRate, revised, { type: "approve" }, "administrator"), "saved");
+  const secondRate = `${rateId}@${revised + 1}`;
+  const overlapForm = new URLSearchParams({ ...candidate, csrf: releaseCsrf });
+  overlapForm.append("rate", secondRate);
+  const overlap = await approverContext.request.post(releaseRoot, {
+    headers: { Origin: origin, "Content-Type": "application/x-www-form-urlencoded" },
+    data: overlapForm.toString(), maxRedirects: 0
+  });
+  assert.equal(overlap.status(), 422);
+  assert.match(await overlap.text(), /overlapping effective dates/);
+  const second = await createVersion({ name: "Synthetic updated catalog", rate: secondRate });
+  const secondId = new URL(second).pathname.split("/").filter(Boolean).at(-1);
+  await schedule(second, 1);
+  const activations = await Promise.all([action(second, "activate", 1), action(second, "activate", 1)]);
+  assert.deepEqual(activations.map(result => result.status()).sort(), [303, 409]);
+  assert.equal((await approverContext.request.get(previewQuote(firstId, "en"))).status(), 409);
+  await approver.goto(previewQuote(secondId, "en"));
+  assert.equal(await approver.getByRole("status").textContent(), "€321.10");
+  assert.equal((await action(first, "rollback", 2)).status(), 303);
+  await approver.goto(previewQuote(firstId, "en"));
+  assert.equal(await approver.getByRole("status").textContent(), "€256.90");
+  for (const width of [360, 768, 1280]) {
+    await approver.setViewportSize({ width, height: 900 });
+    assert.ok(await approver.locator("html").evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+  assert.deepEqual(await snapshot(), existingQuote);
+  const [releaseHistory] = await pool.execute(
+    "SELECT action FROM admin_catalog_release_audit WHERE release_id = ? ORDER BY audit_id", [firstId]);
+  assert.deepEqual(releaseHistory.map(row => row.action),
+    ["draft", "editorial", "commercial", "scheduled", "activate", "superseded", "rollback"]);
+
   const oldCookie = (await reviewerContext.cookies()).find(item => item.name === "__Host-vh-booking-admin");
   await reviewer.getByRole("button", { name: "Sign out" }).click();
   await reviewer.getByRole("heading", { name: "Operator sign-in" }).waitFor();
@@ -462,7 +559,7 @@ try {
   }
   assert.equal(failures[0], 401);
   assert.equal(failures.at(-1), 429);
-  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, pricing approvals, historical quote integrity, revision conflicts, inventory and concurrent allocation, audit, logout and responsive layout.");
+  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, pricing approvals, historical quote integrity, revision conflicts, inventory and concurrent allocation, private release activation and rollback, audit, logout and responsive layout.");
 } finally {
   await browser?.close();
   if (server && server.exitCode === null && server.signalCode === null) {

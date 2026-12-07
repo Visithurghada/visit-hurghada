@@ -1,9 +1,10 @@
 ---
 import { canReadBookings, canEditProducts, canEditPricing, canReadAvailability, type AdminRole } from "../../server/booking-admin-auth";
 import { inventoryEnabled } from "../../server/admin-availability";
+import { privateReleasesEnabled } from "../../server/private-catalog-releases";
 interface Props {
   title: string;
-  section: "bookings" | "products" | "pricing" | "availability";
+  section: "bookings" | "products" | "pricing" | "availability" | "releases";
   detail?: string;
   session: { id: string; role: AdminRole; csrf: string } | null;
 }
@@ -13,7 +14,8 @@ const links = session ? [
   { title: "Bookings", href: "/admin/bookings/", visible: canReadBookings(session.role), id: "bookings" },
   { title: "Products", href: "/admin/products/", visible: canEditProducts(session.role), id: "products" },
   { title: "Pricing", href: "/admin/pricing/", visible: canEditPricing(session.role), id: "pricing" },
-  { title: "Availability", href: "/admin/availability/", visible: inventoryEnabled() && canReadAvailability(session.role), id: "availability" }
+  { title: "Availability", href: "/admin/availability/", visible: inventoryEnabled() && canReadAvailability(session.role), id: "availability" },
+  { title: "Catalog releases", href: "/admin/catalog-releases/", visible: privateReleasesEnabled() && session.role === "administrator", id: "releases" }
 ].filter(item => item.visible) : [];
 const active = links.find(item => item.id === section);
 ---
