@@ -10,6 +10,14 @@ Updated 2026-12-07. See [migration evidence](wordpress-astro-migration.md) for a
 - Checkout requires explicit route, trip, vehicle, passenger, luggage and currency choices. Destinations follow the pickup area, and passenger and luggage choices follow vehicle capacity.
 - The shared quote engine validates both pickup times against the Africa/Cairo timezone and compares resolved instants. Checkout explains skipped and repeated local times in English and German. Guests choose an unambiguous time because the form has no offset selector.
 
+## Experience category editorial review
+
+The protected editorial build includes six category previews at `/dev/content/{en,de}/category-{activities,tours,diving}/`. Both review indexes link to them. Each page uses the registry image and experience membership, existing translated summaries and card pricing, and links to the existing protected detail pages for inclusions and practical information.
+
+Serve the editorial build behind the existing access protection. Review paths use `noindex, nofollow` and omit canonical and alternate metadata. The review language link points to the matching protected category. Production discovery and redirects remain controlled by the published category and experience registries. The regression checks current WordPress routes and localized experience paths from the repository inventory, and exercises reciprocal category canonicals, alternates and sitemap entries using synthetic approvals.
+
+Next, complete editorial and business approval for each locale and match the registered WordPress URLs against the final hosting redirect rules before the authorized cutover.
+
 ## Open work and dependencies
 
 1. Review [PR #6](https://github.com/Visithurghada/visit-hurghada/pull/6) for the recorded legal publication approval and review the [private booking staging comparison](https://github.com/Visithurghada/visit-hurghada/compare/main...feature/private-booking-staging) for its recorded synthetic notification and schedule checks. Reconcile staging changes individually before promotion.

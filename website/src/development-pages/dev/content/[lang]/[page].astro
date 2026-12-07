@@ -1,4 +1,7 @@
 ---
+import ExperienceCategoryReview from "../../../../components/ExperienceCategoryReview.astro";
+import { editorialExperienceCategories as reviewCategories } from "../../../../i18n/editorial-category-review";
+import { getCategoryLabel, type CategoryId } from "../../../../i18n/category-routes.mjs";
 import CategoryArticle from "../../../../components/CategoryArticle.astro";
 import articles from "../../../../data/editorial/category-articles.json";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
@@ -8,9 +11,13 @@ import EditorialPage from "../../../../components/EditorialPage.astro";
 import { supportedLanguages, type Language } from "../../../../i18n/config";
 import { getEditorialRoutes, type EditorialRoute } from "../../../../i18n/editorial-routes";
 
+
 export function getStaticPaths() {
   return supportedLanguages.flatMap(lang => [
     { params: { lang, page: "index" }, props: { lang, route: null, article: null } },
+    ...reviewCategories.map(category => ({
+      params: { lang, page: `category-${category}` }, props: { lang, category }
+    })),
     ...Object.entries(articles).map(([id, localized]) => ({
       params: { lang, page: `category-${id}` }, props: { lang, route: null, article: localized[lang] }
     })),
@@ -20,16 +27,22 @@ export function getStaticPaths() {
   ]);
 }
 
-const { lang, route, article } = Astro.props as {
+const { lang, route, article, category } = Astro.props as {
   lang: Language;
   route: EditorialRoute | null;
   article: typeof articles.hotels.en | null;
+  category?: CategoryId;
 };
-const experiences = route ? [] : getExperiencePreviewInventory().filter(experience => experience.language === lang);
+const experiences = route || article || category ? [] : getExperiencePreviewInventory().filter(experience => experience.language === lang);
+const categoryTitle = category && getCategoryLabel(category, lang);
 const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for editorial review";
 ---
 
-{route ? <EditorialPage route={route} preview /> : article ? (
+{category && categoryTitle ? (
+  <BaseLayout title={categoryTitle} description={categoryTitle} lang={lang} noindex>
+    <ExperienceCategoryReview id={category} language={lang} />
+  </BaseLayout>
+) : route ? <EditorialPage route={route} preview /> : article ? (
   <BaseLayout title={article.title} description={article.description} lang={lang} noindex>
     <CategoryArticle article={article} language={lang} />
   </BaseLayout>
@@ -38,6 +51,9 @@ const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for 
     <section class="container">
       <h1>{title}</h1>
       <ul>
+        {reviewCategories.map(id => (
+          <li><a href={`/dev/content/${lang}/category-${id}/`}>{getCategoryLabel(id, lang)}</a></li>
+        ))}
         {Object.entries(articles).map(([id, localized]) => (
           <li><a href={`/dev/content/${lang}/category-${id}/`}>{localized[lang].title}</a></li>
         ))}

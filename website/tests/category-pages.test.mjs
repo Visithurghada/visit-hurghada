@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { dev } from "astro";
+import { chromium } from "playwright";
 
 const registryPath = new URL("../src/data/category-registry.json", import.meta.url);
 
@@ -218,5 +219,108 @@ test("hotel and guide drafts have bilingual noindex previews behind category app
     assert.match(html, /<article[^>]*category-article/);
     assert.ok(html.includes(`rel="canonical" href="https://visit-hurghada.de${publicPath}"`));
     assert.equal((await getApproved(routes.de[id])).status, 404);
+  }
+});
+
+test("experience category previews are localized, responsive and isolated from public discovery", { timeout: 60000 }, async t => {
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  const seo = JSON.parse(await readFile(new URL("../src/data/seo-url-registry.json", import.meta.url), "utf8"));
+  const get = await startSite(t);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const sitemap = await (await get("/sitemap.xml")).text();
+  const experienceIds = new Set();
+
+  for (const id of ["activities", "tours", "diving"]) {
+    const category = registry.categories[id];
+    category.registeredExperienceIds.forEach(experienceId => experienceIds.add(experienceId));
+    for (const language of ["en", "de"]) {
+      const peer = language === "en" ? "de" : "en";
+      const publicPath = category.localized[language].pathname;
+      const previewPath = `/dev/content/${language}/category-${id}/`;
+      const index = await get(`/dev/content/${language}/index/`);
+      assert.ok((await index.text()).includes(`href="${previewPath}"`));
+
+      const response = await page.goto(new URL(previewPath, index.url).href);
+      assert.equal(response.status(), 200);
+      assert.equal(await page.locator("html").getAttribute("lang"), language);
+      assert.equal(await page.locator(".category-hero h1").textContent(), category.localized[language].label);
+      assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex, nofollow");
+      assert.equal(await page.locator('head link[rel="canonical"], head link[hreflang]').count(), 0);
+      assert.equal(await page.locator(`nav a[hreflang="${peer}"]`).getAttribute("href"),
+        `/dev/content/${peer}/category-${id}/`);
+      assert.equal(await page.locator(".category-hero img").getAttribute("data-responsive-image"), "optimized");
+
+      const cards = page.locator("[data-experience-card]");
+      assert.deepEqual(await cards.evaluateAll(elements => elements.map(el => el.dataset.experienceId)),
+        category.registeredExperienceIds);
+      const detailLinks = await cards.locator("h3 a").evaluateAll(anchors => anchors.map(a => a.getAttribute("href")));
+      for (const href of detailLinks) assert.ok(href.startsWith(`/dev/experiences/preview/${language}/`));
+      for (const width of [360, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        assert.equal(await page.locator("html").evaluate(el => el.scrollWidth <= el.clientWidth), true);
+        if (category.registeredExperienceIds.length > 1) {
+          const first = await cards.first().boundingBox();
+          const second = await cards.nth(1).boundingBox();
+          assert.equal(width === 360 ? second.y > first.y : second.x > first.x, true);
+        }
+      }
+      const detail = await get(detailLinks[0]);
+      assert.equal(detail.status, 200);
+      assert.match(await detail.text(), /name="robots" content="noindex, nofollow"/);
+      assert.equal((await get(publicPath)).status, 404);
+      assert.ok(!sitemap.includes(publicPath) && !sitemap.includes(previewPath));
+    }
+  }
+
+  for (const [source, target] of Object.entries(registry.previousGeneralPaths)) {
+    if (!["activities", "tours", "diving"].some(id => Object.values(registry.categories[id].localized)
+      .some(locale => locale.pathname === target))) continue;
+    const alias = await get(source);
+    assert.equal(alias.status, 404);
+    assert.equal(new URL(alias.url).pathname, source);
+  }
+
+  for (const id of experienceIds) {
+    const experience = seo.experiences[id];
+    if (experience.legacyPath) {
+      const legacy = await get(experience.legacyPath);
+      assert.equal(legacy.status, 200);
+      assert.equal(new URL(legacy.url).pathname, experience.legacyPath);
+    }
+    for (const { pathname, previousPath } of Object.values(experience.localized)) {
+      for (const path of [pathname, previousPath]) {
+        assert.equal((await get(path)).status, 404);
+        assert.ok(!sitemap.includes(path));
+      }
+    }
+  }
+});
+
+test("approved category fixtures produce reciprocal public SEO without exposing unapproved experiences", { timeout: 30000 }, async t => {
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  const categories = ["activities", "tours", "diving"].map(id => registry.categories[id]);
+  for (const category of categories) {
+    for (const locale of Object.values(category.localized)) {
+      Object.assign(locale, {
+        contentStatus: "published", publicationApproved: true, routeImplemented: true, enabled: true
+      });
+    }
+  }
+  const get = await startSite(t, { "category-registry.json": registry });
+  const sitemap = await (await get("/sitemap.xml")).text();
+  for (const category of categories) {
+    for (const { pathname } of Object.values(category.localized)) {
+      const response = await get(pathname);
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      assert.ok(html.includes(`rel="canonical" href="${registry.siteUrl}${pathname}"`));
+      assert.ok(sitemap.includes(`<loc>${registry.siteUrl}${pathname}</loc>`));
+      for (const [language, alternate] of Object.entries(category.localized)) {
+        assert.ok(html.includes(`rel="alternate" hreflang="${language}" href="${registry.siteUrl}${alternate.pathname}"`));
+      }
+      assert.doesNotMatch(html, /data-experience-card|\/dev\/experiences\/preview\//);
+    }
   }
 });
