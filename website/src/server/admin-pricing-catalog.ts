@@ -111,43 +111,7 @@ for (const [city, extras] of Object.entries(transferCatalog.extras)) {
   }
 }
 
-for (const [city, extras] of Object.entries(transferCatalog.extras)) {
-  if (transferCatalog.currency !== "EUR") break;
-  for (const [id, extra] of Object.entries(extras)) {
-    if (!extra.approved || !extra.source.trim() || !Number.isSafeInteger(extra.cents) || extra.cents < 1) continue;
-    const key = `transfer-extra:${city}:${id}`;
-    rates.set(key, {
-      id: key, label: `${city} · ${id}`, product: city, currency: "EUR", minorUnits: extra.cents,
-      basis: `Per ${extra.basis}`, minimumGuests: null, source: extra.source, departureTimes: [], minimumMinorUnits: 1
-    });
-  }
-}
-
 export const getCatalogRate = (id: string) => rates.get(id);
-for (const [city, extras] of Object.entries(transferCatalog.extras)) {
-  if (transferCatalog.currency !== "EUR") break;
-  for (const [id, extra] of Object.entries(extras)) {
-    if (!extra.approved || !extra.source.trim() || !Number.isSafeInteger(extra.cents) || extra.cents < 1) continue;
-    const key = `transfer-extra:${city}:${id}`;
-    rates.set(key, {
-      id: key, label: `${city} · ${id}`, product: city, currency: "EUR", minorUnits: extra.cents,
-      basis: `Per ${extra.basis}`, minimumGuests: null, source: extra.source, departureTimes: [], minimumMinorUnits: 1
-    });
-  }
-}
-
-for (const [city, extras] of Object.entries(transferCatalog.extras)) {
-  if (transferCatalog.currency !== "EUR") break;
-  for (const [id, extra] of Object.entries(extras)) {
-    if (!extra.approved || !extra.source.trim() || !Number.isSafeInteger(extra.cents) || extra.cents < 1) continue;
-    const key = `transfer-extra:${city}:${id}`;
-    rates.set(key, {
-      id: key, label: `${city} · ${id}`, product: city, currency: "EUR", minorUnits: extra.cents,
-      basis: `Per ${extra.basis}`, minimumGuests: null, source: extra.source, departureTimes: [], minimumMinorUnits: 1
-    });
-  }
-}
-
 export const getCatalogRates = () => [...rates.values()];
 export const rateFingerprint = (rate: CatalogRate) => createHash("sha256").update(JSON.stringify(rate)).digest("hex");
 
