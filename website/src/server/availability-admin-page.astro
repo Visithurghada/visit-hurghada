@@ -1,0 +1,239 @@
+---
+import AdminLayout from "../components/admin/AdminLayout.astro";
+import { getCategoryExperienceIds } from "../i18n/category-routes.mjs";
+import { addCalendarDays, getLocalDate, getSchedule, getWeekday } from "../lib/booking-availability";
+import { checkoutDependencies } from "../lib/checkout-dependencies";
+import { catalogProduct, productCategories } from "./admin-product-catalog";
+import { inventoryEnabled, listAvailabilityAudit, loadAvailability, parseAvailabilityEdit, saveAvailability } from "./admin-availability";
+import {
+  adminCookie, adminHeaders, adminResponse as respond, canEditAvailability, canReadAvailability,
+  getAdminSession, loadAdminConfig, readAdminForm, validAdminCsrf
+} from "./booking-admin-auth";
+import { getAdminPool } from "./booking-admin-data";
+
+export const prerender = false;
+const root = "/admin/availability/";
+const config = loadAdminConfig();
+if (!inventoryEnabled() || !config || Astro.url.origin !== config.origin) return respond(404, "Not found");
+const method = Astro.request.method;
+if (method !== "GET" && method !== "POST") return respond(405, "Method not allowed");
+if (method === "POST" && Astro.request.headers.get("origin") !== config.origin) return respond(403, "Invalid request origin");
+const pool = getAdminPool();
+const session = await getAdminSession(pool, config.accounts, Astro.cookies.get(adminCookie)?.value).catch(() => undefined);
+if (session === undefined) return respond(503, "Administration is temporarily unavailable");
+if (!session) return method === "GET" ? respond(303, null, "/admin/bookings/") : respond(403, "Forbidden");
+if (!canReadAvailability(session.role)) return respond(403, "Availability access required");
+const canEdit = canEditAvailability(session.role);
+if (method === "POST" && !canEdit) return respond(403, "Availability editing access required");
+for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
+
+const now = new Date();
+const today = getLocalDate(now, checkoutDependencies.policies.timezone);
+const query = Astro.url.searchParams;
+const anchor = query.get("date") || today;
+const view = query.get("view") || "month";
+const category = query.get("category") || "";
+const requestedProduct = query.get("product") || "";
+const mode = query.get("mode") || "shared";
+const categories = [...productCategories, "transfers"] as const;
+if (!getWeekday(anchor) || anchor < addCalendarDays(today, -730) || anchor > addCalendarDays(today, 730)
+  || (view !== "month" && view !== "week" && view !== "day")
+  || (category && !categories.some(value => value === category))
+  || (mode !== "private" && mode !== "shared")) return respond(400, "Invalid calendar selection");
+
+const catalog = checkoutDependencies.tours;
+const categoryIds = productCategories.includes(category as typeof productCategories[number])
+  ? getCategoryExperienceIds(category as typeof productCategories[number]) : null;
+const products = category === "transfers" ? [] : Object.keys(catalog).filter(id => !categoryIds || categoryIds.includes(id));
+if (requestedProduct && !Object.hasOwn(catalog, requestedProduct)) return respond(400, "Invalid product selection");
+const product = products.includes(requestedProduct) ? requestedProduct : "";
+if (method === "POST" && !product) return respond(400, "Invalid product selection");
+const selected = product ? catalog[product] : undefined;
+const dayKey: [string, typeof mode, string] = [product, mode, anchor];
+const month = anchor.slice(0, 7) + "-01";
+const weekOffset = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"].indexOf(getWeekday(anchor)!);
+const start = view === "month" ? month : view === "week" ? addCalendarDays(anchor, -weekOffset) : anchor;
+const end = view === "month" ? addCalendarDays(addCalendarDays(start, 32).slice(0, 7) + "-01", -1)
+  : view === "week" ? addCalendarDays(start, 6) : start;
+const previous = addCalendarDays(start, -1);
+const next = addCalendarDays(end, 1);
+const dateLink = (date: string, period = view, id = product, bookingMode = mode) =>
+  root + "?" + new URLSearchParams({ date, view: period, category, product: id, mode: bookingMode });
+const dates: string[] = [];
+for (let date = start; date <= end; date = addCalendarDays(date, 1)) dates.push(date);
+const titleDate = (date: string) => new Intl.DateTimeFormat("en", {
+  weekday: "short", day: "numeric", month: "short", timeZone: "UTC"
+}).format(new Date(date + "T00:00:00Z"));
+
+let audit: Awaited<ReturnType<typeof listAvailabilityAudit>> = [];
+let data: Awaited<ReturnType<typeof loadAvailability>>;
+try {
+  if (method === "POST") {
+    const form = await readAdminForm(Astro.request);
+    if (!form) return respond(400, "Invalid form");
+    if (!validAdminCsrf(session.csrf, form.get("csrf") ?? "")) return respond(403, "Forbidden");
+    const edit = selected && parseAvailabilityEdit(dayKey, form, now);
+    if (!edit) return respond(422, "Enter valid settings, a source, and a configured departure where applicable.");
+    const result = await saveAvailability(pool, dayKey, edit, session.id);
+    if (result !== "saved") return respond(409, result === "stale"
+      ? "The departure changed. Reload the calendar before editing."
+      : "Capacity cannot be lower than the number of confirmed guests.");
+    return respond(303, null, dateLink(anchor, "day") + "&saved=1");
+  }
+  data = await loadAvailability(pool, start, end, product ? [product] : products, !product && (!category || category === "transfers"));
+  if (view === "day" && selected) audit = await listAvailabilityAudit(pool, dayKey);
+} catch {
+  return respond(503, "Availability administration is temporarily unavailable");
+}
+const saved = query.get("saved") === "1";
+const titles = new Map(Object.keys(catalog).map(id => [id, catalogProduct(id)?.draft.locales.en.title ?? id]));
+const label = (id: string) => titles.get(id) ?? id;
+const key = (id: string, type: string, departure: string | null) => JSON.stringify([id, type, departure]);
+const dayCards = dates.map(date => {
+  const states = data.days.filter(item => item.travel_date === date);
+  const counts = data.bookings.filter(item => item.travel_date === date);
+  const legs = data.transferLegs.filter(item => item.travel_date === date);
+  const slots = new Map<string, { id: string; type: typeof mode; departure: string | null }>();
+  for (const item of [...states.filter(item => item.departure), ...counts]) {
+    slots.set(key(item.product_id, item.booking_mode, item.departure),
+      { id: item.product_id, type: item.booking_mode, departure: item.departure });
+  }
+  if (selected) {
+    for (const type of ["shared", "private"] as const) {
+      const schedule = getSchedule(selected, type);
+      if (!selected[type].enabled || !schedule?.operatingDays.includes(getWeekday(date)!)) continue;
+      for (const departure of schedule.departureTimes) {
+        slots.set(key(product, type, departure), { id: product, type, departure });
+      }
+    }
+  }
+  const rows = [...slots.values()].map(slot => ({
+    ...slot,
+    state: states.find(item => item.product_id === slot.id && item.booking_mode === slot.type && item.departure === slot.departure),
+    blocked: states.some(item => item.product_id === slot.id && item.booking_mode === slot.type && item.blocked),
+    counts: counts.find(item => item.product_id === slot.id && item.booking_mode === slot.type && item.departure === slot.departure)
+  })).sort((a, b) => (a.departure ?? "").localeCompare(b.departure ?? ""));
+  return { date, states, rows, legs };
+});
+const revision = data.days.find(item => item.product_id === product && item.booking_mode === mode && item.travel_date === anchor)?.revision ?? 0;
+const configuredTimes = selected ? getSchedule(selected, mode)?.departureTimes ?? [] : [];
+---
+<AdminLayout title="Availability calendar" section="availability" {session}>
+  <h1>Availability calendar</h1>
+  <p>Egypt local dates and times. Manual departures and transfer legs require a supplier or driver check before approval.</p>
+  {saved && <p role="status">Availability change recorded.</p>}
+  <form method="get" class="controls">
+    <label>Date <input name="date" type="date" value={anchor} required /></label>
+    <label>View <select name="view">
+      <option value="month" selected={view === "month"}>Month</option>
+      <option value="week" selected={view === "week"}>Week</option>
+      <option value="day" selected={view === "day"}>Day</option>
+    </select></label>
+    <label>Category <select name="category">
+      <option value="">All categories</option>
+      {categories.map(value => <option value={value} selected={value === category}>{value}</option>)}
+    </select></label>
+    <label>Product <select name="product">
+      <option value="">All products</option>
+      {Object.keys(catalog).map(id => <option value={id} selected={id === product}>{label(id)}</option>)}
+    </select></label>
+    <button>Apply filters</button>
+  </form>
+  <nav class="period" aria-label="Calendar period">
+    {previous >= addCalendarDays(today, -730) && <a href={dateLink(previous)}>Previous {view}</a>}
+    <strong>{start === end ? titleDate(start) : `${titleDate(start)} – ${titleDate(end)}`} · {anchor.slice(0, 4)}</strong>
+    {next <= addCalendarDays(today, 730) && <a href={dateLink(next)}>Next {view}</a>}
+  </nav>
+
+  {view === "day" && selected && canEdit && anchor >= today && <details class="editor">
+    <summary>Edit availability</summary>
+    <p>Enter total capacity only if the supplier confirms it for this product and booking mode. Use manual verification for capacity shared across products or modes.</p>
+    <nav class="period" aria-label="Booking mode">
+      {(["shared", "private"] as const).filter(type => selected[type].enabled).map(type =>
+        <a aria-current={type === mode ? "page" : undefined} href={dateLink(anchor, view, product, type)}>{type}</a>)}
+    </nav>
+    {selected[mode].enabled && <form method="post" class="controls" action={dateLink(anchor)}>
+      <input type="hidden" name="csrf" value={session.csrf} />
+      <input type="hidden" name="revision" value={revision} />
+      <label>Change for {mode} bookings <select name="action">
+        {configuredTimes.length > 0 && <option value="capacity">Set authoritative capacity</option>}
+        <option value="manual">Require manual supplier verification</option>
+        <option value="block">Block the date</option>
+        <option value="unblock">Unblock the date</option>
+      </select></label>
+      <label>Departure <input name="departure" type="time" value={configuredTimes[0]} list="catalog-departures" /></label>
+      <datalist id="catalog-departures">{configuredTimes.map(time => <option value={time} />)}</datalist>
+      <label>Return date, if confirmed <input name="return_date" type="date" min={anchor} max={addCalendarDays(anchor, 90)} /></label>
+      {configuredTimes.length > 0 && <>
+        <label>Total guest capacity <input name="capacity" type="number" min="1" max="999" /></label>
+        <label>Minimum guests per party <input name="minimum_party" type="number" min="1" max="999" /></label>
+        <label>Booking cutoff in hours <input name="cutoff_hours" type="number" min="0" max="999" /></label>
+      </>}
+      <label class="source">Supplier confirmation reference or reason <input name="source" required minlength="3" maxlength="300" aria-describedby="source-help" /><small id="source-help">Leave customer details out of operational notes.</small></label>
+      <button>Save change</button>
+    </form>}
+  </details>}
+
+  {audit.length > 0 && <details class="editor">
+    <summary>Recent availability changes for {mode} bookings</summary>
+    <ol>{audit.map(entry => <li>
+      <time datetime={entry.occurred_at.toISOString()}>{entry.occurred_at.toISOString()}</time>
+      {" · "}{entry.operator_id}{" · "}{entry.action}{" · "}{entry.source}
+    </li>)}</ol>
+  </details>}
+
+  <div class:list={["calendar", { single: view === "day" }]}>
+    {dayCards.map(({ date, states, rows, legs }) => <section class="day">
+      <h2><a href={dateLink(date, "day")}><time datetime={date}>{titleDate(date)}</time></a></h2>
+      {!rows.length && !legs.length && !states.some(item => item.blocked) && <p class="quiet">No recorded activity</p>}
+      <ul>
+        {states.filter((item, index) => item.blocked && states.findIndex(value =>
+          value.product_id === item.product_id && value.booking_mode === item.booking_mode) === index).map(item =>
+          <li><a href={dateLink(date, "day", item.product_id, item.booking_mode)}>{label(item.product_id)}</a>
+            <strong class="status blocked">Blocked · {item.booking_mode}</strong></li>)}
+        {rows.map(item => <li>
+          <a href={dateLink(date, "day", item.id, item.type)}>{label(item.id)}</a>
+          <p>{item.departure ?? "Time to confirm"} · {item.type}</p>
+          {item.state?.return_date && <p>Returns <time datetime={item.state.return_date}>{titleDate(item.state.return_date)}</time></p>}
+          <strong class:list={["status", { blocked: item.blocked }]}>
+            {item.blocked ? "Blocked" : item.state?.capacity ? "Authoritative inventory" : "Manual supplier verification"}
+          </strong>
+          {item.state?.capacity && <p>{item.counts?.allocated ?? 0} allocated · {item.blocked ? 0 : item.state.capacity - (item.counts?.allocated ?? 0)} available of {item.state.capacity}
+            <br />Minimum party {item.state.minimum_party} · cutoff {item.state.cutoff_hours} h</p>}
+          <p>{item.counts?.pending ?? 0} pending · {item.counts?.confirmed ?? 0} confirmed</p>
+        </li>)}
+        {legs.map(leg => <li>
+          <strong>{leg.departure} · Private transfer · {leg.product_id}</strong>
+          <p>{leg.route_from === "airport" ? "Hurghada Airport" : leg.route_from}
+            {" → "}{leg.route_to === "airport" ? "Hurghada Airport" : leg.route_to} · {leg.vehicle}</p>
+          <p>Manual vehicle and driver verification</p>
+          <p>{leg.pending} pending · {leg.confirmed} confirmed</p>
+        </li>)}
+      </ul>
+    </section>)}
+  </div>
+</AdminLayout>
+
+<style>
+  .controls, .period { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1rem; }
+  .controls label { display: grid; gap: .3rem; min-width: 0; max-width: 100%; }
+  .controls :is(input, select, button) { font: inherit; min-height: 44px; padding: .45rem; max-width: 100%; }
+  .controls select { width: min(100%, 22rem); }
+  .controls button { color: white; background: #082762; border: 0; border-radius: .35rem; padding-inline: 1rem; }
+  .source { flex: 1 1 15rem; }
+  .period { align-items: center; justify-content: space-between; }
+  .period a, summary { display: inline-flex; align-items: center; min-height: 44px; }
+  .period [aria-current] { font-weight: 700; }
+  .calendar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+  .calendar.single { grid-template-columns: minmax(0, 1fr); }
+  .day, .editor { min-width: 0; border: 1px solid #ccd3e0; border-radius: .6rem; padding: .85rem; background: white; }
+  .editor { margin-block: 1rem; }
+  .day h2 { font-size: 1rem; margin: 0; }
+  .day ul { list-style: none; padding: 0; margin: 0; }
+  .day li { border-top: 1px solid #ccd3e0; padding-block: .6rem; overflow-wrap: anywhere; }
+  .day p { margin: .25rem 0; }
+  .quiet { color: #48566f; }
+  .status { display: block; color: #174850; }
+  .blocked { color: #8d2923; }
+  :is(a, button, input, select, summary):focus-visible { outline: 3px solid #b54800; outline-offset: 3px; }
+</style>

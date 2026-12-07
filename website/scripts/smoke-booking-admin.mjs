@@ -23,9 +23,36 @@ const certDir = await mkdtemp(join(tmpdir(), "vh-admin-test-"));
 let server;
 let browser;
 try {
-  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions"]) {
+  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
+  }
+
+  const liveaboard = await pool.getConnection();
+  try {
+    await liveaboard.beginTransaction();
+    await liveaboard.execute("INSERT INTO liveaboard_vessels VALUES (?, ?)", ["fixture-vessel", "Synthetic vessel"]);
+    const createDeparture = (id, end) => liveaboard.execute(
+      "INSERT INTO liveaboard_departures VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      [id, "fixture-vessel", "fixture-product", "2030-07-01", end, '["fixture-port"]', 12, "Synthetic inventory evidence"]
+    );
+    await assert.rejects(createDeparture("invalid", "2030-07-01"));
+    await createDeparture("fixture-departure", "2030-07-08");
+    await liveaboard.execute("INSERT INTO liveaboard_departure_cabins VALUES (?, ?, ?, ?)", ["fixture-departure", "fixture-cabin", 6, 2]);
+    for (const [type, guests] of [["individual", 1], ["group", 4], ["half-charter", 6], ["full-charter", 12]]) {
+      const hold = randomUUID();
+      await liveaboard.execute(
+        "INSERT INTO liveaboard_inventory_holds VALUES (?, ?, ?, ?, ?, ?, NULL)",
+        ["fixture-departure", hold, type, guests, "2030-06-01 12:00:00", "2030-06-01 13:00:00"]
+      );
+      await liveaboard.execute("INSERT INTO liveaboard_hold_cabins VALUES (?, ?, ?, ?, ?)",
+        ["fixture-departure", hold, "fixture-cabin", Math.ceil(guests / 2), guests]);
+      await liveaboard.execute("DELETE FROM liveaboard_hold_cabins WHERE hold_id = ?", [hold]);
+      await liveaboard.execute("DELETE FROM liveaboard_inventory_holds WHERE hold_id = ?", [hold]);
+    }
+  } finally {
+    await liveaboard.rollback();
+    liveaboard.release();
   }
 
   const dependencies = structuredClone({
@@ -37,12 +64,14 @@ try {
   dependencies.legalPolicy.submissionEnabled = true;
   dependencies.fingerprints.documentsApproved = true;
   const now = new Date();
-  const day = new Date(now.getTime() + 7 * 86400000).toISOString().slice(0, 10);
+  const travelDay = new Date(now.getTime() + 7 * 86400000);
+  while (![1, 3].includes(travelDay.getUTCDay())) travelDay.setUTCDate(travelDay.getUTCDate() + 1);
+  const day = travelDay.toISOString().slice(0, 10);
   const guest = { firstName: "Synthetic", lastName: "Guest", email: "guest@example.test", phone: "+49 170 1234567" };
   const store = createBookingRequestStore(pool);
   const fixtures = new Map();
 
-  async function seed(product, language) {
+  async function seed(product, language, mode = "shared", roundTrip = false) {
     const legal = {
       language,
       entries: [["terms", "accept"], ["privacy", "acknowledge"], ["cancellation", "display"]].map(([documentId, action]) => {
@@ -55,14 +84,16 @@ try {
       product, legal, draft: {
         language, customer: guest, accommodation: { hotelName: "Example Hotel", roomNumber: "" },
         paymentPreference: "cash", termsAccepted: true, privacyAcknowledged: true,
-        experience: { tourId: "3072", mode: "shared", date: day, departure: "05:00",
+        experience: { tourId: "3072", mode, date: day, departure: "05:00",
           participants: { adults: 2, children: 0, infants: 0 }, pickupZoneId: "el-gouna", currency: "EUR", extras: [] }
       }
     } : {
       product, language, legal, currency: "EUR", paymentPreference: "cash", customer: guest,
-      transfer: { from: "airport", to: "hurghada", trip: "one-way", vehicle: "sedan",
+      transfer: { from: "airport", to: "hurghada", trip: roundTrip ? "round-trip" : "one-way", vehicle: "sedan",
         passengers: 2, suitcases: 1,
-        outbound: { dateTime: day + "T13:00", pickup: "Airport terminal", dropoff: "Example Hotel", flightNumber: "EX123" } }
+        outbound: { dateTime: day + "T13:00", pickup: "Airport terminal", dropoff: "Example Hotel", flightNumber: "EX123" },
+        ...(roundTrip ? { returning: { dateTime: day + "T19:00", pickup: "Example Hotel", dropoff: "Airport terminal", flightNumber: "EX456" } } : {})
+      }
     };
     const key = randomUUID();
     const receipt = await receiveBookingRequest(dependencies, store, key, submission, now);
@@ -76,9 +107,10 @@ try {
   const transfer = await seed("transfer", "de");
   const concurrent = await seed("experience", "de");
   const germanExperience = await seed("experience", "de");
+  const capacityBookings = await Promise.all(["en", "de", "en"].map(language => seed("experience", language, "private")));
   const aged = await seed("experience", "en");
   assert.equal((await reviewBooking(pool, "approve", aged, {
-    operatorId: "reviewer", availabilityConfirmed: true, now: new Date(now.getTime() + 8 * 86400000)
+    operatorId: "reviewer", availabilityConfirmed: true, now: new Date(travelDay.getTime() + 86400000)
   })).status, "quote-no-longer-valid");
   const changed = await seed("experience", "en");
   await pool.execute(
@@ -99,13 +131,13 @@ try {
   await new Promise(resolve => socket.close(resolve));
   const origin = `https://localhost:${port}`;
   const password = randomBytes(24).toString("base64url");
-  const accounts = ["viewer", "reviewer", "catalog-editor", "pricing-editor", "administrator"].map(role => {
+  const accounts = ["viewer", "reviewer", "catalog-editor", "pricing-editor", "availability-editor", "administrator"].map(role => {
     const salt = randomBytes(16);
     return { id: role, role, salt: salt.toString("hex"), passwordHash: scryptSync(password, salt, 64).toString("hex") };
   });
   server = spawn(process.execPath, ["dist/server/entry.mjs"], {
     env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), SERVER_CERT_PATH: cert, SERVER_KEY_PATH: key,
-      BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
+      BOOKING_INVENTORY_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
     stdio: "inherit"
   });
   browser = await chromium.launch();
@@ -356,6 +388,65 @@ try {
     assert.ok(await pricingEditor.locator("html").evaluate(el => el.scrollWidth <= el.clientWidth));
   }
 
+  const calendar = origin + "/admin/availability/";
+  const selection = `?view=day&product=3072&mode=private&date=${day}`;
+  assert.equal((await viewerContext.request.get(calendar)).status(), 403);
+  const inventoryContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  assert.equal((await inventoryContext.request.get(calendar, { maxRedirects: 0 })).status(), 303);
+  await seed("transfer", "en", "shared", true);
+  const inventory = await login(inventoryContext, "availability-editor", "Availability calendar");
+  assert.equal((await inventoryContext.request.get(base + experience + "/")).status(), 403);
+  await inventory.goto(calendar + selection);
+  await inventory.getByText("Manual supplier verification", { exact: true }).first().waitFor();
+  const inventoryCsrf = await inventory.locator(".editor input[name=csrf]").inputValue();
+  const validEdit = { csrf: inventoryCsrf, action: "capacity", departure: "05:00", revision: "0",
+    capacity: "2", minimum_party: "1", cutoff_hours: "0", source: "Synthetic supplier capacity fixture" };
+  const writeInventory = (form, context = inventoryContext, requestOrigin = origin) => context.request.post(calendar + selection, {
+    headers: { Origin: requestOrigin }, form, maxRedirects: 0
+  });
+  assert.equal((await writeInventory({ ...validEdit, csrf }, reviewerContext)).status(), 403);
+  assert.equal((await writeInventory({ ...validEdit, csrf: "invalid" })).status(), 403);
+  assert.equal((await writeInventory(validEdit, inventoryContext, "https://other.example.test")).status(), 403);
+  assert.equal((await writeInventory({ ...validEdit, departure: "06:00" })).status(), 422);
+  assert.equal((await writeInventory({ ...validEdit, minimum_party: "3" })).status(), 422);
+  assert.equal((await writeInventory({ ...validEdit, cutoff_hours: "999" })).status(), 303);
+  const approveInventory = reference => decision(reviewerContext, reference, { csrf, action: "approve", availability: "confirmed" });
+  assert.match(await (await approveInventory(capacityBookings[0])).text(), /cutoff has passed/);
+  assert.equal((await writeInventory({ ...validEdit, revision: "1", capacity: "3", minimum_party: "3" })).status(), 303);
+  assert.match(await (await approveInventory(capacityBookings[0])).text(), /smaller than the departure minimum/);
+  const competingEdits = await Promise.all([writeInventory({ ...validEdit, revision: "2" }), writeInventory({ ...validEdit, revision: "2" })]);
+  assert.deepEqual(competingEdits.map(result => result.status()).sort(), [303, 409]);
+  const allocations = await Promise.all(capacityBookings.slice(0, 2).map(approveInventory));
+  assert.deepEqual(allocations.map(result => result.status()).sort(), [303, 409]);
+  const rejected = allocations.findIndex(response => response.status() === 409);
+  assert.match(await allocations[rejected].text(), /too few seats left/);
+  assert.equal((await writeInventory({ ...validEdit, revision: "3", capacity: "1" })).status(), 409);
+  await inventory.goto(calendar + selection);
+  assert.match(await inventory.locator("main").textContent(), /2 allocated · 0 available of 2/);
+  assert.match(await inventory.locator("main").textContent(), /2 pending · 1 confirmed/);
+  assert.doesNotMatch(await inventory.locator("main").textContent(), /guest@example\.test/);
+  assert.equal((await writeInventory({ ...validEdit, revision: "3", action: "block" })).status(), 303);
+  assert.match(await (await approveInventory(capacityBookings[2])).text(), /date is blocked/);
+  assert.equal((await writeInventory({ ...validEdit, revision: "4", action: "unblock" })).status(), 303);
+  assert.equal((await writeInventory({ ...validEdit, revision: "5", action: "manual", return_date: day })).status(), 303);
+  assert.equal((await approveInventory(capacityBookings[2])).status(), 303);
+  await inventory.goto(calendar + selection);
+  assert.match(await inventory.locator("main").textContent(), /Returns /);
+  const [inventoryAudit] = await pool.query(
+    "SELECT revision, operator_id, change_data FROM admin_availability_audit WHERE product_id = '3072' AND booking_mode = 'private' ORDER BY revision"
+  );
+  assert.equal(inventoryAudit.length, 6);
+  assert.ok(inventoryAudit.every((row, index) => row.revision === index + 1 && row.operator_id === "availability-editor"));
+  assert.match(JSON.stringify(inventoryAudit[0].change_data), /Synthetic supplier capacity fixture/);
+  for (const [view, width, cards] of [["month", 360, 28], ["week", 768, 7], ["day", 1280, 1]]) {
+    await inventory.setViewportSize({ width, height: 900 });
+    await inventory.goto(calendar + `?category=transfers&view=${view}&date=${day}`);
+    assert.ok(await inventory.locator(".day").count() >= cards);
+    assert.match(await inventory.locator("main").textContent(), /Private transfer · Outbound/);
+    assert.match(await inventory.locator("main").textContent(), /Private transfer · Return/);
+    assert.ok(await inventory.locator("html").evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+
   const oldCookie = (await reviewerContext.cookies()).find(item => item.name === "__Host-vh-booking-admin");
   await reviewer.getByRole("button", { name: "Sign out" }).click();
   await reviewer.getByRole("heading", { name: "Operator sign-in" }).waitFor();
@@ -371,7 +462,7 @@ try {
   }
   assert.equal(failures[0], 401);
   assert.equal(failures.at(-1), 429);
-  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, pricing approvals, historical quote integrity, revision conflicts, audit, logout and responsive layout.");
+  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, pricing approvals, historical quote integrity, revision conflicts, inventory and concurrent allocation, audit, logout and responsive layout.");
 } finally {
   await browser?.close();
   if (server && server.exitCode === null && server.signalCode === null) {
