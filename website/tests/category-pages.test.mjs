@@ -269,6 +269,14 @@ test("experience category previews are localized, responsive and isolated from p
       const detail = await get(detailLinks[0]);
       assert.equal(detail.status, 200);
       assert.match(await detail.text(), /name="robots" content="noindex, nofollow"/);
+      assert.equal((await page.goto(detail.url)).status(), 200);
+      const sectionHrefs = await page.locator(".experience-sections a").evaluateAll(anchors =>
+        anchors.map(anchor => anchor.getAttribute("href")));
+      assert.ok(sectionHrefs.includes("#experience-booking"));
+      for (const href of sectionHrefs) assert.equal(await page.locator(href).count(), 1);
+      const relatedLinks = await page.locator(".experience-related [data-experience-card] h3 a").evaluateAll(anchors =>
+        anchors.map(anchor => anchor.getAttribute("href")));
+      assert.ok(relatedLinks.every(href => href.startsWith(`/dev/experiences/preview/${language}/`)));
       assert.equal((await get(publicPath)).status, 404);
       assert.ok(!sitemap.includes(publicPath) && !sitemap.includes(previewPath));
     }

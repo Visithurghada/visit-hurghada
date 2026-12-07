@@ -27,6 +27,8 @@ Next, complete editorial and business approval for each locale and match the reg
 
 ## Verification
 
+- Integrated main baseline `d4a8813` includes the validated operator attestation and protected EN/DE category reviews. The combined TypeScript, browser, regression, editorial and booking builds and MariaDB integration passed in [Astro CI](https://github.com/Visithurghada/visit-hurghada/actions/runs/47930548062).
+
 - Main integration `6b170fb` includes the explicit checkout selections, Egypt pickup-time validation and the SEO import fix. The integration passed the complete local suite (10,044 tests), EN/DE Chromium coverage, static and booking builds, and [Astro CI and MariaDB](https://github.com/Visithurghada/visit-hurghada/actions/runs/47925872485).
 
 - Main baseline `5ba2124` passed [Astro CI](https://github.com/Visithurghada/visit-hurghada/actions/runs/47884189077) including MariaDB integration.
@@ -49,3 +51,9 @@ Verification passed locally for the complete 10,044-test regression suite, EN/DE
 - Activities, Tours and Diving have category membership and draft EN/DE registry entries. Extend the protected editorial review to those category pages using the existing memberships and localized experience drafts. Check the planned and legacy links per locale.
 - Hotels and Guide have EN/DE articles in protected review. Finish editorial and factual review before enabling their category routes.
 - Review the 16 experience identities in both languages before enabling any publication or redirect gate. Check the redirect matrix for each approved locale, including the canonical, reciprocal alternates and sitemap. Hosting-level redirects remain a cutover task.
+
+## Experience detail and booking review
+
+The shared EN/DE experience detail template now links to the sections each product actually renders, including the booking panel. Protected editorial builds include same-language related experiences with protected links. The editorial index links to the regular homepage and transfer calculator for review.
+
+Transfers and experiences continue through the shared request transport, legal validation, request store and operator notification, with product-specific quotation rules. The browser transport now coalesces identical requests in flight and keeps the same idempotency key when a guest retries an earlier selection in the same page session. Both checkout flows now use the same localized receipt with the reference, availability review and payment timing. Customer data stays in page memory. Review the remaining product-specific commercial details in the existing source catalog, including availability, child prices, pickup terms and extras where unverified. Experience-specific operator decisions and confirmation copy still need verified product rules before activation. Public submission and publication remain governed by the existing approvals.

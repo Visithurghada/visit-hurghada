@@ -1,7 +1,7 @@
 ---
 import ExperienceCategoryReview from "../../../../components/ExperienceCategoryReview.astro";
 import { editorialExperienceCategories as reviewCategories } from "../../../../i18n/editorial-category-review";
-import { getCategoryLabel, type CategoryId } from "../../../../i18n/category-routes.mjs";
+import { getCategoryLabel, getPublicCategoryRoute, type CategoryId } from "../../../../i18n/category-routes.mjs";
 import CategoryArticle from "../../../../components/CategoryArticle.astro";
 import articles from "../../../../data/editorial/category-articles.json";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
@@ -34,6 +34,7 @@ const { lang, route, article, category } = Astro.props as {
   category?: CategoryId;
 };
 const experiences = route || article || category ? [] : getExperiencePreviewInventory().filter(experience => experience.language === lang);
+const transfer = getPublicCategoryRoute("transfers", lang);
 const categoryTitle = category && getCategoryLabel(category, lang);
 const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for editorial review";
 ---
@@ -50,6 +51,10 @@ const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for 
   <BaseLayout title={title} description={title} lang={lang} noindex>
     <section class="container">
       <h1>{title}</h1>
+      <nav class="review-site-navigation" aria-label={lang === "de" ? "Website prüfen" : "Review the website"}>
+        <a href={`/${lang}/`}>{lang === "de" ? "Startseite" : "Homepage"}</a>
+        {transfer && <a href={transfer.pathname}>{getCategoryLabel("transfers", lang)}</a>}
+      </nav>
       <ul>
         {reviewCategories.map(id => (
           <li><a href={`/dev/content/${lang}/category-${id}/`}>{getCategoryLabel(id, lang)}</a></li>
@@ -69,3 +74,17 @@ const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for 
     </section>
   </BaseLayout>
 )}
+
+<style>
+  .review-site-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    margin-block: 1rem;
+  }
+  .review-site-navigation a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+</style>
