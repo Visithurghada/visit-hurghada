@@ -99,6 +99,7 @@
     "booking:send-notifications": "node src/server/send-booking-notifications.ts",
     "booking:review-transfer": "node src/server/review-transfer-booking-cli.ts",
     "check:booking-server": "node scripts/smoke-booking-server.mjs",
+    "check:booking-admin": "node scripts/smoke-booking-admin.mjs",
     "check:booking-storage": "node scripts/smoke-booking-storage.mjs",
     "build:editorial-review": "PUBLIC_VH_EDITORIAL_REVIEW=1 astro build"
   },
