@@ -565,7 +565,8 @@ test("transfer intake prices both approved legs and rejects invalid routes and u
   for (const transfer of [
     { ...input.transfer, from: "el-gouna", to: "cairo" },
     { ...input.transfer, extras: ["guide"] },
-    { ...input.transfer, suitcases: 9 }
+    { ...input.transfer, suitcases: 9 },
+    { ...input.transfer, returning: { ...input.transfer.returning, dateTime: "2027-10-28T23:30" } }
   ]) {
     assert.equal((await receiveBookingRequest(config, noStore, key, { ...input, transfer }, now)).status, "invalid");
   }

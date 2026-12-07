@@ -53,6 +53,15 @@ test("localized transfer checkout reviews itineraries and blocks unpriced add-on
     const summary = page.locator("[data-summary]");
     assert.match(await summary.textContent(), /EX123/);
     assert.match(await summary.textContent(), language === "en" ? /€30\.00/ : /30,00\s*€/);
+    const lastThursday = 31 - (new Date(Date.UTC(year, 9, 31)).getUTCDay() + 3) % 7;
+    await page.fill('[name="returning-date"]', `${year}-10-${lastThursday}T23:30`);
+    await review.click();
+    assert.match(await summary.textContent(), language === "en" ? /daylight saving change/ : /Zeitumstellung/);
+    assert.equal(await guest.isVisible(), false);
+    await page.fill('[name="returning-date"]', `${year}-06-02T13:00`);
+    await review.click();
+    assert.equal(await guest.isVisible(), true);
+    assert.match(await summary.textContent(), language === "en" ? /€30\.00/ : /30,00\s*€/);
     assert.equal(await summary.locator("a, button").count(), 0);
 
     await page.selectOption('[name="from"]', "hurghada");

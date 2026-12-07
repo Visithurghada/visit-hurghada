@@ -66,28 +66,28 @@ const egyptTime = new Intl.DateTimeFormat("sv-SE", {
   timeStyle: "short"
 });
 
-function validDateTime(value: string) {
+function resolveEgyptPickupTime(value: unknown) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
-    return false;
+    return null;
   }
   const timestamp = new Date(`${value}:00Z`);
   if (!Number.isFinite(timestamp.getTime()) || timestamp.toISOString().slice(0, 16) !== value) {
-    return false;
+    return null;
   }
-  // Egypt's daylight-saving transition can skip local times.
-  const instant = timestamp.getTime();
-  return [2, 3].some(offset =>
-    egyptTime.format(new Date(instant - offset * 3_600_000)).replace(" ", "T") === value
-  );
+
+  // Check Egypt's standard and daylight offsets against the Cairo time zone.
+  // A local time in a DST gap has no match. A repeated hour has two.
+  const matches = [2, 3].map(offset => timestamp.getTime() - offset * 3_600_000)
+    .filter(instant => egyptTime.format(instant).replace(" ", "T") === value);
+  return matches.length === 1 ? matches[0] : null;
 }
 
 function hasText(value: unknown, limit: number) {
   return typeof value === "string" && value.trim().length > 0 && value.length <= limit;
 }
 
-function validLeg(leg: TransferLeg | undefined, airport: boolean, after: string) {
-  return !!leg && validDateTime(leg.dateTime) && leg.dateTime > after
-    && hasText(leg.pickup, 200) && hasText(leg.dropoff, 200)
+function validLegDetails(leg: TransferLeg | undefined, airport: boolean): leg is TransferLeg {
+  return !!leg && hasText(leg.pickup, 200) && hasText(leg.dropoff, 200)
     && (airport ? hasText(leg.flightNumber, 30) : !leg.flightNumber);
 }
 
@@ -118,8 +118,17 @@ export function quotePrivateTransfer(
   }
 
   const airport = from === "airport" || to === "airport";
-  if (!Number.isFinite(now.getTime()) || !validLeg(outbound, airport, egyptTime.format(now).replace(" ", "T"))
-    || (trip === "round-trip" ? !validLeg(returning, airport, outbound.dateTime) : returning !== undefined)) {
+  if (!Number.isFinite(now.getTime()) || !validLegDetails(outbound, airport)
+    || (trip === "round-trip" ? !validLegDetails(returning, airport) : returning !== undefined)) {
+    return { status: "invalid", reason: "itinerary" } as const;
+  }
+
+  const outboundTime = resolveEgyptPickupTime(outbound.dateTime);
+  const returnTime = returning === undefined ? undefined : resolveEgyptPickupTime(returning.dateTime);
+  if (outboundTime === null || returnTime === null) {
+    return { status: "invalid", reason: "localTime" } as const;
+  }
+  if (outboundTime <= now.getTime() || (returnTime !== undefined && returnTime <= outboundTime)) {
     return { status: "invalid", reason: "itinerary" } as const;
   }
 
