@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import checkoutConfig from "../src/data/checkout-config.json" with { type: "json" };
+import legalFingerprints from "../src/data/legal/fingerprints.json" with { type: "json" };
 import { createBookingRequestHandler } from "../src/server/booking-request-http.ts";
 import { createBookingRequestStore } from "../src/server/booking-request-store.ts";
 import { sendPendingBookingNotifications } from "../src/server/send-booking-notifications.ts";
 
-export async function checkBookingNotificationFlow(pool) {
-  const load = async name => JSON.parse(await readFile(new URL(`../src/data/${name}.json`, import.meta.url), "utf8"));
-  const checkout = await load("checkout-config");
+export async function submitSyntheticTransfer(pool, key) {
+  const checkout = structuredClone(checkoutConfig);
   checkout.checkoutEnabled = true;
   checkout.legalAcceptance.submissionEnabled = true;
-  const fingerprints = await load("legal/fingerprints");
+  const fingerprints = structuredClone(legalFingerprints);
   fingerprints.documentsApproved = true;
   const entries = Object.entries({ terms: "accept", privacy: "acknowledge", cancellation: "display" })
     .map(([documentId, action]) => {
@@ -20,7 +20,6 @@ export async function checkBookingNotificationFlow(pool) {
         contentHash: entry.contentHash, action, confirmed: true };
     });
   const origin = "https://booking.example.test";
-  const key = randomUUID();
   const handler = createBookingRequestHandler(
     { draft: { checkout }, legalPolicy: checkout.legalAcceptance, fingerprints },
     origin, createBookingRequestStore(pool), () => true, () => new Date("2027-06-01T10:00:00Z")
@@ -49,9 +48,15 @@ export async function checkBookingNotificationFlow(pool) {
   assert.equal(booking.paymentDueNow, false);
   assert.deepEqual(await (await submit()).json(), booking);
 
+  return booking;
+}
+
+export async function checkBookingNotificationFlow(pool) {
+  const key = randomUUID();
+  const booking = await submitSyntheticTransfer(pool, key);
   const mail = [];
   const rejected = { sendMail: async () => ({ accepted: [] }) };
-  await assert.rejects(sendPendingBookingNotifications(pool, rejected, "sender@example.test"), /Booking email was rejected/);
+  await assert.rejects(sendPendingBookingNotifications(pool, rejected, "sender@example.test", key), /Booking email was rejected/);
   const readRows = async () => (await pool.execute(
     "SELECT notification_sent_at FROM booking_requests WHERE request_key = ?", [key]
   ))[0];
@@ -63,8 +68,8 @@ export async function checkBookingNotificationFlow(pool) {
     mail.push(message);
     return { accepted: [message.to] };
   }};
-  await sendPendingBookingNotifications(pool, transport, "sender@example.test");
-  await sendPendingBookingNotifications(pool, transport, "sender@example.test");
+  await sendPendingBookingNotifications(pool, transport, "sender@example.test", key);
+  await sendPendingBookingNotifications(pool, transport, "sender@example.test", key);
   assert.equal(mail.length, 1);
   assert.equal(mail[0].to, "info@visit-hurghada.de");
   assert.equal(mail[0].messageId, `<booking-${booking.reference}@visit-hurghada.de>`);

@@ -80,6 +80,13 @@ async function start() {
 
   server.listen(Number(process.env.PORT ?? 4321), process.env.HOST ?? "0.0.0.0", () => {
     console.log("Private booking staging server listening.");
+    const notificationTestKey = process.env.BOOKING_STAGING_NOTIFICATION_TEST_KEY;
+    if (notificationTestKey) {
+      const fixtureModule = join(__dirname, packed ? "staging" : "scripts", "run-staging-notification-test.mjs");
+      import(pathToFileURL(fixtureModule).href)
+        .then(({ runStagingNotificationTest }) => runStagingNotificationTest(notificationTestKey))
+        .catch(error => console.error(`Staging transfer notification test failed (${error.code ?? "unknown error"}).`));
+    }
     if (process.env.BOOKING_STAGING_CHECK_SMTP === "1") {
       verifySmtp().catch(error => {
         console.error(`Staging booking SMTP check failed (${error.code ?? "check SMTP configuration"}).`);

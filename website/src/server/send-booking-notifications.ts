@@ -38,7 +38,8 @@ function experienceDetails(record: Extract<PendingRequest, { product: "experienc
 export async function sendPendingBookingNotifications(
   pool: ReturnType<typeof connectBookingDatabase>,
   transport: Pick<ReturnType<typeof createBookingSmtpTransport>, "sendMail">,
-  sender: string
+  sender: string,
+  requestKey?: string
 ) {
   for (let count = 0; count < 10; count++) {
     const connection = await pool.getConnection();
@@ -46,8 +47,8 @@ export async function sendPendingBookingNotifications(
       await connection.beginTransaction();
       const [rows] = await connection.execute<RowDataPacket[]>(
         `SELECT reference, payload FROM booking_requests
-         WHERE notification_sent_at IS NULL
-         ORDER BY received_at LIMIT 1 FOR UPDATE`
+         WHERE notification_sent_at IS NULL${requestKey ? " AND request_key = ?" : ""}
+         ORDER BY received_at LIMIT 1 FOR UPDATE`, requestKey ? [requestKey] : []
       );
       const row = rows[0];
       if (!row) {
