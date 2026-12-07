@@ -13,17 +13,25 @@ const joins = `FROM booking_requests r
 const status = "COALESCE(t.decision, e.decision, 'pending-approval')";
 const product = "JSON_UNQUOTE(JSON_EXTRACT(r.payload, '$.product'))";
 
-export async function listAdminBookings(pool: Pool, filters: { query: string; product: string; status: string }) {
+export async function listAdminBookings(pool: Pool, filters: { query: string; product: string; status: string; page: number }) {
   // Search by exact/prefix reference. Lists intentionally omit customer data.
-  if (!/^[\da-f-]{0,36}$/i.test(filters.query)
+  if (!Number.isInteger(filters.page) || filters.page < 1 || filters.page > 10000
+    || !/^[\da-f-]{0,36}$/i.test(filters.query)
     || !["", "transfer", "experience"].includes(filters.product)
     || !["", "pending-approval", "approved", "declined"].includes(filters.status)) return null;
   const [rows] = await pool.execute<RowDataPacket[]>(
     `SELECT r.reference, r.received_at, ${product} AS product, ${status} AS status
      ${joins}
      WHERE r.reference LIKE ? AND (? = '' OR ${product} = ?) AND (? = '' OR ${status} = ?)
-     ORDER BY r.received_at DESC, r.reference LIMIT 100`,
-    [filters.query.toLowerCase() + "%", filters.product, filters.product, filters.status, filters.status]
+     ORDER BY r.received_at DESC, r.reference LIMIT 26 OFFSET ?`,
+    [filters.query.toLowerCase() + "%", filters.product, filters.product, filters.status, filters.status, (filters.page - 1) * 25]
+  );
+  return { rows: rows.slice(0, 25), more: rows.length === 26 };
+}
+
+export async function getBookingOverview(pool: Pool) {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT ${status} AS status, COUNT(*) AS count ${joins} GROUP BY ${status}`
   );
   return rows;
 }

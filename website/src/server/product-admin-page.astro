@@ -1,0 +1,231 @@
+---
+import AdminLayout from "../components/admin/AdminLayout.astro";
+import AdminTable from "../components/admin/AdminTable.astro";
+import ResponsiveImage from "../components/images/ResponsiveImage.astro";
+import {
+  adminCookie, adminHeaders, adminResponse as respond, canEditProducts,
+  getAdminSession, loadAdminConfig, readAdminForm, validAdminCsrf
+} from "./booking-admin-auth";
+import { getAdminPool } from "./booking-admin-data";
+import {
+  catalogProduct, catalogProductIds, emptyProductDraft, productCategories,
+  productLanguages, validateProductDraft, type ProductCopy
+} from "./admin-product-catalog";
+import { getProductDraft, getProductRevisionHistory, listProductDrafts, saveProductDraft } from "./admin-product-drafts";
+
+export const prerender = false;
+const root = "/admin/products/";
+const config = loadAdminConfig();
+if (!config || Astro.url.origin !== config.origin) return respond(404, "Not found");
+const method = Astro.request.method;
+if (method !== "GET" && method !== "POST") return respond(405, "Method not allowed");
+if (method === "POST" && Astro.request.headers.get("origin") !== config.origin) return respond(403, "Invalid request origin");
+const pool = getAdminPool();
+const session = await getAdminSession(pool, config.accounts, Astro.cookies.get(adminCookie)?.value).catch(() => undefined);
+if (session === undefined) return respond(503, "Administration is temporarily unavailable");
+if (!session) return method === "GET" ? respond(303, null, "/admin/bookings/") : respond(403, "Forbidden");
+if (!canEditProducts(session.role)) return respond(403, "Product access required");
+for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
+
+const id = Astro.params.id?.replace(/\/$/, "") || "";
+const source = id ? catalogProduct(id) : null;
+const isNew = id === "new";
+const query = Astro.url.searchParams.get("q")?.trim() ?? "";
+const categoryFilter = Astro.url.searchParams.get("category") ?? "";
+const statusFilter = Astro.url.searchParams.get("status") ?? "";
+const page = Number(Astro.url.searchParams.get("page") ?? 1);
+const previewLanguage = productLanguages.find(language => language === Astro.url.searchParams.get("preview"));
+const saved = Astro.url.searchParams.get("saved") === "1";
+let error = "";
+let posted: URLSearchParams | null = null;
+let draft = source?.draft ?? emptyProductDraft();
+let revision = 0;
+let drafts: Awaited<ReturnType<typeof listProductDrafts>> | null = null;
+let history: Awaited<ReturnType<typeof getProductRevisionHistory>> = [];
+try {
+  if (id && !isNew) {
+    if (!source && !/^draft-[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id)) return respond(404, "Product not found");
+    const stored = await getProductDraft(pool, id);
+    if (!stored && !source) return respond(404, "Product not found");
+    if (stored) {
+      draft = stored.draft;
+      revision = stored.revision;
+      history = await getProductRevisionHistory(pool, id);
+    }
+  }
+
+  if (method === "POST") {
+    if (!id) return respond(405, "Method not allowed");
+    const form = await readAdminForm(Astro.request, 262144);
+    if (!form) return respond(400, "Invalid form");
+    if (!validAdminCsrf(session.csrf, form.get("csrf") ?? "")) return respond(403, "Forbidden");
+    const expected = form.get("revision") ?? "";
+    const next = validateProductDraft(form, source?.images ?? []);
+    if (!next || !/^\d{1,10}$/.test(expected) || (isNew && expected !== "0")) {
+      error = "Provide both titles and descriptions, use valid fields and confirm any move to review.";
+      posted = form;
+      Astro.response.status = 422;
+    } else {
+      const updated = await saveProductDraft(pool, isNew ? null : id, Number(expected), next, session.id);
+      if (updated) return respond(303, null, root + updated + "/?saved=1");
+      error = "A newer revision already exists. Review the current draft before editing again.";
+      Astro.response.status = 409;
+    }
+  } else if (!id) {
+    if (query.length > 100 || !Number.isInteger(page) || page < 1 || page > 10000
+      || (categoryFilter && !productCategories.some(category => category === categoryFilter))
+      || !["", "draft", "review"].includes(statusFilter)) {
+      return respond(400, "Invalid product search");
+    }
+    drafts = await listProductDrafts(pool, query, page, categoryFilter, statusFilter);
+  }
+} catch {
+  return respond(503, "Product administration is temporarily unavailable");
+}
+
+const catalogue = id ? [] : catalogProductIds.flatMap(productId => {
+  const product = catalogProduct(productId);
+  if (!product || (categoryFilter && product.draft.category !== categoryFilter) || ![productId, ...productLanguages.map(lang => product.draft.locales[lang].title)]
+    .some(value => value.toLowerCase().includes(query.toLowerCase()))) return [];
+  return [{ id: productId, title: product.draft.locales.en.title, category: product.draft.category }];
+});
+const pageLink = (next: number) => "?" + new URLSearchParams({
+  q: query, category: categoryFilter, status: statusFilter, page: String(next)
+});
+const labels: Record<keyof ProductCopy, string> = {
+  title: "Title", description: "Description", highlights: "Highlights", itinerary: "Itinerary",
+  included: "Included services", excluded: "Excluded services", requirements: "Participant requirements", pickup: "Pickup information"
+};
+const fields = Object.keys(labels) as (keyof ProductCopy)[];
+const lines = (value: string) => value.split("\n").map(line => line.trim()).filter(Boolean);
+const productTitle = isNew ? "New product" : id ? draft.locales.en.title : "Products";
+---
+
+<AdminLayout title="Product administration" section="products" {session} detail={id ? productTitle : undefined}>
+  <h1>{productTitle}</h1>
+  {error && <p class="notice error" role="alert">{error}</p>}
+  {saved && revision > 0 && !error && <p class="notice" role="status">Saved revision {revision}.</p>}
+  {!id ? (
+    <>
+      <a class="action" href={root + "new/"}>Create product draft</a>
+      <form method="get" class="search">
+        <label>Search products <input name="q" value={query} maxlength="100" /></label>
+        <label>Category <select name="category"><option value="">All categories</option>
+          {productCategories.map(category => <option value={category} selected={category === categoryFilter}>{category}</option>)}
+        </select></label>
+        <label>Draft status <select name="status"><option value="">All statuses</option>
+          {["draft", "review"].map(status => <option value={status} selected={status === statusFilter}>{status}</option>)}
+        </select></label>
+        <button>Search</button>
+      </form>
+      <h2>Saved drafts</h2>
+      {drafts?.rows.length ? <AdminTable columns={["Product", "Category", "Status", "Revision"]} label="Saved product drafts">
+        {drafts.rows.map(row => <tr>
+          <td><a href={root + row.product_id + "/"}>{row.title_en}</a><br /><span lang="de">{row.title_de}</span></td>
+          <td>{row.category}</td><td><span class="status">{row.status}</span></td><td>{row.revision}</td>
+        </tr>)}
+      </AdminTable> : <p>No matching drafts.</p>}
+      {(page > 1 || drafts?.more) && <nav class="links" aria-label="Draft pages">
+        {page > 1 && <a href={pageLink(page - 1)}>Previous page</a>}
+        {drafts?.more && <a href={pageLink(page + 1)}>Next page</a>}
+      </nav>}
+      <h2>Source catalog</h2>
+      <p>Open an existing product to create or continue a private revision under its current ID.</p>
+      {catalogue.length ? <AdminTable columns={["Product", "ID", "Category"]} label="Source catalog">
+        {catalogue.map(product => <tr><td><a href={root + product.id + "/"}>{product.title}</a></td><td>{product.id}</td><td>{product.category}</td></tr>)}
+      </AdminTable> : <p>No matching source products.</p>}
+    </>
+  ) : (
+    <>
+      {!isNew && <p>Product ID <strong>{id}</strong> · <span class="status">{revision ? draft.status : "Source"}</span>
+        {source && <> · Catalog path <code>{source.seoPath}</code></>}</p>}
+      {!isNew && <nav class="links" aria-label="Product views">
+        <a href={root + id + "/"}>Edit draft</a>
+        <a href="?preview=en">Preview English</a>
+        <a href="?preview=de">Preview German</a>
+      </nav>}
+      {previewLanguage ? (
+        <article class="preview" lang={previewLanguage}>
+          <h2>{draft.locales[previewLanguage].title}</h2>
+          {draft.image && <ResponsiveImage src={draft.image} alt="" sizes="(max-width: 700px) 100vw, 700px" />}
+          {draft.durationMinutes && <p>{draft.durationMinutes} {previewLanguage === "de" ? "Minuten" : "minutes"}</p>}
+          <p class="copy">{draft.locales[previewLanguage].description}</p>
+          {fields.filter(field => field !== "title" && field !== "description" && draft.locales[previewLanguage][field]).map(field => (
+            <section>
+              <h3>{previewLanguage === "de" ? ({
+                highlights: "Highlights", itinerary: "Reiseverlauf", included: "Inklusive",
+                excluded: "Nicht inklusive", requirements: "Teilnahme", pickup: "Abholung"
+              } as Partial<Record<keyof ProductCopy, string>>)[field] : labels[field]}</h3>
+              {field === "itinerary" ? <ol>{lines(draft.locales[previewLanguage].itinerary).map(line => {
+                const [stop, ...details] = line.split("|");
+                return <li><strong>{stop.trim()}</strong>{details.length > 0 && <p>{details.join("|").trim()}</p>}</li>;
+              })}</ol> : ["highlights", "included", "excluded"].includes(field) ? (
+                <ul>{lines(draft.locales[previewLanguage][field]).map(line => <li>{line}</li>)}</ul>
+              ) : <p class="copy">{draft.locales[previewLanguage][field]}</p>}
+            </section>
+          ))}
+        </article>
+      ) : (
+        <form method="post" class="editor">
+          <input type="hidden" name="csrf" value={session.csrf} />
+          <input type="hidden" name="revision" value={revision} />
+          <div class="fields">
+            <label>Category
+              <select name="category">{productCategories.map(category => <option value={category} selected={category === (posted?.get("category") ?? draft.category)}>{category}</option>)}</select>
+            </label>
+            <label>Duration in minutes <input name="duration" type="number" min="1" max="99999" value={posted?.get("duration") ?? draft.durationMinutes ?? ""} /></label>
+            <label>Catalog image
+              <select name="image">
+                <option value="">No image</option>
+                {(source?.images ?? []).map(image => <option value={image} selected={image === (posted?.get("image") ?? draft.image)}>{image.split("/").at(-1)}</option>)}
+              </select>
+            </label>
+          </div>
+          {productLanguages.map(language => (
+            <fieldset>
+              <legend>{language === "en" ? "English" : "German"}</legend>
+              {fields.map(field => <label>{labels[field]}
+                {field === "itinerary" && <small>Use one stop per line as title | description.</small>}
+                {field === "title"
+                  ? <input name={`${language}-${field}`} required maxlength="160" value={posted?.get(`${language}-${field}`) ?? draft.locales[language][field]} />
+                  : <textarea name={`${language}-${field}`} required={field === "description"} maxlength="3000" rows={field === "description" ? 5 : 3}>{posted?.get(`${language}-${field}`) ?? draft.locales[language][field]}</textarea>}
+              </label>)}
+            </fieldset>
+          ))}
+          <label>Status
+            <select name="status"><option value="draft" selected={(posted?.get("status") ?? draft.status) === "draft"}>Draft</option><option value="review" selected={(posted?.get("status") ?? draft.status) === "review"}>Ready for review</option></select>
+          </label>
+          <label class="confirmation"><input type="checkbox" name="confirm" value="yes" /> I confirm this content is ready for private review.</label>
+          <button type="submit">Save revision</button>
+        </form>
+      )}
+      {history.length > 0 && <><h2>Revision history</h2>
+        <AdminTable columns={["Revision", "Operator", "Saved (UTC)"]} label="Product revision history">
+          {history.map(row => <tr><td>{row.revision}</td><td>{row.operator_id}</td><td>{row.recorded_at.toISOString()}</td></tr>)}
+        </AdminTable>
+      </>}
+    </>
+  )}
+</AdminLayout>
+
+<style>
+  h1, code { overflow-wrap: anywhere; }
+  form, label, fieldset { display: grid; gap: .65rem; }
+  form, .links, .preview, .notice { margin-block: 1rem; }
+  .search, .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; align-items: end; }
+  .links { display: flex; flex-wrap: wrap; gap: .75rem; }
+  fieldset, .preview { min-width: 0; margin-inline: 0; border: 1px solid #d5dce7; border-radius: .65rem; padding: 1rem; background: white; }
+  legend { font-weight: 700; }
+  :is(input, select, textarea, button) { font: inherit; min-width: 0; }
+  :is(input:not([type="checkbox"]), select, textarea, button, .action) { min-height: 44px; padding: .5rem .75rem; border-radius: .4rem; border: 1px solid #64748b; }
+  button, .action { background: #0038b5; color: white; cursor: pointer; }
+  .action { display: inline-flex; align-items: center; }
+  .confirmation { display: flex; align-items: center; }
+  a { color: #0038b5; }
+  :is(a, input, select, textarea, button):focus-visible { outline: 3px solid #b54800; outline-offset: 3px; }
+  .notice { padding: .7rem; background: #e7f6ec; }
+  .error { background: #fff1ee; border-left: 4px solid #9a2617; }
+  .status { background: #e6ecff; border-radius: .25rem; padding: .15rem .4rem; }
+  .copy { white-space: pre-line; overflow-wrap: anywhere; }
+  .preview :global(img) { max-width: 100%; height: auto; border-radius: .65rem; }
+</style>

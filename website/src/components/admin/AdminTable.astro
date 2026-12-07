@@ -1,0 +1,18 @@
+---
+const { columns, label } = Astro.props as { columns: string[]; label: string };
+---
+<div class="table-wrap" tabindex="0" role="region" aria-label={label}>
+  <table>
+    <thead><tr>{columns.map(column => <th scope="col">{column}</th>)}</tr></thead>
+    <tbody><slot /></tbody>
+  </table>
+</div>
+
+<style>
+  .table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid #d5dce7; border-radius: .75rem; background: white; }
+  .table-wrap:focus-visible { outline: 3px solid #b54800; outline-offset: 3px; }
+  table { width: 100%; border-collapse: collapse; text-align: left; }
+  th, tbody :global(td) { padding: .6rem .75rem; border-bottom: 1px solid #e6ecf5; }
+  th { background: #e6ecff; }
+  tbody :global(td) { overflow-wrap: anywhere; }
+</style>

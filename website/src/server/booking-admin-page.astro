@@ -1,23 +1,14 @@
 ---
+import AdminLayout from "../components/admin/AdminLayout.astro";
 import {
-  adminCookie, allowAdminLogin, createAdminSession, deleteAdminSession, getAdminSession,
+  adminHeaders as headers, adminResponse as respond, canReadBookings, canDecideBookings, adminCookie, allowAdminLogin, createAdminSession, deleteAdminSession, getAdminSession,
   loadAdminConfig, readAdminForm, sessionSeconds, validAdminCsrf
 } from "./booking-admin-auth.ts";
-import { getAdminBooking, getAdminPool, listAdminBookings } from "./booking-admin-data.ts";
+import { getAdminBooking, getAdminPool, getBookingOverview, listAdminBookings } from "./booking-admin-data.ts";
 import { getLocalizedExperience } from "../i18n/experience-registry";
 import { isBookingReference, reviewBooking } from "./booking-review.ts";
 
 export const prerender = false;
-
-const headers = {
-  "Cache-Control": "no-store",
-  "Referrer-Policy": "same-origin",
-  "X-Robots-Tag": "noindex, nofollow",
-  "X-Content-Type-Options": "nosniff",
-  "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
-};
-const respond = (status: number, message: string | null, location?: string) =>
-  new Response(message, { status, headers: location ? { ...headers, Location: location } : headers });
 
 const config = loadAdminConfig();
 if (!config || Astro.url.origin !== config.origin) return respond(404, "Not found");
@@ -28,12 +19,14 @@ const root = "/admin/bookings/";
 const method = Astro.request.method;
 let session: Awaited<ReturnType<typeof getAdminSession>> = null;
 let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
-let rows: Awaited<ReturnType<typeof listAdminBookings>> = null;
+let results: Awaited<ReturnType<typeof listAdminBookings>> = null;
+let overview: Awaited<ReturnType<typeof getBookingOverview>> = [];
 let error = "";
 const filters = {
   query: Astro.url.searchParams.get("q")?.trim() ?? "",
   product: Astro.url.searchParams.get("product") ?? "",
-  status: Astro.url.searchParams.get("status") ?? ""
+  status: Astro.url.searchParams.get("status") ?? "",
+  page: Number(Astro.url.searchParams.get("page") ?? 1)
 };
 
 if (method !== "GET" && method !== "POST") return respond(405, "Method not allowed");
@@ -66,7 +59,7 @@ try {
         return respond(303, null, root);
       }
       if (action !== "approve" && action !== "decline") return respond(400, "Invalid action");
-      if (session.role !== "reviewer") return respond(403, "Reviewer access required");
+      if (!canDecideBookings(session.role)) return respond(403, "Reviewer access required");
       if (!isBookingReference(reference)) return respond(404, "Booking not found");
       const result = await reviewBooking(pool, action, reference, {
         operatorId: session.id,
@@ -84,12 +77,16 @@ try {
   }
 
   if (session) {
+    if (!canReadBookings(session.role)) {
+      return reference ? respond(403, "Booking access required") : respond(303, null, "/admin/products/");
+    }
     if (reference) {
       booking = await getAdminBooking(pool, reference);
       if (!booking) return respond(404, "Booking not found");
     } else {
-      rows = await listAdminBookings(pool, filters);
-      if (!rows) {
+      results = await listAdminBookings(pool, filters);
+      if (results) overview = await getBookingOverview(pool);
+      if (!results) {
         error = "Use a booking reference prefix and valid filters.";
         Astro.response.status = 400;
       }
@@ -111,27 +108,13 @@ const transfer = request?.product === "transfer" ? request.draft.transfer : null
 const amount = request?.product === "transfer" ? request.quotation.totalCents / 100 : request?.quotation.breakdown?.total;
 const currency = new Intl.NumberFormat("en", { style: "currency", currency: "EUR" });
 const statusLabels = { "pending-approval": "Pending approval", approved: "Approved", declined: "Declined" };
+const bookingPage = (page: number) => "?" + new URLSearchParams({
+  q: filters.query, product: filters.product, status: filters.status, page: String(page)
+});
 const label = (value: string) => statusLabels[value as keyof typeof statusLabels] ?? value;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <title>Booking administration | Visit Hurghada</title>
-  </head>
-  <body>
-    <header>
-      {session ? <a href={root}>Visit Hurghada</a> : <strong>Visit Hurghada</strong>}
-      {session && <form method="post" action={root}>
-        <input type="hidden" name="action" value="logout" />
-        <input type="hidden" name="csrf" value={session.csrf} />
-        <button type="submit">Sign out</button>
-      </form>}
-    </header>
-    <main>
+<AdminLayout title="Booking administration" section="bookings" {session} detail={booking ? "Booking details" : undefined}>
       <h1>{!session ? "Operator sign-in" : booking ? "Booking details" : "Bookings"}</h1>
       {error && <p class="error" role="alert">{error}</p>}
       {!session ? (
@@ -171,7 +154,7 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
             {transfer.returning && <><dt>Return (Egypt time)</dt><dd>{transfer.returning.dateTime} · {transfer.returning.pickup} → {transfer.returning.dropoff} {transfer.returning.flightNumber}</dd></>}
             <dt>Extras</dt><dd>{transfer.extras.join(", ") || "None"}</dd>
           </dl>}
-          {booking.status === "pending-approval" && session.role === "reviewer" && (
+          {booking.status === "pending-approval" && canDecideBookings(session.role) && (
             <form method="post" class="decision">
               <input type="hidden" name="csrf" value={session.csrf} />
               <label class="attest"><input type="checkbox" name="availability" value="confirmed" />
@@ -197,6 +180,9 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
         </>
       ) : (
         <>
+          {overview.length > 0 && <ul class="overview" aria-label="Booking totals">
+            {overview.map(row => <li><strong>{row.count}</strong> {label(row.status)}</li>)}
+          </ul>}
           <form method="get" class="filters">
             <label>Booking reference <input name="q" value={filters.query} maxlength="36" placeholder="Reference or prefix" /></label>
             <div class="filter-field"><label for="booking-product">Product</label><select id="booking-product" name="product">
@@ -207,25 +193,22 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
             </select></div>
             <button type="submit">Filter bookings</button>
           </form>
-          {rows?.length ? <ul class="bookings">
-            {rows.map(row => <li>
+          {results?.rows.length ? <ul class="bookings">
+            {results.rows.map(row => <li>
               <a href={root + row.reference + "/"}>{row.reference}</a>
               <span>{row.product} · {label(row.status)}</span>
               <time datetime={row.received_at.toISOString()}>{row.received_at.toISOString()}</time>
             </li>)}
           </ul> : <p>No matching bookings.</p>}
+          {results && (filters.page > 1 || results.more) && <nav class="overview" aria-label="Booking pages">
+            {filters.page > 1 && <a href={bookingPage(filters.page - 1)}>Previous page</a>}
+            {results.more && <a href={bookingPage(filters.page + 1)}>Next page</a>}
+          </nav>}
         </>
       )}
-    </main>
-  </body>
-</html>
+</AdminLayout>
 
 <style>
-  :global(*) { box-sizing: border-box; }
-  :global(body) { margin: 0; background: #f7f8fb; color: #101b38; font: 1rem/1.5 system-ui, sans-serif; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; background: #082762; color: white; padding: 1rem clamp(1rem, 5vw, 4rem); }
-  header a { color: white; font-weight: 700; }
-  main { max-width: 62rem; margin: auto; padding: 1.5rem 1rem 4rem; }
   h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); }
   h2 { margin-top: 2rem; }
   a { color: #0038b5; overflow-wrap: anywhere; }
@@ -241,6 +224,7 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
   .actions, .attest { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
   .attest { flex-wrap: nowrap; padding-block: .5rem; }
   .error { background: #fff1ee; border-left: 4px solid #9a2617; padding: .75rem; }
+  .overview { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
   .bookings { list-style: none; padding: 0; display: grid; gap: .5rem; }
   .bookings li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; background: white; border: 1px solid #d5dce7; padding: .75rem; border-radius: .5rem; }
   dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: .5rem; }
