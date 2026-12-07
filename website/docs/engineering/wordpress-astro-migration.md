@@ -161,3 +161,8 @@ German. The registry enables `/en/transfers/` and `/de/flughafentransfer/`
 with reciprocal alternates and sitemap entries. The quote calculator is
 available on both pages. Existing booking intake and legal publication gates
 still govern customer submissions.
+
+The private transfer checkout can preview the lead guest's contact fields
+after a valid quote. Set `PUBLIC_VH_TRANSFER_CONTACT_PREVIEW=1` on private
+Hostinger staging only. The preview has no send control or persistence and
+uses the same fields as the gated production request flow.

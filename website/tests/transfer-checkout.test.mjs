@@ -11,6 +11,10 @@ test("localized transfer checkout reviews itineraries and blocks unpriced add-on
   const url = `http://127.0.0.1:${server.address.port}`;
   const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
   const errors = [];
+  const submissions = [];
+  page.on("request", request => {
+    if (new URL(request.url()).pathname === "/api/booking-requests") submissions.push(request.url());
+  });
   page.on("pageerror", error => errors.push(error.message));
 
   for (const language of ["en", "de"]) {
@@ -35,7 +39,16 @@ test("localized transfer checkout reviews itineraries and blocks unpriced add-on
       await page.fill(`[name="${leg}-flight"]`, "EX123");
     }
 
+    const guest = page.locator("[data-transfer-contact-preview]");
+    assert.equal(await guest.isVisible(), false);
     await review.click();
+    assert.equal(await guest.isVisible(), true);
+    for (const [field, value] of Object.entries({
+      "first-name": "Test", "last-name": "Guest", email: "fixture@example.test", phone: "+49 170 1234567"
+    })) {
+      await guest.locator(`#customer-${field}`).fill(value);
+    }
+    assert.equal(await guest.locator("form, button").count(), 0);
     const summary = page.locator("[data-summary]");
     assert.match(await summary.textContent(), /EX123/);
     assert.match(await summary.textContent(), language === "en" ? /€30\.00/ : /30,00\s*€/);
@@ -43,6 +56,7 @@ test("localized transfer checkout reviews itineraries and blocks unpriced add-on
 
     await page.selectOption('[name="from"]', "hurghada");
     await page.selectOption('[name="to"]', "el-gouna");
+    assert.equal(await guest.isVisible(), false);
     await review.click();
     assert.match(await summary.textContent(), language === "en" ? /€50\.00/ : /50,00\s*€/);
     assert.equal(await summary.locator("a, button").count(), 0);
@@ -61,4 +75,5 @@ test("localized transfer checkout reviews itineraries and blocks unpriced add-on
     assert.equal(await page.locator("[data-transfer-checkout]").evaluate(el => el.scrollWidth <= el.clientWidth), true);
   }
   assert.deepEqual(errors, []);
+  assert.deepEqual(submissions, []);
 });
