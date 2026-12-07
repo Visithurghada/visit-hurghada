@@ -1,4 +1,5 @@
 ---
+import ContactDetails from "./ContactDetails.astro";
 import TransferRequestDetails from "./TransferRequestDetails.astro";
 import { getLegalDocuments, isLegalDocumentPublished } from "../../../lib/legal-documents";
 import checkout from "../../../data/checkout-config.json";
@@ -22,6 +23,7 @@ const canSubmit = !preview && import.meta.env.PUBLIC_VH_BOOKING_SERVER === "1"
   && checkout.checkoutEnabled && checkout.privateTransferRequestsEnabled && checkout.legalAcceptance.submissionEnabled
   && getLegalDocuments().filter(document => Object.hasOwn(checkout.legalAcceptance.documents, document.id))
     .filter(document => isLegalDocumentPublished(document.id)).length === Object.keys(checkout.legalAcceptance.documents).length;
+const previewContact = !canSubmit && (preview || import.meta.env.PUBLIC_VH_TRANSFER_CONTACT_PREVIEW === "1");
 const messages = {
   route: t("Select a supported connection.", "Bitte eine verfügbare Verbindung auswählen."),
   capacity: t("Choose a vehicle with enough space.", "Bitte ein Fahrzeug mit ausreichend Platz auswählen."),
@@ -113,6 +115,9 @@ const messages = {
     <div role="status" aria-atomic="true" data-summary></div>
   </form>
   {canSubmit && <TransferRequestDetails lang={lang} />}
+  {previewContact && <section data-transfer-contact-preview hidden>
+    <ContactDetails lang={lang} includeOptional={false} leadGuest preview />
+  </section>}
 </section>
 
 <script>

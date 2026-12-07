@@ -1,3 +1,4 @@
+import { normalizeRequiredBookingContact } from "./booking-draft";
 import { createBookingRequestSender } from "./booking-request-client";
 import type { TransferBookingRequestInput } from "./transfer-booking-request";
 import type { TransferSelection } from "./private-transfers";
@@ -16,6 +17,13 @@ export function initializeTransferRequest() {
   const lang = document.documentElement.lang === "de" ? "de" : "en";
   const send = createBookingRequestSender();
   const field = (id: string) => panel.querySelector<HTMLInputElement>(`#${id}`);
+  const value = (id: string) => field(id)?.value ?? "";
+  const readCustomer = () => normalizeRequiredBookingContact({
+    firstName: value("customer-first-name"),
+    lastName: value("customer-last-name"),
+    email: value("customer-email"),
+    phone: value("customer-phone")
+  });
   let quoted: { transfer: TransferSelection; currency: string } | null = null;
   let busy = false;
   let sent = false;
@@ -23,16 +31,16 @@ export function initializeTransferRequest() {
 
   function updateButton() {
     button!.disabled = !quoted || busy || sent || !terms!.checked || !privacy!.checked
-      || !payment() || [...panel!.querySelectorAll<HTMLInputElement>("input")].some(input => !input.validity.valid);
+      || !payment() || !readCustomer() || [...panel!.querySelectorAll<HTMLInputElement>("input")].some(input => !input.validity.valid);
   }
 
   panel.addEventListener("input", updateButton);
   panel.addEventListener("change", updateButton);
   button.addEventListener("click", async () => {
     const choice = payment();
-    if (!quoted || button.disabled || (choice !== "online" && choice !== "cash")) return;
+    const customer = readCustomer();
+    if (!quoted || !customer || button.disabled || (choice !== "online" && choice !== "cash")) return;
     const metadata = JSON.parse(legal.dataset.legalMetadata ?? "[]") as TransferBookingRequestInput["legal"]["entries"];
-    const value = (id: string) => field(id)?.value.trim() ?? "";
 
     busy = true;
     updateButton();
@@ -41,12 +49,7 @@ export function initializeTransferRequest() {
       product: "transfer",
       language: lang,
       paymentPreference: choice,
-      customer: {
-        firstName: value("customer-first-name"),
-        lastName: value("customer-last-name"),
-        email: value("customer-email"),
-        phone: value("customer-phone")
-      },
+      customer,
       legal: {
         language: lang,
         entries: metadata.map(entry => ({

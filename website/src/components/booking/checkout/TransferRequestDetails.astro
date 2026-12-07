@@ -8,7 +8,7 @@ const { lang } = Astro.props as { lang: Language };
 ---
 
 <section data-transfer-request hidden>
-  <ContactDetails lang={lang} includeOptional={false} />
+  <ContactDetails lang={lang} includeOptional={false} leadGuest />
   <PaymentDetails lang={lang} />
   <LegalAcceptance lang={lang} />
 </section>
