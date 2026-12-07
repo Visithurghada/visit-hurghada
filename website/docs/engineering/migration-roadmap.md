@@ -19,7 +19,25 @@ Updated 2026-12-07. See [migration evidence](wordpress-astro-migration.md) for a
 
 ## Verification
 
+- Main integration `6b170fb` includes the explicit checkout selections, Egypt pickup-time validation and the SEO import fix. The integration passed the complete local suite (10,044 tests), EN/DE Chromium coverage, static and booking builds, and [Astro CI and MariaDB](https://github.com/Visithurghada/visit-hurghada/actions/runs/47925872485).
+
 - Main baseline `5ba2124` passed [Astro CI](https://github.com/Visithurghada/visit-hurghada/actions/runs/47884189077) including MariaDB integration.
 - Local regression passed on main (10,042 tests) and this milestone (10,044 tests), with full test registration. Each static build generated 24 HTML pages and excluded development routes. Both booking-server builds passed the smoke check for public routes and gated requests.
 - Transfer pickup time coverage lives in `test:private-transfers`, `test:transfer-checkout` (EN/DE Chromium), and `test:booking-request` (intake before storage).
 - The SEO test fixtures use same-line JSON import attributes, which Node and TypeScript both parse. The Astro CI workflow runs the repository TypeScript check before regression tests.
+
+## Private operator review
+
+Apply `database/transfer-booking-decisions.sql` after `database/booking-requests.sql` on an isolated booking database. Existing requests are pending until an operator records a decision. The separate migration preserves existing requests and notification state.
+
+From `website/` on the private operator machine, use `npm run booking:review-transfer -- status <reference>` to check a transfer request. After checking availability, run the same command with `approve` or `decline` instead of `status`. Approval requires the itinerary to remain valid and its approved EUR total to match the saved quote. Changed or expired quotes need manual reassessment. Repeated decisions return the recorded result. Conflicting decisions require separate operator handling.
+
+The command returns English or German customer copy for manual delivery using the contact on the existing operator notification. Operators send customer messages and any authorized payment links manually. Restrict command and database access to authorized operators. Customer-facing tracking, automated confirmation delivery and decision reversal remain separate work. Verify the legal and business gates independently before enabling intake.
+
+Verification passed locally for the complete 10,044-test regression suite, EN/DE transfer browser flow, strict TypeScript check, 24-page static build, booking-server smoke check and MariaDB review integration. The isolated integration uses synthetic contact details and covers concurrent approvals, conflicting decisions, expired and changed quotes, and the localized customer messages.
+
+## Next editorial and SEO milestones
+
+- Activities, Tours and Diving have category membership and draft EN/DE registry entries. Extend the protected editorial review to those category pages using the existing memberships and localized experience drafts. Check the planned and legacy links per locale.
+- Hotels and Guide have EN/DE articles in protected review. Finish editorial and factual review before enabling their category routes.
+- Review the 16 experience identities in both languages before enabling any publication or redirect gate. Check the redirect matrix for each approved locale, including the canonical, reciprocal alternates and sitemap. Hosting-level redirects remain a cutover task.

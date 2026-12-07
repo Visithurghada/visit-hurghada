@@ -64,7 +64,9 @@ export function initializeTransferRequest() {
     busy = false;
     sent = Boolean(reference);
     message.textContent = reference
-      ? lang === "de" ? `Anfrage erhalten. Referenz ${reference}.` : `Request received. Reference ${reference}.`
+      ? lang === "de"
+        ? `Anfrage erhalten. Referenz ${reference}. Unser Team prüft die Verfügbarkeit. Jetzt ist keine Zahlung erforderlich.`
+        : `Request received. Reference ${reference}. Our team will check availability. No payment is due now.`
       : lang === "de" ? "Der Eingang konnte nicht bestätigt werden." : "We could not confirm receipt. Try again.";
     message.dataset.state = reference ? "success" : "error";
     updateButton();
