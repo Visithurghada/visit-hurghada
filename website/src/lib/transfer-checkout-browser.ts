@@ -15,6 +15,7 @@ export function initializeTransferCheckout() {
   const form = document.querySelector<HTMLFormElement>("[data-transfer-checkout]");
   if (!form) return;
   const showRequest = initializeTransferRequest();
+  const contactPreview = document.querySelector<HTMLElement>("[data-transfer-contact-preview]");
 
   const messages = JSON.parse(form.dataset.messages ?? "{}") as Record<string, string>;
   const select = (name: string) => form.elements.namedItem(name) as HTMLSelectElement;
@@ -51,11 +52,13 @@ export function initializeTransferCheckout() {
   form.addEventListener("input", () => {
     summary.replaceChildren();
     showRequest?.();
+    if (contactPreview) contactPreview.hidden = true;
   });
   form.addEventListener("change", updateFields);
   form.addEventListener("submit", event => {
     event.preventDefault();
     showRequest?.();
+    if (contactPreview) contactPreview.hidden = true;
     const data = new FormData(form);
     const value = (name: string) => String(data.get(name) ?? "").trim();
     const leg = (direction: string) => ({
@@ -120,6 +123,7 @@ export function initializeTransferCheckout() {
         const lang = document.documentElement.lang;
         line(`${messages.review} · ${formatPrice(converted.amount, converted.currency, lang)}`);
         showRequest?.(selection, currency);
+        if (contactPreview) contactPreview.hidden = false;
       }
     } catch {
       line(messages.currency);

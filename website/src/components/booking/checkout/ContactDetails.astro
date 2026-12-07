@@ -2,9 +2,10 @@
 interface Props {
   lang: "en" | "de";
   includeOptional?: boolean;
+  preview?: boolean;
 }
 
-const { lang, includeOptional = true } = Astro.props;
+const { lang, includeOptional = true, preview = false } = Astro.props;
 const de = lang === "de";
 ---
 
@@ -15,9 +16,11 @@ const de = lang === "de";
   </h3>
 
   <p class="section-description">
-    {de
-      ? "An diese Kontaktdaten senden wir deine Buchungsinformationen."
-      : "We will use these contact details to send your booking information."}
+    {preview
+      ? de ? "Vorschau: Gib nur Testdaten ein. Diese Angaben werden weder gespeichert noch gesendet."
+        : "Preview: use test details only. These details are never saved or sent."
+      : de ? "An diese Kontaktdaten senden wir deine Buchungsinformationen."
+        : "We will use these contact details to send your booking information."}
   </p>
 
   <div class="contact-grid">
@@ -27,7 +30,7 @@ const de = lang === "de";
       <input
         id="customer-first-name"
         type="text"
-        autocomplete="given-name"
+        autocomplete={preview ? "off" : "given-name"}
         maxlength="100"
         placeholder={de ? "Vorname" : "First name"}
         required
@@ -39,7 +42,7 @@ const de = lang === "de";
       <input
         id="customer-last-name"
         type="text"
-        autocomplete="family-name"
+        autocomplete={preview ? "off" : "family-name"}
         maxlength="100"
         placeholder={de ? "Nachname" : "Last name"}
         required
@@ -51,7 +54,7 @@ const de = lang === "de";
       <input
         id="customer-email"
         type="email"
-        autocomplete="email"
+        autocomplete={preview ? "off" : "email"}
         maxlength="254"
         placeholder="you@example.com"
         required
@@ -63,7 +66,7 @@ const de = lang === "de";
       <input
         id="customer-phone"
         type="tel"
-        autocomplete="tel"
+        autocomplete={preview ? "off" : "tel"}
         maxlength="30"
         placeholder="+49 170 1234567"
         required
