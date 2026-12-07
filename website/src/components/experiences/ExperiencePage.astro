@@ -43,7 +43,7 @@ const { experience } = Astro.props;
 
 const renderingContext = resolveExperienceRenderingContext({
   pathname: Astro.url.pathname,
-  development: import.meta.env.DEV,
+  development: import.meta.env.DEV || import.meta.env.PUBLIC_VH_EDITORIAL_REVIEW === "1",
   published: experience.published
 });
 
@@ -124,6 +124,7 @@ const ui = getExperienceUI(language);
 
 
 
+  {(renderingContext === 'public' || import.meta.env.DEV) && (
   <div slot="related">
     <RelatedExperiences renderingContext={renderingContext}
       experience={experience}
@@ -135,6 +136,7 @@ const ui = getExperienceUI(language);
       type="complementary"
     />
   </div>
+  )}
 
 </ExperienceLayout>
 

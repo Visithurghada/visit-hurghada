@@ -98,12 +98,12 @@ for (const command of [
   });
 }
 
-test('Private review build includes only editorial previews', async () => {
+test('Private review build includes editorial and experience previews', async () => {
   const routes = [];
   await developmentRoutes({ editorialReview: true }).hooks['astro:config:setup']({
     command: 'build',
     injectRoute(route) { routes.push(route); },
     logger: { info() {} }
   });
-  assert.deepEqual(routes, [expected[0]]);
+  assert.deepEqual(routes, [expected[0], expected.find(route => route.pattern === "/dev/experiences/preview/[lang]/[slug]")]);
 });

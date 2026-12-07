@@ -63,3 +63,10 @@ German. The registry enables `/en/transfers/` and `/de/flughafentransfer/`
 with reciprocal alternates and sitemap entries. The quote calculator is
 available on both pages. Existing booking intake and legal publication gates
 still govern customer submissions.
+
+For the coordinated launch review, the dedicated editorial build links the
+16 localized experience previews per language from the English and German
+editorial indexes. Experience previews carry `noindex, nofollow`, omit
+canonicals and are excluded from normal production and booking builds.
+Serve this build behind access protection. Review of the draft pages and
+approval of the proposed publication scope are separate from cutover.

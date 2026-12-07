@@ -5,6 +5,11 @@ const editorialRoute = Object.freeze({
   entrypoint: "./src/development-pages/dev/content/[lang]/[page].astro"
 });
 
+const experienceReviewRoute = Object.freeze({
+  pattern: "/dev/experiences/preview/[lang]/[slug]",
+  entrypoint: "./src/development-pages/dev/experiences/preview/[lang]/[slug].astro"
+});
+
 const routes = Object.freeze([
   editorialRoute,
   {
@@ -27,10 +32,7 @@ const routes = Object.freeze([
     pattern: "/dev/experiences/cards/[lang]",
     entrypoint: "./src/development-pages/dev/experiences/cards/[lang].astro"
   },
-  {
-    pattern: "/dev/experiences/preview/[lang]/[slug]",
-    entrypoint: "./src/development-pages/dev/experiences/preview/[lang]/[slug].astro"
-  },
+  experienceReviewRoute,
   {
     pattern: "/dev/external-services/[test]",
     entrypoint: "./src/development-pages/dev/external-services/[test].astro"
@@ -64,7 +66,7 @@ export default function developmentRoutes({ editorialReview = false } = {}) {
         logger
       }) => {
         const selected = command === "dev" ? routes
-          : command === "build" && editorialReview === true ? [editorialRoute] : [];
+          : command === "build" && editorialReview === true ? [editorialRoute, experienceReviewRoute] : [];
         if (selected.length === 0) {
           logger.info("Development routes excluded.");
           return;

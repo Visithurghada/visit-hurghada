@@ -1,5 +1,5 @@
 ---
-import { shouldNoindexExperience } from '../i18n/experience-preview-routes.ts';
+import { isExperiencePreviewPath, shouldNoindexExperience } from '../i18n/experience-preview-routes.ts';
 import BaseLayout from './BaseLayout.astro';
 
 import { supportedLanguages } from "../i18n/config";
@@ -29,7 +29,9 @@ const {
   published
 } = experience;
 
-if (!published && !import.meta.env.DEV) {
+const editorialPreview = import.meta.env.PUBLIC_VH_EDITORIAL_REVIEW === "1"
+  && isExperiencePreviewPath(Astro.url.pathname);
+if (!published && !import.meta.env.DEV && !editorialPreview) {
   throw new Error(
     'Unpublished experience cannot be rendered in production.'
   );
