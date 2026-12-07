@@ -96,7 +96,7 @@ export async function sendPendingBookingNotifications(
   }
 }
 
-async function checkNotificationWorker() {
+export async function checkNotificationWorker() {
   const pool = connectBookingDatabase();
   try {
     await pool.query("SELECT notification_sent_at FROM booking_requests LIMIT 0");
