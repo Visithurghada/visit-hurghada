@@ -103,3 +103,9 @@ Set `BOOKING_STAGING_CHECK_SMTP=1` for a private staging redeploy to verify the
 configured SMTP server and login using the same TLS transport as the booking
 worker. Look for `Staging booking SMTP connection and login verified.` in runtime
 logs. This check sends no email and leaves checkout disabled.
+
+On 2026-12-07, Hostinger accepted the staging test email and the operator
+confirmed two inbox copies. The temporary send guard was scoped to a deployment.
+The startup send trigger was removed after the test. The SMTP login check
+remains available without sending mail. Checkout-to-worker delivery remains
+to be verified separately.

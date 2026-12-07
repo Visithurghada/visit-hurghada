@@ -7,32 +7,13 @@ const { existsSync } = require("node:fs");
 const packed = existsSync(join(__dirname, "server", "entry.mjs"));
 const astroEntry = join(__dirname, packed ? "" : "dist", "server", "entry.mjs");
 
-async function verifySmtp(sendTest) {
+async function verifySmtp() {
   const smtpModule = join(__dirname, packed ? "staging" : "src/server", "booking-smtp.mjs");
   const { createBookingSmtpTransport } = await import(pathToFileURL(smtpModule).href);
   const transport = createBookingSmtpTransport();
   try {
     await transport.verify();
     console.log("Staging booking SMTP connection and login verified.");
-    if (!sendTest) return;
-
-    // Claim this send atomically so concurrent workers and restarts of this release cannot duplicate it.
-    const { writeFile } = require("node:fs/promises");
-    try {
-      await writeFile(join(__dirname, ".staging-mail-test-claimed"), "", { flag: "wx", mode: 0o600 });
-    } catch (error) {
-      if (error.code === "EEXIST") return;
-      throw error;
-    }
-    const recipient = "info@visit-hurghada.de";
-    const result = await transport.sendMail({
-      from: process.env.BOOKING_SMTP_USER,
-      to: recipient,
-      subject: "[STAGING TEST] Visit Hurghada booking email",
-      text: "This is an approved email delivery test from Visit Hurghada staging. No booking or payment was created."
-    });
-    if (!result.accepted.includes(recipient)) throw new Error("SMTP did not accept the test recipient");
-    console.log("Staging booking test email accepted by SMTP.");
   } finally {
     transport.close();
   }
@@ -99,9 +80,8 @@ async function start() {
 
   server.listen(Number(process.env.PORT ?? 4321), process.env.HOST ?? "0.0.0.0", () => {
     console.log("Private booking staging server listening.");
-    const sendTest = process.env.BOOKING_STAGING_SEND_TEST_EMAIL === "1";
-    if (process.env.BOOKING_STAGING_CHECK_SMTP === "1" || sendTest) {
-      verifySmtp(sendTest).catch(error => {
+    if (process.env.BOOKING_STAGING_CHECK_SMTP === "1") {
+      verifySmtp().catch(error => {
         console.error(`Staging booking SMTP check failed (${error.code ?? "check SMTP configuration"}).`);
       });
     }
