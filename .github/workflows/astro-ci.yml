@@ -50,6 +50,7 @@ jobs:
         run: |
           test -f dist/index.html
           test ! -e dist/dev
+          test ! -e dist/admin
           test ! -e src/pages/dev
           echo "Production HTML pages:"
           find dist -type f -name '*.html' | wc -l
@@ -103,3 +104,6 @@ jobs:
           cache-dependency-path: website/package-lock.json
       - run: npm ci
       - run: npm run check:booking-storage
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build:booking-server
+      - run: npm run check:booking-admin

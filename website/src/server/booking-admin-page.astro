@@ -1,0 +1,254 @@
+---
+import {
+  adminCookie, allowAdminLogin, createAdminSession, deleteAdminSession, getAdminSession,
+  loadAdminConfig, readAdminForm, sessionSeconds, validAdminCsrf
+} from "./booking-admin-auth.ts";
+import { getAdminBooking, getAdminPool, listAdminBookings } from "./booking-admin-data.ts";
+import { getLocalizedExperience } from "../i18n/experience-registry";
+import { isBookingReference, reviewBooking } from "./booking-review.ts";
+
+export const prerender = false;
+
+const headers = {
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "same-origin",
+  "X-Robots-Tag": "noindex, nofollow",
+  "X-Content-Type-Options": "nosniff",
+  "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+};
+const respond = (status: number, message: string | null, location?: string) =>
+  new Response(message, { status, headers: location ? { ...headers, Location: location } : headers });
+
+const config = loadAdminConfig();
+if (!config || Astro.url.origin !== config.origin) return respond(404, "Not found");
+const cookieOptions = { secure: true, httpOnly: true, sameSite: "strict", path: "/", maxAge: sessionSeconds } as const;
+const token = Astro.cookies.get(adminCookie)?.value;
+const reference = Astro.params.reference?.replace(/\/$/, "") || "";
+const root = "/admin/bookings/";
+const method = Astro.request.method;
+let session: Awaited<ReturnType<typeof getAdminSession>> = null;
+let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
+let rows: Awaited<ReturnType<typeof listAdminBookings>> = null;
+let error = "";
+const filters = {
+  query: Astro.url.searchParams.get("q")?.trim() ?? "",
+  product: Astro.url.searchParams.get("product") ?? "",
+  status: Astro.url.searchParams.get("status") ?? ""
+};
+
+if (method !== "GET" && method !== "POST") return respond(405, "Method not allowed");
+if (method === "POST" && Astro.request.headers.get("origin") !== config.origin) {
+  return respond(403, "Invalid request origin");
+}
+try {
+  const pool = getAdminPool();
+  session = await getAdminSession(pool, config.accounts, token);
+  if (method === "POST") {
+    const form = await readAdminForm(Astro.request);
+    if (!form) return respond(400, "Invalid form");
+    const action = form.get("action");
+    if (action === "login" && !session && !reference) {
+      if (!allowAdminLogin(Astro.clientAddress)) return respond(429, "Try again later");
+      const login = await createAdminSession(pool, config.accounts, form.get("operator") ?? "", form.get("password") ?? "");
+      if (login) {
+        Astro.cookies.set(adminCookie, login, cookieOptions);
+        return respond(303, null, root);
+      }
+      error = "Sign-in failed.";
+      Astro.response.status = 401;
+    } else {
+      if (!session || !token || !validAdminCsrf(session.csrf, form.get("csrf") ?? "")) {
+        return respond(403, "Forbidden");
+      }
+      if (action === "logout" && !reference) {
+        await deleteAdminSession(pool, token);
+        Astro.cookies.delete(adminCookie, cookieOptions);
+        return respond(303, null, root);
+      }
+      if (action !== "approve" && action !== "decline") return respond(400, "Invalid action");
+      if (session.role !== "reviewer") return respond(403, "Reviewer access required");
+      if (!isBookingReference(reference)) return respond(404, "Booking not found");
+      const result = await reviewBooking(pool, action, reference, {
+        operatorId: session.id,
+        availabilityConfirmed: form.get("availability") === "confirmed"
+      });
+      if (result.status === "approved" || result.status === "declined") {
+        return respond(303, null, root + reference.toLowerCase() + "/");
+      }
+      if (result.status === "not-found") return respond(404, "Booking not found");
+      error = result.status === "availability-confirmation-required" ? "Confirm availability for the requested itinerary first."
+        : result.status === "quote-no-longer-valid" ? "The stored quote expired, changed, or requires a manual quote. Review it with the customer before making a decision."
+          : "This request already has a conflicting decision.";
+      Astro.response.status = result.status === "availability-confirmation-required" ? 422 : 409;
+    }
+  }
+
+  if (session) {
+    if (reference) {
+      booking = await getAdminBooking(pool, reference);
+      if (!booking) return respond(404, "Booking not found");
+    } else {
+      rows = await listAdminBookings(pool, filters);
+      if (!rows) {
+        error = "Use a booking reference prefix and valid filters.";
+        Astro.response.status = 400;
+      }
+    }
+  } else if (reference) {
+    return respond(303, null, root);
+  }
+} catch {
+  return respond(503, "Booking administration is temporarily unavailable.");
+}
+
+for (const [key, value] of Object.entries(headers)) Astro.response.headers.set(key, value);
+const request = booking?.request;
+const experience = request?.product === "experience" ? request.draft.experience : null;
+const experienceTitle = experience && request
+  ? getLocalizedExperience(experience.tourId, request.draft.language, { preview: true })?.content.title
+  : null;
+const transfer = request?.product === "transfer" ? request.draft.transfer : null;
+const amount = request?.product === "transfer" ? request.quotation.totalCents / 100 : request?.quotation.breakdown?.total;
+const currency = new Intl.NumberFormat("en", { style: "currency", currency: "EUR" });
+const statusLabels = { "pending-approval": "Pending approval", approved: "Approved", declined: "Declined" };
+const label = (value: string) => statusLabels[value as keyof typeof statusLabels] ?? value;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Booking administration | Visit Hurghada</title>
+  </head>
+  <body>
+    <header>
+      {session ? <a href={root}>Visit Hurghada</a> : <strong>Visit Hurghada</strong>}
+      {session && <form method="post" action={root}>
+        <input type="hidden" name="action" value="logout" />
+        <input type="hidden" name="csrf" value={session.csrf} />
+        <button type="submit">Sign out</button>
+      </form>}
+    </header>
+    <main>
+      <h1>{!session ? "Operator sign-in" : booking ? "Booking details" : "Bookings"}</h1>
+      {error && <p class="error" role="alert">{error}</p>}
+      {!session ? (
+        <form method="post" class="signin">
+          <input type="hidden" name="action" value="login" />
+          <label>Operator ID <input name="operator" autocomplete="username" maxlength="64" required /></label>
+          <label>Password <input type="password" name="password" autocomplete="current-password" maxlength="256" required /></label>
+          <button type="submit">Sign in</button>
+        </form>
+      ) : booking && request ? (
+        <>
+          <a href={root}>Back to bookings</a>
+          <dl>
+            <dt>Reference</dt><dd>{reference}</dd>
+            <dt>Product</dt><dd>{request.product}</dd>
+            <dt>Status</dt><dd>{label(booking.status)}</dd>
+            <dt>Guest</dt><dd>{request.draft.customer.firstName} {request.draft.customer.lastName}</dd>
+            <dt>Email</dt><dd>{request.draft.customer.email}</dd>
+            <dt>Phone</dt><dd>{request.draft.customer.phone}</dd>
+            <dt>Language</dt><dd>{request.draft.language}</dd>
+            <dt>Indicative fare</dt><dd>{amount === undefined ? "Individual quote required" : currency.format(amount)}</dd>
+            <dt>Payment preference</dt><dd>{request.draft.paymentPreference === "cash" ? "Cash on the day" : "Manual payment link"}</dd>
+          </dl>
+          <h2>Availability review</h2>
+          {experience && request.product === "experience" && <dl>
+            <dt>Experience</dt><dd>{experienceTitle ?? experience.tourId} ({experience.tourId})</dd>
+            <dt>Departure (Egypt time)</dt><dd>{experience.date} {request.quotation.departure}</dd>
+            <dt>Booking option</dt><dd>{experience.mode}</dd>
+            <dt>Participants</dt><dd>{experience.participants.adults} adult(s), {experience.participants.children} child(ren), {experience.participants.infants} infant(s)</dd>
+            <dt>Pickup</dt><dd>{experience.pickupZoneId} {request.draft.accommodation.hotelName}</dd>
+            <dt>Extras</dt><dd>{(experience.extras ?? []).map(item => `${item.id} × ${item.quantity ?? 1}`).join(", ") || "None"}{experience.ageExtras && <pre>{JSON.stringify(experience.ageExtras, null, 2)}</pre>}</dd>
+          </dl>}
+          {transfer && <dl>
+            <dt>Route</dt><dd>{transfer.from} → {transfer.to}</dd>
+            <dt>Vehicle and party</dt><dd>{transfer.vehicle}, {transfer.passengers} passenger(s), {transfer.suitcases} suitcase(s)</dd>
+            <dt>Outbound (Egypt time)</dt><dd>{transfer.outbound.dateTime} · {transfer.outbound.pickup} → {transfer.outbound.dropoff} {transfer.outbound.flightNumber}</dd>
+            {transfer.returning && <><dt>Return (Egypt time)</dt><dd>{transfer.returning.dateTime} · {transfer.returning.pickup} → {transfer.returning.dropoff} {transfer.returning.flightNumber}</dd></>}
+            <dt>Extras</dt><dd>{transfer.extras.join(", ") || "None"}</dd>
+          </dl>}
+          {booking.status === "pending-approval" && session.role === "reviewer" && (
+            <form method="post" class="decision">
+              <input type="hidden" name="csrf" value={session.csrf} />
+              <label class="attest"><input type="checkbox" name="availability" value="confirmed" />
+                {experience
+                  ? "I verified supplier availability for this departure, party, pickup and selected services."
+                  : "I verified the vehicle, passenger and luggage capacity, and availability for every requested leg."}
+              </label>
+              <div class="actions">
+                <button name="action" value="approve">Approve</button>
+                <button class="secondary" name="action" value="decline">Decline</button>
+              </div>
+            </form>
+          )}
+          <h2>Status history</h2>
+          <ol>
+            <li>Received · <time datetime={booking.receivedAt.toISOString()}>{booking.receivedAt.toISOString()}</time></li>
+            {booking.decidedAt && <li>{label(booking.status)} · <time datetime={booking.decidedAt.toISOString()}>{booking.decidedAt.toISOString()}</time> · {booking.operatorId ?? "Transfer CLI"}{booking.availabilityConfirmed && " · Availability attested"}</li>}
+          </ol>
+          {booking.confirmation && <>
+            <h2>Customer message preview</h2>
+            <p class="message" lang={request.draft.language}>{booking.confirmation}</p>
+          </>}
+        </>
+      ) : (
+        <>
+          <form method="get" class="filters">
+            <label>Booking reference <input name="q" value={filters.query} maxlength="36" placeholder="Reference or prefix" /></label>
+            <div class="filter-field"><label for="booking-product">Product</label><select id="booking-product" name="product">
+              {["", "transfer", "experience"].map(value => <option value={value} selected={value === filters.product}>{value || "All products"}</option>)}
+            </select></div>
+            <div class="filter-field"><label for="booking-status">Status</label><select id="booking-status" name="status">
+              {["", "pending-approval", "approved", "declined"].map(value => <option value={value} selected={value === filters.status}>{value ? label(value) : "All statuses"}</option>)}
+            </select></div>
+            <button type="submit">Filter bookings</button>
+          </form>
+          {rows?.length ? <ul class="bookings">
+            {rows.map(row => <li>
+              <a href={root + row.reference + "/"}>{row.reference}</a>
+              <span>{row.product} · {label(row.status)}</span>
+              <time datetime={row.received_at.toISOString()}>{row.received_at.toISOString()}</time>
+            </li>)}
+          </ul> : <p>No matching bookings.</p>}
+        </>
+      )}
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(*) { box-sizing: border-box; }
+  :global(body) { margin: 0; background: #f7f8fb; color: #101b38; font: 1rem/1.5 system-ui, sans-serif; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: .75rem; background: #082762; color: white; padding: 1rem clamp(1rem, 5vw, 4rem); }
+  header a { color: white; font-weight: 700; }
+  main { max-width: 62rem; margin: auto; padding: 1.5rem 1rem 4rem; }
+  h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); }
+  h2 { margin-top: 2rem; }
+  a { color: #0038b5; overflow-wrap: anywhere; }
+  form, label, .filter-field { display: grid; gap: .5rem; }
+  .signin, .filters, .decision, dl, .message { background: white; border: 1px solid #d5dce7; padding: 1rem; border-radius: .75rem; }
+  .signin { max-width: 28rem; }
+  .filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); align-items: end; }
+  input, select, button { min-width: 0; font: inherit; }
+  input:not([type="checkbox"]), select, button { min-height: 44px; padding: .5rem .75rem; border: 1px solid #64748b; border-radius: .4rem; }
+  button { background: #0038b5; color: white; cursor: pointer; }
+  button.secondary { background: white; color: #101b38; }
+  :is(a, input, select, button):focus-visible { outline: 3px solid #b54800; outline-offset: 3px; }
+  .actions, .attest { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+  .attest { flex-wrap: nowrap; padding-block: .5rem; }
+  .error { background: #fff1ee; border-left: 4px solid #9a2617; padding: .75rem; }
+  .bookings { list-style: none; padding: 0; display: grid; gap: .5rem; }
+  .bookings li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; background: white; border: 1px solid #d5dce7; padding: .75rem; border-radius: .5rem; }
+  dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: .5rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .message, pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 40rem) {
+    .bookings li, dl { grid-template-columns: minmax(0, 1fr); }
+    dd { margin-bottom: .5rem; }
+  }
+</style>
