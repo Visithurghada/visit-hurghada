@@ -1,10 +1,11 @@
 ---
-import { canReadBookings, canEditProducts, canEditPricing, canReadAvailability, type AdminRole } from "../../server/booking-admin-auth";
+import { canReadBookings, canEditProducts, canEditPricing, canReadAvailability, canEditSuppliers, type AdminRole } from "../../server/booking-admin-auth";
 import { inventoryEnabled } from "../../server/admin-availability";
 import { privateReleasesEnabled } from "../../server/private-catalog-releases";
+import { suppliersEnabled } from "../../server/private-suppliers";
 interface Props {
   title: string;
-  section: "bookings" | "products" | "pricing" | "availability" | "releases";
+  section: "bookings" | "products" | "pricing" | "availability" | "releases" | "suppliers";
   detail?: string;
   session: { id: string; role: AdminRole; csrf: string } | null;
 }
@@ -15,7 +16,8 @@ const links = session ? [
   { title: "Products", href: "/admin/products/", visible: canEditProducts(session.role), id: "products" },
   { title: "Pricing", href: "/admin/pricing/", visible: canEditPricing(session.role), id: "pricing" },
   { title: "Availability", href: "/admin/availability/", visible: inventoryEnabled() && canReadAvailability(session.role), id: "availability" },
-  { title: "Catalog releases", href: "/admin/catalog-releases/", visible: privateReleasesEnabled() && session.role === "administrator", id: "releases" }
+  { title: "Catalog releases", href: "/admin/catalog-releases/", visible: privateReleasesEnabled() && session.role === "administrator", id: "releases" },
+  { title: "Suppliers", href: "/admin/suppliers/", visible: suppliersEnabled() && canEditSuppliers(session.role), id: "suppliers" }
 ].filter(item => item.visible) : [];
 const active = links.find(item => item.id === section);
 ---

@@ -23,7 +23,7 @@ const certDir = await mkdtemp(join(tmpdir(), "vh-admin-test-"));
 let server;
 let browser;
 try {
-  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases"]) {
+  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
   }
@@ -131,13 +131,13 @@ try {
   await new Promise(resolve => socket.close(resolve));
   const origin = `https://localhost:${port}`;
   const password = randomBytes(24).toString("base64url");
-  const accounts = ["viewer", "reviewer", "catalog-editor", "pricing-editor", "availability-editor", "administrator"].map(role => {
+  const accounts = ["viewer", "reviewer", "catalog-editor", "pricing-editor", "availability-editor", "supplier-editor", "administrator"].map(role => {
     const salt = randomBytes(16);
     return { id: role, role, salt: salt.toString("hex"), passwordHash: scryptSync(password, salt, 64).toString("hex") };
   });
   server = spawn(process.execPath, ["dist/server/entry.mjs"], {
     env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), SERVER_CERT_PATH: cert, SERVER_KEY_PATH: key,
-      BOOKING_INVENTORY_ENABLED: "1", BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
+      BOOKING_INVENTORY_ENABLED: "1", BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
     stdio: "inherit"
   });
   browser = await chromium.launch();
@@ -544,6 +544,62 @@ try {
   assert.deepEqual(releaseHistory.map(row => row.action),
     ["draft", "editorial", "commercial", "scheduled", "activate", "superseded", "rollback"]);
 
+  const suppliers = origin + "/admin/suppliers/";
+  const supplierContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  assert.equal((await supplierContext.request.get(suppliers, { maxRedirects: 0 })).status(), 303);
+  assert.equal((await reviewerContext.request.get(suppliers)).status(), 403);
+  const supplierEditor = await login(supplierContext, "supplier-editor", "Suppliers");
+  assert.equal((await supplierContext.request.get(base + experience + "/")).status(), 403);
+  await supplierEditor.getByRole("link", { name: "Create supplier profile" }).click();
+  await supplierEditor.getByLabel("Company name").fill("Synthetic Supplier Cooperative");
+  await supplierEditor.getByLabel("Operational contact").fill("Synthetic Operations");
+  await supplierEditor.getByLabel("Contact email").fill("operations@example.test");
+  await supplierEditor.locator("select[name=status]").selectOption("active");
+  await supplierEditor.getByLabel("Availability verification procedure").fill("Confirm the party and departure with the synthetic dispatcher.");
+  await supplierEditor.getByLabel("Operational notes").fill("Synthetic fixture only.");
+  await supplierEditor.getByRole("button", { name: "Save supplier profile" }).click();
+  await supplierEditor.getByRole("status").filter({ hasText: "Supplier change recorded" }).waitFor();
+  const supplierUrl = new URL(supplierEditor.url());
+  const supplierId = supplierUrl.pathname.split("/").filter(Boolean).at(-1);
+  const editSupplier = (context, fields, requestOrigin = origin) => context.request.post(supplierUrl.origin + supplierUrl.pathname, {
+    headers: { Origin: requestOrigin }, form: fields, maxRedirects: 0
+  });
+  const supplierCsrf = await supplierEditor.locator("main input[name=csrf]").first().inputValue();
+  const assignment = { csrf: supplierCsrf, action: "assign", revision: "1", product: "3072" };
+  assert.equal((await editSupplier(supplierContext, assignment, "https://other.example.test")).status(), 403);
+  assert.equal((await editSupplier(supplierContext, { ...assignment, csrf: "invalid" })).status(), 403);
+  assert.equal((await editSupplier(supplierContext, { ...assignment, product: "cairo-airport:hurghada" })).status(), 422);
+  assert.equal((await editSupplier(supplierContext, { ...assignment, product: "draft-00000000-0000-0000-0000-000000000000" })).status(), 422);
+  assert.equal((await editSupplier(supplierContext, { ...assignment, mode: "private", date: day, departure: "08:00" })).status(), 409);
+  const assignmentOutcomes = await Promise.all([editSupplier(supplierContext, assignment), editSupplier(supplierContext, assignment)]);
+  assert.deepEqual(assignmentOutcomes.map(result => result.status()).sort(), [303, 409]);
+  assert.equal((await editSupplier(supplierContext, { ...assignment, revision: "2", mode: "private", date: day, departure: "05:00" })).status(), 303);
+  assert.equal((await editSupplier(supplierContext, { ...assignment, revision: "3", product: draftId })).status(), 303);
+  const confidential = { action: "cost", revision: "4", key: "3072",
+    currency: "EUR", minor_units: "4321", basis: "Per synthetic guest", evidence: "SYNTHETIC-COST-REFERENCE", verified: "yes" };
+  assert.equal((await editSupplier(supplierContext, { ...confidential, csrf: supplierCsrf })).status(), 403);
+  await approver.goto(supplierUrl.href);
+  const supplierAdminCsrf = await approver.locator("main input[name=csrf]").first().inputValue();
+  assert.equal((await editSupplier(approverContext, { ...confidential, verified: "", csrf: supplierAdminCsrf })).status(), 422);
+  assert.equal((await editSupplier(approverContext, { ...confidential, csrf: supplierAdminCsrf })).status(), 303);
+  await approver.goto(supplierUrl.href);
+  assert.match(await approver.locator("main").textContent(), /SYNTHETIC-COST-REFERENCE/);
+  await supplierEditor.goto(supplierUrl.href);
+  assert.doesNotMatch(await supplierEditor.locator("main").textContent(), /Confidential supplier costs|SYNTHETIC-COST-REFERENCE|4321/);
+  assert.match(await supplierEditor.locator("main").textContent(), /05:00 · private · Active/);
+  assert.equal((await editSupplier(supplierContext, { action: "unassign", csrf: supplierCsrf, key: draftId, revision: "5" })).status(), 303);
+  await supplierEditor.goto(suppliers + "?q=Synthetic&status=active");
+  assert.equal(await supplierEditor.getByRole("link", { name: "Synthetic Supplier Cooperative" }).count(), 1);
+  const [supplierHistory] = await pool.execute(
+    "SELECT action FROM admin_supplier_audit WHERE supplier_id = ? ORDER BY revision", [supplierId]);
+  assert.deepEqual(supplierHistory.map(row => row.action), ["profile", "assign", "assign", "assign", "cost", "unassign"]);
+  for (const width of [360, 768, 1280]) {
+    await supplierEditor.setViewportSize({ width, height: 900 });
+    await supplierEditor.goto(supplierUrl.href);
+    assert.ok(await supplierEditor.locator("html").evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+  assert.deepEqual(await snapshot(), existingQuote);
+
   const oldCookie = (await reviewerContext.cookies()).find(item => item.name === "__Host-vh-booking-admin");
   await reviewer.getByRole("button", { name: "Sign out" }).click();
   await reviewer.getByRole("heading", { name: "Operator sign-in" }).waitFor();
@@ -559,7 +615,7 @@ try {
   }
   assert.equal(failures[0], 401);
   assert.equal(failures.at(-1), 429);
-  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, pricing approvals, historical quote integrity, revision conflicts, inventory and concurrent allocation, private release activation and rollback, audit, logout and responsive layout.");
+  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, pricing approvals, historical quote integrity, revision conflicts, inventory and concurrent allocation, private release activation and rollback, supplier permissions and costs, audit, logout and responsive layout.");
 } finally {
   await browser?.close();
   if (server && server.exitCode === null && server.signalCode === null) {

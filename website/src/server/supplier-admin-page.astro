@@ -1,0 +1,192 @@
+---
+import AdminLayout from "../components/admin/AdminLayout.astro";
+import { catalogProduct, catalogProductIds } from "./admin-product-catalog";
+import { listProductDrafts } from "./admin-product-drafts";
+import { checkoutDependencies } from "../lib/checkout-dependencies";
+import { transferRoutes } from "../lib/private-transfers";
+import { isBookingReference } from "./booking-review";
+import {
+  adminCookie, adminHeaders, adminResponse as respond, canEditSuppliers, canManageSupplierCosts,
+  getAdminSession, loadAdminConfig, readAdminForm, validAdminCsrf
+} from "./booking-admin-auth";
+import { getAdminPool } from "./booking-admin-data";
+import { listSuppliers, loadSupplier, parseSupplierAction, saveSupplier, suppliersEnabled } from "./private-suppliers";
+
+export const prerender = false;
+const root = "/admin/suppliers/";
+const config = loadAdminConfig();
+if (!suppliersEnabled() || !config || Astro.url.origin !== config.origin) return respond(404, "Not found");
+const method = Astro.request.method;
+if (method !== "GET" && method !== "POST") return respond(405, "Method not allowed");
+if (method === "POST" && Astro.request.headers.get("origin") !== config.origin) return respond(403, "Invalid request origin");
+const id = Astro.params.id?.replace(/\/$/, "") || "";
+const isNew = id === "new";
+if (id && !isNew && !isBookingReference(id)) return respond(404, "Supplier not found");
+const query = Astro.url.searchParams.get("q")?.trim() ?? "";
+const filter = Astro.url.searchParams.get("status") ?? "";
+const page = Number(Astro.url.searchParams.get("page") ?? 1);
+if (query.length > 100 || !["", "active", "inactive"].includes(filter) || !Number.isSafeInteger(page) || page < 1 || page > 10000) {
+  return respond(400, "Invalid search");
+}
+for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
+
+const catalogIds = new Set([...catalogProductIds, ...Object.keys(checkoutDependencies.tours), ...transferRoutes.map(route => route.id)]);
+const failure = {
+  forbidden: "Supplier cost access required",
+  invalid: "Provide valid supplier details, assignments or verified cost evidence.",
+  stale: "The supplier changed. Reload the current record before editing.",
+  inactive: "Activate the supplier before adding assignments or costs.",
+  "unknown-departure": "Create or select an existing inventory departure before assigning the supplier."
+};
+let session: NonNullable<Awaited<ReturnType<typeof getAdminSession>>>;
+let canReadCosts: boolean;
+let record: Awaited<ReturnType<typeof loadSupplier>> = null;
+let suppliers: Awaited<ReturnType<typeof listSuppliers>> | undefined;
+let drafts: Awaited<ReturnType<typeof listProductDrafts>> | undefined;
+try {
+  const pool = getAdminPool();
+  const authenticated = await getAdminSession(pool, config.accounts, Astro.cookies.get(adminCookie)?.value);
+  if (!authenticated) return method === "GET" ? respond(303, null, "/admin/bookings/") : respond(403, "Forbidden");
+  session = authenticated;
+  if (!canEditSuppliers(session.role)) return respond(403, "Supplier access required");
+  canReadCosts = canManageSupplierCosts(session.role);
+  if (method === "POST") {
+    if (!id) return respond(405, "Method not allowed");
+    const form = await readAdminForm(Astro.request, 32768);
+    if (!form) return respond(400, "Invalid form");
+    if (!validAdminCsrf(session.csrf, form.get("csrf") ?? "")) return respond(403, "Forbidden");
+    if (form.get("action") === "cost" && !canReadCosts) return respond(403, failure.forbidden);
+    const revision = form.get("revision") ?? "";
+    const action = parseSupplierAction(form, catalogIds);
+    if (!action || !/^\d{1,9}$/.test(revision)) return respond(422, failure.invalid);
+    const result = await saveSupplier(pool, isNew ? null : id, Number(revision), action, session.id, canReadCosts);
+    if (result.status === "saved") return respond(303, null, root + result.id + "/?saved=1");
+    return respond(result.status === "forbidden" ? 403 : result.status === "invalid" ? 422 : 409, failure[result.status]);
+  }
+  if (!id) suppliers = await listSuppliers(pool, query, page, filter);
+  if (id && !isNew) {
+    record = await loadSupplier(pool, id, canReadCosts);
+    if (!record) return respond(404, "Supplier not found");
+    drafts = await listProductDrafts(pool, "draft-", 1, "", "");
+  }
+} catch {
+  return respond(503, "Supplier administration is temporarily unavailable");
+}
+const profile = record?.profile;
+const revision = profile?.revision ?? 0;
+const pageLink = (target: number) => "?" + new URLSearchParams({ q: query, status: filter, page: String(target) });
+const productLabel = (product: string) => catalogProduct(product)?.draft.locales.en.title ?? product;
+const activeAssignments = record?.assignments.filter(item => item.active) ?? [];
+---
+<AdminLayout title="Private supplier management" section="suppliers" {session} detail={id ? profile?.name ?? "New supplier" : undefined}>
+  <h1>{profile?.name ?? (isNew ? "New supplier" : "Suppliers")}</h1>
+  {Astro.url.searchParams.get("saved") === "1" && <p role="status">Supplier change recorded.</p>}
+  {!id ? <>
+    <p><a href={root + "new/"}>Create supplier profile</a></p>
+    <form method="get" class="fields">
+      <label>Company name <input name="q" value={query} maxlength="100" /></label>
+      <label>Status <select name="status"><option value="">All statuses</option>
+        <option value="active" selected={filter === "active"}>Active</option>
+        <option value="inactive" selected={filter === "inactive"}>Inactive</option>
+      </select></label>
+      <button>Filter suppliers</button>
+    </form>
+    {suppliers?.rows.length ? <ul>
+      {suppliers.rows.map(supplier => <li><a href={root + supplier.supplier_id + "/"}>{supplier.name}</a> · {supplier.status}</li>)}
+    </ul> : <p>No matching suppliers</p>}
+    <nav aria-label="Supplier pages" class="actions">
+      {page > 1 && <a href={pageLink(page - 1)}>Previous page</a>}
+      {suppliers?.more && <a href={pageLink(page + 1)}>Next page</a>}
+    </nav>
+  </> : <>
+    <form method="post" class="fields">
+      <input type="hidden" name="csrf" value={session.csrf} />
+      <input type="hidden" name="revision" value={revision} />
+      <input type="hidden" name="action" value="profile" />
+      <label>Company name <input name="name" value={profile?.name} maxlength="160" required /></label>
+      <label>Operational contact <input name="contact_name" value={profile?.contact_name} maxlength="160" /></label>
+      <label>Contact email <input name="contact_email" type="email" value={profile?.contact_email} maxlength="254" /></label>
+      <label>Contact phone <input name="contact_phone" type="tel" value={profile?.contact_phone} maxlength="40" /></label>
+      <label>Status <select name="status">
+        <option value="inactive" selected={profile?.status !== "active"}>Inactive</option>
+        <option value="active" selected={profile?.status === "active"}>Active</option>
+      </select></label>
+      <label class="wide">Availability verification procedure <textarea name="procedure_text" maxlength="2000" rows="3">{profile?.procedure_text}</textarea></label>
+      <label class="wide">Operational notes <textarea name="notes" maxlength="2000" rows="3">{profile?.notes}</textarea></label>
+      <button>Save supplier profile</button>
+    </form>
+    {record && <>
+      <h2>Product and departure assignments</h2>
+      <ul class="assignments">{record.assignments.map(item => <li>
+        <strong>{productLabel(item.product_id)}</strong>
+        <span>{item.travel_date ? `${item.travel_date} · ${item.departure} · ${item.booking_mode}` : "Product assignment"} · {item.active ? "Active" : "Removed"}</span>
+        {item.active && <form method="post">
+          <input type="hidden" name="csrf" value={session.csrf} />
+          <input type="hidden" name="revision" value={revision} />
+          <input type="hidden" name="action" value="unassign" />
+          <input type="hidden" name="key" value={item.assignment_key} />
+          <button>Remove assignment</button>
+        </form>}
+      </li>)}</ul>
+      {profile?.status === "active" && <details>
+        <summary>Add an assignment</summary>
+        <p>For a dated assignment, first record the departure in the availability calendar.</p>
+        <form method="post" class="fields">
+          <input type="hidden" name="csrf" value={session.csrf} />
+          <input type="hidden" name="revision" value={revision} />
+          <input type="hidden" name="action" value="assign" />
+          <label>Product or route ID <input name="product" required list="supplier-products" maxlength="64" /></label>
+          <datalist id="supplier-products">
+            {[...catalogIds].map(item => <option value={item}>{productLabel(item)}</option>)}
+            {drafts?.rows.map(item => <option value={item.product_id}>{item.title_en}</option>)}
+          </datalist>
+          <label>Booking mode <select name="mode">
+            <option value="">Product only</option><option value="private">Private</option><option value="shared">Shared</option>
+          </select></label>
+          <label>Travel date <input name="date" type="date" /></label>
+          <label>Egypt local departure <input name="departure" type="time" /></label>
+          <button>Save supplier assignment</button>
+        </form>
+      </details>}
+      {canReadCosts && <>
+        <h2>Confidential supplier costs</h2>
+        <ul class="assignments">{record.costs.map(cost => <li>
+          <strong>{cost.assignment_key}</strong>
+          <span>{cost.currency} {cost.minor_units} minor units · {cost.charging_basis}</span>
+          <span>Approval reference {cost.evidence} · Revision {cost.revision}</span>
+        </li>)}</ul>
+        {profile?.status === "active" && activeAssignments.length > 0 && <details>
+          <summary>Record an approved cost</summary>
+          <form method="post" class="fields">
+            <input type="hidden" name="csrf" value={session.csrf} />
+            <input type="hidden" name="revision" value={revision} />
+            <input type="hidden" name="action" value="cost" />
+            <label>Assignment <select name="key">{activeAssignments.map(item =>
+              <option value={item.assignment_key}>{item.assignment_key}</option>)}</select></label>
+            <label>Currency code <input name="currency" maxlength="3" placeholder="EUR" required /></label>
+            <label>Amount in minor units <input name="minor_units" inputmode="numeric" pattern="[0-9]{1,15}" required /></label>
+            <label>Charging basis <input name="basis" maxlength="80" required /></label>
+            <label>Approval reference <input name="evidence" maxlength="300" required /></label>
+            <label class="wide"><input name="verified" type="checkbox" value="yes" required /> I verified this cost with the supplier.</label>
+            <button>Save confidential cost</button>
+          </form>
+        </details>}
+      </>}
+      <h2>Recent supplier changes</h2>
+      <ol>{record.history.map(item => <li>{item.occurred_at.toISOString()} · {item.operator_id} · {item.action}</li>)}</ol>
+    </>}
+  </>}
+</AdminLayout>
+
+<style>
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .75rem; align-items: end; margin-block: 1rem; }
+  .wide { grid-column: 1 / -1; }
+  .fields label { min-width: 0; }
+  :is(input:not([type="checkbox"]), select, textarea) { width: 100%; display: block; min-height: 44px; padding: .5rem; font: inherit; }
+  button { min-height: 44px; justify-self: start; color: white; background: #082762; border: 0; border-radius: .35rem; padding: .5rem .75rem; font: inherit; }
+  details, .assignments li { border: 1px solid #ccd3e0; border-radius: .4rem; padding: .75rem; margin-block: .5rem; }
+  .assignments { list-style: none; padding: 0; }
+  .assignments li { display: grid; gap: .3rem; overflow-wrap: anywhere; }
+  .actions { display: flex; gap: 1rem; }
+  :is(a, button, input, select, textarea, summary):focus-visible { outline: 3px solid #b54800; outline-offset: 3px; }
+</style>
