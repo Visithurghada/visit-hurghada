@@ -1,4 +1,6 @@
 ---
+import CategoryArticle from "../../../../components/CategoryArticle.astro";
+import articles from "../../../../data/editorial/category-articles.json";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { getExperiencePreviewInventory } from "../../../../i18n/experience-registry";
 import { getExperiencePreviewPath } from "../../../../i18n/experience-preview-routes";
@@ -8,23 +10,37 @@ import { getEditorialRoutes, type EditorialRoute } from "../../../../i18n/editor
 
 export function getStaticPaths() {
   return supportedLanguages.flatMap(lang => [
-    { params: { lang, page: "index" }, props: { lang, route: null } },
+    { params: { lang, page: "index" }, props: { lang, route: null, article: null } },
+    ...Object.entries(articles).map(([id, localized]) => ({
+      params: { lang, page: `category-${id}` }, props: { lang, route: null, article: localized[lang] }
+    })),
     ...getEditorialRoutes(lang, true).map(route => ({
-      params: { lang, page: route.id }, props: { lang, route }
+      params: { lang, page: route.id }, props: { lang, route, article: null }
     }))
   ]);
 }
 
-const { lang, route } = Astro.props as { lang: Language; route: EditorialRoute | null };
+const { lang, route, article } = Astro.props as {
+  lang: Language;
+  route: EditorialRoute | null;
+  article: typeof articles.hotels.en | null;
+};
 const experiences = route ? [] : getExperiencePreviewInventory().filter(experience => experience.language === lang);
 const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for editorial review";
 ---
 
-{route ? <EditorialPage route={route} preview /> : (
+{route ? <EditorialPage route={route} preview /> : article ? (
+  <BaseLayout title={article.title} description={article.description} lang={lang} noindex>
+    <CategoryArticle article={article} language={lang} />
+  </BaseLayout>
+) : (
   <BaseLayout title={title} description={title} lang={lang} noindex>
     <section class="container">
       <h1>{title}</h1>
       <ul>
+        {Object.entries(articles).map(([id, localized]) => (
+          <li><a href={`/dev/content/${lang}/category-${id}/`}>{localized[lang].title}</a></li>
+        ))}
         {getEditorialRoutes(lang, true).map(page => <li><a href={page.previewPath}>{page.title}</a></li>)}
       </ul>
       <h2>{lang === "de" ? "Erlebnisse" : "Experiences"}</h2>

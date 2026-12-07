@@ -1,4 +1,6 @@
 ---
+import CategoryArticle from "../../components/CategoryArticle.astro";
+import articles from "../../data/editorial/category-articles.json";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import TransferCheckoutForm from "../../components/booking/checkout/TransferCheckoutForm.astro";
 import ExperienceCard from "../../components/experiences/ExperienceCard.astro";
@@ -46,7 +48,8 @@ export function getStaticPaths() {
 const { route, redirect } = Astro.props;
 if (redirect) return Astro.redirect(redirect, 301);
 const { id, language } = route;
-const title = getCategoryLabel(id, language);
+const article = articles[id as keyof typeof articles]?.[language as keyof typeof articles.hotels];
+const title = article?.title ?? getCategoryLabel(id, language);
 const experiences = getCategoryExperienceIds(id).flatMap(experienceId => {
   const experience = getLocalizedExperience(experienceId, language);
   return experience?.publicPathname ? [experience] : [];
@@ -57,8 +60,8 @@ const alternates = supportedLanguages.flatMap(lang => {
 });
 ---
 
-<BaseLayout title={title} description={title} lang={language} canonical={route.absoluteUrl} alternates={alternates}>
-  {id === "transfers" ? <TransferCheckoutForm lang={language} preview={false} /> : (
+<BaseLayout title={title} description={article?.description ?? title} lang={language} canonical={route.absoluteUrl} alternates={alternates}>
+  {id === "transfers" ? <TransferCheckoutForm lang={language} preview={false} /> : article ? <CategoryArticle article={article} language={language} /> : (
   <section class="container category-page">
     <h1>{title}</h1>
     {experiences.length ? (

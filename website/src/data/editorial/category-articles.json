@@ -1,0 +1,116 @@
+{
+  "hotels": {
+    "en": {
+      "title": "Where to stay in Hurghada",
+      "description": "Choose a base on Egypt’s Red Sea coast and know what to check before booking a hotel or resort.",
+      "sections": [
+        {
+          "heading": "Start with the kind of trip you want",
+          "paragraphs": [
+            "Consider central Hurghada if you expect to spend evenings out and want easy access to shops or restaurants. Look at El Gouna, Sahl Hasheesh, Makadi Bay or Soma Bay if you plan to spend more time at your resort. Open the map for the specific property before booking. A Hurghada address can cover a wide area, and a hotel’s location affects your airport transfer and excursion pickups."
+          ]
+        },
+        {
+          "heading": "Check beach access and what the room includes",
+          "paragraphs": [
+            "If swimming is a priority, ask whether you can enter the sea from the beach, whether there is a jetty, and whether the entry suits your group. Photos alone may leave those details unclear. If anyone needs step-free access, ask about the route from the room to the restaurant, pool and beach as well as the room itself.",
+            "Compare the total for your dates and room occupancy. Confirm the meal plan, cancellation terms and any charges for facilities you expect to use. For a late arrival, ask about check-in and whether food will still be available."
+          ]
+        },
+        {
+          "heading": "Plan the journey to your hotel",
+          "paragraphs": [
+            "Save the full hotel name, address and reception number before you travel. Properties with similar names can have different entrances. When arranging an airport pickup, use the hotel’s exact name and share your flight number, passenger count and suitcase count. Check excursion pickup arrangements separately, especially when staying outside central Hurghada."
+          ]
+        }
+      ]
+    },
+    "de": {
+      "title": "Wo übernachten in Hurghada?",
+      "description": "Finde einen passenden Ausgangspunkt am Roten Meer und erfahre, worauf du bei der Wahl eines Hotels oder Resorts achten solltest.",
+      "sections": [
+        {
+          "heading": "Welche Lage passt zu deinem Urlaub?",
+          "paragraphs": [
+            "Das Zentrum von Hurghada kommt infrage, wenn du abends ausgehen möchtest und kurze Wege zu Geschäften oder Restaurants bevorzugst. Schau dir El Gouna, Sahl Hasheesh, Makadi Bay oder Soma Bay an, wenn du mehr Zeit im Resort verbringen möchtest. Prüfe vor der Buchung die genaue Lage auf der Karte. Eine Adresse in Hurghada kann ein großes Gebiet abdecken. Die Lage beeinflusst den Flughafentransfer und die Abholung zu Ausflügen."
+          ]
+        },
+        {
+          "heading": "Strandzugang und Leistungen prüfen",
+          "paragraphs": [
+            "Wenn du viel schwimmen möchtest, frag nach, ob du direkt vom Strand ins Meer gelangst, ob es einen Steg gibt und ob der Einstieg für deine Reisegruppe geeignet ist. Auf Fotos sind diese Details oft schwer zu erkennen. Wenn jemand stufenfreie Wege benötigt, frage auch nach dem Zugang zu Restaurant, Pool und Strand.",
+            "Vergleiche den Gesamtpreis für deine Reisedaten und die Zimmerbelegung. Kläre Verpflegung, Stornobedingungen und mögliche Kosten für Einrichtungen, die du nutzen möchtest. Bei später Ankunft lohnt es sich, nach den Check-in-Zeiten und einer Essensmöglichkeit zu fragen."
+          ]
+        },
+        {
+          "heading": "Die Anfahrt zum Hotel vorbereiten",
+          "paragraphs": [
+            "Speichere den vollständigen Hotelnamen, die Adresse und die Telefonnummer der Rezeption. Hotels mit ähnlichen Namen können unterschiedliche Eingänge haben. Gib beim Flughafentransfer den genauen Hotelnamen, deine Flugnummer sowie die Anzahl der Fahrgäste und Koffer an. Kläre den Abholort für Ausflüge separat, besonders wenn du außerhalb des Zentrums übernachtest."
+          ]
+        }
+      ]
+    }
+  },
+  "guide": {
+    "en": {
+      "title": "Hurghada travel guide",
+      "description": "Plan your arrival, days on the Red Sea and excursions from Hurghada.",
+      "sections": [
+        {
+          "heading": "Make arrival day easy",
+          "paragraphs": [
+            "Keep your accommodation address, flight number and transfer instructions accessible offline. Check passport, entry and visa requirements for your nationality with an official Egyptian source before departure. If you have an early excursion the next day, confirm where you will meet the driver and whether your hotel can arrange breakfast before you leave."
+          ]
+        },
+        {
+          "heading": "Plan time on the water",
+          "paragraphs": [
+            "Leave room in your itinerary to move a boat trip if sea conditions change. Before booking, ask about the swimming ability expected, the equipment provided and how you will board the boat. Bring sun protection and follow the crew’s instructions. Give marine life space and avoid touching or standing on coral."
+          ]
+        },
+        {
+          "heading": "Allow time for inland trips",
+          "paragraphs": [
+            "Treat Luxor and Cairo as full-day plans when starting from Hurghada. Compare departure and return times, the planned stops and what the tour includes. Confirm guide language, entrance tickets and meal arrangements with the operator before committing. For desert trips, check the activity’s participation requirements and bring closed shoes, water and a layer for the return journey."
+          ]
+        },
+        {
+          "heading": "Check the total before paying",
+          "paragraphs": [
+            "Egyptian pounds are useful for small purchases. Ask what currency a price is in, whether any extras are separate, and how the operator expects you to pay. Keep your booking reference and pickup details together so you can find them quickly on the day."
+          ]
+        }
+      ]
+    },
+    "de": {
+      "title": "Reiseführer für Hurghada",
+      "description": "Plane deine Ankunft, Tage am Roten Meer und Ausflüge ab Hurghada.",
+      "sections": [
+        {
+          "heading": "Entspannt ankommen",
+          "paragraphs": [
+            "Speichere deine Hoteladresse, Flugnummer und Transferinformationen so, dass du sie auch offline findest. Prüfe vor der Abreise die Pass-, Einreise- und Visabestimmungen für deine Staatsangehörigkeit bei einer offiziellen ägyptischen Stelle. Falls am nächsten Morgen ein früher Ausflug ansteht, kläre den Treffpunkt und frage im Hotel nach einer Frühstücksmöglichkeit vor der Abfahrt."
+          ]
+        },
+        {
+          "heading": "Zeit auf dem Wasser einplanen",
+          "paragraphs": [
+            "Plane etwas Spielraum ein, falls ein Bootsausflug wegen der Bedingungen auf dem Meer verschoben werden muss. Frage vor der Buchung nach den nötigen Schwimmkenntnissen, der Ausrüstung und dem Einstieg ins Boot. Nimm Sonnenschutz mit und folge den Anweisungen der Crew. Halte Abstand zu Meerestieren und berühre oder betritt keine Korallen."
+          ]
+        },
+        {
+          "heading": "Zeit für Ausflüge ins Landesinnere einplanen",
+          "paragraphs": [
+            "Plane für Luxor und Kairo ab Hurghada jeweils einen ganzen Tag ein. Vergleiche Abfahrts- und Rückkehrzeiten, geplante Stopps und enthaltene Leistungen. Kläre vor der Buchung, in welcher Sprache die Führung stattfindet und ob Eintrittskarten oder Mahlzeiten dabei sind. Prüfe bei Wüstenausflügen die Teilnahmevoraussetzungen und nimm geschlossene Schuhe, Wasser und etwas zum Überziehen für die Rückfahrt mit."
+          ]
+        },
+        {
+          "heading": "Den Gesamtpreis vor der Zahlung prüfen",
+          "paragraphs": [
+            "Für kleine Einkäufe sind ägyptische Pfund praktisch. Frage nach der Währung, nach zusätzlich berechneten Leistungen und nach der vorgesehenen Zahlungsart. Speichere deine Buchungsnummer zusammen mit den Abholinformationen, damit du beides am Ausflugstag schnell findest."
+          ]
+        }
+      ]
+    }
+  }
+}

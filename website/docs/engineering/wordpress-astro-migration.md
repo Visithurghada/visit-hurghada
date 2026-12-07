@@ -70,3 +70,10 @@ editorial indexes. Experience previews carry `noindex, nofollow`, omit
 canonicals and are excluded from normal production and booking builds.
 Serve this build behind access protection. Review of the draft pages and
 approval of the proposed publication scope are separate from cutover.
+
+The Hotels and Guide categories have original EN/DE draft articles for review.
+Hotels is an accommodation-area and booking-preparation guide. It does not
+introduce hotel inventory, rates or availability. The Guide covers arrival,
+Red Sea activities, inland excursions and payment preparation. The review
+index links both articles for each language. Their public category routes
+continue to require the existing publication gates.

@@ -183,3 +183,40 @@ test("approved Contact pages link to each other in English and German", { timeou
   }
   assert.equal((await get("/contact-us-2/")).status, 404);
 });
+
+test("hotel and guide drafts have bilingual noindex previews behind category approval", { timeout: 30000 }, async t => {
+  const get = await startSite(t);
+  const routes = {
+    en: { hotels: "/en/hotels/", guide: "/en/guide/" },
+    de: { hotels: "/de/hotels/", guide: "/de/reisefuehrer/" }
+  };
+  for (const [language, paths] of Object.entries(routes)) {
+    const index = await (await get(`/dev/content/${language}/index/`)).text();
+    for (const [id, publicPath] of Object.entries(paths)) {
+      const previewPath = `/dev/content/${language}/category-${id}/`;
+      assert.ok(index.includes(`href="${previewPath}"`));
+      const response = await get(previewPath);
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      assert.match(html, /name="robots" content="noindex, nofollow"/);
+      assert.match(html, /<article[^>]*category-article/);
+      assert.doesNotMatch(html, /rel="canonical"/);
+      assert.equal((await get(publicPath)).status, 404);
+    }
+  }
+  const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  for (const id of ["hotels", "guide"]) {
+    Object.assign(registry.categories[id].localized.en, {
+      contentStatus: "published", publicationApproved: true, routeImplemented: true, enabled: true
+    });
+  }
+  const getApproved = await startSite(t, { "category-registry.json": registry });
+  for (const [id, publicPath] of Object.entries(routes.en)) {
+    const response = await getApproved(publicPath);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, /<article[^>]*category-article/);
+    assert.ok(html.includes(`rel="canonical" href="https://visit-hurghada.de${publicPath}"`));
+    assert.equal((await getApproved(routes.de[id])).status, 404);
+  }
+});
