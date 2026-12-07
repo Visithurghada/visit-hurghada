@@ -1,8 +1,10 @@
-import type { Pool, RowDataPacket } from "mysql2/promise";
+import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
 import { calculateCheckout } from "../lib/booking-checkout.ts";
 import { checkoutDependencies } from "../lib/checkout-dependencies.ts";
 import { quotePrivateTransfer } from "../lib/private-transfers.ts";
 import { checkInventoryForApproval, inventoryEnabled } from "./admin-availability.ts";
+import { loadPrivateBookingRelease } from "./private-catalog-releases.ts";
+import { quoteReleasedExperience } from "./private-catalog-rates.ts";
 import type { PendingBookingRequest } from "./booking-request-intake.ts";
 
 export type BookingReviewAction = "status" | "approve" | "decline";
@@ -64,13 +66,17 @@ function experienceMessage(reference: string, decision: Decision, request: Exper
   ].join("\n");
 }
 
-function quoteStillValid(request: PendingBookingRequest, now: Date) {
+async function quoteStillValid(connection: PoolConnection, request: PendingBookingRequest, now: Date) {
   if (request.product === "transfer") {
     const current = quotePrivateTransfer(request.draft.transfer, undefined, now);
     return current.status === "priced" && current.totalCents === request.quotation.totalCents;
   }
   const previous = request.quotation;
-  const current = calculateCheckout(checkoutDependencies, request.draft.experience, now);
+  const release = request.privateCatalogReleaseId
+    ? await loadPrivateBookingRelease(connection, request.privateCatalogReleaseId) : null;
+  if (request.privateCatalogReleaseId && !release) return false;
+  const current = release ? quoteReleasedExperience(release.rates, request.draft.experience, now)
+    : calculateCheckout(checkoutDependencies, request.draft.experience, now);
   return current.valid && previous.status === "priced" && previous.breakdown !== null
     && current?.status === "priced" && current.breakdown !== null
     && current.departure === previous.departure
@@ -121,7 +127,7 @@ export async function reviewBooking(pool: Pool, action: BookingReviewAction, ref
     if (!recorded && request.product === "experience" && !options.operatorId) {
       return { status: "operator-required" } as const;
     }
-    if (!recorded && decision === "approved" && !quoteStillValid(request, options.now ?? new Date())) {
+    if (!recorded && decision === "approved" && !await quoteStillValid(connection, request, options.now ?? new Date())) {
       return { status: "quote-no-longer-valid", reference: normalizedReference } as const;
     }
 

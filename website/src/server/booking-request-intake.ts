@@ -12,6 +12,7 @@ import {
 
 type ExperienceIntake = {
   product: "experience";
+  privateCatalogReleaseId?: string;
   draft: NonNullable<NonNullable<BookingRequestResult["draft"]>["draft"]>;
   quotation: NonNullable<NonNullable<BookingRequestResult["draft"]>["quotation"]>;
   legalAcceptance: NonNullable<BookingRequestResult["legal"]>["entries"];

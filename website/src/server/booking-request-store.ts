@@ -6,7 +6,8 @@ export function createBookingRequestStore(pool: Pool): StorePendingBookingReques
   return async (key, request) => {
     const reference = randomUUID();
     const intentHash = createHash("sha256").update(JSON.stringify([
-      request.product, request.draft, request.legalAcceptance
+      request.product, request.draft, request.legalAcceptance,
+      ...(request.product === "experience" && request.privateCatalogReleaseId ? [request.privateCatalogReleaseId] : [])
     ])).digest("hex");
 
     try {
