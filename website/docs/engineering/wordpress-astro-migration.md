@@ -128,3 +128,30 @@ staging job can load the deployed environment, query MariaDB, and authenticate
 to SMTP. It sends no messages and leaves pending rows untouched. Schedule the
 command against the current private release, load its environment with Node's
 `--env-file`, and write its timestamped result to a private log.
+
+### Hostinger schedule evidence and launch checks
+
+On 2026-12-07, the private staging Node.js cron job executed automatically
+at 15:30 Europe/Berlin. Its output confirmed the read-only MariaDB and SMTP
+check at `2026-12-07T14:30:02.723Z`. In hPanel, use the Node.js cron preset,
+`cron-check.mjs`, and the five-minute cadence for staging. The preset supplies
+the Node 24 binary, private environment file and current release path.
+This is evidence of scheduled execution. The separately tested notification
+worker still needs to be configured on the customer deployment as part of
+cutover.
+
+Keep the legacy site active until the launch release passes these checks:
+
+1. Record approved localized category and experience decisions, including the
+   transfer category in each launch language. Preserve unapproved pages and
+   redirects behind their current gates.
+2. On the agreed launch date, publish the approved EN/DE Terms, Privacy and
+   Cancellation documents with that effective date. Regenerate and validate
+   the fingerprints before enabling legal submission. Check remaining legal
+   documents against the launch publication scope.
+3. Configure the production booking database, origin, SMTP and recurring
+   worker on the target deployment. Verify the approved redirect map,
+   canonical URLs, language alternates, sitemap and rollback path.
+4. Switch the domain only as part of the authorized cutover. Verify the two
+   homepages, Contact, legal documents, transfer quote, a booking reference
+   and one operational notification. Keep the WordPress rollback available.
