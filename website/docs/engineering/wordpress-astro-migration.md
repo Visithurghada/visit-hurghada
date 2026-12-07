@@ -87,3 +87,8 @@ Transfer booking requests require the lead guest's first name, last name,
 email address and mobile number. The submission control and server intake
 share contact validation. Intake regression coverage rejects omitted, blank
 and malformed contact details before storage.
+
+Both transfer forms start with empty route, trip, vehicle, passenger, suitcase
+and currency menus. Changing the pickup area clears the destination. Vehicle
+capacity constrains the passenger and suitcase choices. Guests enter exact
+pickup and drop-off locations and flight numbers for their own itinerary.

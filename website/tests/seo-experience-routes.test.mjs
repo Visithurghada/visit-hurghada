@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import registry from '../src/data/seo-url-registry.json'
-  with { type: 'json' };
+import registry from '../src/data/seo-url-registry.json' with { type: 'json' };
 
 import {
   normalizeSeoPath,
