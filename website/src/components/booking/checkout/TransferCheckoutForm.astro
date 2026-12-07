@@ -48,33 +48,45 @@ const messages = {
     <fieldset class="fields">
       <legend>{t("Route and vehicle", "Verbindung und Fahrzeug")}</legend>
       <label>{t("From", "Von")}
-        <select name="from">
+        <select name="from" required>
+          <option value="" selected disabled>{t("Choose pickup area", "Abholgebiet auswählen")}</option>
           {transferPlaces.map((place, index) => <option value={place}>{places[index]}</option>)}
         </select>
       </label>
       <label>{t("To", "Nach")}
-        <select name="to" required>
+        <select name="to" required disabled>
+          <option value="" selected disabled>{t("Choose destination", "Ziel auswählen")}</option>
           {transferPlaces.map((place, index) => <option value={place}>{places[index]}</option>)}
         </select>
       </label>
       <label>{t("Trip", "Fahrt")}
-        <select name="trip">
+        <select name="trip" required>
+          <option value="" selected disabled>{t("Choose trip type", "Fahrtart auswählen")}</option>
           <option value="one-way">{t("One way", "Hinfahrt")}</option>
           <option value="round-trip">{t("Round trip", "Hin- und Rückfahrt")}</option>
         </select>
       </label>
       <label>{t("Vehicle", "Fahrzeug")}
-        <select name="vehicle">
+        <select name="vehicle" required>
+          <option value="" selected disabled>{t("Choose vehicle", "Fahrzeug auswählen")}</option>
           {Object.entries(transferVehicles).map(([id, limits]) => (
             <option value={id}>{id === "sedan" ? t("Sedan", "Limousine") : "Minivan"} · {limits.passengers} {t("passengers", "Fahrgäste")} · {limits.suitcases} {t("suitcases", "Koffer")}</option>
           ))}
         </select>
       </label>
       <label>{t("Passengers", "Fahrgäste")}
-        <input type="number" name="passengers" min="1" max="3" value="1" required />
+        <select name="passengers" required disabled>
+          <option value="" selected disabled>{t("Choose passenger count", "Anzahl der Fahrgäste auswählen")}</option>
+          {Array.from({ length: transferVehicles.minivan.passengers - 1 + 1 }, (_, index) => index + 1)
+            .map(count => <option value={count}>{count}</option>)}
+        </select>
       </label>
       <label>{t("Suitcases", "Koffer")}
-        <input type="number" name="suitcases" min="0" max="2" value="0" required />
+        <select name="suitcases" required disabled>
+          <option value="" selected disabled>{t("Choose suitcase count", "Anzahl der Koffer auswählen")}</option>
+          {Array.from({ length: transferVehicles.minivan.suitcases - 0 + 1 }, (_, index) => index + 0)
+            .map(count => <option value={count}>{count}</option>)}
+        </select>
       </label>
     </fieldset>
 
@@ -107,7 +119,8 @@ const messages = {
     </fieldset>
 
     <label>{t("Display currency", "Anzeigewährung")}
-      <select name="currency">
+      <select name="currency" required>
+          <option value="" selected disabled>{t("Choose currency", "Währung auswählen")}</option>
         {checkout.currency.paymentCurrencies.map(currency => <option>{currency}</option>)}
       </select>
     </label>
