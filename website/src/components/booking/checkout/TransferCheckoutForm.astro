@@ -183,14 +183,46 @@ const messages = {
     padding: .5rem;
   }
 
+  input:not([type="checkbox"]), select {
+    border: 1px solid #64748B;
+    border-radius: .625rem;
+    color: var(--text);
+    background-color: white;
+  }
+
+  select:disabled {
+    color: #475569;
+    background-color: #F1F5F9;
+    border-color: var(--border);
+    opacity: 1;
+  }
+
+  form :is(input, select, button):focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+
   .extra {
     display: flex;
     align-items: center;
     min-height: 2.75rem;
   }
 
-  button {
+  button[type="submit"] {
     justify-self: start;
+    padding-inline: 1rem;
+    border: 1px solid transparent;
+    border-radius: .625rem;
+    background-color: var(--primary);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  button[type="submit"]:disabled {
+    background-color: #E2E8F0;
+    color: #475569;
+    cursor: default;
   }
 
   [hidden] {

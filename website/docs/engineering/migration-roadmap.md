@@ -54,6 +54,8 @@ Verification passed locally for the complete 10,044-test regression suite, EN/DE
 
 ## Experience detail and booking review
 
-The shared EN/DE experience detail template now links to the sections each product actually renders, including the booking panel. Protected editorial builds include same-language related experiences with protected links. The editorial index links to the regular homepage and transfer calculator for review.
+The shared EN/DE experience detail template now links to the sections each product actually renders, including the booking panel. Protected editorial builds include same-language related experiences with protected links. The editorial index links to the regular homepage and transfer calculator for review. The calculator uses the brand’s primary action color and explicit focus and disabled control styles.
 
 Transfers and experiences continue through the shared request transport, legal validation, request store and operator notification, with product-specific quotation rules. The browser transport now coalesces identical requests in flight and keeps the same idempotency key when a guest retries an earlier selection in the same page session. Both checkout flows now use the same localized receipt with the reference, availability review and payment timing. Customer data stays in page memory. Review the remaining product-specific commercial details in the existing source catalog, including availability, child prices, pickup terms and extras where unverified. Experience-specific operator decisions and confirmation copy still need verified product rules before activation. Public submission and publication remain governed by the existing approvals.
+
+Owner review still needs approved liveaboard photography and departure-specific rates and inclusions for Red Sea Diving Liveaboard Safaris. The experience remains inquiry-only.
