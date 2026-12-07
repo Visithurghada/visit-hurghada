@@ -2,10 +2,26 @@ import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import type { Pool, RowDataPacket } from "mysql2/promise";
 
-type Role = "viewer" | "reviewer";
+const roles = ["viewer", "reviewer", "catalog-editor", "administrator"] as const;
+export type AdminRole = typeof roles[number];
+export const canReadBookings = (role: AdminRole) => role !== "catalog-editor";
+export const canDecideBookings = (role: AdminRole) => role === "reviewer" || role === "administrator";
+export const canEditProducts = (role: AdminRole) => role === "catalog-editor" || role === "administrator";
+
+export const adminHeaders = {
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "same-origin",
+  "X-Robots-Tag": "noindex, nofollow",
+  "X-Content-Type-Options": "nosniff",
+  "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+};
+
+export function adminResponse(status: number, message: string | null, location?: string) {
+  return new Response(message, { status, headers: location ? { ...adminHeaders, Location: location } : adminHeaders });
+}
 interface Account {
   id: string;
-  role: Role;
+  role: AdminRole;
   salt: string;
   passwordHash: string;
 }
@@ -29,7 +45,7 @@ export function loadAdminConfig() {
     const accounts = new Map<string, Account>();
     for (const account of input) {
       if (!account || typeof account.id !== "string" || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(account.id)
-        || (account.role !== "viewer" && account.role !== "reviewer")
+        || !roles.includes(account.role)
         || typeof account.salt !== "string" || !/^[a-f0-9]{32,64}$/.test(account.salt)
         || typeof account.passwordHash !== "string" || !/^[a-f0-9]{128}$/.test(account.passwordHash)
         || accounts.has(account.id)) return null;
@@ -92,7 +108,7 @@ export function validAdminCsrf(expected: string, value: string) {
   return /^[a-f0-9]{64}$/.test(value) && timingSafeEqual(Buffer.from(expected, "hex"), Buffer.from(value, "hex"));
 }
 
-export async function readAdminForm(request: Request) {
+export async function readAdminForm(request: Request, maximumBytes = 4096) {
   if (request.headers.get("content-type")?.split(";", 1)[0] !== "application/x-www-form-urlencoded") return null;
   const reader = request.body?.getReader();
   if (!reader) return null;
@@ -103,7 +119,7 @@ export async function readAdminForm(request: Request) {
       const { done, value } = await reader.read();
       if (done) return new URLSearchParams(Buffer.concat(chunks).toString("utf8"));
       size += value.byteLength;
-      if (size > 4096) {
+      if (size > maximumBytes) {
         await reader.cancel();
         return null;
       }

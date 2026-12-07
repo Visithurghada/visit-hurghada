@@ -31,6 +31,7 @@ try {
   assert.match(await home.text(), /Visit Hurghada/);
   assert.equal((await fetch(origin + "/dev/transfers-en/")).status, 404);
   assert.equal((await fetch(origin + "/admin/bookings/")).status, 404);
+  assert.equal((await fetch(origin + "/admin/products/")).status, 404);
 
   const checkout = await fetch(origin + "/en/checkout/");
   assert.equal(checkout.status, 200);

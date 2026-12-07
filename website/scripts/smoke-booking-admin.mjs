@@ -21,7 +21,7 @@ const certDir = await mkdtemp(join(tmpdir(), "vh-admin-test-"));
 let server;
 let browser;
 try {
-  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin"]) {
+  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
   }
@@ -97,7 +97,7 @@ try {
   await new Promise(resolve => socket.close(resolve));
   const origin = `https://localhost:${port}`;
   const password = randomBytes(24).toString("base64url");
-  const accounts = ["viewer", "reviewer"].map(role => {
+  const accounts = ["viewer", "reviewer", "catalog-editor"].map(role => {
     const salt = randomBytes(16);
     return { id: role, role, salt: salt.toString("hex"), passwordHash: scryptSync(password, salt, 64).toString("hex") };
   });
@@ -126,7 +126,7 @@ try {
     headers: { Origin: origin }, form: { action: "approve" }
   })).status(), 403);
 
-  async function login(context, operator) {
+  async function login(context, operator, heading = "Bookings") {
     const page = await context.newPage();
     await page.goto(base);
     await page.getByLabel("Operator ID").fill(operator);
@@ -138,7 +138,7 @@ try {
       const headers = await response.request().allHeaders();
       throw new Error(`Sign-in returned ${response.status()}: ${await response.text()} (Origin: ${headers.origin}; fetch site: ${headers["sec-fetch-site"]})`);
     }
-    await page.getByRole("heading", { name: "Bookings", exact: true }).waitFor({ timeout: 5000 });
+    await page.getByRole("heading", { name: heading, exact: true }).waitFor({ timeout: 5000 });
     const cookie = (await context.cookies()).find(item => item.name === "__Host-vh-booking-admin");
     assert.ok(cookie?.secure && cookie.httpOnly && cookie.sameSite === "Strict" && cookie.path === "/");
     return page;
@@ -197,6 +197,75 @@ try {
     await reviewer.setViewportSize({ width, height: 900 });
     assert.ok(await reviewer.locator("html").evaluate(el => el.scrollWidth <= el.clientWidth));
   }
+  const products = origin + "/admin/products/";
+  assert.equal((await viewerContext.request.get(products)).status(), 403);
+  const editorContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  editorContext.setDefaultTimeout(7500);
+  const editor = await login(editorContext, "catalog-editor", "Products");
+  assert.equal((await editorContext.request.get(base + experience + "/")).status(), 403);
+  await editor.getByRole("link", { name: "Create product draft" }).click();
+  for (const [field, value] of Object.entries({
+    "en-title": "Synthetic reef activity",
+    "en-description": "English draft for the isolated integration test.",
+    "de-title": "Synthetische Riffaktivität",
+    "de-description": "Deutscher Entwurf für den isolierten Integrationstest."
+  })) await editor.locator(`[name="${field}"]`).fill(value);
+  await editor.locator('select[name="status"]').selectOption("review");
+  await editor.getByRole("button", { name: "Save revision" }).click();
+  assert.match(await editor.getByRole("alert").textContent(), /confirm any move to review/);
+  await editor.getByRole("checkbox").check();
+  await editor.getByRole("button", { name: "Save revision" }).click();
+  await editor.getByRole("status").filter({ hasText: "Saved revision 1" }).waitFor();
+  const draftUrl = new URL(editor.url());
+  const draftId = draftUrl.pathname.split("/").filter(Boolean).at(-1);
+  assert.match(draftId, /^draft-[0-9a-f-]+$/);
+  await editor.getByRole("link", { name: "Preview German" }).click();
+  assert.match(await editor.locator('article[lang="de"]').textContent(), /Synthetische Riffaktivität/);
+  assert.equal((await editorContext.request.get(origin + "/de/aktivitaeten/" + draftId + "/")).status(), 404);
+
+  await editor.getByRole("link", { name: "Edit draft" }).click();
+  const productCsrf = await editor.locator(".editor input[name=csrf]").inputValue();
+  const productForm = {
+    csrf: productCsrf, revision: "1", status: "draft", category: "diving",
+    "en-title": "Synthetic revision", "de-title": "Synthetische Revision",
+    "en-description": "Test revision copy", "de-description": "Testtext für eine Revision"
+  };
+  const submitProduct = form => editorContext.request.post(draftUrl.origin + draftUrl.pathname, {
+    headers: { Origin: origin }, form, maxRedirects: 0
+  });
+  assert.equal((await submitProduct({ ...productForm, image: "https://example.test/image.jpg" })).status(), 422);
+  assert.equal((await submitProduct({ ...productForm, csrf: "invalid" })).status(), 403);
+  const productOutcomes = await Promise.all([submitProduct(productForm), submitProduct(productForm)]);
+  assert.deepEqual(productOutcomes.map(result => result.status()).sort(), [303, 409]);
+  const [revisions] = await pool.execute(
+    "SELECT revision, operator_id FROM admin_product_revisions WHERE product_id = ? ORDER BY revision", [draftId]
+  );
+  assert.deepEqual(revisions.map(row => [row.revision, row.operator_id]), [[1, "catalog-editor"], [2, "catalog-editor"]]);
+  await editor.goto(products + "3072/");
+  assert.match(await editor.locator('[name="en-title"]').inputValue(), /Luxor/);
+  assert.ok(await editor.locator('select[name="image"] option').count() > 1);
+  const snapshot = async () => {
+    const [rows] = await pool.execute("SELECT payload FROM booking_requests WHERE reference = ?", [experience]);
+    return rows[0].payload;
+  };
+  const existingQuote = await snapshot();
+  const sourceRevision = Number(await editor.locator("input[name=revision]").inputValue());
+  await editor.locator('[name="en-description"]').fill("Updated private draft, using synthetic copy.");
+  await editor.locator('[name="de-description"]').fill("Aktualisierter privater Entwurf mit Testtext.");
+  await editor.getByRole("button", { name: "Save revision" }).click();
+  await editor.getByRole("status").filter({ hasText: `Saved revision ${sourceRevision + 1}` }).waitFor();
+  assert.equal(new URL(editor.url()).pathname, "/admin/products/3072/");
+  assert.deepEqual(await snapshot(), existingQuote);
+  await editor.goto(products + `?q=${draftId}&category=diving&status=draft`);
+  const matches = editor.getByRole("region", { name: "Saved product drafts" });
+  assert.equal(await matches.locator("tbody tr").count(), 1);
+  assert.match(await matches.textContent(), /Synthetic revision/);
+
+  for (const width of [360, 1280]) {
+    await editor.setViewportSize({ width, height: 900 });
+    assert.ok(await editor.locator("html").evaluate(el => el.scrollWidth <= el.clientWidth));
+  }
+
   const oldCookie = (await reviewerContext.cookies()).find(item => item.name === "__Host-vh-booking-admin");
   await reviewer.getByRole("button", { name: "Sign out" }).click();
   await reviewer.getByRole("heading", { name: "Operator sign-in" }).waitFor();
@@ -212,7 +281,7 @@ try {
   }
   assert.equal(failures[0], 401);
   assert.equal(failures.at(-1), 429);
-  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, concurrent decisions, audit, logout and responsive layout.");
+  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, revision conflicts, audit, logout and responsive layout.");
 } finally {
   await browser?.close();
   if (server && server.exitCode === null && server.signalCode === null) {
