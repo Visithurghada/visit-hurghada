@@ -19,7 +19,6 @@ export function initializeTransferCheckout() {
 
   const messages = JSON.parse(form.dataset.messages ?? "{}") as Record<string, string>;
   const select = (name: string) => form.elements.namedItem(name) as HTMLSelectElement;
-  const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
   const from = select("from");
   const to = select("to");
   const trip = select("trip");
@@ -30,10 +29,11 @@ export function initializeTransferCheckout() {
 
   function updateFields() {
     const destinations = new Set(transferRoutes.filter(route => route.from === from.value).map(route => route.to));
+    to.disabled = !from.value;
     for (const option of to.options) {
-      option.disabled = option.hidden = !destinations.has(option.value as TransferPlace);
+      if (option.value) option.disabled = option.hidden = !destinations.has(option.value as TransferPlace);
     }
-    if (!destinations.has(to.value as TransferPlace)) to.value = destinations.values().next().value ?? "";
+    if (!destinations.has(to.value as TransferPlace)) to.value = "";
 
     const roundTrip = trip.value === "round-trip";
     returning.disabled = returning.hidden = !roundTrip;
@@ -45,8 +45,14 @@ export function initializeTransferCheckout() {
 
     extras.disabled = extras.hidden = !getTransferExtrasCity(from.value, to.value);
     const limits = transferVehicles[vehicle.value as TransferVehicle];
-    input("passengers").max = String(limits.passengers);
-    input("suitcases").max = String(limits.suitcases);
+    for (const name of ["passengers", "suitcases"] as const) {
+      const count = select(name);
+      count.disabled = !limits;
+      for (const option of count.options) {
+        if (option.value) option.disabled = option.hidden = !limits || Number(option.value) > limits[name];
+      }
+      if (!limits || Number(count.value) > limits[name]) count.value = "";
+    }
   }
 
   form.addEventListener("input", () => {
@@ -54,7 +60,10 @@ export function initializeTransferCheckout() {
     showRequest?.();
     if (contactPreview) contactPreview.hidden = true;
   });
-  form.addEventListener("change", updateFields);
+  form.addEventListener("change", event => {
+    if (event.target === from) to.value = "";
+    updateFields();
+  });
   form.addEventListener("submit", event => {
     event.preventDefault();
     showRequest?.();
@@ -73,8 +82,8 @@ export function initializeTransferCheckout() {
       to: to.value as TransferPlace,
       trip: trip.value as TransferSelection["trip"],
       vehicle: vehicle.value as TransferVehicle,
-      passengers: input("passengers").valueAsNumber,
-      suitcases: input("suitcases").valueAsNumber,
+      passengers: Number(value("passengers")),
+      suitcases: Number(value("suitcases") || NaN),
       outbound: leg("outbound"),
       returning: returning.disabled ? undefined : leg("returning"),
       extras: data.getAll("extras") as TransferSelection["extras"]
