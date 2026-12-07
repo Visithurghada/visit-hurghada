@@ -83,3 +83,15 @@ The Git catalog and SEO registry remain authoritative for customer pages, canoni
 The editor covers English/German copy, category, duration, highlights, itinerary, inclusions, exclusions, participant requirements and pickup notes. Moving a revision to review requires explicit confirmation. Both language previews stay under authenticated admin routes. Before introducing promotion, define a reviewed Git export with source-version comparison, content/schema validation and the existing publication approvals. No automatic synchronization feeds these private revisions into checkout, pricing, canonicals or redirects.
 
 Upcoming independent milestones include audited, effective-dated pricing drafts in integer minor units, authoritative capacity and cutoff rules, and the isolated end-to-end operational preview. Manual supplier availability remains a booking decision. Existing Liveaboard photography, departure-specific rates and inclusions remain owner dependencies.
+
+## Private pricing revisions
+
+Main baseline `3a35a55` integrates PR #17 after both GitHub validation runs, including the isolated MariaDB and HTTPS browser checks, passed. Product drafts retain their stable catalog identities and private revision history.
+
+Apply `database/pricing-revisions.sql` on the private booking-admin database. The searchable `/admin/pricing/` catalog is derived from existing experience rates, group-size tiers, confirmed extras and directional vehicle tariffs. It shows the original pricing basis and participant minimums. Seasonal proposals use an inclusive travel-date range, and a departure-specific proposal can select a time configured for that rate. Amounts are explicitly in integer EUR cents. Unpriced entries stay absent, including departure-specific Liveaboard rates.
+
+A `pricing-editor` can save drafts and read their history. An `administrator` can also approve a compared draft. Each operation appends an immutable revision with the operator and UTC timestamp. A row lock and expected revision protect concurrent writes. Approval rejects a changed catalog fingerprint and copies the reviewed amount and date scope from the stored draft. It creates a private approval record for controlled catalog review.
+
+Checkout and reservation revalidation still read the existing Git catalog. Pricing revisions never rewrite stored quotes or automatically affect new quotes. The operational browser test checks both properties with synthetic experience and transfer proposals. A controlled promotion must check overlapping date scopes and define precedence before adopting a revision.
+
+Next milestones are policy-backed availability and capacity allocation, reviewed promotion and rollback of approved catalog revisions, and private supplier assignments. The complete operational preview depends on those modules. Liveaboard photography, departure-specific rates and inclusions still require approved business material.
