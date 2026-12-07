@@ -56,3 +56,10 @@ The WordPress export dated 2026-12-06 supplied the source IDs and previous URLs 
 Public pages, sitemap entries, footer links, language alternates and legacy redirects respect the editorial catalogue in `src/data/editorial/pages.json`. Each locale requires independent approval. An old WordPress URL also requires explicit redirect approval. The production static host needs HTTP redirect rules at cutover.
 
 The dedicated `npm run build:editorial-review` build adds the editorial review routes only. It is for the password-protected staging site. Review starts at `/dev/content/en/index/` or `/dev/content/de/index/`. The normal production build excludes the review routes. Both protected Hostinger indexes returned HTTP 401 without credentials after the preview files were installed.
+   and one operational notification. Keep the WordPress rollback available.
+
+On 2026-12-07 the owner approved the current Transfers pages in English and
+German. The registry enables `/en/transfers/` and `/de/flughafentransfer/`
+with reciprocal alternates and sitemap entries. The quote calculator is
+available on both pages. Existing booking intake and legal publication gates
+still govern customer submissions.

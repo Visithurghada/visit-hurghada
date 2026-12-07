@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 
 import { createServer } from 'vite';
 
+import categoryRegistry from '../src/data/category-registry.json' with { type: 'json' };
 import registry from '../src/data/seo-url-registry.json' with { type: 'json' };
 
 let server;
@@ -277,9 +278,14 @@ for (const page of [
           const target =
             routes.getPageUrl(page, language);
 
+          const category = categoryRegistry.categories[page]?.localized[language];
           const available =
             page === 'home' ||
-            page === 'checkout';
+            page === 'checkout' ||
+            (category?.contentStatus === 'published' &&
+              category.publicationApproved === true &&
+              category.routeImplemented === true &&
+              category.enabled === true);
 
           assert.equal(
             adapter.isImplementedGeneralPath(target),
