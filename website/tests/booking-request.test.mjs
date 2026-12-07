@@ -549,6 +549,18 @@ test("transfer intake prices both approved legs and rejects invalid routes and u
   };
   const key = "test_request_key_202706010001";
   const noStore = async () => assert.fail("Invalid transfer cannot reach the database");
+  for (const customer of [
+    undefined,
+    ...["firstName", "lastName", "email", "phone"].flatMap(field => {
+      const { [field]: omitted, ...incomplete } = input.customer;
+      return [incomplete, { ...input.customer, [field]: "   " }];
+    }),
+    { ...input.customer, email: "invalid@" },
+    { ...input.customer, phone: "no number" }
+  ]) {
+    assert.equal((await receiveBookingRequest(config, noStore, key, { ...input, customer }, now)).status, "invalid");
+  }
+
 
   for (const transfer of [
     { ...input.transfer, from: "el-gouna", to: "cairo" },

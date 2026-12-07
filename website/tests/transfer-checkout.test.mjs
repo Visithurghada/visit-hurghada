@@ -46,6 +46,7 @@ test("localized transfer checkout reviews itineraries and blocks unpriced add-on
     for (const [field, value] of Object.entries({
       "first-name": "Test", "last-name": "Guest", email: "fixture@example.test", phone: "+49 170 1234567"
     })) {
+      assert.equal(await guest.locator(`#customer-${field}`).getAttribute("required"), "");
       await guest.locator(`#customer-${field}`).fill(value);
     }
     assert.equal(await guest.locator("form, button").count(), 0);

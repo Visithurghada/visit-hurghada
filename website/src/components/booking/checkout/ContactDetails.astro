@@ -3,22 +3,28 @@ interface Props {
   lang: "en" | "de";
   includeOptional?: boolean;
   preview?: boolean;
+  leadGuest?: boolean;
 }
 
-const { lang, includeOptional = true, preview = false } = Astro.props;
+const { lang, includeOptional = true, preview = false, leadGuest = false } = Astro.props;
 const de = lang === "de";
 ---
 
 <section class="contact-details">
 
   <h3>
-    {de ? "Kontaktdaten" : "Contact information"}
+    {leadGuest
+      ? de ? "Kontaktdaten der Hauptreiseperson" : "Lead guest contact details"
+      : de ? "Kontaktdaten" : "Contact information"}
   </h3>
 
   <p class="section-description">
     {preview
       ? de ? "Vorschau: Gib nur Testdaten ein. Diese Angaben werden weder gespeichert noch gesendet."
         : "Preview: use test details only. These details are never saved or sent."
+      : leadGuest
+        ? de ? "Vorname, Nachname, E-Mail-Adresse und Mobilnummer sind für die Transferanfrage erforderlich."
+          : "First name, last name, email and mobile number are required to request a transfer."
       : de ? "An diese Kontaktdaten senden wir deine Buchungsinformationen."
         : "We will use these contact details to send your booking information."}
   </p>
