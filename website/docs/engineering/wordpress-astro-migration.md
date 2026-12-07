@@ -122,3 +122,9 @@ sent (reference `998e66d8-48a7-4e0f-a564-8453a91de3cd`). The operator
 confirmed exactly one inbox copy. The temporary test key was removed.
 This invoked the worker directly. The recurring Hostinger schedule still
 needs verification before customer booking intake is enabled.
+
+Use the notification worker's `--check` option to verify a recurring
+staging job can load the deployed environment, query MariaDB, and authenticate
+to SMTP. It sends no messages and leaves pending rows untouched. Schedule the
+command against the current private release, load its environment with Node's
+`--env-file`, and write its timestamped result to a private log.

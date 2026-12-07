@@ -96,7 +96,27 @@ export async function sendPendingBookingNotifications(
   }
 }
 
+async function checkNotificationWorker() {
+  const pool = connectBookingDatabase();
+  try {
+    await pool.query("SELECT notification_sent_at FROM booking_requests LIMIT 0");
+    const transport = createBookingSmtpTransport();
+    try {
+      await transport.verify();
+      console.log(`Booking notification worker check passed at ${new Date().toISOString()}`);
+    } finally {
+      transport.close();
+    }
+  } finally {
+    await pool.end();
+  }
+}
+
 async function main() {
+  if (process.argv[2] === "--check") {
+    await checkNotificationWorker();
+    return;
+  }
   if (!infrastructure.communication.transactionalEmail.enabled) return;
   const pool = connectBookingDatabase();
   try {
