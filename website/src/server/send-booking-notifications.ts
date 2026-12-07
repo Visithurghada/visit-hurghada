@@ -60,6 +60,7 @@ async function main() {
         const [rows] = await connection.execute<RowDataPacket[]>(
           `SELECT reference, payload FROM booking_requests
            WHERE notification_sent_at IS NULL
+             AND JSON_VALUE(payload, '$.privateCatalogReleaseId') IS NULL
            ORDER BY received_at LIMIT 1 FOR UPDATE`
         );
         const row = rows[0];

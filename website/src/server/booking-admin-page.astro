@@ -136,6 +136,8 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
       ) : booking && request ? (
         <>
           <a href={root}>Back to bookings</a>
+          {request.product === "experience" && request.privateCatalogReleaseId &&
+            <p><strong>Synthetic rehearsal booking.</strong> Private release <code>{request.privateCatalogReleaseId}</code>.</p>}
           <dl>
             <dt>Reference</dt><dd>{reference}</dd>
             <dt>Product</dt><dd>{request.product}</dd>

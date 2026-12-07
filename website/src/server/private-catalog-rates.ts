@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { checkoutDependencies } from "../lib/checkout-dependencies.ts";
-import { calculateCheckout, type CheckoutInput } from "../lib/booking-checkout.ts";
+import { calculateCheckout, type CheckoutDependencies, type CheckoutInput } from "../lib/booking-checkout.ts";
 import type { Rates } from "../lib/booking-pricing.ts";
 import { quotePrivateTransfer, type TransferSelection, type TransferTariffs } from "../lib/private-transfers.ts";
 import transferTariffs from "../data/transfer-tariffs.json" with { type: "json" };
@@ -29,8 +29,9 @@ function applies(rate: ReleasedRate, date: string, departure?: string) {
     && (!rate.departureTime || rate.departureTime === departure);
 }
 
-export function quoteReleasedExperience(rates: ReleasedRate[], selection: CheckoutInput, now?: Date) {
-  const config = structuredClone(checkoutDependencies);
+export function applyReleasedExperienceRates<T extends CheckoutDependencies>(rates: ReleasedRate[], selection: CheckoutInput,
+  dependencies: T) {
+  const config = structuredClone(dependencies);
   for (const rate of rates) {
     const [kind, product, mode, option, field] = rate.id.split(":");
     if (product !== selection.tourId || !applies(rate, selection.date, selection.departure)) continue;
@@ -49,7 +50,11 @@ export function quoteReleasedExperience(rates: ReleasedRate[], selection: Checko
       if (band) band.unitPrice = value;
     }
   }
-  return calculateCheckout(config, selection, now);
+  return config;
+}
+
+export function quoteReleasedExperience(rates: ReleasedRate[], selection: CheckoutInput, now?: Date) {
+  return calculateCheckout(applyReleasedExperienceRates(rates, selection, checkoutDependencies), selection, now);
 }
 
 export function quoteReleasedTransfer(rates: ReleasedRate[], selection: TransferSelection, now?: Date) {

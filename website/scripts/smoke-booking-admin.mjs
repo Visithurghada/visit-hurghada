@@ -137,7 +137,7 @@ try {
   });
   server = spawn(process.execPath, ["dist/server/entry.mjs"], {
     env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), SERVER_CERT_PATH: cert, SERVER_KEY_PATH: key,
-      BOOKING_INVENTORY_ENABLED: "1", BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
+      BOOKING_INVENTORY_ENABLED: "1", BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_PRIVATE_REHEARSAL_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
     stdio: "inherit"
   });
   browser = await chromium.launch();
@@ -600,6 +600,56 @@ try {
   }
   assert.deepEqual(await snapshot(), existingQuote);
 
+  const [[existingShared]] = await pool.execute(`
+    SELECT COUNT(*) AS decisions
+    FROM booking_requests r JOIN experience_booking_decisions d USING (request_key)
+    WHERE d.decision = 'approved' AND JSON_VALUE(r.payload, '$.draft.experience.tourId') = '3072'
+      AND JSON_VALUE(r.payload, '$.draft.experience.mode') = 'shared'
+      AND JSON_VALUE(r.payload, '$.draft.experience.date') = ?`, [day]);
+  const existingGuests = Number(existingShared.decisions) * 2;
+  const sharedCalendar = calendar + selection.replace("mode=private", "mode=shared");
+  const sharedCapacity = await inventoryContext.request.post(sharedCalendar, {
+    headers: { Origin: origin }, form: { ...validEdit, capacity: String(existingGuests + 2), source: "Synthetic Supplier Cooperative verification" },
+    maxRedirects: 0
+  });
+  assert.equal(sharedCapacity.status(), 303);
+  assert.equal((await editSupplier(supplierContext, { ...assignment, revision: "6", mode: "shared", date: day, departure: "05:00" })).status(), 303);
+
+  await approver.goto(previewQuote(firstId, "de"));
+  const demo = approver.locator("form").filter({ has: approver.getByRole("button", { name: "Simulate booking with synthetic guest" }) });
+  const demoForm = Object.fromEntries(await demo.locator("input").evaluateAll(inputs => inputs.map(input => [input.name, input.value])));
+  assert.equal((await postRelease(activePreview, { ...demoForm, csrf: "invalid" })).status(), 403);
+  assert.equal((await postRelease(activePreview, { ...demoForm, version: secondId })).status(), 409);
+  const receipts = await Promise.all([postRelease(activePreview, demoForm), postRelease(activePreview, demoForm)]);
+  assert.deepEqual(receipts.map(result => result.status()), [303, 303]);
+  assert.equal(receipts[0].headers()["location"], receipts[1].headers()["location"]);
+  const rehearsalDetail = origin + receipts[0].headers()["location"];
+  const rehearsalReference = new URL(rehearsalDetail).pathname.split("/").filter(Boolean).at(-1);
+  await reviewer.goto(rehearsalDetail);
+  assert.match(await reviewer.locator("main").textContent(), /Synthetic rehearsal booking/);
+  assert.equal((await decision(reviewerContext, rehearsalReference, { action: "approve", csrf })).status(), 422);
+  assert.equal((await approveInventory(rehearsalReference)).status(), 303);
+  await reviewer.goto(rehearsalDetail);
+  assert.equal(await reviewer.locator(".message").getAttribute("lang"), "de");
+  assert.match(await reviewer.locator(".message").textContent(), /Erlebnis bestätigt/);
+  assert.match(await reviewer.locator(".message").textContent(), /256,90/);
+  await inventory.goto(sharedCalendar);
+  assert.match(await inventory.locator("main").textContent(), new RegExp(`${existingGuests + 2} allocated · 0 available`));
+
+  const newDemo = await postRelease(activePreview, { ...demoForm, key: randomUUID(), language: "en" });
+  assert.equal(newDemo.status(), 303);
+  const waitingReference = newDemo.headers()["location"].split("/").filter(Boolean).at(-1);
+  const exhausted = await approveInventory(waitingReference);
+  assert.equal(exhausted.status(), 409);
+  assert.match(await exhausted.text(), /too few seats left/);
+  assert.equal((await action(second, "rollback", 3)).status(), 303);
+  const staleRehearsal = await approveInventory(waitingReference);
+  assert.equal(staleRehearsal.status(), 409);
+  assert.match(await staleRehearsal.text(), /stored quote expired, changed/);
+  await reviewer.goto(rehearsalDetail);
+  assert.match(await reviewer.locator(".message").textContent(), /256,90/);
+  assert.deepEqual(await snapshot(), existingQuote);
+
   const oldCookie = (await reviewerContext.cookies()).find(item => item.name === "__Host-vh-booking-admin");
   await reviewer.getByRole("button", { name: "Sign out" }).click();
   await reviewer.getByRole("heading", { name: "Operator sign-in" }).waitFor();
@@ -615,7 +665,7 @@ try {
   }
   assert.equal(failures[0], 401);
   assert.equal(failures.at(-1), 429);
-  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, pricing approvals, historical quote integrity, revision conflicts, inventory and concurrent allocation, private release activation and rollback, supplier permissions and costs, audit, logout and responsive layout.");
+  console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, pricing approvals, historical quote integrity, revision conflicts, inventory and concurrent allocation, private release activation and rollback, supplier permissions and costs, synthetic booking rehearsal, audit, logout and responsive layout.");
 } finally {
   await browser?.close();
   if (server && server.exitCode === null && server.signalCode === null) {

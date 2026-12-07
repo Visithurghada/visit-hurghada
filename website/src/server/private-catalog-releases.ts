@@ -2,16 +2,20 @@ import { randomUUID } from "node:crypto";
 import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
 import { getCatalogRate, parseRateProposal, rateFingerprint } from "./admin-pricing-catalog.ts";
 import type { ProductDraft } from "./admin-product-catalog.ts";
-import { hashCatalogArtifact, ratesOverlap, type ReleasedRate } from "./private-catalog-rates.ts";
+import { currentCatalogBaseline, hashCatalogArtifact, ratesOverlap, type ReleasedRate } from "./private-catalog-rates.ts";
 
 export const privateReleasesEnabled = () => process.env.BOOKING_CATALOG_RELEASES_ENABLED === "1";
+export const privateRehearsalEnabled = () => privateReleasesEnabled()
+  && process.env.BOOKING_PRIVATE_REHEARSAL_ENABLED === "1"
+  && process.env.BOOKING_DB_HOST === "127.0.0.1" && process.env.BOOKING_DB_NAME === "booking_ci";
 export type ReleaseAction = "editorial" | "commercial" | "scheduled" | "activate" | "rollback";
 type ReleaseStatus = "draft" | "editorial" | "commercial" | "scheduled" | "active" | "superseded";
 type Revision = { id: string; revision: number };
 
-interface ReleaseArtifact {
+export interface ReleaseArtifact {
   schema: 1;
   baseline: string;
+  rulesBaseline: string;
   products: (Revision & { draft: ProductDraft })[];
   rates: ReleasedRate[];
 }
@@ -92,7 +96,7 @@ export async function createCatalogRelease(pool: Pool, input: { name: string; pr
 
   return transaction(pool, async connection => {
     const head = await pointer(connection);
-    const artifact: ReleaseArtifact = { schema: 1, baseline, products: [], rates: [] };
+    const artifact: ReleaseArtifact = { schema: 1, baseline, rulesBaseline: currentCatalogBaseline, products: [], rates: [] };
     for (const product of products) {
       const [[row]] = await connection.execute<RowDataPacket[]>(
         `SELECT r.payload FROM admin_product_revisions r JOIN admin_product_drafts d USING (product_id)
@@ -134,6 +138,17 @@ export async function createCatalogRelease(pool: Pool, input: { name: string; pr
 function readArtifact(row: ReleaseRow) {
   const artifact = decode<ReleaseArtifact>(row.artifact);
   return artifact.schema === 1 && hashCatalogArtifact(artifact) === row.artifact_hash ? artifact : null;
+}
+
+export async function loadPrivateBookingRelease(connection: PoolConnection, id: string) {
+  if (!privateRehearsalEnabled()) return null;
+  const [[head]] = await connection.query<Pointer[]>(
+    "SELECT release_id, revision FROM admin_catalog_release_pointer WHERE channel = 1 LOCK IN SHARE MODE");
+  if (head?.release_id !== id) return null;
+  const [[row]] = await connection.execute<ReleaseRow[]>(
+    "SELECT * FROM admin_catalog_releases WHERE release_id = ? AND status = 'active' LOCK IN SHARE MODE", [id]);
+  const artifact = row && readArtifact(row);
+  return artifact?.rulesBaseline === currentCatalogBaseline ? artifact : null;
 }
 
 export async function listCatalogReleases(pool: Pool, id?: string) {
