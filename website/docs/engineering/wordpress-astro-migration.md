@@ -115,3 +115,10 @@ through the HTTP handler, the booking store, and the notification worker.
 Fixture-only approval values stay in memory. The test captures email locally
 and checks retry de-duplication, payment timing, the approved directional fare,
 and that an SMTP rejection leaves the notification pending for a retry.
+
+On 2026-12-07, private Hostinger staging saved the synthetic EUR 324
+Hurghada–Luxor round-trip request and the worker marked the notification
+sent (reference `998e66d8-48a7-4e0f-a564-8453a91de3cd`). The operator
+confirmed exactly one inbox copy. The temporary test key was removed.
+This invoked the worker directly. The recurring Hostinger schedule still
+needs verification before customer booking intake is enabled.
