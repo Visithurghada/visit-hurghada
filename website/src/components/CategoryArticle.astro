@@ -1,0 +1,40 @@
+---
+import { getEditorialRoute } from "../i18n/editorial-routes";
+import { getPublicCategoryRoute } from "../i18n/category-routes.mjs";
+import type { Language } from "../i18n/config";
+
+interface Props {
+  article: { title: string; description: string; sections: { heading: string; paragraphs: string[] }[] };
+  language: Language;
+}
+
+const { article, language } = Astro.props;
+const transfers = getPublicCategoryRoute("transfers", language);
+const contact = getEditorialRoute("contact", language);
+const german = language === "de";
+---
+
+<article class="container category-article">
+  <h1>{article.title}</h1>
+  <p class="intro">{article.description}</p>
+  {article.sections.map(({ heading, paragraphs }) => (
+    <section>
+      <h2>{heading}</h2>
+      {paragraphs.map(paragraph => <p>{paragraph}</p>)}
+    </section>
+  ))}
+  <nav aria-label={german ? "Reiseplanung" : "Trip planning"}>
+    {transfers && <a href={transfers.pathname}>{german ? "Privattransfers ansehen" : "See private transfers"}</a>}
+    {contact && <a href={contact.pathname}>{german ? "Kontakt" : "Contact"}</a>}
+  </nav>
+</article>
+
+<style>
+  .category-article { max-width: 52rem; padding-block: clamp(2rem, 6vw, 5rem); overflow-wrap: anywhere; }
+  h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.15; }
+  h2 { font-size: clamp(1.25rem, 3vw, 1.75rem); line-height: 1.35; }
+  .intro { font-size: 1.15rem; }
+  section, nav { margin-block: 1.8rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+  a { color: var(--primary); text-decoration: underline; }
+</style>
