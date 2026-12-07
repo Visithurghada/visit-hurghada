@@ -9,7 +9,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check:types": "tsc --noEmit --allowImportingTsExtensions",
+    "check:types": "astro sync && tsc --noEmit --allowImportingTsExtensions",
     "astro": "astro",
     "test:pricing": "node --experimental-strip-types --test tests/booking-pricing.test.mjs",
     "validate": "npm test && npm run build",
