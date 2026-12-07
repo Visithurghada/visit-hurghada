@@ -1,0 +1,184 @@
+---
+import AdminLayout from "../components/admin/AdminLayout.astro";
+import AdminTable from "../components/admin/AdminTable.astro";
+import {
+  adminCookie, adminHeaders, adminResponse as respond, canApprovePricing, canEditPricing,
+  getAdminSession, loadAdminConfig, readAdminForm, validAdminCsrf
+} from "./booking-admin-auth";
+import { getAdminPool } from "./booking-admin-data";
+import { getCatalogRate, getCatalogRates, parseRateProposal, rateFingerprint, type CatalogRate } from "./admin-pricing-catalog";
+import { listRateHistory, recordRateRevision } from "./admin-pricing-revisions";
+
+export const prerender = false;
+const root = "/admin/pricing/";
+const config = loadAdminConfig();
+if (!config || Astro.url.origin !== config.origin) return respond(404, "Not found");
+const method = Astro.request.method;
+if (method !== "GET" && method !== "POST") return respond(405, "Method not allowed");
+if (method === "POST" && Astro.request.headers.get("origin") !== config.origin) return respond(403, "Invalid request origin");
+const pool = getAdminPool();
+const session = await getAdminSession(pool, config.accounts, Astro.cookies.get(adminCookie)?.value).catch(() => undefined);
+if (session === undefined) return respond(503, "Administration is temporarily unavailable");
+if (!session) return method === "GET" ? respond(303, null, "/admin/bookings/") : respond(403, "Forbidden");
+if (!canEditPricing(session.role)) return respond(403, "Pricing access required");
+for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
+
+let id: string;
+try {
+  id = decodeURIComponent(Astro.params.rate?.replace(/\/$/, "") || "");
+} catch {
+  return respond(404, "Rate not found");
+}
+const rate = getCatalogRate(id);
+if (id && !rate) return respond(404, "Rate not found");
+const query = Astro.url.searchParams.get("q")?.trim() ?? "";
+const page = Number(Astro.url.searchParams.get("page") ?? 1);
+if (query.length > 100 || !Number.isSafeInteger(page) || page < 1 || page > 10000) return respond(400, "Invalid search");
+const rateLink = (key: string) => root + encodeURIComponent(key) + "/";
+const pageLink = (target: number) => "?" + new URLSearchParams({ q: query, page: String(target) });
+const catalogue = rate ? [] : getCatalogRates().filter(item =>
+  `${item.id} ${item.label}`.toLowerCase().includes(query.toLowerCase()));
+let history: Awaited<ReturnType<typeof listRateHistory>> = [];
+let message = "";
+let posted: URLSearchParams | null = null;
+try {
+  if (method === "POST") {
+    if (!rate) return respond(405, "Method not allowed");
+    const form = await readAdminForm(Astro.request);
+    if (!form) return respond(400, "Invalid form");
+    if (!validAdminCsrf(session.csrf, form.get("csrf") ?? "")) return respond(403, "Forbidden");
+    const action = form.get("action");
+    if (action !== "save" && action !== "approve") return respond(400, "Invalid action");
+    if (action === "approve" && !canApprovePricing(session.role)) return respond(403, "Pricing approval required");
+
+    const expected = form.get("revision") ?? "";
+    if (action === "save" && form.get("catalogFingerprint") !== rateFingerprint(rate)) {
+      return respond(409, "Catalog rate changed. Reload the current rate before saving.");
+    }
+    const proposal = action === "save" ? parseRateProposal(form, rate) : null;
+    if (!/^\d{1,10}$/.test(expected) || (action === "save" && !proposal)
+      || (action === "approve" && form.get("confirm") !== "yes")) {
+      Astro.response.status = 422;
+      message = action === "approve" ? "Confirm the comparison before approving."
+        : "Enter an amount in EUR cents, valid effective dates and an applicable departure.";
+      posted = action === "save" ? form : null;
+    } else {
+      const result = await recordRateRevision(pool, rate, Number(expected),
+        proposal ? { type: "save", proposal } : { type: "approve" }, session.id);
+      if (result === "saved") return respond(303, null, rateLink(rate.id) + "?saved=1");
+      Astro.response.status = 409;
+      message = result === "catalog-changed" ? "The catalog rate changed. Compare the current rate and save a new draft."
+        : "The revision changed or can no longer be approved. Review the current revision.";
+    }
+  }
+  if (rate) history = await listRateHistory(pool, rate.id);
+} catch {
+  return respond(503, "Pricing administration is temporarily unavailable");
+}
+
+const latest = history[0];
+const snapshot = latest && (typeof latest.catalog_snapshot === "string" ? JSON.parse(latest.catalog_snapshot) : latest.catalog_snapshot) as CatalogRate | undefined;
+const changed = Boolean(rate && latest && latest.catalog_fingerprint !== rateFingerprint(rate));
+const format = (amount: number) => new Intl.NumberFormat("en", { style: "currency", currency: "EUR" }).format(amount / 100);
+const saved = Astro.url.searchParams.get("saved") === "1";
+---
+
+<AdminLayout title="Pricing administration" section="pricing" {session} detail={rate?.label}>
+  <h1>{rate?.label ?? "Pricing"}</h1>
+  <p>Approved revisions are ready for a separate catalog review. Booking quotes use the Git catalog.</p>
+  {message && <p class="notice error" role="alert">{message}</p>}
+  {saved && !message && <p class="notice" role="status">Saved revision {latest?.revision}.</p>}
+  {!rate ? (
+    <>
+      <form method="get" class="search">
+        <label>Search rates <input name="q" value={query} maxlength="100" placeholder="Product ID, route or rate" /></label>
+        <button type="submit">Search</button>
+      </form>
+      {catalogue.length ? <AdminTable columns={["Product or route", "Rate", "Catalog price"]} label="Catalog rates">
+        {catalogue.slice((page - 1) * 25, page * 25).map(item => (
+          <tr><td>{item.product}</td><td><a href={rateLink(item.id)}>{item.label}</a></td><td>{format(item.minorUnits)}</td></tr>
+        ))}
+      </AdminTable> : <p>No matching catalog rates.</p>}
+      {(page > 1 || catalogue.length > page * 25) && <nav class="links" aria-label="Rate pages">
+        {page > 1 && <a href={pageLink(page - 1)}>Previous page</a>}
+        {catalogue.length > page * 25 && <a href={pageLink(page + 1)}>Next page</a>}
+      </nav>}
+    </>
+  ) : (
+    <>
+      <dl>
+        <dt>Product or route</dt><dd>{rate.product}</dd>
+        <dt>Pricing basis</dt><dd>{rate.basis}</dd>
+        <dt>Minimum participants</dt><dd>{rate.minimumGuests ?? "See catalog rules"}</dd>
+        <dt>Current catalog price</dt><dd>{format(rate.minorUnits)} · {rate.minorUnits} EUR cents</dd>
+        {rate.minimumAdults !== undefined && <><dt>Minimum adults</dt><dd>{rate.minimumAdults}</dd></>}
+        <dt>Catalog source</dt><dd>{rate.source}</dd>
+        {latest && <>
+          <dt>Latest revision</dt><dd>{latest.revision} · <strong>{latest.status}</strong> · {format(latest.minor_units)}</dd>
+          <dt>Catalog price at save</dt><dd>{format(snapshot!.minorUnits)}</dd>
+          <dt>Change from current catalog</dt><dd>{format(latest.minor_units - rate.minorUnits)}</dd>
+          <dt>Effective travel dates</dt><dd>{latest.effective_from} through {latest.effective_through ?? "open-ended"} {latest.departure_time && `· ${latest.departure_time} Egypt time`}</dd>
+        </>}
+      </dl>
+      {changed && <p class="notice error" role="status">The source catalog changed after this revision was saved.</p>}
+      {canApprovePricing(session.role) && latest?.status === "draft" && !changed && (
+        <form method="post" class="panel">
+          <input type="hidden" name="csrf" value={session.csrf} />
+          <input type="hidden" name="revision" value={latest.revision} />
+          <label class="attest"><input type="checkbox" name="confirm" value="yes" required /> I reviewed the catalog price, proposed amount and effective dates.</label>
+          <button type="submit" name="action" value="approve">Approve revision</button>
+        </form>
+      )}
+      <h2>Propose a rate</h2>
+      <form method="post" class="panel">
+        <input type="hidden" name="csrf" value={session.csrf} />
+        <input type="hidden" name="revision" value={latest?.revision ?? 0} />
+        <input type="hidden" name="currency" value="EUR" />
+        <input type="hidden" name="catalogFingerprint" value={rateFingerprint(rate)} />
+        <label>Amount in EUR cents
+          <input name="minorUnits" type="number" step="1" min={rate.minimumMinorUnits ?? 0} max="999999999999999"
+            value={posted?.get("minorUnits") ?? latest?.minor_units ?? rate.minorUnits} required />
+        </label>
+        <label>Effective from <input type="date" name="effectiveFrom" value={posted?.get("effectiveFrom") ?? latest?.effective_from ?? ""} required /></label>
+        <label>Effective through <input type="date" name="effectiveThrough" value={posted?.get("effectiveThrough") ?? latest?.effective_through ?? ""} /></label>
+        {rate.departureTimes.length > 0 && <label>Departure (Egypt local time)
+          <select name="departureTime">
+            <option value="">All configured departures</option>
+            {rate.departureTimes.map(time => <option value={time} selected={time === (posted?.get("departureTime") ?? latest?.departure_time)}>{time}</option>)}
+          </select>
+        </label>}
+        <button type="submit" name="action" value="save">Save price draft</button>
+      </form>
+      {history.length > 0 && <>
+        <h2>Recent pricing history</h2>
+        <AdminTable columns={["Revision", "Status", "Amount", "Effective dates", "Operator", "Recorded (UTC)"]} label="Pricing history">
+          {history.map(row => <tr>
+            <td>{row.revision}</td><td>{row.status}</td><td>{format(row.minor_units)}</td>
+            <td>{row.effective_from} – {row.effective_through ?? "open"}{row.departure_time && ` · ${row.departure_time}`}</td>
+            <td>{row.operator_id}</td><td>{row.recorded_at.toISOString()}</td>
+          </tr>)}
+        </AdminTable>
+      </>}
+    </>
+  )}
+</AdminLayout>
+
+<style>
+  form, label { display: grid; gap: .55rem; }
+  form, dl { margin-block: 1rem; }
+  .search { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .panel, dl { padding: .8rem 1rem; border: 1px solid #d5dce7; border-radius: .65rem; background: white; }
+  .attest, .links { display: flex; align-items: center; gap: .75rem; }
+  input, select, button { font: inherit; min-width: 0; }
+  input:not([type="checkbox"]), select, button { min-height: 44px; padding: .45rem .65rem; border-radius: .4rem; border: 1px solid #64748b; }
+  button { background: #0038b5; color: white; cursor: pointer; justify-self: start; }
+  a { color: #0038b5; }
+  :is(a, button, input, select):focus-visible { outline: 3px solid #b54800; outline-offset: 3px; }
+  dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: .5rem; }
+  dt { font-weight: 650; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  .notice { padding: .65rem; background: #e7f6ec; }
+  .error { background: #fff1ee; border-left: 4px solid #9a2617; }
+  .links { margin-top: 1rem; }
+  @media (max-width: 40rem) { dl { grid-template-columns: minmax(0, 1fr); } dd { margin-bottom: .45rem; } }
+</style>

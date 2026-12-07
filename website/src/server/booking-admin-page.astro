@@ -78,7 +78,8 @@ try {
 
   if (session) {
     if (!canReadBookings(session.role)) {
-      return reference ? respond(403, "Booking access required") : respond(303, null, "/admin/products/");
+      const home = session.role === "pricing-editor" ? "/admin/pricing/" : "/admin/products/";
+      return reference ? respond(403, "Booking access required") : respond(303, null, home);
     }
     if (reference) {
       booking = await getAdminBooking(pool, reference);

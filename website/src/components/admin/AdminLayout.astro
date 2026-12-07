@@ -1,8 +1,8 @@
 ---
-import { canReadBookings, canEditProducts, type AdminRole } from "../../server/booking-admin-auth";
+import { canReadBookings, canEditProducts, canEditPricing, type AdminRole } from "../../server/booking-admin-auth";
 interface Props {
   title: string;
-  section: "bookings" | "products";
+  section: "bookings" | "products" | "pricing";
   detail?: string;
   session: { id: string; role: AdminRole; csrf: string } | null;
 }
@@ -10,7 +10,8 @@ interface Props {
 const { title, section, detail, session } = Astro.props;
 const links = session ? [
   { title: "Bookings", href: "/admin/bookings/", visible: canReadBookings(session.role), id: "bookings" },
-  { title: "Products", href: "/admin/products/", visible: canEditProducts(session.role), id: "products" }
+  { title: "Products", href: "/admin/products/", visible: canEditProducts(session.role), id: "products" },
+  { title: "Pricing", href: "/admin/pricing/", visible: canEditPricing(session.role), id: "pricing" }
 ].filter(item => item.visible) : [];
 const active = links.find(item => item.id === section);
 ---
