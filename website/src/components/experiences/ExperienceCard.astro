@@ -50,7 +50,10 @@ const {
   published
 } = experience;
 
-if (!published && !import.meta.env.DEV) {
+const previewAllowed = import.meta.env.DEV
+  || (import.meta.env.PUBLIC_VH_EDITORIAL_REVIEW === "1" && renderingContext === 'preview');
+
+if (!published && !previewAllowed) {
   throw new Error(
     `Unpublished experience card: ${id}`
   );
@@ -66,10 +69,10 @@ if (
 
 if (
   renderingContext === 'preview' &&
-  !import.meta.env.DEV
+  !previewAllowed
 ) {
   throw new Error(
-    'Experience card preview requires development mode.'
+    'Experience card preview requires a review build.'
   );
 }
 

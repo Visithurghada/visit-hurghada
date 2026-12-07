@@ -53,6 +53,14 @@ jobs:
           test ! -e src/pages/dev
           echo "Production HTML pages:"
           find dist -type f -name '*.html' | wc -l
+      - name: Verify the editorial review build
+        run: |
+          npm run build:editorial-review
+          for language in en de; do
+            for category in activities tours diving; do
+              test -f "dist/dev/content/$language/category-$category/index.html"
+            done
+          done
       - name: Build and verify booking server
         run: |
           npm run build:booking-server
