@@ -82,3 +82,8 @@ The private transfer checkout can preview the lead guest's contact fields
 after a valid quote. Set `PUBLIC_VH_TRANSFER_CONTACT_PREVIEW=1` on private
 Hostinger staging only. The preview has no send control or persistence and
 uses the same fields as the gated production request flow.
+
+Transfer booking requests require the lead guest's first name, last name,
+email address and mobile number. The submission control and server intake
+share contact validation. Intake regression coverage rejects omitted, blank
+and malformed contact details before storage.
