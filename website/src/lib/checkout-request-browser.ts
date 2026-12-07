@@ -19,7 +19,7 @@ import {
   getIndicativePricing
 } from "./checkout-indicative-pricing";
 
-import { createBookingRequestSender } from "./booking-request-client";
+import { createBookingRequestSender, getBookingRequestReceipt } from "./booking-request-client";
 
 import checkout from "../data/checkout-config.json";
 import fingerprints from "../data/legal/fingerprints.json";
@@ -330,10 +330,7 @@ export function initializeCheckoutRequest() {
         }
 
         sent = true;
-        showMessage(t(
-          `Request received. Our team will review it. Reference ${reference}.`,
-          `Anfrage erhalten. Unser Team prüft sie. Referenz ${reference}.`
-        ), "success");
+        showMessage(getBookingRequestReceipt(lang, reference), "success");
         return;
       }
 

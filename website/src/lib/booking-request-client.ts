@@ -1,22 +1,24 @@
+import type { Language } from "../i18n/config";
 import type { BookingRequestInput } from "./booking-request";
 import type { TransferBookingRequestInput } from "./transfer-booking-request";
 
-export function createBookingRequestSender() {
-  let lastAttempt: { signature: string; key: string } | undefined;
+interface Attempt {
+  key: string;
+  pending?: Promise<string | null>;
+}
 
-  return async (input: BookingRequestInput | TransferBookingRequestInput): Promise<string | null> => {
-    const signature = JSON.stringify(input);
-    if (lastAttempt?.signature !== signature) {
-      lastAttempt = { signature, key: crypto.randomUUID() };
-    }
+export function createBookingRequestSender() {
+  const attempts = new Map<string, Attempt>();
+
+  async function submit(body: string, key: string): Promise<string | null> {
     try {
       const response = await fetch("/api/booking-requests", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Idempotency-Key": lastAttempt.key
+          "Idempotency-Key": key
         },
-        body: signature,
+        body,
         signal: AbortSignal.timeout(15000)
       });
       const result = await response.json();
@@ -25,5 +27,25 @@ export function createBookingRequestSender() {
     } catch {
       return null;
     }
+  }
+
+  return (input: BookingRequestInput | TransferBookingRequestInput) => {
+    const body = JSON.stringify(input);
+    let attempt = attempts.get(body);
+    if (!attempt) {
+      attempt = { key: crypto.randomUUID() };
+      attempts.set(body, attempt);
+    }
+    const current = attempt;
+    current.pending ??= submit(body, current.key).finally(() => {
+      current.pending = undefined;
+    });
+    return current.pending;
   };
+}
+
+export function getBookingRequestReceipt(language: Language, reference: string) {
+  return language === "de"
+    ? `Anfrage erhalten. Referenz ${reference}. Unser Team prüft die Verfügbarkeit. Jetzt ist keine Zahlung erforderlich.`
+    : `Request received. Reference ${reference}. Our team will check availability. No payment is due now.`;
 }

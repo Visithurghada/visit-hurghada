@@ -586,3 +586,32 @@ test("transfer intake prices both approved legs and rejects invalid routes and u
     status: "pending-approval", reference: "VH-TRANSFER-TEST", paymentDueNow: false
   });
 });
+
+test("shared request sender coalesces duplicate submissions and retains each retry key", async t => {
+  const { createBookingRequestSender, getBookingRequestReceipt } = await import("../src/lib/booking-request-client.ts");
+  assert.match(getBookingRequestReceipt("en", "synthetic-reference"), /synthetic-reference.*No payment is due now/);
+  assert.match(getBookingRequestReceipt("de", "synthetic-reference"), /synthetic-reference.*keine Zahlung erforderlich/);
+  const calls = [];
+  let releaseFirst;
+  t.mock.method(globalThis, "fetch", async (_url, request) => {
+    calls.push(request);
+    if (calls.length === 1) return new Promise(resolve => { releaseFirst = resolve; });
+    return Response.json({ status: "pending-approval", reference: "synthetic-reference" });
+  });
+
+  const send = createBookingRequestSender();
+  const experience = { product: "experience", draft: { language: "en" } };
+  const transfer = { product: "transfer", language: "de" };
+  const first = send(experience);
+  const concurrent = send(experience);
+  assert.equal(first, concurrent);
+  assert.equal(calls.length, 1);
+  releaseFirst(new Response(null, { status: 503 }));
+  assert.equal(await first, null);
+
+  assert.equal(await send(transfer), "synthetic-reference");
+  assert.equal(await send(experience), "synthetic-reference");
+  assert.notEqual(calls[0].headers["Idempotency-Key"], calls[1].headers["Idempotency-Key"]);
+  assert.equal(calls[0].headers["Idempotency-Key"], calls[2].headers["Idempotency-Key"]);
+  assert.equal(calls[0].body, calls[2].body);
+});

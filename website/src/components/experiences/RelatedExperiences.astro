@@ -44,7 +44,7 @@ const { language } = experience;
 
 const renderingContext = resolveExperienceRenderingContext({
   pathname: Astro.url.pathname,
-  development: import.meta.env.DEV,
+  development: import.meta.env.DEV || import.meta.env.PUBLIC_VH_EDITORIAL_REVIEW === "1",
   published: experience.published
 });
 
