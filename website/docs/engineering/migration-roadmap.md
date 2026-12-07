@@ -1,6 +1,6 @@
 # Visit Hurghada migration roadmap
 
-Updated 2026-12-07. See [migration evidence](wordpress-astro-migration.md) for architectural decisions, feature history and cutover checks.
+Updated 2026-12-08. See [migration evidence](wordpress-astro-migration.md) for architectural decisions, feature history and cutover checks.
 
 ## Implemented
 
@@ -95,3 +95,17 @@ A `pricing-editor` can save drafts and read their history. An `administrator` ca
 Checkout and reservation revalidation still read the existing Git catalog. Pricing revisions never rewrite stored quotes or automatically affect new quotes. The operational browser test checks both properties with synthetic experience and transfer proposals. A controlled promotion must check overlapping date scopes and define precedence before adopting a revision.
 
 Next milestones are policy-backed availability and capacity allocation, reviewed promotion and rollback of approved catalog revisions, and private supplier assignments. The complete operational preview depends on those modules. Liveaboard photography, departure-specific rates and inclusions still require approved business material.
+
+## Private availability and calendar
+
+Main advanced to `ba2aa9d` with PR #18. The [post-merge Astro CI and MariaDB jobs](https://github.com/Visithurghada/visit-hurghada/actions/runs/47943422195) passed at that revision.
+
+Apply `database/availability.sql` after the existing booking and admin migrations. Run the existing private booking server over its configured operator HTTPS origin and set `BOOKING_INVENTORY_ENABLED=1` on every booking-server instance using that database. Keep the setting unset until the migration is in place. Availability does not activate booking intake or publication.
+
+At `/admin/availability/`, use the month, week and day views to review requests for Activities, Tours, Diving and private transfer legs. An `availability-editor` can edit inventory without accessing customer records. A reviewer can read the calendar and decide bookings. Administrators can do both. On the day view, select an experience and booking mode to block a date, record a manual departure or enter supplier-confirmed capacity for an existing scheduled departure. Record the source or reason with each edit. A confirmed return date can be recorded for multi-day planning. Transfers retain manual vehicle and driver verification for each leg.
+
+An authoritative value is total guest capacity for that product, booking mode, date and departure. Every guest counts as one place, and the minimum applies to each booking party. If modes or products share the same supplier capacity, keep them on manual verification until a shared pool can be confirmed and modeled. Capacity editing and approvals lock the same product-mode-day inside the transaction, and committed approvals consume capacity from the corresponding slot. Historical bookings retain their quotations and decisions. A block stops new approvals, and neither a calendar entry nor a valid quote replaces the operator's supplier attestation. Diving and other participant rules continue to be checked by the existing checkout validation. Customer communications and payments remain manual.
+
+Follow-up milestones include controlled publication and private rollback, supplier profiles and assignments, and an isolated operational demonstration. The optional `database/liveaboard-inventory.sql` foundation represents vessels, dated itineraries, capacity, cabin categories and expiring provisional hold records for individuals, groups, half charters and full charters. It contains no commercial records. A future hold service must serialize overlapping vessel and cabin allocations, enforce charter exclusivity and translate verified supplier evidence into inventory before ever exposing a reservation flow. Liveaboard photography, departure-specific rates and inclusions still require approved sources.
+
+Local verification passed for 10,047 regression tests, the TypeScript check, the 24-page static build, the editorial-review build, the booking-server smoke check and MariaDB 11.4 storage and administration integration. HTTPS Chromium tests exercised calendar layouts at 360, 768 and 1280 pixels, outbound and return transfer legs, role and CSRF enforcement, stale edits, blocked dates, departure cutoffs and minimums. Two simultaneous approvals for the final two places produced one approval and one conflict. A later capacity reduction below the confirmed party was rejected.

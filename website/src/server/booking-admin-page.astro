@@ -69,16 +69,23 @@ try {
         return respond(303, null, root + reference.toLowerCase() + "/");
       }
       if (result.status === "not-found") return respond(404, "Booking not found");
-      error = result.status === "availability-confirmation-required" ? "Confirm availability for the requested itinerary first."
+      const inventoryErrors: Record<string, string> = {
+        "inventory-blocked": "The requested date is blocked in availability.",
+        "inventory-full": "The departure has too few seats left for this party.",
+        "inventory-cutoff": "The departure booking cutoff has passed.",
+        "inventory-minimum": "The party is smaller than the departure minimum."
+      };
+      error = inventoryErrors[result.status] ?? (result.status === "availability-confirmation-required" ? "Confirm availability for the requested itinerary first."
         : result.status === "quote-no-longer-valid" ? "The stored quote expired, changed, or requires a manual quote. Review it with the customer before making a decision."
-          : "This request already has a conflicting decision.";
+          : "This request already has a conflicting decision.");
       Astro.response.status = result.status === "availability-confirmation-required" ? 422 : 409;
     }
   }
 
   if (session) {
     if (!canReadBookings(session.role)) {
-      const home = session.role === "pricing-editor" ? "/admin/pricing/" : "/admin/products/";
+      const home = session.role === "pricing-editor" ? "/admin/pricing/"
+        : session.role === "availability-editor" ? "/admin/availability/" : "/admin/products/";
       return reference ? respond(403, "Booking access required") : respond(303, null, home);
     }
     if (reference) {

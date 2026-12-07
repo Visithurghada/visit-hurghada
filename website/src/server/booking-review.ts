@@ -2,6 +2,7 @@ import type { Pool, RowDataPacket } from "mysql2/promise";
 import { calculateCheckout } from "../lib/booking-checkout.ts";
 import { checkoutDependencies } from "../lib/checkout-dependencies.ts";
 import { quotePrivateTransfer } from "../lib/private-transfers.ts";
+import { checkInventoryForApproval, inventoryEnabled } from "./admin-availability.ts";
 import type { PendingBookingRequest } from "./booking-request-intake.ts";
 
 export type BookingReviewAction = "status" | "approve" | "decline";
@@ -93,6 +94,8 @@ export async function reviewBooking(pool: Pool, action: BookingReviewAction, ref
   const connection = await pool.getConnection();
   let committed = false;
   try {
+    const useInventory = inventoryEnabled();
+    if (useInventory) await connection.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
     await connection.beginTransaction();
     const [requests] = await connection.execute<RowDataPacket[]>(
       "SELECT request_key, payload FROM booking_requests WHERE reference = ? FOR UPDATE",
@@ -120,6 +123,11 @@ export async function reviewBooking(pool: Pool, action: BookingReviewAction, ref
     }
     if (!recorded && decision === "approved" && !quoteStillValid(request, options.now ?? new Date())) {
       return { status: "quote-no-longer-valid", reference: normalizedReference } as const;
+    }
+
+    if (useInventory && !recorded && decision === "approved" && request.product === "experience") {
+      const issue = await checkInventoryForApproval(connection, request, options.now);
+      if (issue) return { status: issue, reference: normalizedReference } as const;
     }
 
     const message = request.product === "transfer"
