@@ -127,13 +127,24 @@ test('category publication is independent of experience migration', () => {
   }
 });
 
-test('actual registry remains unpublished and category destinations never fall back', () => {
+test('the registry exposes only approved category routes without fallback', () => {
   for (const language of registry.supportedLanguages) {
-    assert.deepEqual(categories.getAvailableCategoryRoutes(language), []);
+    const expected = [];
     for (const id of categories.getCategoryIds()) {
-      assert.equal(categories.getPublicCategoryRoute(id, language), null);
-      assert.equal(categories.getPublicCategoryPath(id, language), null);
+      const state = registry.categories[id].localized[language];
+      const approved = state.contentStatus === 'published' && state.publicationApproved
+        && state.routeImplemented && state.enabled;
+      assert.equal(categories.getPublicCategoryPath(id, language), approved ? state.pathname : null);
+      const route = categories.getPublicCategoryRoute(id, language);
+      if (approved) {
+        assert.equal(route.language, language);
+        assert.equal(route.pathname, state.pathname);
+        expected.push(route);
+      } else {
+        assert.equal(route, null);
+      }
     }
+    assert.deepEqual(categories.getAvailableCategoryRoutes(language), expected);
   }
   assert.equal(categories.identifyCategoryRoute('/de/touren/'), null);
 });
