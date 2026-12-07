@@ -155,3 +155,9 @@ Keep the legacy site active until the launch release passes these checks:
 4. Switch the domain only as part of the authorized cutover. Verify the two
    homepages, Contact, legal documents, transfer quote, a booking reference
    and one operational notification. Keep the WordPress rollback available.
+
+On 2026-12-07 the owner approved the current Transfers pages in English and
+German. The registry enables `/en/transfers/` and `/de/flughafentransfer/`
+with reciprocal alternates and sitemap entries. The quote calculator is
+available on both pages. Existing booking intake and legal publication gates
+still govern customer submissions.

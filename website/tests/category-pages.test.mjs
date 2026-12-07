@@ -32,7 +32,8 @@ test("unapproved categories stay out of public navigation and the sitemap", { ti
     assert.match(home, /hreflang="en"/);
     assert.match(home, /hreflang="de"/);
     for (const category of Object.values(registry.categories)) {
-      const { pathname } = category.localized[language];
+      const { pathname, publicationApproved } = category.localized[language];
+      if (publicationApproved) continue;
       assert.doesNotMatch(home, new RegExp(`href="${pathname}"`));
       assert.equal((await get(pathname)).status, 404);
     }
@@ -41,11 +42,31 @@ test("unapproved categories stay out of public navigation and the sitemap", { ti
   const sitemap = await (await get("/sitemap.xml")).text();
   assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]), [
     "https://visit-hurghada.de/de/",
+    "https://visit-hurghada.de/de/flughafentransfer/",
     "https://visit-hurghada.de/de/kontakt/",
     "https://visit-hurghada.de/en/",
-    "https://visit-hurghada.de/en/contact/"
+    "https://visit-hurghada.de/en/contact/",
+    "https://visit-hurghada.de/en/transfers/"
   ]);
   assert.match(await (await get("/en/checkout/")).text(), /name="robots" content="noindex, nofollow"/);
+});
+
+test("approved bilingual Transfers pages have reciprocal alternates and remain quote-only", { timeout: 30000 }, async t => {
+  const get = await startSite(t);
+  const routes = { en: "/en/transfers/", de: "/de/flughafentransfer/" };
+  for (const [language, pathname] of Object.entries(routes)) {
+    const response = await get(pathname);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes(`rel="canonical" href="https://visit-hurghada.de${pathname}"`));
+    for (const [locale, alternate] of Object.entries(routes)) {
+      assert.ok(html.includes(`hreflang="${locale}" href="https://visit-hurghada.de${alternate}"`));
+    }
+    assert.ok((await (await get(`/${language}/`)).text()).includes(`href="${pathname}"`));
+    assert.match(html, /<form data-transfer-checkout\b/);
+    assert.match(html, /Booking requests are currently unavailable|Buchungsanfragen sind derzeit nicht verfügbar/);
+    assert.doesNotMatch(html, /data-transfer-request\b/);
+  }
 });
 
 test("category rendering and discovery follow independent language approvals", { timeout: 30000 }, async t => {
