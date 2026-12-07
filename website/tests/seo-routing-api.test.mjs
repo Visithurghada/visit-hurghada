@@ -22,8 +22,7 @@ import {
   isSeoMigrationActive
 } from '../src/i18n/experience-routes.ts';
 
-import registry from '../src/data/seo-url-registry.json'
-  with { type: 'json' };
+import registry from '../src/data/seo-url-registry.json' with { type: 'json' };
 
 const ids = getExperienceIds();
 const languages = ['en', 'de'];

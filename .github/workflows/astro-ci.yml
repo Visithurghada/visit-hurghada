@@ -40,6 +40,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Validate registered tests
         run: npm run test:registration
+      - name: Check TypeScript
+        run: npm run check:types
       - name: Run regression suite
         run: npm test
       - name: Build production
