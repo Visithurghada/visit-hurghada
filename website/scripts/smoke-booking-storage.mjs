@@ -94,26 +94,35 @@ try {
   }
 
   const english = await submitTransfer("en");
-  assert.deepEqual(await reviewTransferBooking(pool, "status", english, now), {
+  assert.deepEqual(await reviewTransferBooking(pool, "status", english, { now }), {
     status: "pending-approval", reference: english
   });
-  const approvals = await Promise.all([reviewTransferBooking(pool, "approve", english, now),
-    reviewTransferBooking(pool, "approve", english, now)]);
+  assert.deepEqual(await reviewTransferBooking(pool, "approve", english, { now }), {
+    status: "availability-confirmation-required"
+  });
+  assert.equal((await reviewTransferBooking(pool, "status", english)).status, "pending-approval");
+  const approvals = await Promise.all([reviewTransferBooking(pool, "approve", english, { now, availabilityConfirmed: true }),
+    reviewTransferBooking(pool, "approve", english, { now, availabilityConfirmed: true })]);
   assert.deepEqual(approvals[0], approvals[1]);
   assert.equal(approvals[0].status, "approved");
+  const [recordedApprovals] = await pool.execute(
+    "SELECT availability_confirmed FROM transfer_booking_decisions JOIN booking_requests USING (request_key) WHERE reference = ?",
+    [english]
+  );
+  assert.deepEqual(recordedApprovals, [{ availability_confirmed: 1 }]);
   assert.match(approvals[0].customerMessage, /€324\.00/);
   assert.match(approvals[0].customerMessage, /payment link separately/);
   assert.doesNotMatch(approvals[0].customerMessage, /guest@example\.test/);
-  assert.deepEqual(await reviewTransferBooking(pool, "status", english, now), approvals[0]);
-  assert.deepEqual(await reviewTransferBooking(pool, "decline", english, now), {
+  assert.deepEqual(await reviewTransferBooking(pool, "status", english, { now }), approvals[0]);
+  assert.deepEqual(await reviewTransferBooking(pool, "decline", english, { now }), {
     status: "conflict", decision: "approved", reference: english
   });
 
   const german = await submitTransfer("de");
-  assert.deepEqual(await reviewTransferBooking(pool, "approve", german, new Date("2027-06-08T10:00Z")), {
+  assert.deepEqual(await reviewTransferBooking(pool, "approve", german, { now: new Date("2027-06-08T10:00Z"), availabilityConfirmed: true }), {
     status: "quote-no-longer-valid", reference: german
   });
-  const germanApproval = await reviewTransferBooking(pool, "approve", german, now);
+  const germanApproval = await reviewTransferBooking(pool, "approve", german, { now, availabilityConfirmed: true });
   assert.equal(germanApproval.status, "approved");
   assert.match(germanApproval.customerMessage, /324,00\s*€/);
   assert.match(germanApproval.customerMessage, /in bar/);
@@ -123,16 +132,25 @@ try {
     "UPDATE booking_requests SET payload = JSON_SET(payload, '$.quotation.totalCents', ?) WHERE reference = ?",
     [30000, changedFare]
   );
-  assert.equal((await reviewTransferBooking(pool, "approve", changedFare, now)).status, "quote-no-longer-valid");
-  assert.equal((await reviewTransferBooking(pool, "status", changedFare, now)).status, "pending-approval");
+  assert.equal((await reviewTransferBooking(pool, "approve", changedFare, { now, availabilityConfirmed: true })).status, "quote-no-longer-valid");
+  assert.equal((await reviewTransferBooking(pool, "status", changedFare, { now })).status, "pending-approval");
 
   const declineReference = await submitTransfer("de");
-  const decline = await reviewTransferBooking(pool, "decline", declineReference, now);
+  const decline = await reviewTransferBooking(pool, "decline", declineReference, { now });
   assert.equal(decline.status, "declined");
   assert.match(decline.customerMessage, /nicht bestätigen/);
-  assert.deepEqual(await reviewTransferBooking(pool, "decline", declineReference, now), decline);
-  assert.equal((await reviewTransferBooking(pool, "status", randomUUID(), now)).status, "not-found");
-  assert.equal((await reviewTransferBooking(pool, "status", "invalid", now)).status, "invalid-reference");
+  assert.deepEqual(await reviewTransferBooking(pool, "decline", declineReference, { now }), decline);
+  const disputed = await submitTransfer("en");
+  const competingDecisions = await Promise.all([
+    reviewTransferBooking(pool, "approve", disputed, { now, availabilityConfirmed: true }),
+    reviewTransferBooking(pool, "decline", disputed, { now })
+  ]);
+  const winner = competingDecisions.find(result => result.status !== "conflict");
+  assert.ok(winner?.status === "approved" || winner?.status === "declined");
+  assert.equal(competingDecisions.filter(result => result.status === "conflict").length, 1);
+  assert.deepEqual(await reviewTransferBooking(pool, "status", disputed, { now }), winner);
+  assert.equal((await reviewTransferBooking(pool, "status", randomUUID(), { now })).status, "not-found");
+  assert.equal((await reviewTransferBooking(pool, "status", "invalid", { now })).status, "invalid-reference");
   console.log("MariaDB verified synthetic transfer intake, localized decisions, concurrent approval and request tracking.");
 
 } finally {

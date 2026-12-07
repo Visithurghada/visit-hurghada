@@ -31,12 +31,16 @@ function customerMessage(reference: string, decision: Decision, request: Transfe
   ].join("\n");
 }
 
-export async function reviewTransferBooking(pool: Pool, action: TransferReviewAction, reference: string, now = new Date()) {
+export async function reviewTransferBooking(pool: Pool, action: TransferReviewAction, reference: string, options: { now?: Date; availabilityConfirmed?: boolean } = {}) {
   if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(reference)) {
     return { status: "invalid-reference" } as const;
   }
+  if (action === "approve" && options.availabilityConfirmed !== true) {
+    return { status: "availability-confirmation-required" } as const;
+  }
   const normalizedReference = reference.toLowerCase();
   const connection = await pool.getConnection();
+  let committed = false;
   try {
     await connection.beginTransaction();
     const [requests] = await connection.execute<RowDataPacket[]>(
@@ -49,7 +53,7 @@ export async function reviewTransferBooking(pool: Pool, action: TransferReviewAc
     if (request?.product !== "transfer") return { status: "not-found" } as const;
 
     const [decisions] = await connection.execute<RowDataPacket[]>(
-      "SELECT decision FROM transfer_booking_decisions WHERE request_key = ?",
+      "SELECT decision FROM transfer_booking_decisions WHERE request_key = ? FOR UPDATE",
       [row.request_key]
     );
     const recorded = decisions[0]?.decision as Decision | undefined;
@@ -62,7 +66,7 @@ export async function reviewTransferBooking(pool: Pool, action: TransferReviewAc
     if (!decision) return { status: "pending-approval", reference: normalizedReference } as const;
 
     if (!recorded && decision === "approved") {
-      const currentQuote = quotePrivateTransfer(request.draft.transfer, undefined, now);
+      const currentQuote = quotePrivateTransfer(request.draft.transfer, undefined, options.now ?? new Date());
       if (currentQuote.status !== "priced" || currentQuote.totalCents !== request.quotation.totalCents) {
         return { status: "quote-no-longer-valid", reference: normalizedReference } as const;
       }
@@ -71,16 +75,17 @@ export async function reviewTransferBooking(pool: Pool, action: TransferReviewAc
     const message = customerMessage(normalizedReference, decision, request);
     if (!recorded) {
       await connection.execute(
-        "INSERT INTO transfer_booking_decisions (request_key, decision, decided_at) VALUES (?, ?, UTC_TIMESTAMP(3))",
-        [row.request_key, decision]
+        "INSERT INTO transfer_booking_decisions (request_key, decision, availability_confirmed, decided_at) VALUES (?, ?, ?, UTC_TIMESTAMP(3))",
+        [row.request_key, decision, decision === "approved"]
       );
     }
     await connection.commit();
+    committed = true;
     return { status: decision, reference: normalizedReference, customerMessage: message };
   } finally {
     try {
       // Also releases locks on early returns and failed statements.
-      await connection.rollback();
+      if (!committed) await connection.rollback();
     } finally {
       connection.release();
     }
