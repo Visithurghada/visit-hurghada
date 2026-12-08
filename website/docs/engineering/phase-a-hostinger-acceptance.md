@@ -24,7 +24,7 @@ Review the 14 captures in `visual-review/index.md`, then open the actual exporte
 | Contact | `/en/contact/` | `/de/kontakt/` |
 | Review root alias | `/` canonicalizes to `/en/` | German is available via the language switch |
 
-Engineering shortened the transfer headings after reviewing the desktop wrap and reinforced navigation keyboard focus on the dark header. The local rehearsal checks skip links, language metadata, images and horizontal overflow. Owner review remains open for both languages' wording and typography, contact details, intended email and phone inquiry flow, image crop and rights, and legal and privacy requirements. Verify accessibility and performance on the actual private hosting path before release. Record decisions against the exact commit.
+Visual review identified uneven desktop hero coverage and awkward transfer heading wraps. The hero now fills its frame at both widths, capture waits for image decoding, transfer headings are shorter, and navigation keyboard focus is clearer on the dark header. The local rehearsal checks skip links, language metadata, image loading and hero coverage, and horizontal overflow. Owner review remains open for both languages' wording and typography, contact details, intended email and phone inquiry flow, image crop and rights, and legal and privacy requirements. Verify accessibility and performance on the actual private hosting path before release. Record decisions against the exact commit.
 
 ## Inactive exact-path overlay
 

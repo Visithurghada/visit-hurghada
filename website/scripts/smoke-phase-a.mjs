@@ -98,11 +98,6 @@ server.serve_forever()
       assert.equal(await page.locator('html').getAttribute('lang'), language);
       assert.equal(await page.locator('h1').count(), 1);
       assert.equal(await page.locator('form').count(), 0);
-      const skip = page.getByRole('link', { name: language === 'de' ? 'Zum Inhalt springen' : 'Skip to content' });
-      await page.keyboard.press('Tab');
-      assert.ok(await skip.evaluate(link => link === document.activeElement));
-      await page.keyboard.press('Enter');
-      assert.ok(await page.locator('main').evaluate(main => main === document.activeElement));
       const metrics = await page.evaluate(async () => {
         const images = Array.from(document.images);
         await Promise.all(images.map(image => { image.loading = 'eager'; return image.decode().catch(() => undefined); }));
@@ -112,8 +107,20 @@ server.serve_forever()
       });
       assert.equal(metrics.failed, 0, id);
       assert.equal(metrics.overflow, 0, id);
-      await page.goto(origin + route);
+      if (id === 'root' || id.startsWith('home-')) {
+        assert.ok(await page.locator('[data-hero-image]').evaluate(image => {
+          const frame = image.closest('section').getBoundingClientRect();
+          const photo = image.getBoundingClientRect();
+          return photo.x === frame.x && photo.y === frame.y && photo.width === frame.width &&
+            photo.height === frame.height && getComputedStyle(image).objectFit === 'cover';
+        }), `Hero should fill its frame on ${device} ${route}`);
+      }
       if (output) await page.screenshot({ path: join(output, `${device}-${id}.png`), fullPage: true, animations: 'disabled' });
+      const skip = page.getByRole('link', { name: language === 'de' ? 'Zum Inhalt springen' : 'Skip to content' });
+      await page.keyboard.press('Tab');
+      assert.ok(await skip.evaluate(link => link === document.activeElement));
+      await page.keyboard.press('Enter');
+      assert.ok(await page.locator('main').evaluate(main => main === document.activeElement));
       report.push(`| ${device} ${route} | [${device}-${id}](${device}-${id}.png) | ${metrics.interactive}ms | ${metrics.count} passed |`);
     }
   }
