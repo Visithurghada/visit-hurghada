@@ -8,7 +8,8 @@ The owner brief of December 8, 2026 approves preparation of the following change
 | WordPress 11714 | Replace Orange Island with Orange Bay. Preserve the existing route while the localized candidates are protected. |
 | Other WordPress URLs | Prepare verified mappings. Resolve the 35 unresolved dispositions with specific evidence and keep uncertain equivalence open. |
 | Payments and confirmation | Begin commercial booking with supplier verification, operator confirmation and manually arranged payments. The existing synthetic gateway remains isolated. |
-| Hosting | Assess current hosting and subscription capabilities before proposing procurement. |
+| Hosting, confirmed December 9, 2026 | Hostinger Business Web Hosting for visit-hurghada.de. Owner reports MySQL, phpMyAdmin, FTP and SSH in hPanel and a separate Node.js app on a temporary Hostinger hostname. Evaluate existing hosting first. |
+| Phase A content, approved December 9, 2026 | Owner approved the informational content for the existing bilingual homepage, transfer and contact pages. Legal approval, media rights, visual acceptance, upload, publication and deployment authorization remain open. |
 | Release | Ship approved sections in phases. The conditional target for the informational storefront is December 21, 2026. |
 
 ## SEO and product readiness
@@ -25,14 +26,14 @@ Production manual settlement still needs approved payment methods, a communicati
 
 ## Existing hosting assessment
 
-Historical repository evidence confirms a Hostinger static build and a password-protected editorial endpoint that returned HTTP 401. The current provider, subscription and management dashboard capabilities remain unverified. Public DNS identifies a network endpoint only. Use the existing hosting plan name and dashboard capabilities before a purchase decision. [Historical evidence](wordpress-astro-migration.md) · [Operations requirements](production-operations.md)
+Historical repository evidence confirms a Hostinger static build and a password-protected editorial endpoint that returned HTTP 401. The owner confirmed the provider, Business subscription and listed dashboard facilities. Exact ingress, database engine/version, resource quotas and temporary-app behavior require a private rehearsal. The [Hostinger Business runbook](hostinger-business-preview.md) records the current evidence and deployment settings. [Historical evidence](wordpress-astro-migration.md) · [Operations requirements](production-operations.md)
 
 | Capability | Verified for existing hosting | Decision needed |
 | --- | --- | --- |
 | Astro static output and protected editorial setup | Hostinger historical evidence | Confirm current plan, rollback storage and private staging availability. |
 | Domain routing, HTTPS, secure admin | Historical web service evidence | Confirm current TLS ownership, access control, logs and rollback. |
-| Persistent Node, environment secrets, supervised background jobs | Unknown | Verify exact runtime, process controls and secret scope. |
-| MariaDB and private database networking | Unknown | Verify version, network isolation, permissions and restore access. |
+| Managed Node and environment secrets | Separate Node app reported by owner | Verify exact runtime, managed port, restart, cron and secret scope. Always-running workers are outside shared hosting. |
+| MariaDB and private database networking | MySQL and phpMyAdmin controls reported by owner | Verify actual engine/version, network isolation, permissions and restore access. |
 | Reverse proxy and trusted client identity | Unknown | Verify trusted peer and header policy, throttling and upstream isolation. |
 | Backups, monitoring and rollback | Unknown | Confirm ownership, retention, alert delivery, restore drill and paired build retention. |
 

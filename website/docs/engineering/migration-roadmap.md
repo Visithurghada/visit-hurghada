@@ -195,3 +195,7 @@ PR #32 integrated at `4df19e3`. The [final acceptance register](final-acceptance
 ## Legacy trip parity and private release candidate
 
 PR #33 merged at `b0a231a`. The [integrated Astro suite](https://github.com/Visithurghada/visit-hurghada/actions/runs/48114190118) and [private staging suite](https://github.com/Visithurghada/visit-hurghada/actions/runs/48114193402) cover the merged SEO baseline. The [legacy trip register](legacy-trip-decisions.csv) ties 15 WordPress exports to tracked bilingual Astro routes without activating canonicals, redirects, indexing or publication on those routes. The [release candidate guide](release-candidate.md) records the private owner workflow and unresolved decisions.
+
+## Hostinger Business owner preview
+
+The owner confirmed the Business subscription and approved the existing Phase A informational copy. The [Hostinger Business runbook](hostinger-business-preview.md) links the authenticated Node package, local Apache fixture, operational requirements and open acceptance gates. Continue the bilingual editorial and manual booking review independently of hPanel deployment.

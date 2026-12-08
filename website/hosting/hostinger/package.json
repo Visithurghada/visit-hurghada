@@ -1,0 +1,11 @@
+{
+  "name": "visit-hurghada-hostinger-preview",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": "24.x" },
+  "main": "server.cjs",
+  "scripts": {
+    "build": "node --check server.cjs",
+    "start": "node server.cjs"
+  }
+}

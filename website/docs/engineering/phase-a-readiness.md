@@ -36,14 +36,14 @@ Historical evidence verifies static staging and a password-protected editorial e
 
 Phase B additionally requires a supported persistent Node runtime, process lifecycle and worker scheduling, protected environment variables, compatible MariaDB and private network access, migrations and restore, private admin ingress, trusted proxy attribution and rate limiting, and approved communication delivery. Those capabilities are independent of Phase A static hosting.
 
-**Owner evidence request.** Provide the exact Hostinger plan name and whether the dashboard offers separate document roots, certificate controls, exact-path routing with WordPress fallback, and site backup/restore. Screenshots of those control names are enough. Keep credentials, account identifiers and secret values out of the evidence.
+**Owner evidence request.** The owner confirmed Business Web Hosting and a separate Node app. Verify whether the dashboard offers separate document roots, certificate controls, exact-path routing with WordPress fallback, and site backup/restore. Screenshots of those control names are enough. Keep credentials, account identifiers and secret values out of the evidence.
 
 ## Owner acceptance and ranked blockers
 
 | Priority | Needed before approval |
 | --- | --- |
 | P0 | Approve the exact route-scoped topology and prove preservation of the live WordPress URL space and sitemap. Full replacement fails the coverage check. |
-| P0 | Provide the Hostinger plan and verify the actual private edge and rollback controls, or keep WordPress in service. |
+| P0 | Verify the actual private edge and rollback controls, or keep WordPress in service. |
 | P0 | Review visual and functional evidence in English and German, verify the private owner URL, and approve applicable legal and privacy notices for the chosen scope. No legal drafts are included in this candidate. |
 | P0 | Record explicit approval for the final commit, hosting upload and path changes, release window, operator, rollback owner and review-gate changes. |
 | P1 | Approve hero and transfer imagery and confirm media usage rights, contact details, localized wording and intended customer inquiry flow. Hold detailed product and category content until approved. |
