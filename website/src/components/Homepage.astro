@@ -8,6 +8,7 @@ import { internationalizationConfig, supportedLanguages } from '../i18n/config';
 import { getPageUrl } from '../i18n/routes';
 import { useTranslations } from '../i18n/utils';
 import { getCategoryIds, getCategoryLabel, getCategoryImage, getCategorySearchAliases, getPublicCategoryPath } from '../i18n/category-routes.mjs';
+import business from '../data/business-config.json';
 
 interface Props {
   lang: 'en' | 'de';
@@ -18,6 +19,15 @@ const t = useTranslations(lang);
 const homeUrl = (language: typeof lang) =>
   new URL(getPageUrl('home', language), internationalizationConfig.siteUrl).href;
 const alternates = supportedLanguages.map(language => ({ lang: language, href: homeUrl(language) }));
+const organizationId = new URL('#organization', business.website).href;
+const homeStructuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': organizationId, name: business.brandName, url: business.website },
+    { '@type': 'WebSite', '@id': new URL('#website', business.website).href, name: business.brandName,
+      url: business.website, inLanguage: supportedLanguages, publisher: { '@id': organizationId } }
+  ]
+};
 
 const categories = getCategoryIds().map(id => ({
   label: getCategoryLabel(id, lang),
@@ -31,6 +41,7 @@ const categories = getCategoryIds().map(id => ({
   canonical={homeUrl(lang)}
   alternates={[...alternates, { lang: 'x-default', href: homeUrl(internationalizationConfig.defaultLanguage) }]}
 >
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(homeStructuredData).replaceAll('<', '\\u003c')}></script>
 
   <section class="hero">
     <HeroPicture alt="" class="hero-image" />
