@@ -151,10 +151,29 @@ test("editorial review gates keep drafts out of production navigation and index 
       assert.doesNotMatch(review, /rel="canonical"/);
       assert.ok(review.includes(`href="/dev/content/${language === "en" ? "de" : "en"}/legal-${id}/"`));
     }
+    for (const id of ["destinations", "fitness-levels"]) {
+      const reviewPath = `/dev/content/${language}/${id}/`;
+      assert.ok(html.includes(`href="${reviewPath}"`));
+      const preview = await get(reviewPath);
+      assert.equal(preview.status, 200);
+      const review = await preview.text();
+      assert.match(review, /name="robots" content="noindex, nofollow"/);
+      assert.doesNotMatch(review, /rel="canonical"/);
+      if (id === "destinations") {
+        assert.match(review, new RegExp(`href="/dev/experiences/preview/${language}/luxor-`));
+      } else {
+        assert.match(review, /5\. Extrem/);
+      }
+    }
     assert.equal((await get(`/${language}/faq/`)).status, 404);
     assert.doesNotMatch(await (await get(`/${language}/`)).text(), new RegExp(`href="/${language}/faq/"`));
   }
   assert.equal((await get("/faqs-2/")).status, 404);
+  assert.equal((await get("/destination/")).status, 404);
+  assert.equal((await get("/fitness-level-explanation/")).status, 404);
+  assert.equal((await get("/en/fitness-levels/")).status, 404);
+  assert.equal((await get("/de/fitnessstufen/")).status, 404);
+  assert.doesNotMatch(await (await get("/sitemap.xml")).text(), /fitness-levels|fitnessstufen|\/destinations\//);
   assert.doesNotMatch(await (await get("/sitemap.xml")).text(), /\/(?:faq|blog)\//);
 });
 

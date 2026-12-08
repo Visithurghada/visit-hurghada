@@ -1,4 +1,5 @@
 ---
+import DestinationDirectoryReview from "../../../../components/DestinationDirectoryReview.astro";
 import ExperienceCategoryReview from "../../../../components/ExperienceCategoryReview.astro";
 import { editorialExperienceCategories as reviewCategories } from "../../../../i18n/editorial-category-review";
 import { getCategoryLabel, getPublicCategoryRoute, type CategoryId } from "../../../../i18n/category-routes.mjs";
@@ -17,6 +18,7 @@ import { getEditorialRoutes, type EditorialRoute } from "../../../../i18n/editor
 export function getStaticPaths() {
   return supportedLanguages.flatMap(lang => [
     { params: { lang, page: "index" }, props: { lang, route: null, article: null } },
+    { params: { lang, page: "destinations" }, props: { lang, destinations: true } },
     ...reviewCategories.map(category => ({
       params: { lang, page: `category-${category}` }, props: { lang, category }
     })),
@@ -33,20 +35,26 @@ export function getStaticPaths() {
   ]);
 }
 
-const { lang, route, article, category, legal } = Astro.props as {
+const { lang, route, article, category, legal, destinations } = Astro.props as {
   lang: Language;
   route: EditorialRoute | null;
   article: typeof articles.hotels.en | null;
   category?: CategoryId;
+  destinations?: boolean;
   legal?: ReturnType<typeof getLegalRoutes>[number] & ReturnType<typeof getLegalDocument>["localized"];
 };
-const experiences = route || article || category || legal ? [] : getExperiencePreviewInventory().filter(experience => experience.language === lang);
+const experiences = route || article || category || legal || destinations ? [] : getExperiencePreviewInventory().filter(experience => experience.language === lang);
 const transfer = getPublicCategoryRoute("transfers", lang);
 const categoryTitle = category && getCategoryLabel(category, lang);
 const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for editorial review";
 ---
 
-{legal ? (
+{destinations ? (
+  <BaseLayout title={lang === "de" ? "Reiseziele in Ägypten" : "Travel destinations in Egypt"}
+    description={lang === "de" ? "Ausflüge nach Reiseziel entdecken." : "Browse experiences by destination."} lang={lang} noindex>
+    <DestinationDirectoryReview language={lang} />
+  </BaseLayout>
+) : legal ? (
   <BaseLayout title={legal.title} description={legal.description} lang={lang} noindex>
     <section class="container">
       <h1>{legal.title}</h1>
@@ -74,6 +82,7 @@ const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for 
         {transfer && <a href={transfer.pathname}>{getCategoryLabel("transfers", lang)}</a>}
       </nav>
       <ul>
+        <li><a href={`/dev/content/${lang}/destinations/`}>{lang === "de" ? "Reiseziele" : "Destinations"}</a></li>
         {reviewCategories.map(id => (
           <li><a href={`/dev/content/${lang}/category-${id}/`}>{getCategoryLabel(id, lang)}</a></li>
         ))}
