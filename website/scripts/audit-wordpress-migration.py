@@ -250,6 +250,10 @@ def verify_cutover(build, matrix_file, decisions_file):
                   for key in ("pathname", "previousPath")}
     observed = {row["Original URL"] for row in rows if row["WordPress HTTP"] == "200"}
     assert len(observed) == 62, "Observed WordPress sitemap inventory changed"
+    source_only = {row["Original URL"] for row in rows if row["Language"] == "Source only"}
+    assert len(decisions) == len(source_only) == 35 and {row["Original URL"] for row in decisions} == source_only, "Legacy disposition register differs from the 35 source-only matrix URLs"
+    for row in decisions:
+        assert row["Redirect proposal"].startswith("Inactive;") and row["Publication gate"], row["Original URL"]
     public = {row["Replacement Astro URL"] for row in rows if row["Content migration status"] == "Public build"}
     protected = {row["Private review route"] for row in rows if row["Private review route"]}
     checkouts = {"/en/checkout/", "/de/checkout/"}
