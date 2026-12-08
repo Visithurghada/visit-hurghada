@@ -3,7 +3,6 @@ import DestinationDirectoryReview from "../../../../components/DestinationDirect
 import ExperienceCategoryReview from "../../../../components/ExperienceCategoryReview.astro";
 import { editorialReviewCategories as reviewCategories, type EditorialReviewCategory } from "../../../../i18n/editorial-category-review";
 import { getCategoryLabel, getPublicCategoryRoute } from "../../../../i18n/category-routes.mjs";
-import CategoryArticle from "../../../../components/CategoryArticle.astro";
 import articles from "../../../../data/editorial/category-articles.json";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
 import { getExperiencePreviewInventory } from "../../../../i18n/experience-registry";
@@ -17,31 +16,29 @@ import { getEditorialRoutes, type EditorialRoute } from "../../../../i18n/editor
 
 export function getStaticPaths() {
   return supportedLanguages.flatMap(lang => [
-    { params: { lang, page: "index" }, props: { lang, route: null, article: null } },
+    { params: { lang, page: "index" }, props: { lang, route: null } },
     { params: { lang, page: "destinations" }, props: { lang, destinations: true } },
     ...reviewCategories.map(category => ({
       params: { lang, page: `category-${category}` }, props: { lang, category }
     })),
-    { params: { lang, page: "category-hotels" }, props: { lang, route: null, article: articles.hotels[lang] } },
     ...getLegalRoutes(true).filter(document => document.lang === lang).map(legal => ({
       params: { lang, page: `legal-${legal.documentId}` },
       props: { lang, legal: { ...legal, ...getLegalDocument(legal.documentId, lang).localized } }
     })),
     ...getEditorialRoutes(lang, true).map(route => ({
-      params: { lang, page: route.id }, props: { lang, route, article: null }
+      params: { lang, page: route.id }, props: { lang, route }
     }))
   ]);
 }
 
-const { lang, route, article, category, legal, destinations } = Astro.props as {
+const { lang, route, category, legal, destinations } = Astro.props as {
   lang: Language;
   route: EditorialRoute | null;
-  article: typeof articles.hotels.en | null;
   category?: EditorialReviewCategory;
   destinations?: boolean;
   legal?: ReturnType<typeof getLegalRoutes>[number] & ReturnType<typeof getLegalDocument>["localized"];
 };
-const experiences = route || article || category || legal || destinations ? [] : getExperiencePreviewInventory().filter(experience => experience.language === lang);
+const experiences = route || category || legal || destinations ? [] : getExperiencePreviewInventory().filter(experience => experience.language === lang);
 const transfer = getPublicCategoryRoute("transfers", lang);
 const categoryArticle = category && articles[category][lang];
 const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for editorial review";
@@ -67,11 +64,7 @@ const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for 
   <BaseLayout title={categoryArticle.title} description={categoryArticle.description} lang={lang} noindex>
     <ExperienceCategoryReview id={category} language={lang} />
   </BaseLayout>
-) : route ? <EditorialPage route={route} preview /> : article ? (
-  <BaseLayout title={article.title} description={article.description} lang={lang} noindex>
-    <CategoryArticle article={article} language={lang} />
-  </BaseLayout>
-) : (
+) : route ? <EditorialPage route={route} preview /> : (
   <BaseLayout title={title} description={title} lang={lang} noindex>
     <section class="container">
       <h1>{title}</h1>
@@ -84,7 +77,6 @@ const title = lang === "de" ? "Seiten zur redaktionellen Prüfung" : "Pages for 
         {reviewCategories.map(id => (
           <li><a href={`/dev/content/${lang}/category-${id}/`}>{articles[id][lang].title}</a></li>
         ))}
-        <li><a href={`/dev/content/${lang}/category-hotels/`}>{articles.hotels[lang].title}</a></li>
         {getEditorialRoutes(lang, true).map(page => <li><a href={page.previewPath}>{page.title}</a></li>)}
       </ul>
       <h2>{lang === "de" ? "Rechtliche Dokumente" : "Legal documents"}</h2>

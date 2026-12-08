@@ -229,8 +229,10 @@ test("hotel and guide drafts have bilingual noindex previews behind category app
       assert.equal(response.status, 200);
       const html = await response.text();
       assert.match(html, /name="robots" content="noindex, nofollow"/);
-      assert.match(html, id === "guide" ? /<article[^>]*category-review/ : /<article[^>]*category-article/);
+      assert.match(html, /<article[^>]*category-review/);
       assert.doesNotMatch(html, /rel="canonical"/);
+      const peer = language === "en" ? "de" : "en";
+      assert.ok(html.includes(`href="/dev/content/${peer}/category-${id}/" lang="${peer}" hreflang="${peer}"`));
       assert.equal((await get(publicPath)).status, 404);
     }
   }
