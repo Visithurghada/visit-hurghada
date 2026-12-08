@@ -21,7 +21,7 @@ const experiences = getCategoryExperienceIds(id).map(experienceId => {
 });
 ---
 
-<section class="container category-review">
+<article class="container category-review">
   <nav aria-label={de ? "Redaktionelle Prüfung" : "Editorial review"} class="review-nav">
     <a href={`/dev/content/${language}/index/`}>{de ? "Zur Übersicht" : "Review index"}</a>
     <a href={`/dev/content/${peer}/category-${id}/`} lang={peer} hreflang={peer}>{de ? "English" : "Deutsch"}</a>
@@ -57,7 +57,7 @@ const experiences = getCategoryExperienceIds(id).map(experienceId => {
       <a href={`/dev/content/${language}/category-${category}/`}>{articles[category][language].title}</a>
     ))}
   </nav>
-</section>
+</article>
 
 <style>
   .category-review { padding-block: 2rem 4rem; }
