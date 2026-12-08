@@ -1,12 +1,12 @@
 # MariaDB and Git catalog recovery
 
-The isolated recovery exercise runs after the commercial browser rehearsal. It takes a MariaDB 11.4 transaction-consistent dump, archives the authoritative Git catalog at the checked-out revision, and restores MariaDB into a fresh container with networking disabled. It compares deterministic SQL data hashes for reservations, decisions, capacity, pricing, supplier assignments, catalog history, payments, refunds, customer requests and administrative audit. It then deletes restored admin sessions and customer access grants and checks that the same commercial records still match. The catalog release file extracted from the archive is checked against Git byte for byte.
+The isolated recovery exercise runs after the commercial browser rehearsal. It takes a MariaDB 11.4 transaction-consistent dump, archives the authoritative Git catalog at the checked-out revision, and restores MariaDB into a fresh container with networking disabled. It compares deterministic SQL data hashes for reservations, decisions, capacity, pricing, supplier assignments, catalog history, payments, refunds, customer requests and administrative audit. It then deletes restored admin sessions and customer access grants and checks that the same commercial records still match. The recovery exercise compares the contents of every archived catalog file with the Git tree at that revision.
 
 ## Rehearse on synthetic data
 
 From `website/`, run the existing `npm run check:booking-admin` against the dedicated local `booking_ci` MariaDB 11.4 container. It prepares the fixtures through the real booking, inventory, customer, document and payment workflows. Run `./staging/rehearse-restore.sh <fixture-container>` immediately afterward. The script checks the container image and synthetic fixture identity before it reads records. It creates private temporary files, verifies the result, and removes its temporary files and restored container. On a constrained workstation, set `VH_RECOVERY_STOP_SOURCE=1` to stop the disposable test source after the backup is complete. A source started with `--rm` will then be removed by Docker.
 
-A local run completed in 22 seconds with byte-identical catalog data, matching operational records, and zero active restored sessions. This measurement is for synthetic data on this runner. The same check is part of the MariaDB CI job.
+The MariaDB CI job records the recovery time, archived file count, Git revision, and session invalidation result for each synthetic run.
 
 ## Restore an authorized private environment
 

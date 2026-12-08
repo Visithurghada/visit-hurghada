@@ -57,8 +57,15 @@ revision=$(git rev-parse HEAD)
 git -C "$repo" archive --format=tar "$revision" website/src/data > "$scratch/catalog.tar"
 mkdir "$scratch/catalog"
 tar -xf "$scratch/catalog.tar" -C "$scratch/catalog"
-git -C "$repo" show "$revision:website/src/data/catalog-release.ts" > "$scratch/catalog-release.ts"
-cmp "$scratch/catalog-release.ts" "$scratch/catalog/website/src/data/catalog-release.ts"
+git -C "$repo" ls-tree -rz --format='%(objecttype) %(objectname) %(path)' "$revision" website/src/data > "$scratch/catalog-tree"
+files=0
+while IFS=' ' read -r -d '' type expected_blob path; do
+  test "$type" = blob
+  test -f "$scratch/catalog/$path"
+  test "$(git -C "$repo" hash-object --no-filters "$scratch/catalog/$path")" = "$expected_blob"
+  files=$((files + 1))
+done < "$scratch/catalog-tree"
+test "$files" -gt 0
 
 if [[ "${VH_RECOVERY_STOP_SOURCE:-0}" == 1 ]]; then
   docker stop "$source_container" >/dev/null
@@ -79,5 +86,5 @@ db "$restore_container" -e 'DELETE FROM booking_admin_sessions; DELETE FROM cust
 test "$(db "$restore_container" -NBe 'SELECT (SELECT COUNT(*) FROM booking_admin_sessions)+(SELECT COUNT(*) FROM customer_booking_access)')" = 0
 test "$(state_hash "$restore_container")" = "$expected"
 elapsed=$(( $(date +%s) - started ))
-printf 'Isolated recovery passed in %ss. Git catalog %s restored byte-for-byte.\n' "$elapsed" "$revision"
+printf 'Isolated recovery passed in %ss. Verified %s archived files against Git catalog %s.\n' "$elapsed" "$files" "$revision"
 printf 'Reservations, capacity, pricing, payments and audit state matched. Restored access sessions were invalidated.\n'
