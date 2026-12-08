@@ -3,6 +3,9 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { checkoutDependencies } from "../src/lib/checkout-dependencies.ts";
+import { createEligibleCheckoutSelection } from "../src/lib/booking-checkout-eligibility.ts";
+import { CHECKOUT_STORAGE_KEY } from "../src/lib/checkout-selection.ts";
 
 const origin = "https://localhost:4321";
 const credentials = Object.fromEntries((await readFile(new URL("../../.staging.env", import.meta.url), "utf8"))
@@ -45,6 +48,12 @@ try {
     httpCredentials: { username: "preview", password: credentials.STAGING_ACCESS_PASSWORD, origin }
   });
   const page = await context.newPage();
+  const date = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const experienceSelection = createEligibleCheckoutSelection(checkoutDependencies.tours["3072"], checkoutDependencies.policies, {
+    tourId: "3072", mode: "private", date, departure: "05:00",
+    participants: { adults: 2, children: 0, infants: 0 }, currency: "EUR"
+  });
+  assert.ok(experienceSelection, "Synthetic experience selection must match the booking catalog");
   await page.goto(origin + "/admin/bookings/");
   await page.getByLabel("Operator ID").fill("owner");
   await page.getByLabel("Password", { exact: true }).fill(credentials.STAGING_ADMIN_PASSWORD);
@@ -96,10 +105,22 @@ try {
   for (const [view, width, height] of viewports) {
     await page.setViewportSize({ width, height });
     for (const [id, route] of pages) {
+      if (id.startsWith("checkout-")) await page.evaluate(([key, selection]) => {
+        sessionStorage.setItem(key, JSON.stringify(selection));
+      }, [CHECKOUT_STORAGE_KEY, experienceSelection]);
       const response = await page.goto(origin + route);
       assert.equal(response.status(), 200, route);
       assert.equal(new URL(page.url()).origin, origin);
       await page.locator("main, [role=main]").first().waitFor();
+      if (id.startsWith("checkout-")) await page.locator("#checkout-summary .checkout-summary-total").waitFor();
+      if (id.startsWith("transfers-")) {
+        for (const [name, value] of Object.entries({ from: "airport", to: "hurghada", trip: "one-way", vehicle: "sedan",
+          passengers: "2", suitcases: "1", currency: "EUR" })) await page.locator(`select[name="${name}"]`).selectOption(value);
+        for (const [name, value] of Object.entries({ "outbound-date": date + "T13:00", "outbound-pickup": "Airport terminal",
+          "outbound-dropoff": "Example Hotel", "outbound-flight": "EX123" })) await page.locator(`input[name="${name}"]`).fill(value);
+        await page.locator("[data-transfer-checkout] button[type=submit]").click();
+        await page.locator("[data-summary]").getByText(/EUR|€/, { exact: false }).first().waitFor();
+      }
       const language = await page.locator("html").getAttribute("lang");
       const screenshot = `${view}-${id}.png`;
       const metrics = await page.evaluate(async () => {

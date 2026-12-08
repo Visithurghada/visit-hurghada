@@ -29,6 +29,9 @@ try {
     const response = await page.goto(origin + route);
     assert.equal(response.status(), 200, route);
     assert.equal(response.headers()["x-robots-tag"], "noindex, nofollow");
+    if (route.endsWith("/checkout/")) {
+      assert.doesNotMatch(await page.locator(".booking-benefits").textContent(), /free cancellation|kostenlose stornierung/i);
+    }
     const localAsset = await page.locator("img[src^='/']").first().getAttribute("src", { timeout: 500 }).catch(() => null);
     if (localAsset) assert.equal((await context.request.get(origin + localAsset)).status(), 200);
   }
