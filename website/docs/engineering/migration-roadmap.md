@@ -177,3 +177,9 @@ The synthetic adapter is enabled only on the isolated CI or private staging data
 Authenticated customer sessions can download bilingual confirmation and voucher PDFs for approved reservations. A pending synthetic payment request and a captured synthetic receipt are available only in the appropriate state. The documents use stored guest, itinerary, participant and price data, the existing company contact and brand, and a visible simulation label when applicable. Where inclusions or a localized title are absent from the durable booking payload, the document uses the experience ID and omits the unverified fields. Session authorization, no-store responses and manual delivery remain the boundary.
 
 The integrated Chromium and MariaDB rehearsal calls the PDF endpoints for the same approved experience used in the active catalog, inventory and payment workflow. It extracts PDF text to verify both languages, the stored total, travel date and reference. The rehearsal submits a modification from that customer's authorized session and checks the operator acknowledgement.
+
+## Integrated commercial rehearsal and recovery
+
+PRs #26–28 merged at `2c4b21e`, `e01b1d1` and `6cd3b93`. The [main Astro run](https://github.com/Visithurghada/visit-hurghada/actions/runs/48102597705) and [private staging dispatch](https://github.com/Visithurghada/visit-hurghada/actions/runs/48102597225) passed.
+
+The full synthetic rehearsal now hands its database to the [restore check](recovery-rehearsal.md). It verifies restored payment, booking, audit and inventory records, compares the Git catalog and invalidates restored access. See the [launch register](launch-readiness.md) for owner, legal, commercial and infrastructure dependencies.

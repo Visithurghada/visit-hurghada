@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+source_container=${1:?Pass the isolated booking_ci MariaDB container}
+[[ "$source_container" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$ ]]
+[[ "$(docker inspect --format '{{.Config.Image}}' "$source_container")" == mariadb:11.4 ]]
+docker exec "$source_container" sh -ec '
+  test "$MARIADB_DATABASE" = booking_ci &&
+  test "$MARIADB_USER" = booking_ci &&
+  test "$MARIADB_PASSWORD" = fixture-only-booking
+'
+
+scratch=$(mktemp -d)
+restore_container="vh-restore-$(openssl rand -hex 7)"
+started=$(date +%s)
+cleanup() {
+  docker rm -f "$restore_container" >/dev/null 2>&1 || true
+  rm -rf -- "$scratch"
+}
+trap cleanup EXIT
+dump() {
+  local container=$1
+  shift
+  docker exec -e MYSQL_PWD=fixture-only-booking "$container" mariadb-dump -ubooking_ci \
+    --single-transaction --skip-lock-tables --skip-dump-date --hex-blob "$@"
+}
+db() {
+  local container=$1
+  shift
+  docker exec -i -e MYSQL_PWD=fixture-only-booking "$container" mariadb -ubooking_ci booking_ci "$@"
+}
+state_hash() {
+  dump "$1" --no-create-info --skip-triggers --skip-extended-insert --order-by-primary booking_ci \
+    booking_requests transfer_booking_decisions experience_booking_decisions booking_admin_audit \
+    admin_availability_days admin_availability_departures admin_availability_audit \
+    admin_product_drafts admin_product_revisions admin_pricing_heads admin_pricing_revisions \
+    admin_catalog_releases admin_catalog_release_pointer admin_catalog_release_audit \
+    admin_suppliers admin_supplier_assignments admin_supplier_costs admin_supplier_audit \
+    booking_payment_requests booking_payment_events customer_booking_changes |
+    sha256sum | cut -d ' ' -f 1
+}
+assert_fixture() {
+  test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM booking_payment_requests WHERE captured_minor > 0 AND refunded_minor = captured_minor")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM customer_booking_changes WHERE reviewed_at IS NOT NULL")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM admin_availability_departures")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM admin_pricing_revisions WHERE status = 'approved'")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM booking_admin_audit")" = 1
+}
+
+assert_fixture "$source_container"
+expected=$(state_hash "$source_container")
+dump "$source_container" --databases booking_ci > "$scratch/booking.sql"
+
+repo=$(git rev-parse --show-toplevel)
+revision=$(git rev-parse HEAD)
+git -C "$repo" archive --format=tar "$revision" website/src/data > "$scratch/catalog.tar"
+mkdir "$scratch/catalog"
+tar -xf "$scratch/catalog.tar" -C "$scratch/catalog"
+git -C "$repo" ls-tree -rz --format='%(objecttype) %(objectname) %(path)' "$revision" website/src/data > "$scratch/catalog-tree"
+files=0
+while IFS=' ' read -r -d '' type expected_blob path; do
+  test "$type" = blob
+  test -f "$scratch/catalog/$path"
+  test "$(git -C "$repo" hash-object --no-filters "$scratch/catalog/$path")" = "$expected_blob"
+  files=$((files + 1))
+done < "$scratch/catalog-tree"
+test "$files" -gt 0
+
+if [[ "${VH_RECOVERY_STOP_SOURCE:-0}" == 1 ]]; then
+  docker stop "$source_container" >/dev/null
+fi
+
+docker run --rm --detach --network none --name "$restore_container" \
+  -e MARIADB_DATABASE=booking_ci -e MARIADB_USER=booking_ci -e MARIADB_PASSWORD=fixture-only-booking \
+  -e MARIADB_ROOT_PASSWORD="$(openssl rand -hex 24)" mariadb:11.4 >/dev/null
+for attempt in {1..40}; do
+  if docker exec "$restore_container" healthcheck.sh --connect --innodb_initialized >/dev/null 2>&1; then break; fi
+  sleep 2
+done
+# The migration and dump restore take place on a network-disabled, empty container.
+db "$restore_container" < "$scratch/booking.sql"
+assert_fixture "$restore_container"
+test "$(state_hash "$restore_container")" = "$expected"
+db "$restore_container" -e 'DELETE FROM booking_admin_sessions; DELETE FROM customer_booking_access;'
+test "$(db "$restore_container" -NBe 'SELECT (SELECT COUNT(*) FROM booking_admin_sessions)+(SELECT COUNT(*) FROM customer_booking_access)')" = 0
+test "$(state_hash "$restore_container")" = "$expected"
+elapsed=$(( $(date +%s) - started ))
+printf 'Isolated recovery passed in %ss. Verified %s archived files against Git catalog %s.\n' "$elapsed" "$files" "$revision"
+printf 'Reservations, capacity, pricing, payments and audit state matched. Restored access sessions were invalidated.\n'
