@@ -6,6 +6,7 @@ import {
 } from "./booking-admin-auth.ts";
 import { getAdminBooking, getAdminPool, getBookingOverview, listAdminBookings } from "./booking-admin-data.ts";
 import { getLocalizedExperience } from "../i18n/experience-registry";
+import { customerOrigin, getCustomerChanges, issueCustomerCode, reviewCustomerChange, revokeCustomerAccess } from "./customer-portal";
 import { isBookingReference, reviewBooking } from "./booking-review.ts";
 
 export const prerender = false;
@@ -16,6 +17,9 @@ const cookieOptions = { secure: true, httpOnly: true, sameSite: "strict", path: 
 const token = Astro.cookies.get(adminCookie)?.value;
 const reference = Astro.params.reference?.replace(/\/$/, "") || "";
 const root = "/admin/bookings/";
+const portal = customerOrigin();
+let issuedCode: string | null = null;
+let customerChanges: Awaited<ReturnType<typeof getCustomerChanges>> = [];
 const method = Astro.request.method;
 let session: Awaited<ReturnType<typeof getAdminSession>> = null;
 let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
@@ -58,27 +62,40 @@ try {
         Astro.cookies.delete(adminCookie, cookieOptions);
         return respond(303, null, root);
       }
-      if (action !== "approve" && action !== "decline") return respond(400, "Invalid action");
-      if (!canDecideBookings(session.role)) return respond(403, "Reviewer access required");
-      if (!isBookingReference(reference)) return respond(404, "Booking not found");
-      const result = await reviewBooking(pool, action, reference, {
-        operatorId: session.id,
-        availabilityConfirmed: form.get("availability") === "confirmed"
-      });
-      if (result.status === "approved" || result.status === "declined") {
-        return respond(303, null, root + reference.toLowerCase() + "/");
+      if (action === "issue-customer-code" || action === "revoke-customer-access" || action === "review-customer-change") {
+        if (!portal || !canDecideBookings(session.role)) return respond(403, "Reviewer access required");
+        if (!isBookingReference(reference)) return respond(404, "Booking not found");
+        if (action === "issue-customer-code") {
+          issuedCode = await issueCustomerCode(pool, reference, session.id);
+          if (!issuedCode) return respond(404, "Booking not found");
+        } else {
+          if (action === "revoke-customer-access") await revokeCustomerAccess(pool, reference);
+          else await reviewCustomerChange(pool, reference, form.get("change") ?? "", session.id);
+          return respond(303, null, root + reference.toLowerCase() + "/");
+        }
+      } else {
+        if (action !== "approve" && action !== "decline") return respond(400, "Invalid action");
+        if (!canDecideBookings(session.role)) return respond(403, "Reviewer access required");
+        if (!isBookingReference(reference)) return respond(404, "Booking not found");
+        const result = await reviewBooking(pool, action, reference, {
+          operatorId: session.id,
+          availabilityConfirmed: form.get("availability") === "confirmed"
+        });
+        if (result.status === "approved" || result.status === "declined") {
+          return respond(303, null, root + reference.toLowerCase() + "/");
+        }
+        if (result.status === "not-found") return respond(404, "Booking not found");
+        const inventoryErrors: Record<string, string> = {
+          "inventory-blocked": "The requested date is blocked in availability.",
+          "inventory-full": "The departure has too few seats left for this party.",
+          "inventory-cutoff": "The departure booking cutoff has passed.",
+          "inventory-minimum": "The party is smaller than the departure minimum."
+        };
+        error = inventoryErrors[result.status] ?? (result.status === "availability-confirmation-required" ? "Confirm availability for the requested itinerary first."
+          : result.status === "quote-no-longer-valid" ? "The stored quote expired, changed, or requires a manual quote. Review it with the customer before making a decision."
+            : "This request already has a conflicting decision.");
+        Astro.response.status = result.status === "availability-confirmation-required" ? 422 : 409;
       }
-      if (result.status === "not-found") return respond(404, "Booking not found");
-      const inventoryErrors: Record<string, string> = {
-        "inventory-blocked": "The requested date is blocked in availability.",
-        "inventory-full": "The departure has too few seats left for this party.",
-        "inventory-cutoff": "The departure booking cutoff has passed.",
-        "inventory-minimum": "The party is smaller than the departure minimum."
-      };
-      error = inventoryErrors[result.status] ?? (result.status === "availability-confirmation-required" ? "Confirm availability for the requested itinerary first."
-        : result.status === "quote-no-longer-valid" ? "The stored quote expired, changed, or requires a manual quote. Review it with the customer before making a decision."
-          : "This request already has a conflicting decision.");
-      Astro.response.status = result.status === "availability-confirmation-required" ? 422 : 409;
     }
   }
 
@@ -92,6 +109,7 @@ try {
     if (reference) {
       booking = await getAdminBooking(pool, reference);
       if (!booking) return respond(404, "Booking not found");
+      if (portal && canDecideBookings(session.role)) customerChanges = await getCustomerChanges(pool, reference);
     } else {
       results = await listAdminBookings(pool, filters);
       if (results) overview = await getBookingOverview(pool);
@@ -179,6 +197,27 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
               </div>
             </form>
           )}
+          {portal && canDecideBookings(session.role) && <section>
+            <h2>Customer portal access</h2>
+            <p>Verify the customer through an approved contact channel before delivering an access code. Codes expire in 24 hours and work once.</p>
+            {issuedCode && <p role="status">Send this code privately. <code id="customer-access-code">{issuedCode}</code></p>}
+            <form method="post">
+              <input type="hidden" name="csrf" value={session.csrf} />
+              <button name="action" value="issue-customer-code">Issue one-time code</button>
+              <button name="action" value="revoke-customer-access">Revoke customer access</button>
+            </form>
+            {customerChanges.length > 0 && <ul>
+              {customerChanges.map(change => <li>
+                <strong>{change.kind === "modify" ? "Modification" : "Cancellation"}</strong>
+                <p>{change.customer_note}</p>
+                {change.reviewed_at ? <p>Reviewed</p> : <form method="post">
+                  <input type="hidden" name="csrf" value={session.csrf} />
+                  <input type="hidden" name="change" value={change.change_id} />
+                  <button name="action" value="review-customer-change">Mark as reviewed</button>
+                </form>}
+              </li>)}
+            </ul>}
+          </section>}
           <h2>Status history</h2>
           <ol>
             <li>Received · <time datetime={booking.receivedAt.toISOString()}>{booking.receivedAt.toISOString()}</time></li>

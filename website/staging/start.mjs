@@ -26,7 +26,7 @@ if (![access, password].every(value => /^[a-f0-9]{48}$/.test(value)) || access =
 }
 const pool = connectBookingDatabase();
 for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions",
-  "availability", "liveaboard-inventory", "catalog-releases", "suppliers"]) {
+  "availability", "liveaboard-inventory", "catalog-releases", "suppliers", "customer-portal"]) {
   const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
   for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
 }
@@ -59,6 +59,7 @@ for (const language of ["en", "de"]) {
 const salt = randomBytes(16);
 const env = { ...process.env, HOST: "127.0.0.1", PORT: "4322", ASTRO_TELEMETRY_DISABLED: "1",
   BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin.origin, BOOKING_INVENTORY_ENABLED: "1",
+  BOOKING_CUSTOMER_PORTAL_ENABLED: "1", BOOKING_CUSTOMER_ORIGIN: origin.origin,
   BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", VH_PRIVATE_STAGING: "1", PUBLIC_VH_EDITORIAL_REVIEW: "1",
   BOOKING_ADMIN_ACCOUNTS: JSON.stringify([{ id: "owner", role: "administrator", salt: salt.toString("hex"),
     passwordHash: scryptSync(password, salt, 64).toString("hex") }]) };

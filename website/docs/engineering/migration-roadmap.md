@@ -153,3 +153,11 @@ The Cloud port accepted a local TCP connection but returned no HTTP response, wh
 ## WordPress inventory after catalog integration
 
 PR #23 merged at `7f8bbef`. The [post-merge checks](https://github.com/Visithurghada/visit-hurghada/actions/runs/48018222666) passed. The [WordPress audit](wordpress-audit.md) and [URL matrix](wordpress-migration-matrix.csv) compare the 62 observed public sitemap URLs with both Astro builds. The editorial build now includes five legal documents in both languages for owner and legal review. Unmapped product identities and legacy utility workflows still need a disposition before cutover.
+
+## Customer booking portal
+
+The booking server can expose English and German accountless booking management behind `BOOKING_CUSTOMER_PORTAL_ENABLED=1` and an exact HTTPS `BOOKING_CUSTOMER_ORIGIN`. The two localized paths are absent from static builds and return 404 on an unconfigured booking server. Private staging enables them inside its access gate and applies `database/customer-portal.sql` after booking storage.
+
+An authenticated reviewer first verifies the customer using the approved contact procedure, then issues and sends a one-time code through that channel. The portal requires both the reference and the code. Codes are hashed at rest, expire after 24 hours and redeem atomically for a 30-minute secure cookie session bound to the booking. Reissuing or revoking a code invalidates any existing session. Every protected view is private and uncached. Same-origin checks, CSRF, a fixed per-instance redemption limit and bounded forms apply.
+
+Authorized customers can view stored reservation details and approved amounts, download the confirmed snapshot in English or German, and submit one open request of each kind. Reviewers can acknowledge modification or cancellation requests in the dashboard. Review acknowledgement leaves the underlying booking decision and inventory intact. The portal currently refers customers to the team for payment status. Payment integration, branded document bundles and production identity procedures remain separate.

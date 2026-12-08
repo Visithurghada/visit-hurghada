@@ -66,6 +66,12 @@ function experienceMessage(reference: string, decision: Decision, request: Exper
   ].join("\n");
 }
 
+export function formatCustomerConfirmation(reference: string, request: PendingBookingRequest, language: "en" | "de") {
+  return request.product === "transfer"
+    ? transferMessage(reference, "approved", { ...request, draft: { ...request.draft, language } })
+    : experienceMessage(reference, "approved", { ...request, draft: { ...request.draft, language } });
+}
+
 async function quoteStillValid(connection: PoolConnection, request: PendingBookingRequest, now: Date) {
   if (request.product === "transfer") {
     const current = quotePrivateTransfer(request.draft.transfer, undefined, now);
