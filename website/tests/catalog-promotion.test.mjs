@@ -4,7 +4,7 @@ import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { buildCatalogManifest, renderCatalogManifest } from "../scripts/promote-catalog-release.mjs";
+import { buildCatalogManifest } from "../scripts/promote-catalog-release.mjs";
 import { currentCatalogBaseline, hashCatalogArtifact } from "../src/server/private-catalog-rates.ts";
 import { getCatalogRate, parseRateProposal } from "../src/server/admin-pricing-catalog.ts";
 import { validateExperienceContent } from "../src/i18n/experience-content-validation.ts";
@@ -62,7 +62,16 @@ test("validates a scoped release, uses it for checkout and restores the previous
   const sandbox = await mkdtemp(join(tmpdir(), "vh-promotion-test-"));
   try {
     await cp(new URL("../src/", import.meta.url), join(sandbox, "src"), { recursive: true });
-    const destination = join(sandbox, "src/data/catalog-release.ts");
+    await cp(new URL("../scripts/promote-catalog-release.mjs", import.meta.url),
+      join(sandbox, "scripts/promote-catalog-release.mjs"));
+    const git = (...args) => execFileSync("git", args, { cwd: sandbox, stdio: "pipe" });
+    git("init", "--initial-branch=feature/promotion-fixture");
+    git("add", "src/data/catalog-release.ts");
+    git("-c", "user.name=Catalog Fixture", "-c", "user.email=fixture@example.test", "commit", "-m", "Record baseline");
+    const exportPath = join(sandbox, "release.json");
+    await writeFile(exportPath, JSON.stringify(exported));
+    const promote = () => execFileSync(process.execPath, ["scripts/promote-catalog-release.mjs", exportPath],
+      { cwd: sandbox, stdio: "pipe" });
     const quote = () => JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", `
       import {quotePrivateTransfer} from "./src/lib/private-transfers.ts";
       const selection = { from: "airport", to: "hurghada", trip: "one-way", vehicle: "sedan",
@@ -73,9 +82,14 @@ test("validates a scoped release, uses it for checkout and restores the previous
           undefined, new Date("2030-06-01")).totalCents]));
     `], { cwd: sandbox, encoding: "utf8" }));
     const baseline = quote();
-    await writeFile(destination, renderCatalogManifest(manifest));
+    const lockPath = join(sandbox, "src/data/.catalog-release.lock");
+    await writeFile(lockPath, "");
+    assert.throws(promote, /EEXIST/);
+    await rm(lockPath);
+    promote();
+    assert.throws(promote, /stale release export/);
     assert.deepEqual(quote(), [4501, baseline[1]]);
-    await writeFile(destination, renderCatalogManifest(prior));
+    git("restore", "src/data/catalog-release.ts");
     assert.deepEqual(quote(), baseline);
   } finally {
     await rm(sandbox, { recursive: true, force: true });
