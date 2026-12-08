@@ -4,6 +4,8 @@ import ContactDetails from "./ContactDetails.astro";
 import PickupDetails from "./PickupDetails.astro";
 import PaymentDetails from "./PaymentDetails.astro";
 import ParticipantAgeDetails from "./ParticipantAgeDetails.astro";
+import checkout from "../../../data/checkout-config.json";
+import { isLegalDocumentPublished } from "../../../lib/legal-documents";
 
 interface Props {
   lang: "en" | "de";
@@ -11,6 +13,9 @@ interface Props {
 
 const { lang } = Astro.props;
 const de = lang === "de";
+const cancellationApproved = checkout.checkoutEnabled && checkout.legalAcceptance.submissionEnabled
+  && checkout.cancellation.freeCancellationEnabled && isLegalDocumentPublished("cancellation");
+const cancellationHours = checkout.cancellation.freeCancellationDeadlineHours;
 
 const t = {
   checkout: de ? "Buchung" : "Checkout",
@@ -34,8 +39,8 @@ const t = {
     ? "Keine Zahlung vor Bestätigung"
     : "No payment before approval",
   cancellation: de
-    ? "Kostenlose Stornierung bis 48 Stunden vor Beginn"
-    : "Free cancellation at least 48 hours before departure",
+    ? `Kostenlose Stornierung bis ${cancellationHours} Stunden vor Beginn`
+    : `Free cancellation at least ${cancellationHours} hours before departure`,
   taxes: de
     ? "Alle obligatorischen Steuern inklusive"
     : "All mandatory taxes included",
@@ -159,7 +164,7 @@ const t = {
         <div class="booking-benefits">
           <p>✓ {t.confirmation}</p>
           <p>✓ {t.noPayment}</p>
-          <p>✓ {t.cancellation}</p>
+          {cancellationApproved && <p>✓ {t.cancellation}</p>}
           <p>✓ {t.taxes}</p>
         </div>
       </section>

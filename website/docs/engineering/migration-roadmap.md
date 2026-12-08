@@ -156,9 +156,9 @@ PR #23 merged at `7f8bbef`. The [post-merge checks](https://github.com/Visithurg
 
 ## Customer booking portal
 
-The booking server can expose English and German accountless booking management behind `BOOKING_CUSTOMER_PORTAL_ENABLED=1` and an exact HTTPS `BOOKING_CUSTOMER_ORIGIN`. The two localized paths are absent from static builds and return 404 on an unconfigured booking server. Private staging enables them inside its access gate and applies `database/customer-portal.sql` after booking storage.
+The booking server exposes English and German accountless booking management only on isolated staging and CI, with `BOOKING_CUSTOMER_PORTAL_ENABLED=1` and an exact HTTPS `BOOKING_CUSTOMER_ORIGIN`. The two localized paths are absent from static builds and return 404 outside the sandbox. Private staging applies `database/customer-portal.sql` after booking storage.
 
-An authenticated reviewer first verifies the customer using the approved contact procedure, then issues and sends a one-time code through that channel. The portal requires both the reference and the code. Codes are hashed at rest, expire after 24 hours and redeem atomically for a 30-minute secure cookie session bound to the booking. Reissuing or revoking a code invalidates any existing session. Every protected view is private and uncached. Same-origin checks, CSRF, a fixed per-instance redemption limit and bounded forms apply.
+An authenticated reviewer rehearses verifying a synthetic contact and handing off a one-time code. Production verification and delivery require approval. The portal requires both the reference and the code. Codes are hashed at rest, expire after 24 hours and redeem atomically for a 30-minute secure cookie session bound to the booking. Reissuing or revoking a code invalidates any existing session. Every protected view is private and uncached. Same-origin checks, CSRF, shared MariaDB redemption limits and bounded forms apply.
 
 Authorized customers can view stored reservation details and approved amounts, download the confirmed snapshot in English or German, and submit one open request of each kind. Reviewers can acknowledge modification or cancellation requests in the dashboard. Review acknowledgement leaves the underlying booking decision and inventory intact. The portal currently refers customers to the team for payment status. Payment integration, branded document bundles and production identity procedures remain separate.
 
@@ -183,3 +183,9 @@ The integrated Chromium and MariaDB rehearsal calls the PDF endpoints for the sa
 PRs #26–28 merged at `2c4b21e`, `e01b1d1` and `6cd3b93`. The [main Astro run](https://github.com/Visithurghada/visit-hurghada/actions/runs/48102597705) and [private staging dispatch](https://github.com/Visithurghada/visit-hurghada/actions/runs/48102597225) passed.
 
 The full synthetic rehearsal now hands its database to the [restore check](recovery-rehearsal.md). It verifies restored payment, booking, audit and inventory records, compares the Git catalog and invalidates restored access. See the [launch register](launch-readiness.md) for owner, legal, commercial and infrastructure dependencies.
+
+## Commercial pre-launch acceptance
+
+PRs #29–31 merged in dependency order at `54c8364`, `e6751f6` and `75e6414`. The [integrated Astro run](https://github.com/Visithurghada/visit-hurghada/actions/runs/48108968952) and [private staging run](https://github.com/Visithurghada/visit-hurghada/actions/runs/48108972420) track the merged baseline.
+
+The [commercial acceptance procedures](commercial-acceptance.md) describe the isolated code handoff, provider event contract and operational recovery decisions. The booking-admin rehearsal validates the MariaDB login budget across separate pools, reviews both modification and cancellation, and checks long documents across pages in both languages. The private screenshot script records viewport, broken images, page overflow and local navigation timing, and exports bilingual synthetic booking documents. Owner review and private Codespaces verification remain pending.

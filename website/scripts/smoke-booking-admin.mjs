@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { connectBookingDatabase } from "../src/server/booking-database.ts";
+import { renderBookingPdf } from "../src/server/booking-pdfs.ts";
 import { receiveBookingRequest } from "../src/server/booking-request-intake.ts";
 import { createBookingRequestStore } from "../src/server/booking-request-store.ts";
 import { getCatalogRate, getCatalogRates } from "../src/server/admin-pricing-catalog.ts";
@@ -23,7 +24,15 @@ assert.equal(process.env.BOOKING_DB_NAME, "booking_ci");
 const pool = connectBookingDatabase();
 const certDir = await mkdtemp(join(tmpdir(), "vh-admin-test-"));
 let server;
+let peerServer;
 let browser;
+async function unusedPort() {
+  const socket = createServer().listen(0, "127.0.0.1");
+  await once(socket, "listening");
+  const { port } = socket.address();
+  await new Promise(resolve => socket.close(resolve));
+  return port;
+}
 try {
   for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal", "synthetic-payments", "synthetic-payments"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
@@ -127,10 +136,7 @@ try {
   const key = join(certDir, "key.pem");
   execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
     "-subj", "/CN=localhost", "-keyout", key, "-out", cert], { stdio: "ignore" });
-  const socket = createServer().listen(0, "127.0.0.1");
-  await once(socket, "listening");
-  const { port } = socket.address();
-  await new Promise(resolve => socket.close(resolve));
+  const port = await unusedPort();
   const origin = `https://localhost:${port}`;
   const password = randomBytes(24).toString("base64url");
   const accounts = ["viewer", "reviewer", "catalog-editor", "pricing-editor", "availability-editor", "supplier-editor", "administrator"].map(role => {
@@ -139,9 +145,10 @@ try {
   });
   process.env.BOOKING_SYNTHETIC_PAYMENTS_ENABLED = "1";
   process.env.BOOKING_SYNTHETIC_PAYMENT_SECRET = randomBytes(32).toString("hex");
+  const serverEnv = { ...process.env, HOST: "127.0.0.1", PORT: String(port), SERVER_CERT_PATH: cert, SERVER_KEY_PATH: key,
+      BOOKING_INVENTORY_ENABLED: "1", BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_PRIVATE_REHEARSAL_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_CUSTOMER_ORIGIN: origin, BOOKING_CUSTOMER_PORTAL_ENABLED: "1", BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) };
   server = spawn(process.execPath, ["dist/server/entry.mjs"], {
-    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), SERVER_CERT_PATH: cert, SERVER_KEY_PATH: key,
-      BOOKING_INVENTORY_ENABLED: "1", BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_PRIVATE_REHEARSAL_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_CUSTOMER_ORIGIN: origin, BOOKING_CUSTOMER_PORTAL_ENABLED: "1", BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
+    env: serverEnv,
     stdio: "inherit"
   });
   browser = await chromium.launch();
@@ -750,12 +757,25 @@ try {
   assert.deepEqual((await Promise.all(duplicatePayments.map(item => item.text()))).sort(), ["applied", "duplicate"]);
   assert.equal(await (await sendPayment({ ...capture, id: randomUUID(), kind: "failed" })).text(), "ignored");
   assert.equal((await getSyntheticPayment(pool, rehearsalReference)).balanceMinor, 0);
+  const paidConfirmation = await rehearsalCustomer.request.get(germanPortal + "?document=confirmation");
+  const confirmationText = await paidConfirmation.text();
+  assert.match(confirmationText, /keine Zahlung fällig/);
+  assert.doesNotMatch(confirmationText, /in bar|Zahlungslink/);
   await pdfText(portal, "receipt", /Payment receipt/);
   await pdfText(germanPortal, "confirmation", /Buchungsbestätigung/);
   await pdfText(germanPortal, "voucher", /Reisegutschein/);
   const enConfirmation = await pdfText(portal, "confirmation", /Booking confirmation/);
   assert.match(enConfirmation, /256[.]90/);
   assert.ok(enConfirmation.includes(day));
+  for (const [title, continued] of [["Booking confirmation", "continued"], ["Buchungsbestätigung", "Fortsetzung"]]) {
+    const longDocument = await renderBookingPdf({ title, continued, watermark: "PRIVATE SIMULATION",
+      note: "Synthetic end marker", rows: Array.from({ length: 30 }, (_, index) =>
+        ["Synthetic service entry " + index, "Long synthetic service description ä ö ü. ".repeat(12)]) });
+    const pages = execFileSync("pdftotext", ["-", "-"], { input: longDocument, encoding: "utf8" }).split("\f").filter(page => page.trim());
+    assert.ok(pages.length > 1);
+    assert.ok(pages.slice(1).every(page => page.includes(continued) && page.includes("PRIVATE SIMULATION")));
+    assert.ok(pages.at(-1).includes("Synthetic end marker"));
+  }
 
   const rehearsalCustomerPage = await rehearsalCustomer.newPage();
   await rehearsalCustomerPage.goto(germanPortal);
@@ -765,6 +785,15 @@ try {
   assert.equal(await reviewer.getByText("Synthetic rehearsal modification inquiry", { exact: true }).count(), 1);
   await reviewer.getByRole("button", { name: "Mark as reviewed" }).click();
   assert.match(await reviewer.locator("main").textContent(), /Reviewed/);
+  await rehearsalCustomerPage.getByLabel("Details der Anfrage").fill("Synthetic rehearsal cancellation inquiry");
+  await rehearsalCustomerPage.getByRole("button", { name: "Stornierung anfragen" }).click();
+  await reviewer.goto(rehearsalDetail);
+  assert.equal(await reviewer.getByText("Synthetic rehearsal cancellation inquiry", { exact: true }).count(), 1);
+  await reviewer.getByRole("button", { name: "Mark as reviewed" }).click();
+  assert.equal(await reviewer.getByRole("button", { name: "Mark as reviewed" }).count(), 0);
+  await pool.execute(`UPDATE customer_booking_access a JOIN booking_requests r USING (request_key)
+    SET a.session_expires_at = UTC_TIMESTAMP(3) - INTERVAL 1 SECOND WHERE r.reference = ?`, [rehearsalReference]);
+  assert.equal((await rehearsalCustomer.request.get(germanPortal + "?pdf=confirmation")).status(), 404);
   await rehearsalCustomer.close();
 
   assert.equal((await sendPayment({ ...capture, id: randomUUID(), kind: "refunded", amountMinor: capture.amountMinor + 1 })).status(), 422);
@@ -795,14 +824,29 @@ try {
   assert.match(await reviewer.locator(".message").textContent(), /256,90/);
   assert.deepEqual(await snapshot(), existingQuote);
 
+  const peerOrigin = `https://localhost:${await unusedPort()}`;
+  peerServer = spawn(process.execPath, ["dist/server/entry.mjs"], {
+    env: { ...serverEnv, PORT: new URL(peerOrigin).port, BOOKING_CUSTOMER_ORIGIN: peerOrigin }, stdio: "inherit"
+  });
   const limitedCustomer = await browser.newContext({ ignoreHTTPSErrors: true });
-  const responses = [];
-  for (let attempt = 0; attempt < 9; attempt++) {
-    responses.push((await portalPost(limitedCustomer, portal, { action: "login", reference: transfer, code: "" })).status());
+  const peerPortal = peerOrigin + "/en/manage-booking/";
+  ready = false;
+  for (let attempt = 0; attempt < 50; attempt++) {
+    try { ready = (await limitedCustomer.request.get(peerPortal, { timeout: 500 })).ok(); } catch { /* Wait for second instance. */ }
+    if (ready) break;
+    await delay(100);
   }
-  assert.ok(responses.includes(429));
-
+  assert.ok(ready, "Second customer portal instance started");
+  const [clock] = await pool.query("SELECT MOD(UNIX_TIMESTAMP(), 60) AS seconds");
+  if (clock[0].seconds >= 56) await delay((61 - clock[0].seconds) * 1000);
+  await pool.query("DELETE FROM customer_login_limits");
+  const invalidForm = { action: "login", reference: transfer, code: "" };
+  const responses = await Promise.all(Array.from({ length: 16 }, (_, attempt) => attempt % 2
+    ? portalPost(limitedCustomer, peerPortal, invalidForm, peerOrigin)
+    : portalPost(limitedCustomer, portal, invalidForm)));
+  assert.deepEqual(responses.map(response => response.status()).sort(), [...Array(8).fill(401), ...Array(8).fill(429)]);
   await limitedCustomer.close();
+  console.log("Customer login rate limit shared across two booking-server processes; expired sessions deny PDF downloads.");
 
   const oldCookie = (await reviewerContext.cookies()).find(item => item.name === "__Host-vh-booking-admin");
   await reviewer.getByRole("button", { name: "Sign out" }).click();
@@ -822,9 +866,9 @@ try {
   console.log("Admin browser and MariaDB checks passed: authorization, CSRF, booking decisions, localized product drafts, pricing approvals, historical quote integrity, revision conflicts, inventory and concurrent allocation, private release activation and rollback, supplier permissions and costs, synthetic booking rehearsal, audit, logout and responsive layout.");
 } finally {
   await browser?.close();
-  if (server && server.exitCode === null && server.signalCode === null) {
-    const finished = once(server, "exit");
-    server.kill();
+  for (const process of [server, peerServer]) if (process && process.exitCode === null && process.signalCode === null) {
+    const finished = once(process, "exit");
+    process.kill();
     await finished;
   }
   await pool.end();

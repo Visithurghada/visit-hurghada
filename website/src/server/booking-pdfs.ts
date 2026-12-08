@@ -76,6 +76,7 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
   }
   return {
     title: titles[kind][de ? 1 : 0],
+    continued: text("continued", "Fortsetzung"),
     note: text("Travel times are local to Egypt.", "Reisezeiten sind ägyptische Ortszeit."),
     watermark: payment || (booking.product === "experience" && booking.privateCatalogReleaseId)
       ? text("PRIVATE SIMULATION", "PRIVATE SIMULATION") : null,
@@ -102,13 +103,21 @@ export async function renderBookingPdf(model: NonNullable<ReturnType<typeof book
   });
   const ink = "#102d3c";
   const accent = "#176477";
-  pdf.rect(0, 0, pdf.page.width, 9).fill(accent);
-  if (mark) pdf.image(mark, 52, 33, { fit: [118, 52] });
-  pdf.font("Helvetica-Bold").fontSize(13).fillColor(ink).text(business.legalName, 185, 42, { align: "right" });
-  pdf.font("Helvetica").fontSize(10).text(business.contact.email, 185, 61, { align: "right" });
-  pdf.font("Helvetica-Bold").fontSize(26).text(model.title, 52, 105);
-  if (model.watermark) pdf.font("Helvetica-Bold").fontSize(10).fillColor(accent).text(model.watermark);
-  pdf.moveDown(0.7);
+  function header(continued = false) {
+    pdf.rect(0, 0, pdf.page.width, 9).fill(accent);
+    if (mark) pdf.image(mark, 52, 33, { fit: [118, 52] });
+    pdf.font("Helvetica-Bold").fontSize(13).fillColor(ink).text(business.legalName, 185, 42, { align: "right" });
+    pdf.font("Helvetica").fontSize(10).text(business.contact.email, 185, 61, { align: "right" });
+    const heading = continued ? `${model.title} · ${model.continued}` : model.title;
+    pdf.font("Helvetica-Bold").fontSize(continued ? 18 : 26).text(heading, 52, 105);
+    if (model.watermark) pdf.font("Helvetica-Bold").fontSize(10).fillColor(accent).text(model.watermark);
+    pdf.moveDown(0.7);
+  }
+  header();
+  pdf.on("pageAdded", () => {
+    header(true);
+    pdf.font("Helvetica").fontSize(11).fillColor(ink);
+  });
   for (const [label, value] of model.rows) {
     pdf.font("Helvetica").fontSize(11);
     const height = pdf.heightOfString(value, { width: pdf.page.width - 104 });

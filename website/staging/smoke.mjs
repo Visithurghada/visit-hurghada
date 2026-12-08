@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { chromium, request } from "playwright";
 
 const origin = "https://localhost:4321";
@@ -28,6 +29,9 @@ try {
     const response = await page.goto(origin + route);
     assert.equal(response.status(), 200, route);
     assert.equal(response.headers()["x-robots-tag"], "noindex, nofollow");
+    if (route.endsWith("/checkout/")) {
+      assert.doesNotMatch(await page.locator(".booking-benefits").textContent(), /free cancellation|kostenlose stornierung/i);
+    }
     const localAsset = await page.locator("img[src^='/']").first().getAttribute("src", { timeout: 500 }).catch(() => null);
     if (localAsset) assert.equal((await context.request.get(origin + localAsset)).status(), 200);
   }
@@ -41,6 +45,22 @@ try {
   for (const route of ["bookings", "products", "pricing", "availability", "suppliers", "catalog-releases"]) {
     assert.equal((await page.goto(origin + "/admin/" + route + "/")).status(), 200, route);
   }
+  const seconds = new Date().getUTCSeconds();
+  if (seconds >= 56) await delay((61 - seconds) * 1000);
+  const portal = await browser.newContext({
+    ignoreHTTPSErrors: true,
+    httpCredentials: { username: "preview", password: credentials.STAGING_ACCESS_PASSWORD, origin, send: "always" }
+  });
+  const attempts = await Promise.all(Array.from({ length: 10 }, (_, index) => {
+    const address = `192.0.2.${index + 1}`;
+    return portal.request.post(origin + "/en/manage-booking/", {
+      headers: { Origin: origin, Forwarded: `for=${address}`, "X-Forwarded-For": address, "X-Real-IP": address },
+      form: { action: "login", reference: "", code: "" }
+    });
+  }));
+  assert.deepEqual(attempts.map(response => response.status()).sort(), [...Array(8).fill(401), 429, 429]);
+  await portal.close();
+  console.log("Private staging ignores client-supplied forwarding headers for login accounting.");
   console.log("Private loopback staging passed the access gate, bilingual routes, assets, session and admin modules.");
 } finally {
   await browser.close();

@@ -82,7 +82,7 @@ done
 db "$restore_container" < "$scratch/booking.sql"
 assert_fixture "$restore_container"
 test "$(state_hash "$restore_container")" = "$expected"
-db "$restore_container" -e 'DELETE FROM booking_admin_sessions; DELETE FROM customer_booking_access;'
+db "$restore_container" -e 'DELETE FROM booking_admin_sessions; DELETE FROM customer_booking_access; DELETE FROM customer_login_limits;'
 test "$(db "$restore_container" -NBe 'SELECT (SELECT COUNT(*) FROM booking_admin_sessions)+(SELECT COUNT(*) FROM customer_booking_access)')" = 0
 test "$(state_hash "$restore_container")" = "$expected"
 elapsed=$(( $(date +%s) - started ))

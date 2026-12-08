@@ -31,6 +31,9 @@ let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
 let changes: Awaited<ReturnType<typeof getCustomerChanges>> = [];
 let reference: string | null = null;
 let error = "";
+const paymentNote = () => payment
+  ? label("Private simulation. No payment is due.", "Private Simulation. Es ist keine Zahlung fällig.")
+  : undefined;
 try {
   const pool = getAdminPool();
   reference = await customerReference(pool, token);
@@ -39,7 +42,7 @@ try {
     if (!form) return respond(400, "Invalid form");
     const action = form.get("action");
     if (action === "login" && !reference) {
-      if (!allowCustomerAttempt(Astro.clientAddress)) return respond(429, label("Try again later.", "Bitte versuche es später erneut."));
+      if (!await allowCustomerAttempt(pool, Astro.clientAddress)) return respond(429, label("Try again later.", "Bitte versuche es später erneut."));
       const session = await redeemCustomerCode(pool, form.get("reference")?.trim() ?? "", form.get("code")?.trim() ?? "");
       if (session) {
         Astro.cookies.set(customerCookie, session, customerCookieOptions);
@@ -80,7 +83,7 @@ try {
   }
   if (Astro.url.searchParams.get("document") === "confirmation") {
     if (!reference || !booking || booking.status !== "approved") return respond(404, "Not found");
-    return new Response(formatCustomerConfirmation(reference, booking.request, language), {
+    return new Response(formatCustomerConfirmation(reference, booking.request, language, paymentNote()), {
       headers: { ...adminHeaders, "Content-Type": "text/plain; charset=utf-8",
         "Content-Disposition": 'attachment; filename="visit-hurghada-confirmation.txt"' }
     });
@@ -93,7 +96,7 @@ const experience = request?.product === "experience" ? request.draft.experience 
 const transfer = request?.product === "transfer" ? request.draft.transfer : null;
 const amount = request?.product === "transfer" ? request.quotation.totalCents / 100 : request?.quotation.breakdown?.total;
 const experienceTitle = experience ? getLocalizedExperience(experience.tourId, language, { preview: true })?.content.title : null;
-const printable = booking?.status === "approved" && booking && reference ? formatCustomerConfirmation(reference, booking.request, language) : null;
+const printable = booking?.status === "approved" && booking && reference ? formatCustomerConfirmation(reference, booking.request, language, paymentNote()) : null;
 ---
 
 <!doctype html>
@@ -138,7 +141,7 @@ const printable = booking?.status === "approved" && booking && reference ? forma
             ? label("Simulation only. See applicable payment documents below.", "Nur Simulation. Verfügbare Zahlungsdokumente stehen unten.")
             : label("Contact us for the current payment status.", "Kontaktiere uns für den aktuellen Zahlungsstatus.")}</dd>
         </dl>
-        {printable && <section>
+        {printable && <section id="booking-confirmation">
           <h2>{label("Confirmation", "Buchungsbestätigung")}</h2>
           <p class="confirmation">{printable}</p>
           <ul>

@@ -96,7 +96,7 @@ const forward = async (request, response) => {
   }
   const headers = { ...request.headers, host: origin.host, "x-forwarded-host": origin.host,
     "x-forwarded-proto": "https", "x-forwarded-port": origin.port || "443" };
-  for (const name of ["authorization", "forwarded", "x-forwarded-for", "connection", "upgrade"]) delete headers[name];
+  for (const name of ["authorization", "forwarded", "x-forwarded-for", "x-real-ip", "connection", "upgrade"]) delete headers[name];
   const upstream = http.request({ hostname: "127.0.0.1", port: 4322, method: request.method, path: request.url, headers }, result => {
     response.writeHead(result.statusCode, { ...result.headers, "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" });
     result.pipe(response);
