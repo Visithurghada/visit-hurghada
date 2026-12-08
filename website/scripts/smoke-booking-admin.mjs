@@ -265,12 +265,6 @@ try {
   await pool.execute(`UPDATE customer_booking_access a JOIN booking_requests r USING (request_key)
     SET a.access_expires_at = UTC_TIMESTAMP(3) - INTERVAL 1 SECOND WHERE r.reference = ?`, [transfer]);
   assert.equal((await portalPost(rejectedCustomer, portal, { action: "login", reference: transfer, code: expiredCode })).status(), 401);
-  const responses = [];
-  for (let attempt = 0; attempt < 9; attempt++) {
-    responses.push((await portalPost(rejectedCustomer, portal, { action: "login", reference: transfer, code: "" })).status());
-  }
-  assert.ok(responses.includes(429));
-
   await rejectedCustomer.close();
   await authorized.close();
 
@@ -717,6 +711,29 @@ try {
   const pending = await getSyntheticPayment(pool, rehearsalReference);
   assert.equal(pending.amount_minor, 25690);
   assert.equal(pending.balanceMinor, 25690);
+  const rehearsalCustomer = await browser.newContext({ ignoreHTTPSErrors: true });
+  assert.equal((await rehearsalCustomer.request.get(portal + "?pdf=confirmation")).status(), 404);
+  const rehearsalGrant = await decision(reviewerContext, rehearsalReference, { action: "issue-customer-code", csrf });
+  const rehearsalCode = (await rehearsalGrant.text()).match(/id="customer-access-code"[^>]*>([\w-]{43})</)?.[1];
+  assert.ok(rehearsalCode);
+  assert.equal((await portalPost(rehearsalCustomer, portal,
+    { action: "login", reference: rehearsalReference, code: rehearsalCode })).status(), 303);
+  const germanPortal = origin + "/de/buchung-verwalten/";
+  const pdfText = async (url, kind, expected) => {
+    const response = await rehearsalCustomer.request.get(url + "?pdf=" + kind);
+    assert.equal(response.status(), 200);
+    assert.equal(response.headers()["content-type"], "application/pdf");
+    assert.match(response.headers()["cache-control"], /no-store/);
+    const pdf = await response.body();
+    assert.equal(pdf.subarray(0, 4).toString(), "%PDF");
+    const extracted = execFileSync("pdftotext", ["-", "-"], { input: pdf, encoding: "utf8" });
+    assert.match(extracted, expected);
+    assert.ok(extracted.includes(rehearsalReference));
+    return extracted;
+  };
+  assert.match(await pdfText(portal, "payment-request", /Payment request/), /256[.]90/);
+  assert.equal((await rehearsalCustomer.request.get(portal + "?pdf=receipt")).status(), 404);
+
   const sendPayment = (event, overrideSignature) => {
     const { raw, signature } = signSyntheticEvent(event);
     return approverContext.request.post(origin + "/api/synthetic-payment-events", {
@@ -733,6 +750,23 @@ try {
   assert.deepEqual((await Promise.all(duplicatePayments.map(item => item.text()))).sort(), ["applied", "duplicate"]);
   assert.equal(await (await sendPayment({ ...capture, id: randomUUID(), kind: "failed" })).text(), "ignored");
   assert.equal((await getSyntheticPayment(pool, rehearsalReference)).balanceMinor, 0);
+  await pdfText(portal, "receipt", /Payment receipt/);
+  await pdfText(germanPortal, "confirmation", /Buchungsbestätigung/);
+  await pdfText(germanPortal, "voucher", /Reisegutschein/);
+  const enConfirmation = await pdfText(portal, "confirmation", /Booking confirmation/);
+  assert.match(enConfirmation, /256[.]90/);
+  assert.ok(enConfirmation.includes(day));
+
+  const rehearsalCustomerPage = await rehearsalCustomer.newPage();
+  await rehearsalCustomerPage.goto(germanPortal);
+  await rehearsalCustomerPage.getByLabel("Details der Anfrage").fill("Synthetic rehearsal modification inquiry");
+  await rehearsalCustomerPage.getByRole("button", { name: "Änderung anfragen" }).click();
+  await reviewer.goto(rehearsalDetail);
+  assert.equal(await reviewer.getByText("Synthetic rehearsal modification inquiry", { exact: true }).count(), 1);
+  await reviewer.getByRole("button", { name: "Mark as reviewed" }).click();
+  assert.match(await reviewer.locator("main").textContent(), /Reviewed/);
+  await rehearsalCustomer.close();
+
   assert.equal((await sendPayment({ ...capture, id: randomUUID(), kind: "refunded", amountMinor: capture.amountMinor + 1 })).status(), 422);
   assert.equal(await (await sendPayment({ ...capture, id: randomUUID(), kind: "refunded" })).text(), "applied");
   const finalPayment = await getSyntheticPayment(pool, rehearsalReference);
@@ -760,6 +794,15 @@ try {
   await reviewer.goto(rehearsalDetail);
   assert.match(await reviewer.locator(".message").textContent(), /256,90/);
   assert.deepEqual(await snapshot(), existingQuote);
+
+  const limitedCustomer = await browser.newContext({ ignoreHTTPSErrors: true });
+  const responses = [];
+  for (let attempt = 0; attempt < 9; attempt++) {
+    responses.push((await portalPost(limitedCustomer, portal, { action: "login", reference: transfer, code: "" })).status());
+  }
+  assert.ok(responses.includes(429));
+
+  await limitedCustomer.close();
 
   const oldCookie = (await reviewerContext.cookies()).find(item => item.name === "__Host-vh-booking-admin");
   await reviewer.getByRole("button", { name: "Sign out" }).click();
