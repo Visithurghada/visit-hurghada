@@ -47,7 +47,10 @@ jobs:
       - name: Build production
         run: npm run build
       - name: Verify the public build against WordPress migration evidence
-        run: python3 scripts/audit-wordpress-migration.py --verify-cutover dist docs/engineering/wordpress-migration-matrix.csv docs/engineering/legacy-url-decisions.csv
+        run: |
+          python3 scripts/audit-wordpress-migration.py --verify-cutover dist docs/engineering/wordpress-migration-matrix.csv docs/engineering/legacy-url-decisions.csv
+          python3 scripts/audit-wordpress-migration.py --legacy-trip-register docs/engineering/wordpress-migration-matrix.csv "$RUNNER_TEMP/legacy-trip-decisions.csv"
+          diff -u docs/engineering/legacy-trip-decisions.csv "$RUNNER_TEMP/legacy-trip-decisions.csv"
       - name: Verify development routes excluded
         run: |
           test -f dist/index.html
@@ -59,6 +62,7 @@ jobs:
       - name: Verify the editorial review build
         run: |
           npm run build:editorial-review
+          python3 scripts/audit-wordpress-migration.py --verify-editorial dist docs/engineering/wordpress-migration-matrix.csv
           for language in en de; do
             for category in activities tours diving; do
               test -f "dist/dev/content/$language/category-$category/index.html"

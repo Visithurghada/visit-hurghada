@@ -21,7 +21,11 @@ class Page(HTMLParser):
         self.links = set()
         self.anchors = set()
         self.alternates = {}
+        self.duplicate_alternate = False
         self.json_ld = []
+        self.robots = []
+        self.canonicals = []
+        self.refresh = False
         self.in_title = False
         self.in_json_ld = False
         self.feed(source)
@@ -40,6 +44,10 @@ class Page(HTMLParser):
             self.info["language"] = attrs.get("lang", "")
         if tag == "meta" and attrs.get("name") in {"robots", "description"}:
             self.info[attrs["name"]] = attrs.get("content", "")
+        if tag == "meta" and (attrs.get("name") or "").lower() in {"robots", "googlebot", "bingbot"}:
+            self.robots.append((attrs["name"].lower(), attrs.get("content", "")))
+        if tag == "meta" and (attrs.get("http-equiv") or "").lower() == "refresh":
+            self.refresh = True
         if tag == "img" and attrs.get("src"):
             self.images.add(attrs["src"])
         if tag == "script" and attrs.get("type") == "application/ld+json":
@@ -48,8 +56,10 @@ class Page(HTMLParser):
             self.json_ld.append("")
         if tag == "link" and attrs.get("rel") == "canonical":
             self.info["canonical"] = attrs.get("href", "")
+            self.canonicals.append(attrs.get("href", ""))
         if tag == "link" and attrs.get("hreflang"):
             self.info["alternates"] = "yes"
+            self.duplicate_alternate |= attrs["hreflang"] in self.alternates
             self.alternates[attrs["hreflang"]] = attrs.get("href", "")
 
 
@@ -68,6 +78,60 @@ class Page(HTMLParser):
 
 def load(path):
     return json.loads((DATA / path).read_text())
+
+
+def legacy_trip_evidence(rows):
+    seo = load("seo-url-registry.json")
+    metadata = load("experiences/metadata.json")["experiences"]
+    checkout = load("booking-config.json")
+    source = {str(tour["id"]): tour for tour in load("tours.json")}
+    registry = {id: entry for id, entry in seo["experiences"].items() if entry["legacyPath"]}
+    assert not seo["migrationActive"], "Experience migration gate activated without cutover approval"
+    assert set(registry) == set(source), "Legacy trip registry differs from the WordPress export"
+    assert len({entry["legacyPath"] for entry in registry.values()}) == len(registry), "Duplicate legacy trip routes"
+    for id, entry in registry.items():
+        tour = source[id]
+        assert entry["experienceId"] == id and tour["originalUrl"] == SITE + entry["legacyPath"], id
+        assert not entry["publicationApproved"] and not entry["redirectActive"] and not metadata[id]["publicationApproved"], id
+        drafts = {}
+        for language in ("en", "de"):
+            localized = entry["localized"][language]
+            expected = [row for row in rows if row["Original URL"] == tour["originalUrl"] and row["Language"] == language]
+            assert len(expected) == 1, (id, language)
+            row = expected[0]
+            assert row["WordPress HTTP"] == "200" and row["Content migration status"] == "Protected preview" and row["Private review route"], (id, language)
+            assert row["Replacement Astro URL"] == localized["pathname"] and localized["absoluteUrl"] == SITE + localized["pathname"], (id, language)
+            draft = load(f"experiences/{language}/{id}.json")
+            assert str(draft["experienceId"]) == id and draft["language"] == language, (id, language)
+            drafts[language] = draft
+        image = metadata[id]["image"]
+        if image:
+            assert (DATA.parents[1] / "public" / image.lstrip("/")).is_file(), (id, image)
+        yield tour, entry, drafts, image, checkout.get(id, {})
+
+
+def write_legacy_trip_register(matrix_file, output):
+    with matrix_file.open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    pricing = load("pricing.json")
+    with output.open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["Original WordPress URL", "Product ID", "Source title and intent", "English candidate", "German candidate",
+                         "Draft content", "Image and rights", "Pricing and inclusions", "Booking and availability",
+                         "Canonical and alternates", "Redirect and publication decision"])
+        for tour, entry, drafts, image, booking in legacy_trip_evidence(rows):
+            id = entry["experienceId"]
+            decision = {
+                "11911": "Confirm that the Sea Pirates liveaboard offering is an equivalent replacement for the Topaz Floating Resort page; verify departure rates, inclusions, photography and charter allocation.",
+                "11714": "Confirm the equivalence of the Orange Island source title and the Orange Bay candidate before redirecting.",
+            }.get(id, "Approve localized copy, image rights, commercial details and route equivalence before publication.")
+            writer.writerow([tour["originalUrl"], id, tour["title"], entry["localized"]["en"]["pathname"], entry["localized"]["de"]["pathname"],
+                             f"EN {drafts['en']['status']}; DE {drafts['de']['status']}; editorial and commercial review pending",
+                             (f"{image}; rights approval pending" if image else "Missing approved image"),
+                             f"{'Indicative tariff data present' if id in pricing or booking else 'No tariff config'}; draft inclusions EN {len(drafts['en']['included'])}/DE {len(drafts['de']['included'])}; confirm current terms",
+                             f"{'Booking enabled' if booking.get('bookingEnabled') else 'Booking disabled'}; {'schedule config present' if booking.get('availability') else 'no schedule config'}; verify supplier inventory",
+                             "Keep legacy metadata unchanged. After owner approval, self-canonicalize each published locale and add reciprocal EN/DE alternates.",
+                             "Retain existing legacy page. No redirect or localized publication. " + decision])
 
 
 def probe(url):
@@ -180,6 +244,16 @@ def verify_cutover(build, matrix_file, decisions_file):
         rows = list(csv.DictReader(stream))
     with decisions_file.open(newline="") as stream:
         decisions = list(csv.DictReader(stream))
+    trip_evidence = list(legacy_trip_evidence(rows))
+    legacy = {entry["legacyPath"] for _, entry, _, _, _ in trip_evidence}
+    candidates = {localized[key] for _, entry, _, _, _ in trip_evidence for localized in entry["localized"].values()
+                  for key in ("pathname", "previousPath")}
+    observed = {row["Original URL"] for row in rows if row["WordPress HTTP"] == "200"}
+    assert len(observed) == 62, "Observed WordPress sitemap inventory changed"
+    source_only = {row["Original URL"] for row in rows if row["Language"] == "Source only"}
+    assert len(decisions) == len(source_only) == 35 and {row["Original URL"] for row in decisions} == source_only, "Legacy disposition register differs from the 35 source-only matrix URLs"
+    for row in decisions:
+        assert row["Redirect proposal"].startswith("Inactive;") and row["Publication gate"], row["Original URL"]
     public = {row["Replacement Astro URL"] for row in rows if row["Content migration status"] == "Public build"}
     protected = {row["Private review route"] for row in rows if row["Private review route"]}
     checkouts = {"/en/checkout/", "/de/checkout/"}
@@ -187,19 +261,25 @@ def verify_cutover(build, matrix_file, decisions_file):
     sitemap = [loc.text for loc in ElementTree.parse(build / "sitemap.xml").findall("{*}url/{*}loc")]
     assert sorted(sitemap) == sorted(SITE + route for route in public - checkouts), "Public matrix and sitemap differ"
     assert all(not page_path(route).exists() for route in protected), "A protected review route exists in the public build"
+    assert all(not page_path(route).exists() for route in candidates), "An unapproved localized trip route exists in the public build"
     assert all(not page_path(urlsplit(row["Original URL"]).path).exists() for row in decisions), "An unresolved legacy URL exists in the build"
+    assert all(not (build / path).exists() for path in ("dev", "admin", "_redirects", "_headers", "redirects.json")), "Unexpected private content or edge rules in the public build"
+    assert {path.relative_to(build).as_posix() for path in build.rglob("*.html")} == {
+        page_path(route).relative_to(build).as_posix() for route in public | legacy | {"/"}
+    }, "Unexpected public page inventory"
 
     internal_links = 0
     structured_pages = []
     for route, page in pages.items():
+        assert not page.refresh and not page.duplicate_alternate, route
         assert page.info.get("title", "").strip() and page.info.get("description", "").strip(), route
         assert page.info.get("language") == route.split("/")[1], route
         if route in checkouts:
-            assert "noindex" in page.info.get("robots", "").split(", "), route
-            assert not page.info.get("canonical") and not page.alternates, route
+            assert page.robots == [("robots", "noindex, nofollow")], route
+            assert not page.canonicals and not page.alternates, route
         else:
-            assert "noindex" not in page.info.get("robots", ""), route
-            assert page.info.get("canonical") == SITE + route, route
+            assert not page.robots, route
+            assert page.canonicals == [SITE + route], route
             assert {"en", "de"} <= set(page.alternates) <= {"en", "de", "x-default"}, route
             assert page.alternates[page.info["language"]] == SITE + route, route
             if "x-default" in page.alternates:
@@ -226,21 +306,46 @@ def verify_cutover(build, matrix_file, decisions_file):
 
     bridges = {"/" + path.parent.relative_to(build).as_posix() + "/": Page(path.read_text())
                for path in (build / "trip").glob("*/index.html")}
-    bridges_without_canonical = sum(not page.info.get("canonical") for page in bridges.values())
+    assert set(bridges) == legacy, "Emitted legacy trip routes differ from the WordPress export"
+    for route, page in bridges.items():
+        assert not (page.canonicals or page.alternates or page.robots or page.refresh), f"Unapproved legacy SEO relationship at {route}"
     bridge_links = sum(check_links(route, page) for route, page in bridges.items())
     print(f"{len(pages)} public matrix pages, {len(sitemap)} sitemap URLs, {internal_links} same-site links, "
           f"{len(protected)} protected previews absent, {len(decisions)} unresolved legacy URLs absent")
     print(f"JSON-LD on {len(structured_pages)} public matrix pages; "
-          f"{bridges_without_canonical} of {len(bridges)} legacy trip pages without a canonical, "
+          f"{len(bridges)} legacy trip pages with no new canonical, alternate, indexing or redirect rules, "
           f"{bridge_links} legacy trip same-site links")
+
+
+def verify_editorial(build, matrix_file):
+    with matrix_file.open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    protected = {row["Private review route"]: row["Language"] for row in rows if row["Private review route"]}
+    for route, language in protected.items():
+        page = Page((build / route.lstrip("/") / "index.html").read_text())
+        assert page.info.get("language") == language, route
+        assert page.robots == [("robots", "noindex, nofollow")], route
+        assert not (page.canonicals or page.alternates or page.refresh), route
+    print(f"{len(protected)} localized editorial previews have private indexing and URL metadata")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--verify-cutover", action="store_true", help="Verify a local public build against existing migration evidence")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--verify-cutover", action="store_true", help="Verify a local public build against existing migration evidence")
+    modes.add_argument("--verify-editorial", action="store_true", help="Verify localized protection of all recorded previews")
+    modes.add_argument("--legacy-trip-register", action="store_true", help="Write the protected legacy trip decision register from committed evidence")
     parser.add_argument("paths", nargs="+", type=Path)
     args = parser.parse_args()
-    if args.verify_cutover:
+    if args.legacy_trip_register:
+        if len(args.paths) != 2:
+            parser.error("--legacy-trip-register takes MATRIX_CSV OUTPUT_CSV")
+        write_legacy_trip_register(*args.paths)
+    elif args.verify_editorial:
+        if len(args.paths) != 2:
+            parser.error("--verify-editorial takes EDITORIAL_BUILD MATRIX_CSV")
+        verify_editorial(*args.paths)
+    elif args.verify_cutover:
         if len(args.paths) != 3:
             parser.error("--verify-cutover takes PUBLIC_BUILD MATRIX_CSV DECISIONS_CSV")
         verify_cutover(*args.paths)
