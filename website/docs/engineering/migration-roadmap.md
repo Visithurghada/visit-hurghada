@@ -195,3 +195,7 @@ PR #32 integrated at `4df19e3`. The [final acceptance register](final-acceptance
 ## Legacy trip parity and private release candidate
 
 PR #33 merged at `b0a231a`. The [integrated Astro suite](https://github.com/Visithurghada/visit-hurghada/actions/runs/48114190118) and [private staging suite](https://github.com/Visithurghada/visit-hurghada/actions/runs/48114193402) cover the merged SEO baseline. The [legacy trip register](legacy-trip-decisions.csv) ties 15 WordPress exports to tracked bilingual Astro routes without activating canonicals, redirects, indexing or publication on those routes. The [release candidate guide](release-candidate.md) records the private owner workflow and unresolved decisions.
+
+## Protected editorial release review
+
+PR #37 merged at `9b34229`. [Editorial release readiness](editorial-release-readiness.md) records the expanded bilingual private content, exact owner review routes and evidence, commercial and image dependencies, and hosting options. The six Phase A pages remain unchanged by the editorial milestone.
