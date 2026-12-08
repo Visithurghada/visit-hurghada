@@ -161,3 +161,7 @@ The booking server can expose English and German accountless booking management 
 An authenticated reviewer first verifies the customer using the approved contact procedure, then issues and sends a one-time code through that channel. The portal requires both the reference and the code. Codes are hashed at rest, expire after 24 hours and redeem atomically for a 30-minute secure cookie session bound to the booking. Reissuing or revoking a code invalidates any existing session. Every protected view is private and uncached. Same-origin checks, CSRF, a fixed per-instance redemption limit and bounded forms apply.
 
 Authorized customers can view stored reservation details and approved amounts, download the confirmed snapshot in English or German, and submit one open request of each kind. Reviewers can acknowledge modification or cancellation requests in the dashboard. Review acknowledgement leaves the underlying booking decision and inventory intact. The portal currently refers customers to the team for payment status. Payment integration, branded document bundles and production identity procedures remain separate.
+
+## Integrated audit and staging baseline
+
+PRs #24 and #25 merged at `8c93374` and `aa7f7e0`. The [legacy URL register](legacy-url-decisions.csv) records a treatment and next decision for every previously unmapped source URL. The draft destination directory and fitness guide use verified source records, and stay under the existing bilingual review gates. See [audit scope](legacy-url-decisions.md) for missing evidence and disposition rules.
