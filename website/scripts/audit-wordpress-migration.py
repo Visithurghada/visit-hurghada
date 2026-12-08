@@ -18,10 +18,18 @@ class Page(HTMLParser):
         super().__init__()
         self.info = {}
         self.images = set()
+        self.links = set()
+        self.in_title = False
         self.feed(source)
 
     def handle_starttag(self, tag, raw):
         attrs = dict(raw)
+        if tag == "title":
+            self.in_title = True
+        if tag == "a":
+            href = attrs.get("href", "")
+            if href.startswith("/") and not href.startswith("//"):
+                self.links.add(urlsplit(href).path)
         if tag == "html":
             self.info["language"] = attrs.get("lang", "")
         if tag == "meta" and attrs.get("name") in {"robots", "description"}:
@@ -34,6 +42,15 @@ class Page(HTMLParser):
             self.info["canonical"] = attrs.get("href", "")
         if tag == "link" and attrs.get("hreflang"):
             self.info["alternates"] = "yes"
+
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.info["title"] = self.info.get("title", "") + data
 
 
 def load(path):
@@ -65,7 +82,7 @@ def matrix(args):
         protected = args.editorial / preview.lstrip("/") / "index.html" if preview else None
         selected = public if public and public.is_file() else protected if protected and protected.is_file() else None
         status = "Public build" if selected and selected == public else "Protected preview" if selected else "No built replacement"
-        images, seo = "Unverified", "No built destination"
+        images, seo, links = "Unverified", "No built destination", "Unverified"
         if selected:
             page = Page(selected.read_text())
             root = args.public if selected == public else args.editorial
@@ -74,11 +91,18 @@ def matrix(args):
             images = f"{len(page.images)} image URLs; {missing_images} missing local files"
             seo = "; ".join(f"{key}={page.info.get(key, 'absent')}" for key in ("canonical", "alternates", "structured data", "robots"))
             seo += "; description present" if page.info.get("description") else "; description absent"
+            seo += "; title present" if page.info.get("title", "").strip() else "; title absent"
+            unresolved = []
+            for link in page.links:
+                target = root / unquote(link).lstrip("/")
+                if not target.is_file() and not (target / "index.html").is_file():
+                    unresolved.append(link)
+            links = f"{len(page.links)} internal routes" + (": " + " ".join(sorted(unresolved)) if unresolved else "; all resolve")
         original, wordpress = probes.get(SITE + source, ("Not in live sitemap", Page("")))
         rows.append([SITE + source if source else "", destination, language, area, status, images,
                      functionality, seo, missing, action, original, wordpress.info.get("language", ""),
                      wordpress.info.get("canonical", ""), len(wordpress.images),
-                     wordpress.info.get("structured data", "absent"), preview if protected and protected.is_file() else ""])
+                     wordpress.info.get("structured data", "absent"), preview if protected and protected.is_file() else "", links])
 
     preview_slugs = load("experience-routes.json")
     for language in ("en", "de"):
@@ -117,7 +141,7 @@ def matrix(args):
             functionality="Parity unverified")
     columns = ["Original URL", "Replacement Astro URL", "Language", "Area", "Content migration status", "Image migration status",
                "Functional status", "SEO status", "Missing information", "Required corrective action", "WordPress HTTP",
-               "WordPress language", "WordPress canonical", "WordPress image URL count", "WordPress structured data", "Private review route"]
+               "WordPress language", "WordPress canonical", "WordPress image URL count", "WordPress structured data", "Private review route", "Astro internal links and unresolved targets"]
     with args.output.open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(columns)
