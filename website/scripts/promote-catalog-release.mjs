@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { getCategoryExperienceIds } from "../src/i18n/category-routes.mjs";
 import { validateExperienceContent } from "../src/i18n/experience-content-validation.ts";
 import { gitCatalogRelease } from "../src/lib/catalog-release.ts";
-import { ratesOverlap } from "../src/lib/catalog-release-rates.ts";
+import { mergeCatalogRates, rateScope, ratesOverlap } from "../src/lib/catalog-release-rates.ts";
 import { getCatalogRate, parseRateProposal } from "../src/server/admin-pricing-catalog.ts";
 import { currentCatalogBaseline, hashCatalogArtifact } from "../src/server/private-catalog-rates.ts";
 import metadata from "../src/data/experiences/metadata.json" with { type: "json" };
@@ -15,7 +15,6 @@ const categories = ["activities", "tours", "diving"];
 const isRevision = value => Number.isSafeInteger(value) && value > 0;
 const lines = text => text.split("\n").map(line => line.trim()).filter(Boolean);
 const sorted = object => Object.fromEntries(Object.entries(object).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
-const scope = rate => JSON.stringify([rate.id, rate.effectiveFrom, rate.effectiveThrough, rate.departureTime]);
 
 function assertValid(condition, error) {
   if (!condition) throw new Error(error);
@@ -77,7 +76,7 @@ export async function buildCatalogManifest(exported) {
     products[productId] = Object.fromEntries(entries.map(source => [source.language, promoteCopy(source, draft)]));
   }
 
-  const rates = new Map(gitCatalogRelease.rates.map(rate => [scope(rate), rate]));
+  const rates = [];
   const submitted = [];
   for (const rate of artifact.rates) {
     const source = getCatalogRate(rate.id);
@@ -87,12 +86,12 @@ export async function buildCatalogManifest(exported) {
     }), source);
     assertValid(proposal && isRevision(rate.revision) && !submitted.some(other => ratesOverlap(rate, other)), "Invalid or overlapping approved rate");
     submitted.push(rate);
-    const key = scope(rate);
-    assertValid(![...rates].some(([priorKey, prior]) => priorKey !== key && ratesOverlap(rate, prior)), "Rate conflicts with the Git catalog");
-    rates.set(key, { id: rate.id, revision: rate.revision, ...proposal });
+    assertValid(!gitCatalogRelease.rates.some(prior => rateScope(prior) !== rateScope(rate) && ratesOverlap(rate, prior)),
+      "Rate conflicts with the Git catalog");
+    rates.push({ id: rate.id, revision: rate.revision, ...proposal });
   }
   return { schema: 1, id, parent, artifactHash: checksum, productRevisions: sorted(productRevisions), products: sorted(products),
-    rates: [...rates.keys()].sort().map(key => rates.get(key)) };
+    rates: mergeCatalogRates(gitCatalogRelease.rates, rates) };
 }
 
 export function renderCatalogManifest({ products, rates, ...identity }) {

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { checkoutDependencies } from "../lib/checkout-dependencies.ts";
 import { calculateCheckout, type CheckoutInput } from "../lib/booking-checkout.ts";
-import { applies, type ReleasedRate } from "../lib/catalog-release-rates.ts";
+import { applies, mergeCatalogRates, type ReleasedRate } from "../lib/catalog-release-rates.ts";
 import { gitCatalogRelease } from "../lib/catalog-release.ts";
 import { quotePrivateTransfer, type TransferSelection, type TransferTariffs } from "../lib/private-transfers.ts";
 import transferTariffs from "../data/transfer-tariffs.json" with { type: "json" };
@@ -17,11 +17,14 @@ export const currentCatalogBaseline = hashCatalogArtifact({
 export { ratesOverlap } from "../lib/catalog-release-rates.ts";
 export type { ReleasedRate } from "../lib/catalog-release-rates.ts";
 
+export const releasedCatalogRates = (rates: readonly ReleasedRate[]) => mergeCatalogRates(gitCatalogRelease.rates, rates);
+
 export function quoteReleasedExperience(rates: ReleasedRate[], selection: CheckoutInput, now?: Date) {
-  return calculateCheckout({ ...checkoutDependencies, catalogRates: rates }, selection, now);
+  return calculateCheckout({ ...checkoutDependencies, catalogRates: releasedCatalogRates(rates) }, selection, now);
 }
 
 export function quoteReleasedTransfer(rates: ReleasedRate[], selection: TransferSelection, now?: Date) {
+  rates = releasedCatalogRates(rates);
   const tariffs: TransferTariffs = structuredClone(transferTariffs);
   // A round trip can use different effective rates for opposite directions.
   const legs = [

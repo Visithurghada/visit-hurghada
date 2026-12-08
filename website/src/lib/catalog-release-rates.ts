@@ -11,6 +11,14 @@ export interface ReleasedRate {
   revision: number;
 }
 
+export const rateScope = (rate: ReleasedRate) =>
+  JSON.stringify([rate.id, rate.effectiveFrom, rate.effectiveThrough, rate.departureTime]);
+
+export function mergeCatalogRates(base: readonly ReleasedRate[], replacement: readonly ReleasedRate[]) {
+  const merged = new Map([...base, ...replacement].map(rate => [rateScope(rate), rate]));
+  return [...merged.keys()].sort().map(key => merged.get(key)!);
+}
+
 export function ratesOverlap(a: ReleasedRate, b: ReleasedRate) {
   return a.id === b.id && (!a.departureTime || !b.departureTime || a.departureTime === b.departureTime)
     && (!a.effectiveThrough || b.effectiveFrom <= a.effectiveThrough)

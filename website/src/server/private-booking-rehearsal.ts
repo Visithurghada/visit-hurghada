@@ -7,6 +7,7 @@ import type { CheckoutInput } from "../lib/booking-checkout.ts";
 import type { BookingRequestDependencies } from "../lib/booking-request.ts";
 import { receiveBookingRequest, type BookingSubmission } from "./booking-request-intake.ts";
 import { createBookingRequestStore } from "./booking-request-store.ts";
+import { releasedCatalogRates } from "./private-catalog-rates.ts";
 import { privateRehearsalEnabled, type ReleaseArtifact } from "./private-catalog-releases.ts";
 
 export async function submitSyntheticReleaseBooking(pool: Pool, version: { id: string; artifact: ReleaseArtifact },
@@ -23,7 +24,7 @@ export async function submitSyntheticReleaseBooking(pool: Pool, version: { id: s
     documentId, language, effectiveDate: "2020-01-01", published: true, status: "published"
   });
   const dependencies = {
-    draft: { ...source, catalogRates: version.artifact.rates },
+    draft: { ...source, catalogRates: releasedCatalogRates(version.artifact.rates) },
     legalPolicy: {
       ...checkout.legalAcceptance as BookingRequestDependencies["legalPolicy"],
       submissionEnabled: true
