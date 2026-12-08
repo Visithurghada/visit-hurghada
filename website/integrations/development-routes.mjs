@@ -52,10 +52,10 @@ const routes = Object.freeze([
 ].map(route => Object.freeze(route)));
 
 /**
- * @param {{ editorialReview?: boolean }} options
+ * @param {{ editorialReview?: boolean, privateStaging?: boolean }} options
  * @returns {import("astro").AstroIntegration}
  */
-export default function developmentRoutes({ editorialReview = false } = {}) {
+export default function developmentRoutes({ editorialReview = false, privateStaging = false } = {}) {
   return {
     name: "visit-hurghada-development-routes",
 
@@ -66,7 +66,9 @@ export default function developmentRoutes({ editorialReview = false } = {}) {
         logger
       }) => {
         const selected = command === "dev" ? routes
-          : command === "build" && editorialReview === true ? [editorialRoute, experienceReviewRoute] : [];
+          : command === "build" && privateStaging ? [...routes.filter(route =>
+            route === editorialRoute || route === experienceReviewRoute || route.pattern === "/dev/transfers-[lang]")] :
+          command === "build" && editorialReview === true ? [editorialRoute, experienceReviewRoute] : [];
         if (selected.length === 0) {
           logger.info("Development routes excluded.");
           return;

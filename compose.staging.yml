@@ -1,0 +1,39 @@
+services:
+  database:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: booking_preview
+      MARIADB_USER: booking_preview
+      MARIADB_PASSWORD: ${STAGING_DB_PASSWORD:?Run the staging launcher}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - staging-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  website:
+    build:
+      context: website
+      dockerfile: staging/Dockerfile
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4321:4321"
+    environment:
+      BOOKING_DB_HOST: database
+      BOOKING_DB_USER: booking_preview
+      BOOKING_DB_NAME: booking_preview
+      BOOKING_DB_PASSWORD: ${STAGING_DB_PASSWORD:?Run the staging launcher}
+      STAGING_ACCESS_PASSWORD: ${STAGING_ACCESS_PASSWORD:?Run the staging launcher}
+      STAGING_ADMIN_PASSWORD: ${STAGING_ADMIN_PASSWORD:?Run the staging launcher}
+      STAGING_ORIGIN: ${STAGING_ORIGIN:?Run the staging launcher}
+    healthcheck:
+      test: ["CMD", "node", "staging/health.mjs"]
+      interval: 5s
+      timeout: 4s
+      retries: 18
+volumes:
+  staging-data:

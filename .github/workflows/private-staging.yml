@@ -1,0 +1,32 @@
+name: Private staging
+on:
+  pull_request:
+    paths:
+      - '.devcontainer/**'
+      - '.github/workflows/private-staging.yml'
+      - 'compose.staging.yml'
+      - 'website/staging/**'
+      - 'website/.dockerignore'
+      - 'website/astro.config.mjs'
+      - 'website/integrations/development-routes.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.22.3'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - working-directory: website
+        run: npm ci && npx playwright install --with-deps chromium
+      - run: ./website/staging/staging.sh up
+      - working-directory: website
+        run: node staging/smoke.mjs
+      - if: always()
+        run: if [ -f .staging.env ]; then ./website/staging/staging.sh down; fi

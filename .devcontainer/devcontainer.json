@@ -1,0 +1,8 @@
+{
+  "name": "Visit Hurghada",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
+  "forwardPorts": [4321],
+  "portsAttributes": { "4321": { "label": "Private Visit Hurghada review", "onAutoForward": "notify" } },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}

@@ -15,7 +15,8 @@ export default defineConfig({
   ...(adminDomain ? { security: { allowedDomains: [adminDomain] } } : {}),
   ...(bookingServer ? { adapter: node({ mode: 'standalone' }) } : {}),
   integrations: [
-    developmentRoutes({ editorialReview: process.env.PUBLIC_VH_EDITORIAL_REVIEW === "1" && !bookingServer }),
+    developmentRoutes({ editorialReview: process.env.PUBLIC_VH_EDITORIAL_REVIEW === "1" && !bookingServer,
+      privateStaging: bookingServer && process.env.VH_PRIVATE_STAGING === "1" }),
     {
       name: 'visit-hurghada-booking-endpoint',
       hooks: {
