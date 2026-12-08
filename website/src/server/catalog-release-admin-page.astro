@@ -1,6 +1,8 @@
 ---
 import { randomUUID } from "node:crypto";
 import AdminLayout from "../components/admin/AdminLayout.astro";
+import { getExperienceContent } from "../i18n/experience-registry";
+import { gitCatalogRelease } from "../lib/catalog-release";
 import { catalogProduct, catalogProductIds, type ProductCopy } from "./admin-product-catalog";
 import { getCatalogRate } from "./admin-pricing-catalog";
 import {
@@ -136,7 +138,12 @@ try {
   active = preview ? await getActiveCatalogRelease(pool, baseline) : undefined;
   if (Astro.url.searchParams.get("download") === "1") {
     if (!active) return respond(404, "No compatible private catalog release is active");
-    return Response.json(active, {
+    const envelope = {
+      id: active.id, artifact: active.artifact, parent: gitCatalogRelease.id,
+      sourceProducts: Object.fromEntries(active.artifact.products.map(({ id }) =>
+        [id, hashCatalogArtifact(["en", "de"].map(language => getExperienceContent(id, language as "en" | "de")))]))
+    };
+    return Response.json({ ...envelope, checksum: hashCatalogArtifact(envelope) }, {
       headers: { ...adminHeaders, "Content-Disposition": `attachment; filename="catalog-${active.id}.json"` }
     });
   }

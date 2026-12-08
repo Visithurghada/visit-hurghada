@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
 import { getCatalogRate, parseRateProposal, rateFingerprint } from "./admin-pricing-catalog.ts";
 import type { ProductDraft } from "./admin-product-catalog.ts";
+import { rateScope } from "../lib/catalog-release-rates.ts";
+import { gitCatalogRelease } from "../lib/catalog-release.ts";
 import { currentCatalogBaseline, hashCatalogArtifact, ratesOverlap, type ReleasedRate } from "./private-catalog-rates.ts";
 
 export const privateReleasesEnabled = () => process.env.BOOKING_CATALOG_RELEASES_ENABLED === "1";
@@ -121,7 +123,10 @@ export async function createCatalogRelease(pool: Pool, input: { name: string; pr
       }), catalogue);
       if (!proposal) return { status: "unapproved-rate" } as const;
       const entry = { ...rate, ...proposal };
-      if (artifact.rates.some(current => ratesOverlap(current, entry))) return { status: "overlap" } as const;
+      if (artifact.rates.some(current => ratesOverlap(current, entry)) ||
+        gitCatalogRelease.rates.some(current => rateScope(current) !== rateScope(entry) && ratesOverlap(current, entry))) {
+        return { status: "overlap" } as const;
+      }
       artifact.rates.push(entry);
     }
     const id = randomUUID();

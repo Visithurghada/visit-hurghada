@@ -1,3 +1,4 @@
+import { rates as releasedRates } from "../data/catalog-release.ts";
 import type { CheckoutDependencies } from "./booking-checkout.ts";
 
 import checkout from "../data/checkout-config.json" with { type: "json" };
@@ -11,6 +12,7 @@ import participantAges from "../data/participant-age-config.json" with { type: "
 import ageExtras from "../data/age-pricing-config.json" with { type: "json" };
 
 export const checkoutDependencies = {
+  catalogRates: releasedRates,
   checkout,
   policies,
   tours,

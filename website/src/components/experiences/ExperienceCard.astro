@@ -123,8 +123,10 @@ const tourType = facts.find(
 const images = resolveExperienceGallery(metadata);
 const image = images[0] ?? null;
 
+import { rates as releasedRates } from "../../data/catalog-release.ts";
+
 const cardPricing = getExperienceCardPricing(
-  config,
+  releasedRates.some(rate => rate.id.startsWith(`experience:${id}:`)) ? null : config,
   metadata.inquiryOnly,
   language,
   getSelectedCurrency()
