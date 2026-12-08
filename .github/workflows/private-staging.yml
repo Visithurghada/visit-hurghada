@@ -28,5 +28,14 @@ jobs:
       - run: ./website/staging/staging.sh up
       - working-directory: website
         run: node staging/smoke.mjs
+      - run: |
+          ./website/staging/staging.sh reset --synthetic
+          if docker volume inspect vh-staging_staging-data >/dev/null 2>&1; then
+            echo "Synthetic database volume still exists after reset"
+            exit 1
+          fi
+          ./website/staging/staging.sh up
+      - working-directory: website
+        run: node staging/smoke.mjs
       - if: always()
         run: if [ -f .staging.env ]; then ./website/staging/staging.sh down; fi
