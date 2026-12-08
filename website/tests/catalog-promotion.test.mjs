@@ -1,17 +1,47 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { buildCatalogManifest, renderCatalogManifest } from "../scripts/promote-catalog-release.mjs";
 import { currentCatalogBaseline, hashCatalogArtifact } from "../src/server/private-catalog-rates.ts";
+import { getCatalogRate, parseRateProposal } from "../src/server/admin-pricing-catalog.ts";
+import { validateExperienceContent } from "../src/i18n/experience-content-validation.ts";
+import { ratesOverlap } from "../src/lib/catalog-release-rates.ts";
 import { gitCatalogRelease } from "../src/lib/catalog-release.ts";
 
 const withChecksum = ({ id, artifact, parent, sourceProducts }) => {
   const envelope = { id, artifact, parent, sourceProducts };
   return { ...envelope, checksum: hashCatalogArtifact(envelope) };
 };
+
+test("the Git manifest retains base identities, publication fields and valid price scopes", async () => {
+  const { products, productRevisions, rates } = gitCatalogRelease;
+  for (const [id, locales] of Object.entries(products)) {
+    assert.match(id, /^(?:[0-9]+|vh-[0-9]+)$/);
+    assert.ok(Number.isSafeInteger(productRevisions?.[id]) && productRevisions[id] > 0);
+    for (const language of ["en", "de"]) {
+      const current = locales[language];
+      const original = JSON.parse(await readFile(new URL(`../src/data/experiences/${language}/${id}.json`, import.meta.url), "utf8"));
+      const result = validateExperienceContent(current, id, language);
+      assert.ok(result.valid && (original.status !== "published" || result.complete));
+      for (const field of ["status", "version", "seo", "imageAlt", "whatToBring", "faqs", "modeSpecificServices"]) {
+        assert.deepEqual(current[field], original[field]);
+      }
+    }
+  }
+  for (const [index, rate] of rates.entries()) {
+    const source = getCatalogRate(rate.id);
+    assert.ok(source && Number.isSafeInteger(rate.revision) && rate.revision > 0);
+    const proposal = parseRateProposal(new URLSearchParams({
+      currency: rate.currency, minorUnits: String(rate.minorUnits), effectiveFrom: rate.effectiveFrom,
+      effectiveThrough: rate.effectiveThrough ?? "", departureTime: rate.departureTime ?? ""
+    }), source);
+    assert.ok(proposal);
+    assert.ok(!rates.slice(0, index).some(prior => ratesOverlap(rate, prior)));
+  }
+});
 
 test("validates a scoped release, uses it for checkout and restores the previous amount on rollback", async () => {
   const prior = gitCatalogRelease;
