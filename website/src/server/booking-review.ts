@@ -21,7 +21,7 @@ export function parseBookingPayload(payload: unknown): PendingBookingRequest | u
   return request?.product === "transfer" || request?.product === "experience" ? request : undefined;
 }
 
-function transferMessage(reference: string, decision: Decision, request: TransferRequest) {
+function transferMessage(reference: string, decision: Decision, request: TransferRequest, paymentNote?: string) {
   const { language, paymentPreference, transfer } = request.draft;
   const german = language === "de";
   if (decision === "declined") {
@@ -40,13 +40,13 @@ function transferMessage(reference: string, decision: Decision, request: Transfe
     ...(transfer.returning ? [german ? `Rückfahrt: ${localTime(transfer.returning.dateTime)}`
       : `Return: ${localTime(transfer.returning.dateTime)}`] : []),
     german ? `Gesamtpreis: ${total}.` : `Total fare: ${total}.`,
-    paymentPreference === "cash"
+    paymentNote ?? (paymentPreference === "cash"
       ? german ? "Bitte zahle am Tag des Transfers in bar." : "Please pay in cash on the day of the transfer."
-      : german ? "Wir senden dir den Zahlungslink separat per E-Mail." : "We will email your payment link separately."
+      : german ? "Wir senden dir den Zahlungslink separat per E-Mail." : "We will email your payment link separately.")
   ].join("\n");
 }
 
-function experienceMessage(reference: string, decision: Decision, request: ExperienceRequest) {
+function experienceMessage(reference: string, decision: Decision, request: ExperienceRequest, paymentNote?: string) {
   const { experience, language, paymentPreference } = request.draft;
   const de = language === "de";
   if (decision === "declined") {
@@ -60,16 +60,16 @@ function experienceMessage(reference: string, decision: Decision, request: Exper
     de ? `Erlebnis bestätigt. Referenz ${reference}.` : `Experience confirmed. Reference ${reference}.`,
     de ? `Termin (ägyptische Ortszeit): ${date}` : `Date (Egypt local time): ${date}`,
     de ? `Gesamtpreis: ${total}.` : `Total fare: ${total}.`,
-    paymentPreference === "cash"
+    paymentNote ?? (paymentPreference === "cash"
       ? de ? "Bitte zahle am Tag des Erlebnisses in bar." : "Please pay in cash on the day of the experience."
-      : de ? "Wir senden dir den Zahlungslink separat per E-Mail." : "We will email your payment link separately."
+      : de ? "Wir senden dir den Zahlungslink separat per E-Mail." : "We will email your payment link separately.")
   ].join("\n");
 }
 
-export function formatCustomerConfirmation(reference: string, request: PendingBookingRequest, language: "en" | "de") {
+export function formatCustomerConfirmation(reference: string, request: PendingBookingRequest, language: "en" | "de", paymentNote?: string) {
   return request.product === "transfer"
-    ? transferMessage(reference, "approved", { ...request, draft: { ...request.draft, language } })
-    : experienceMessage(reference, "approved", { ...request, draft: { ...request.draft, language } });
+    ? transferMessage(reference, "approved", { ...request, draft: { ...request.draft, language } }, paymentNote)
+    : experienceMessage(reference, "approved", { ...request, draft: { ...request.draft, language } }, paymentNote);
 }
 
 async function quoteStillValid(connection: PoolConnection, request: PendingBookingRequest, now: Date) {

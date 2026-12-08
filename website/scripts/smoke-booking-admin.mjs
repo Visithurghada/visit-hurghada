@@ -11,6 +11,8 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { connectBookingDatabase } from "../src/server/booking-database.ts";
+import { allowCustomerAttempt } from "../src/server/customer-portal.ts";
+import { renderBookingPdf } from "../src/server/booking-pdfs.ts";
 import { receiveBookingRequest } from "../src/server/booking-request-intake.ts";
 import { createBookingRequestStore } from "../src/server/booking-request-store.ts";
 import { getCatalogRate, getCatalogRates } from "../src/server/admin-pricing-catalog.ts";
@@ -750,12 +752,25 @@ try {
   assert.deepEqual((await Promise.all(duplicatePayments.map(item => item.text()))).sort(), ["applied", "duplicate"]);
   assert.equal(await (await sendPayment({ ...capture, id: randomUUID(), kind: "failed" })).text(), "ignored");
   assert.equal((await getSyntheticPayment(pool, rehearsalReference)).balanceMinor, 0);
+  const paidConfirmation = await rehearsalCustomer.request.get(germanPortal + "?document=confirmation");
+  const confirmationText = await paidConfirmation.text();
+  assert.match(confirmationText, /keine Zahlung fällig/);
+  assert.doesNotMatch(confirmationText, /in bar|Zahlungslink/);
   await pdfText(portal, "receipt", /Payment receipt/);
   await pdfText(germanPortal, "confirmation", /Buchungsbestätigung/);
   await pdfText(germanPortal, "voucher", /Reisegutschein/);
   const enConfirmation = await pdfText(portal, "confirmation", /Booking confirmation/);
   assert.match(enConfirmation, /256[.]90/);
   assert.ok(enConfirmation.includes(day));
+  for (const [title, continued] of [["Booking confirmation", "continued"], ["Buchungsbestätigung", "Fortsetzung"]]) {
+    const longDocument = await renderBookingPdf({ title, continued, watermark: "PRIVATE SIMULATION",
+      note: "Synthetic end marker", rows: Array.from({ length: 30 }, (_, index) =>
+        ["Synthetic service entry " + index, "Long synthetic service description ä ö ü. ".repeat(12)]) });
+    const pages = execFileSync("pdftotext", ["-", "-"], { input: longDocument, encoding: "utf8" }).split("\f").filter(page => page.trim());
+    assert.ok(pages.length > 1);
+    assert.ok(pages.slice(1).every(page => page.includes(continued) && page.includes("PRIVATE SIMULATION")));
+    assert.ok(pages.at(-1).includes("Synthetic end marker"));
+  }
 
   const rehearsalCustomerPage = await rehearsalCustomer.newPage();
   await rehearsalCustomerPage.goto(germanPortal);
@@ -765,6 +780,12 @@ try {
   assert.equal(await reviewer.getByText("Synthetic rehearsal modification inquiry", { exact: true }).count(), 1);
   await reviewer.getByRole("button", { name: "Mark as reviewed" }).click();
   assert.match(await reviewer.locator("main").textContent(), /Reviewed/);
+  await rehearsalCustomerPage.getByLabel("Details der Anfrage").fill("Synthetic rehearsal cancellation inquiry");
+  await rehearsalCustomerPage.getByRole("button", { name: "Stornierung anfragen" }).click();
+  await reviewer.goto(rehearsalDetail);
+  assert.equal(await reviewer.getByText("Synthetic rehearsal cancellation inquiry", { exact: true }).count(), 1);
+  await reviewer.getByRole("button", { name: "Mark as reviewed" }).click();
+  assert.equal(await reviewer.getByRole("button", { name: "Mark as reviewed" }).count(), 0);
   await rehearsalCustomer.close();
 
   assert.equal((await sendPayment({ ...capture, id: randomUUID(), kind: "refunded", amountMinor: capture.amountMinor + 1 })).status(), 422);
@@ -803,6 +824,16 @@ try {
   assert.ok(responses.includes(429));
 
   await limitedCustomer.close();
+  const secondInstance = connectBookingDatabase();
+  try {
+    const [clock] = await pool.query("SELECT MOD(UNIX_TIMESTAMP(), 60) AS seconds");
+    if (clock[0].seconds >= 57) await delay((61 - clock[0].seconds) * 1000);
+    const address = "synthetic-shared-client";
+    const accepted = await Promise.all(Array.from({ length: 16 }, (_, index) =>
+      allowCustomerAttempt(index % 2 ? pool : secondInstance, address)));
+    assert.equal(accepted.filter(Boolean).length, 8);
+    assert.equal(await allowCustomerAttempt(secondInstance, "synthetic-other-client"), true);
+  } finally { await secondInstance.end(); }
 
   const oldCookie = (await reviewerContext.cookies()).find(item => item.name === "__Host-vh-booking-admin");
   await reviewer.getByRole("button", { name: "Sign out" }).click();

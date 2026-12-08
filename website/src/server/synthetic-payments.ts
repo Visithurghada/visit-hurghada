@@ -11,6 +11,13 @@ interface PaymentEvent {
   currency: "EUR";
   amountMinor: number;
 }
+export type PaymentEventVerification =
+  | { status: "verified"; event: PaymentEvent }
+  | { status: "invalid-signature" | "invalid-event" };
+
+export interface PaymentEventAdapter {
+  verify(raw: string, signature: string): PaymentEventVerification;
+}
 interface PaymentRow extends RowDataPacket {
   payment_id: string;
   amount_minor: number;
@@ -26,7 +33,7 @@ interface PaymentRow extends RowDataPacket {
 function syntheticSecret() {
   const secret = process.env.BOOKING_SYNTHETIC_PAYMENT_SECRET;
   const sandbox = (process.env.BOOKING_DB_HOST === "127.0.0.1" && process.env.BOOKING_DB_NAME === "booking_ci") ||
-    (process.env.BOOKING_DB_HOST === "database" && process.env.BOOKING_DB_NAME === "booking_preview" &&
+    (["database", "127.0.0.1"].includes(process.env.BOOKING_DB_HOST ?? "") && process.env.BOOKING_DB_NAME === "booking_preview" &&
       process.env.VH_PRIVATE_STAGING === "1");
   return process.env.BOOKING_SYNTHETIC_PAYMENTS_ENABLED === "1" && sandbox && secret && /^[a-f0-9]{64}$/.test(secret)
     ? Buffer.from(secret, "hex") : null;
@@ -85,13 +92,23 @@ function parsePaymentEvent(raw: string): PaymentEvent | null {
   } catch { return null; }
 }
 
+function syntheticAdapter(secret: Buffer): PaymentEventAdapter {
+  return {
+    verify(raw, signature) {
+      if (Buffer.byteLength(raw) > 4096 || !/^[a-f0-9]{64}$/.test(signature)
+        || !timingSafeEqual(sign(raw, secret), Buffer.from(signature, "hex"))) return { status: "invalid-signature" };
+      const event = parsePaymentEvent(raw);
+      return event ? { status: "verified", event } : { status: "invalid-event" };
+    }
+  };
+}
+
 export async function applySyntheticWebhook(pool: Pool, raw: string, signature: string) {
   const secret = syntheticSecret();
   if (!secret) return "disabled";
-  if (Buffer.byteLength(raw) > 4096 || !/^[a-f0-9]{64}$/.test(signature)
-    || !timingSafeEqual(sign(raw, secret), Buffer.from(signature, "hex"))) return "invalid-signature";
-  const event = parsePaymentEvent(raw);
-  if (!event) return "invalid-event";
+  const verification = syntheticAdapter(secret).verify(raw, signature);
+  if (verification.status !== "verified") return verification.status;
+  const { event } = verification;
   const hash = createHash("sha256").update(raw).digest();
 
   const connection = await pool.getConnection();

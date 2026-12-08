@@ -9,27 +9,39 @@ export const customerCsrf = (token: string) => digest("customer-action:" + token
 const isToken = (value: string) => /^[\w-]{43}$/.test(value);
 const newToken = () => randomBytes(32).toString("base64url");
 const fallbackDigest = Buffer.alloc(32);
-const attempts = new Map<string, number>();
-let windowEnds = 0;
-let total = 0;
-
-export function allowCustomerAttempt(address: string) {
-  const now = Date.now();
-  if (now >= windowEnds) {
-    attempts.clear();
-    windowEnds = now + 60_000;
-    total = 0;
+export async function allowCustomerAttempt(pool: Pool, address: string) {
+  const connection = await pool.getConnection();
+  const global = Buffer.alloc(0);
+  try {
+    await connection.beginTransaction();
+    await connection.execute(`INSERT INTO customer_login_limits (scope, window_minute, attempts)
+      VALUES (?, 0, 0) ON DUPLICATE KEY UPDATE scope = VALUES(scope)`, [global]);
+    const [rows] = await connection.execute<RowDataPacket[]>(`SELECT window_minute, attempts,
+      FLOOR(UNIX_TIMESTAMP() / 60) AS current_minute FROM customer_login_limits WHERE scope = ? FOR UPDATE`, [global]);
+    const minute = Number(rows[0].current_minute);
+    const sameWindow = Number(rows[0].window_minute) === minute;
+    const total = sameWindow ? Number(rows[0].attempts) : 0;
+    if (total >= 64) return false;
+    if (!sameWindow) await connection.execute("DELETE FROM customer_login_limits WHERE window_minute < ? AND scope <> ?", [minute, global]);
+    const scope = digest(`${minute}:${address}`);
+    const [clients] = await connection.execute<RowDataPacket[]>("SELECT attempts FROM customer_login_limits WHERE scope = ?", [scope]);
+    if (Number(clients[0]?.attempts ?? 0) >= 8) return false;
+    await connection.execute(`INSERT INTO customer_login_limits (scope, window_minute, attempts)
+      VALUES (?, ?, 1) ON DUPLICATE KEY UPDATE attempts = attempts + 1`, [scope, minute]);
+    await connection.execute("UPDATE customer_login_limits SET window_minute = ?, attempts = ? WHERE scope = ?", [minute, total + 1, global]);
+    await connection.commit();
+    return true;
+  } finally {
+    try { await connection.rollback(); } finally { connection.release(); }
   }
-  const count = attempts.get(address) ?? 0;
-  if (total >= 64 || count >= 8) return false;
-  attempts.set(address, count + 1);
-  total++;
-  return true;
 }
 
 export function customerOrigin() {
   const configured = process.env.BOOKING_CUSTOMER_ORIGIN;
-  if (process.env.BOOKING_CUSTOMER_PORTAL_ENABLED !== "1" || !configured || !URL.canParse(configured)) return null;
+  const isolated = (process.env.BOOKING_DB_HOST === "127.0.0.1" && process.env.BOOKING_DB_NAME === "booking_ci") ||
+    (process.env.VH_PRIVATE_STAGING === "1" && process.env.BOOKING_DB_NAME === "booking_preview" &&
+      ["database", "127.0.0.1"].includes(process.env.BOOKING_DB_HOST ?? ""));
+  if (!isolated || process.env.BOOKING_CUSTOMER_PORTAL_ENABLED !== "1" || !configured || !URL.canParse(configured)) return null;
   const url = new URL(configured);
   return url.protocol === "https:" && configured === url.origin ? url.origin : null;
 }

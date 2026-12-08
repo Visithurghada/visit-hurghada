@@ -20,3 +20,8 @@ CREATE TABLE IF NOT EXISTS customer_booking_changes (
   UNIQUE (request_key, open_kind),
   FOREIGN KEY (request_key) REFERENCES booking_requests(request_key)
 );
+CREATE TABLE IF NOT EXISTS customer_login_limits (
+  scope VARBINARY(32) PRIMARY KEY,
+  window_minute BIGINT UNSIGNED NOT NULL,
+  attempts TINYINT UNSIGNED NOT NULL
+);
