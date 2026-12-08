@@ -642,17 +642,23 @@ const available = config &&
 
       const tourId = widget.dataset.tourId ?? '';
       const modeId = mode.value as 'private' | 'shared';
-      const datedConfig = applyReleasedExperienceRates(checkoutDependencies.catalogRates ?? [], {
-        tourId, mode: modeId, date: date.value, departure: departure?.value
-      }, checkoutDependencies).tours[tourId];
-      const result = calculatePrice(
-        datedConfig ?? config,
-        mode.value as 'private' | 'shared',
-        counts
-      );
+      const rates = checkoutDependencies.catalogRates ?? [];
+      const scoped = rates.filter(rate => rate.id.startsWith(`experience:${tourId}:${modeId}:`));
 
       breakdown.replaceChildren();
       error.textContent = '';
+
+      if (scoped.length && (!date.value || (!departure.value && scoped.some(rate => rate.departureTime)))) {
+        total.textContent = '—';
+        error.textContent = de ? 'Bitte wähle Reisedatum und gegebenenfalls Abfahrtszeit.'
+          : 'Select a travel date and applicable departure time.';
+        return;
+      }
+
+      const datedConfig = applyReleasedExperienceRates(rates, {
+        tourId, mode: modeId, date: date.value, departure: departure.value
+      }, checkoutDependencies).tours[tourId];
+      const result = calculatePrice(datedConfig ?? config, modeId, counts);
 
       if (!result.valid) {
         total.textContent = '—';
@@ -834,12 +840,13 @@ const available = config &&
       calendar.refresh();
       updateDepartures();
       updateAvailability();
+      update();
     });
 
-    departure.addEventListener(
-      'change',
-      updateAvailability
-    );
+    departure.addEventListener('change', () => {
+      updateAvailability();
+      update();
+    });
 
     window.addEventListener(
       'vh:currency-change',
