@@ -107,3 +107,17 @@ test('Private review build includes editorial and experience previews', async ()
   });
   assert.deepEqual(routes, [expected[0], expected.find(route => route.pattern === "/dev/experiences/preview/[lang]/[slug]")]);
 });
+
+test("the private staging build exposes only owner review routes", async () => {
+  const routes = [];
+  await developmentRoutes({ privateStaging: true }).hooks["astro:config:setup"]({
+    command: "build",
+    injectRoute: route => routes.push(route.pattern),
+    logger: { info() {} }
+  });
+  assert.deepEqual(routes, [
+    "/dev/content/[lang]/[page]",
+    "/dev/transfers-[lang]",
+    "/dev/experiences/preview/[lang]/[slug]"
+  ]);
+});
