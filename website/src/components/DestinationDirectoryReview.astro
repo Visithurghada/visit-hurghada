@@ -1,0 +1,34 @@
+---
+import { getExperiencePreviewInventory } from "../i18n/experience-registry";
+import { getExperiencePreviewPath } from "../i18n/experience-preview-routes";
+import type { Language } from "../i18n/config";
+
+const { language } = Astro.props as { language: Language };
+const de = language === "de";
+const destinations = {
+  "abu-dabbab": "Abu Dabbab Bay", cairo: de ? "Kairo" : "Cairo", "el-gouna": "El Gouna",
+  hurghada: "Hurghada", luxor: "Luxor", "orange-bay": "Orange Bay", "paradise-island": "Paradise Island",
+  "red-sea": de ? "Rotes Meer" : "Red Sea"
+};
+const inventory = getExperiencePreviewInventory().filter(item => item.language === language);
+---
+<section class="container directory">
+  <h1>{de ? "Reiseziele in Ägypten" : "Travel destinations in Egypt"}</h1>
+  <a href={`/dev/content/${de ? "en" : "de"}/destinations/`}>{de ? "English" : "Deutsch"}</a>
+  {Object.entries(destinations).map(([id, name]) => {
+    const matches = inventory.filter(item => item.metadata.destination === id);
+    return matches.length > 0 && (
+      <section>
+        <h2>{name}</h2>
+        <ul>{matches.map(item => (
+          <li><a href={getExperiencePreviewPath(item.id, language)}>{item.content.title}</a></li>
+        ))}</ul>
+      </section>
+    );
+  })}
+</section>
+<style>
+  .directory { padding-block: clamp(2rem, 5vw, 4rem); }
+  .directory section { margin-block: 1.5rem; }
+  .directory a { display: inline-block; padding-block: .4rem; text-decoration: underline; }
+</style>

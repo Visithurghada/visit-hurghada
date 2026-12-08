@@ -153,3 +153,7 @@ The Cloud port accepted a local TCP connection but returned no HTTP response, wh
 ## WordPress inventory after catalog integration
 
 PR #23 merged at `7f8bbef`. The [post-merge checks](https://github.com/Visithurghada/visit-hurghada/actions/runs/48018222666) passed. The [WordPress audit](wordpress-audit.md) and [URL matrix](wordpress-migration-matrix.csv) compare the 62 observed public sitemap URLs with both Astro builds. The editorial build now includes five legal documents in both languages for owner and legal review. Unmapped product identities and legacy utility workflows still need a disposition before cutover.
+
+## Integrated audit and staging baseline
+
+PRs #24 and #25 merged at `8c93374` and `aa7f7e0`. The [legacy URL register](legacy-url-decisions.csv) records a treatment and next decision for every previously unmapped source URL. The draft destination directory and fitness guide use verified source records, and stay under the existing bilingual review gates. See [audit scope](legacy-url-decisions.md) for missing evidence and disposition rules.

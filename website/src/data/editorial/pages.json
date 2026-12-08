@@ -670,5 +670,89 @@
         ]
       }
     }
+  },
+  "fitness-levels": {
+    "sourceId": 11343,
+    "sourcePath": "/fitness-level-explanation/",
+    "kind": "page",
+    "redirectApproved": false,
+    "localized": {
+      "en": {
+        "slug": "fitness-levels",
+        "title": "Tour fitness levels",
+        "description": "Compare five levels of physical effort before choosing an experience in Egypt.",
+        "publicationApproved": false,
+        "sections": [
+          {
+            "heading": "1. Easy",
+            "paragraphs": [
+              "Low effort, with time spent walking or sitting and opportunities to rest."
+            ]
+          },
+          {
+            "heading": "2. Light",
+            "paragraphs": [
+              "Light activities can include short walks, easy hikes or swimming."
+            ]
+          },
+          {
+            "heading": "3. Moderate",
+            "paragraphs": [
+              "Expect longer walks, uneven terrain or light adventure activities. A good level of fitness is recommended."
+            ]
+          },
+          {
+            "heading": "4. Challenging",
+            "paragraphs": [
+              "Longer hikes and desert treks can require endurance and several hours on your feet."
+            ]
+          },
+          {
+            "heading": "5. Extreme",
+            "paragraphs": [
+              "Activities can include mountain climbs, off-road expeditions or multi-day treks. Significant preparation is required."
+            ]
+          }
+        ]
+      },
+      "de": {
+        "slug": "fitnessstufen",
+        "title": "Fitnessstufen für Ausflüge",
+        "description": "Vergleiche fünf Stufen der körperlichen Belastung, bevor du einen Ausflug in Ägypten auswählst.",
+        "publicationApproved": false,
+        "sections": [
+          {
+            "heading": "1. Einfach",
+            "paragraphs": [
+              "Geringe Belastung beim Gehen oder Sitzen mit Möglichkeiten für Pausen."
+            ]
+          },
+          {
+            "heading": "2. Leicht",
+            "paragraphs": [
+              "Leichte Aktivitäten können kurze Spaziergänge, einfache Wanderungen oder Schwimmen umfassen."
+            ]
+          },
+          {
+            "heading": "3. Moderat",
+            "paragraphs": [
+              "Rechne mit längeren Fußwegen, unebenem Gelände oder leichten Abenteueraktivitäten. Eine gute Grundfitness ist empfehlenswert."
+            ]
+          },
+          {
+            "heading": "4. Anspruchsvoll",
+            "paragraphs": [
+              "Längere Wanderungen und Wüstentouren können Ausdauer und mehrere Stunden auf den Beinen erfordern."
+            ]
+          },
+          {
+            "heading": "5. Extrem",
+            "paragraphs": [
+              "Zu den möglichen Aktivitäten zählen Bergtouren, Geländefahrten oder mehrtägige Wanderungen. Gründliche Vorbereitung ist erforderlich."
+            ]
+          }
+        ]
+      }
+    }
   }
 }
