@@ -1,7 +1,9 @@
 """Verify the isolated Phase A build and reconcile historical WordPress URLs offline."""
 import argparse
 import csv
+import hashlib
 import json
+import re
 from collections import defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
@@ -82,6 +84,38 @@ def verify(build):
     print(f"Phase A verified {len(expected_paths)} pages, {len(sitemap)} sitemap URLs, reciprocal alternates and review-only robots")
 
 
+def model_overlay(build, output):
+    """Produce a local fixture payload. This function has no publishing or routing integration."""
+    verify(build)
+    assets = sorted(path.relative_to(build).as_posix() for directory in ("images", "_astro")
+                    for path in (build / directory).rglob("*") if path.is_file())
+    fingerprint = hashlib.sha256()
+    for asset in assets:
+        fingerprint.update(asset.encode() + b"\0" + hashlib.sha256((build / asset).read_bytes()).digest())
+    namespace = f"/vh-phase-a/{fingerprint.hexdigest()[:16]}/"
+    asset_routes = {"/" + path: namespace + path for path in assets}
+    output.mkdir()
+    for original, public_path in asset_routes.items():
+        source = build / original.lstrip("/")
+        if source.suffix == ".css":
+            assert not re.search(r"url\s*\(", source.read_text(), re.IGNORECASE), "CSS URL requires explicit overlay mapping"
+        target = output / public_path.lstrip("/")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(source.read_bytes())
+    for route in sorted(pages):
+        file = Path(route.lstrip("/")) / "index.html"
+        html = (build / file).read_text()
+        html = re.sub(r"/(?:images|_astro)/[^\s,\"'<>]+", lambda match: asset_routes[match[0]], html)
+        target = output / file
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(html)
+    expected = {p.lstrip("/") + "index.html" for p in pages} | {p.lstrip("/") for p in asset_routes.values()}
+    assert {file.relative_to(output).as_posix() for file in output.rglob("*") if file.is_file()} == expected
+    print(json.dumps({"authorized": False, "pages": sorted(pages), "assetNamespace": namespace,
+                      "assets": sorted(asset_routes.values()), "retainedByWordPress": ["/", "/robots.txt", "/sitemap.xml"],
+                      "fallback": "Preserve the complete original URI on every non-allowlisted request"}))
+
+
 def report(output):
     observations = defaultdict(list)
     for row in read_csv("wordpress-migration-matrix.csv"):
@@ -118,6 +152,7 @@ if __name__ == "__main__":
     parser.add_argument("--build", type=Path)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--trim-images", action="store_true", help="Remove unrelated copied images from the generated Phase A build")
+    parser.add_argument("--model-overlay", type=Path, help="Build a private routing fixture with an exact page and namespaced asset allowlist")
     args = parser.parse_args()
     if args.trim_images:
         trim_images()
@@ -125,3 +160,7 @@ if __name__ == "__main__":
         verify(args.build)
     if args.report:
         report(args.report)
+    if args.model_overlay:
+        if not args.build:
+            parser.error("--model-overlay requires --build")
+        model_overlay(args.build, args.model_overlay)

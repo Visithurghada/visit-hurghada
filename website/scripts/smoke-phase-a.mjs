@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -16,34 +16,50 @@ try {
   const key = join(scratch, 'key.pem');
   const cert = join(scratch, 'cert.pem');
   const routing = join(scratch, 'routing-mode');
-  const candidatePaths = Object.values(manifest.pages).flatMap(pair => [pair.en.path, pair.de.path]);
-  for (const directory of ['images', '_astro']) {
-    const assets = await readdir(join('dist-phase-a', directory), { recursive: true, withFileTypes: true });
-    for (const asset of assets) {
-      if (asset.isFile()) candidatePaths.push('/' + join(asset.parentPath, asset.name).slice('dist-phase-a/'.length));
-    }
-  }
+  const overlay = join(scratch, 'overlay');
+  const overlayModel = JSON.parse(execFileSync('python3', ['scripts/audit-phase-a.py', '--build', 'dist-phase-a', '--model-overlay', overlay],
+    { encoding: 'utf8' }).trim().split('\n').at(-1));
+  assert.equal(overlayModel.authorized, false);
+  const candidatePaths = [...overlayModel.pages, ...overlayModel.assets];
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
     '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-keyout', key, '-out', cert], { stdio: 'ignore' });
   server = spawn('python3', ['-u', '-c', `
-import functools, http.server, json, ssl, sys
+import csv, functools, html, http.server, io, json, ssl, sys
 from pathlib import Path
 from urllib.parse import urlsplit
 modefile = Path(sys.argv[4])
 eligible = set(json.loads(sys.argv[5]))
+with open(sys.argv[7], newline='') as source:
+    observed = sorted({row['Original URL'] for row in csv.DictReader(source) if row['WordPress HTTP'] == '200'})
+wp_sitemap = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + html.escape(url) + '</loc></url>' for url in observed) + '</urlset>').encode()
 class Review(http.server.SimpleHTTPRequestHandler):
-    def do_GET(self):
+    def log_message(self, format, *args):
+        pass
+    def send_head(self):
         mode = modefile.read_text() if modefile.exists() else 'static'
         path = urlsplit(self.path).path
+        self.private_review = mode == 'static'
+        self.wordpress_noindex = False
+        if mode == 'overlay' and path in eligible:
+            self.directory = sys.argv[6]
+            return super().send_head()
         if mode == 'rollback' or mode == 'overlay' and path not in eligible:
             self.send_response(200)
-            self.send_header('Content-Type', 'text/plain; charset=utf-8')
+            self.wordpress_noindex = path == '/wp-admin/'
+            if path == '/sitemap.xml':
+                self.send_header('Content-Type', 'application/xml')
+                content = wp_sitemap
+            else:
+                self.send_header('Content-Type', 'text/plain; charset=utf-8')
+                content = b'User-agent: *\\nDisallow: /wp-admin/\\n' if path == '/robots.txt' else ('WordPress origin fixture: ' + self.path).encode()
+            self.send_header('Content-Length', str(len(content)))
             self.end_headers()
-            self.wfile.write(('WordPress origin fixture: ' + self.path).encode())
-            return
-        super().do_GET()
+            return io.BytesIO(content)
+        return super().send_head()
     def end_headers(self):
-        self.send_header('X-Robots-Tag', 'noindex, nofollow')
+        if getattr(self, 'private_review', True) or getattr(self, 'wordpress_noindex', False):
+            self.send_header('X-Robots-Tag', 'noindex, nofollow')
+        self.send_header('Cache-Control', 'no-store')
         super().end_headers()
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Review, directory=sys.argv[1]))
 tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -51,7 +67,8 @@ tls.load_cert_chain(sys.argv[2], sys.argv[3])
 server.socket = tls.wrap_socket(server.socket, server_side=True)
 print(server.server_address[1])
 server.serve_forever()
-`, resolve('dist-phase-a'), cert, key, routing, JSON.stringify(candidatePaths)], { stdio: ['ignore', 'pipe', 'ignore'] });
+`, resolve('dist-phase-a'), cert, key, routing, JSON.stringify(candidatePaths), overlay,
+    resolve('docs/engineering/wordpress-migration-matrix.csv')], { stdio: ['ignore', 'pipe', 'inherit'] });
   const lines = createInterface({ input: server.stdout });
   const [port] = await Promise.race([once(lines, 'line'), once(server, 'exit').then(() => { throw new Error('Review HTTPS server exited'); })]);
   lines.close();
@@ -100,14 +117,37 @@ server.serve_forever()
       report.push(`| ${device} ${route} | [${device}-${id}](${device}-${id}.png) | ${metrics.interactive}ms | ${metrics.count} passed |`);
     }
   }
+  await writeFile(routing, 'rollback');
+  const wordpressRobots = await (await context.request.get(origin + '/robots.txt')).text();
+  const wordpressSitemap = await (await context.request.get(origin + '/sitemap.xml')).text();
+  assert.equal((wordpressSitemap.match(/<loc>/g) ?? []).length, 62);
   await writeFile(routing, 'overlay');
-  assert.match(await (await context.request.get(origin + '/en/')).text(), /Discover Hurghada/);
-  for (const route of ['/', '/trip/luxor-day-trip/?source=fixture', '/destination/', '/sitemap.xml', '/images/wordpress-only.jpg', '/_astro/wordpress-only.css']) {
+  for (const pair of Object.values(manifest.pages)) {
+    for (const [language, entry] of Object.entries(pair)) {
+      const response = await page.goto(origin + entry.path);
+      assert.equal(response.status(), 200);
+      assert.equal(response.headers()['x-robots-tag'], undefined);
+      assert.equal((await context.request.head(origin + entry.path)).headers()['x-robots-tag'], undefined);
+      assert.equal(await page.locator('meta[name=robots]').count(), 0);
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), `https://visit-hurghada.de${entry.path}`);
+      const alternate = language === 'en' ? 'de' : 'en';
+      assert.equal(await page.locator(`link[hreflang=${alternate}]`).getAttribute('href'), `https://visit-hurghada.de${pair[alternate].path}`);
+      const assets = await page.locator('img[src]').evaluateAll(images => images.map(image => image.getAttribute('src')));
+      for (const asset of assets) {
+        assert.ok(asset.startsWith(overlayModel.assetNamespace));
+        assert.equal((await context.request.get(origin + asset)).status(), 200);
+      }
+    }
+  }
+  assert.equal(await (await context.request.get(origin + '/robots.txt')).text(), wordpressRobots);
+  assert.equal(await (await context.request.get(origin + '/sitemap.xml')).text(), wordpressSitemap);
+  assert.equal((await context.request.get(origin + '/wp-admin/')).headers()['x-robots-tag'], 'noindex, nofollow');
+  for (const route of ['/', '/trip/luxor-day-trip/?source=fixture', '/destination/', '/images/wordpress-only.jpg', '/_astro/wordpress-only.css', `${overlayModel.assetNamespace}unknown.css`]) {
     assert.equal(await (await context.request.get(origin + route)).text(), `WordPress origin fixture: ${route}`);
   }
   await writeFile(routing, 'rollback');
   assert.equal(await (await context.request.get(origin + '/en/')).text(), 'WordPress origin fixture: /en/');
-  report.push('', 'The local routing fixture preserved the WordPress root, historical paths and sitemap during the overlay rehearsal. Disabling the overlay returned the selected path to the WordPress fixture.');
+  report.push('', 'The overlay fixture served localized canonicals and reciprocal alternates without carrying over the review noindex header. The WordPress robots file, 62-entry sitemap, old paths and existing response controls were preserved. Disabling the overlay returned the selected path to the WordPress fixture.');
   if (output) await writeFile(join(output, 'index.md'), report.join('\n') + '\n', { mode: 0o600 });
   console.log('Phase A HTTPS review passed 14 viewport checks, keyboard focus, protected 404s and inactive booking routes.');
 } finally {

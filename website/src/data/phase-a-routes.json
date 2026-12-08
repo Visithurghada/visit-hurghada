@@ -6,8 +6,8 @@
       "de": {"path": "/de/", "title": "Entdecke Hurghada", "description": "Entdecke Hurghada und plane deine Reise an die ägyptische Rote-Meer-Küste."}
     },
     "transfers": {
-      "en": {"path": "/en/transfers/", "title": "Airport transfer information", "description": "Plan your journey from Hurghada Airport and ask about pickup and luggage arrangements."},
-      "de": {"path": "/de/flughafentransfer/", "title": "Informationen zum Flughafentransfer", "description": "Plane deine Fahrt ab dem Flughafen Hurghada und frage nach Abholung und Gepäck."}
+      "en": {"path": "/en/transfers/", "title": "Hurghada Airport transfers", "description": "Plan your journey from Hurghada Airport and ask about pickup and luggage arrangements."},
+      "de": {"path": "/de/flughafentransfer/", "title": "Flughafentransfer Hurghada", "description": "Plane deine Fahrt ab dem Flughafen Hurghada und frage nach Abholung und Gepäck."}
     },
     "contact": {
       "en": {"path": "/en/contact/", "title": "Contact Visit Hurghada", "description": "Get in touch with Visit Hurghada about your trip to the Red Sea."},
