@@ -1,3 +1,4 @@
+import { createSyntheticPayment, getSyntheticPayment, signSyntheticEvent } from "../src/server/synthetic-payments.ts";
 import assert from "node:assert/strict";
 import { buildCatalogManifest } from "./promote-catalog-release.mjs";
 import { execFileSync, spawn } from "node:child_process";
@@ -24,7 +25,7 @@ const certDir = await mkdtemp(join(tmpdir(), "vh-admin-test-"));
 let server;
 let browser;
 try {
-  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal"]) {
+  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal", "synthetic-payments", "synthetic-payments"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
   }
@@ -136,6 +137,8 @@ try {
     const salt = randomBytes(16);
     return { id: role, role, salt: salt.toString("hex"), passwordHash: scryptSync(password, salt, 64).toString("hex") };
   });
+  process.env.BOOKING_SYNTHETIC_PAYMENTS_ENABLED = "1";
+  process.env.BOOKING_SYNTHETIC_PAYMENT_SECRET = randomBytes(32).toString("hex");
   server = spawn(process.execPath, ["dist/server/entry.mjs"], {
     env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), SERVER_CERT_PATH: cert, SERVER_KEY_PATH: key,
       BOOKING_INVENTORY_ENABLED: "1", BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_PRIVATE_REHEARSAL_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_CUSTOMER_ORIGIN: origin, BOOKING_CUSTOMER_PORTAL_ENABLED: "1", BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
@@ -701,6 +704,48 @@ try {
   assert.match(await reviewer.locator(".message").textContent(), /256,90/);
   await inventory.goto(sharedCalendar);
   assert.match(await inventory.locator("main").textContent(), new RegExp(`${existingGuests + 2} allocated · 0 available`));
+
+  await approver.goto(rehearsalDetail);
+  const paymentCsrf = await approver.locator("main input[name=csrf]").first().inputValue();
+  const paymentOrder = { action: "request-synthetic-payment", csrf: paymentCsrf,
+    deadline: new Date(Date.now() + 86400000).toISOString().slice(0, 16) };
+  assert.equal((await decision(reviewerContext, rehearsalReference, { ...paymentOrder, csrf })).status(), 403);
+  const issuedPayments = await Promise.all([
+    decision(approverContext, rehearsalReference, paymentOrder), decision(approverContext, rehearsalReference, paymentOrder)
+  ]);
+  assert.deepEqual(issuedPayments.map(item => item.status()), [303, 303]);
+  const pending = await getSyntheticPayment(pool, rehearsalReference);
+  assert.equal(pending.amount_minor, 25690);
+  assert.equal(pending.balanceMinor, 25690);
+  const sendPayment = (event, overrideSignature) => {
+    const { raw, signature } = signSyntheticEvent(event);
+    return approverContext.request.post(origin + "/api/synthetic-payment-events", {
+      data: raw, headers: { "Content-Type": "application/json", "X-VH-Signature": overrideSignature ?? signature }
+    });
+  };
+  const capture = { id: randomUUID(), paymentId: pending.payment_id, kind: "succeeded", currency: "EUR",
+    amountMinor: pending.amount_minor, transactionReference: "sim_" + randomUUID() };
+  assert.equal((await sendPayment(capture, "0".repeat(64))).status(), 401);
+  assert.equal((await sendPayment({ ...capture, amountMinor: 1 })).status(), 422);
+  assert.equal(await (await sendPayment({ ...capture, id: randomUUID(), kind: "failed" })).text(), "applied");
+  assert.equal((await getSyntheticPayment(pool, rehearsalReference)).status, "failed");
+  const duplicatePayments = await Promise.all([sendPayment(capture), sendPayment(capture)]);
+  assert.deepEqual((await Promise.all(duplicatePayments.map(item => item.text()))).sort(), ["applied", "duplicate"]);
+  assert.equal(await (await sendPayment({ ...capture, id: randomUUID(), kind: "failed" })).text(), "ignored");
+  assert.equal((await getSyntheticPayment(pool, rehearsalReference)).balanceMinor, 0);
+  assert.equal((await sendPayment({ ...capture, id: randomUUID(), kind: "refunded", amountMinor: capture.amountMinor + 1 })).status(), 422);
+  assert.equal(await (await sendPayment({ ...capture, id: randomUUID(), kind: "refunded" })).text(), "applied");
+  const finalPayment = await getSyntheticPayment(pool, rehearsalReference);
+  assert.equal(finalPayment.status, "refunded");
+  assert.equal(finalPayment.refunded_minor, 25690);
+  assert.equal(finalPayment.events.length, 4);
+
+  const delayedId = await createSyntheticPayment(pool, transfer, "synthetic fixture", new Date(Date.now() + 1000));
+  const delayedPayment = await getSyntheticPayment(pool, transfer);
+  await delay(1100);
+  assert.equal(await (await sendPayment({ ...capture, id: randomUUID(), paymentId: delayedId,
+    amountMinor: delayedPayment.amount_minor, transactionReference: "sim_" + randomUUID() })).text(), "ignored");
+  assert.equal((await getSyntheticPayment(pool, transfer)).captured_minor, 0);
 
   const newDemo = await postRelease(activePreview, { ...demoForm, key: randomUUID(), language: "en" });
   assert.equal(newDemo.status(), 303);

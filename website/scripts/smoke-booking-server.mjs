@@ -37,6 +37,7 @@ try {
   assert.equal((await fetch(origin + "/admin/catalog-releases/")).status, 404);
   assert.equal((await fetch(origin + "/admin/suppliers/")).status, 404);
   assert.equal((await fetch(origin + "/en/manage-booking/")).status, 404);
+  assert.equal((await fetch(origin + "/api/synthetic-payment-events", { method: "POST" })).status, 404);
 
   const checkout = await fetch(origin + "/en/checkout/");
   assert.equal(checkout.status, 200);

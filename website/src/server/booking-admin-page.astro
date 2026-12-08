@@ -1,4 +1,6 @@
 ---
+import { randomUUID } from "node:crypto";
+import { applySyntheticWebhook, createSyntheticPayment, getSyntheticPayment, signSyntheticEvent, syntheticPaymentsEnabled } from "./synthetic-payments";
 import AdminLayout from "../components/admin/AdminLayout.astro";
 import {
   adminHeaders as headers, adminResponse as respond, canReadBookings, canDecideBookings, adminCookie, allowAdminLogin, createAdminSession, deleteAdminSession, getAdminSession,
@@ -22,6 +24,7 @@ let issuedCode: string | null = null;
 let customerChanges: Awaited<ReturnType<typeof getCustomerChanges>> = [];
 const method = Astro.request.method;
 let session: Awaited<ReturnType<typeof getAdminSession>> = null;
+let payment: Awaited<ReturnType<typeof getSyntheticPayment>> = null;
 let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
 let results: Awaited<ReturnType<typeof listAdminBookings>> = null;
 let overview: Awaited<ReturnType<typeof getBookingOverview>> = [];
@@ -61,6 +64,28 @@ try {
         await deleteAdminSession(pool, token);
         Astro.cookies.delete(adminCookie, cookieOptions);
         return respond(303, null, root);
+      }
+      if (action === "request-synthetic-payment" || action === "synthetic-payment-event") {
+        if (!syntheticPaymentsEnabled() || session.role !== "administrator") return respond(403, "Payment administration restricted");
+        if (!isBookingReference(reference)) return respond(404, "Booking not found");
+        if (action === "request-synthetic-payment") {
+          const deadline = form.get("deadline") ?? "";
+          if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(deadline)) return respond(422, "Enter a UTC deadline");
+          const expiresAt = new Date(deadline + "Z");
+          if (!Number.isFinite(expiresAt.getTime()) || expiresAt.toISOString().slice(0, 16) !== deadline)
+            return respond(422, "Enter a valid UTC deadline");
+          if (!await createSyntheticPayment(pool, reference, session.id, expiresAt)) return respond(422, "A confirmed quote and future deadline are required");
+        } else {
+          const existing = await getSyntheticPayment(pool, reference);
+          const kind = form.get("kind");
+          if (!existing || (kind !== "succeeded" && kind !== "failed" && kind !== "refunded")) return respond(422, "Invalid synthetic payment event");
+          const amountMinor = kind === "refunded" ? Number(existing.captured_minor) - Number(existing.refunded_minor) : Number(existing.amount_minor);
+          const event = signSyntheticEvent({ id: randomUUID(), paymentId: existing.payment_id, kind,
+            transactionReference: existing.transaction_reference ?? "sim_" + randomUUID(), currency: "EUR", amountMinor });
+          const outcome = await applySyntheticWebhook(pool, event.raw, event.signature);
+          if (outcome !== "applied" && outcome !== "ignored") return respond(422, "Synthetic event rejected");
+        }
+        return respond(303, null, root + reference.toLowerCase() + "/");
       }
       if (action === "issue-customer-code" || action === "revoke-customer-access" || action === "review-customer-change") {
         if (!portal || !canDecideBookings(session.role)) return respond(403, "Reviewer access required");
@@ -109,6 +134,7 @@ try {
     if (reference) {
       booking = await getAdminBooking(pool, reference);
       if (!booking) return respond(404, "Booking not found");
+      if (session.role === "administrator") payment = await getSyntheticPayment(pool, reference);
       if (portal && canDecideBookings(session.role)) customerChanges = await getCustomerChanges(pool, reference);
     } else {
       results = await listAdminBookings(pool, filters);
@@ -217,6 +243,33 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
                 </form>}
               </li>)}
             </ul>}
+          </section>}
+          {syntheticPaymentsEnabled() && session.role === "administrator" && <section>
+            <h2>Synthetic payment ledger</h2>
+            {payment ? <>
+              <dl>
+                <dt>Payment status</dt><dd>{payment.expired && !payment.captured_minor ? "expired" : payment.status}</dd>
+                <dt>Amount requested</dt><dd>{currency.format(Number(payment.amount_minor) / 100)}</dd>
+                <dt>Outstanding booking amount</dt><dd>{currency.format(payment.balanceMinor / 100)}</dd>
+                <dt>Captured</dt><dd>{currency.format(Number(payment.captured_minor) / 100)}</dd>
+                <dt>Refunded</dt><dd>{currency.format(Number(payment.refunded_minor) / 100)}</dd>
+                <dt>Transaction reference</dt><dd>{payment.transaction_reference ?? "Pending"}</dd>
+              </dl>
+              <form method="post">
+                <input type="hidden" name="csrf" value={session.csrf} />
+                <input type="hidden" name="action" value="synthetic-payment-event" />
+                <button name="kind" value="succeeded">Simulate successful payment</button>
+                <button name="kind" value="failed">Simulate failed payment</button>
+                {Number(payment.captured_minor) > Number(payment.refunded_minor) &&
+                  <button name="kind" value="refunded">Simulate refund</button>}
+              </form>
+              <h3>Provider event history</h3>
+              <ul>{payment.events.map(event => <li>{event.kind} · {event.outcome} · {event.transaction_reference}</li>)}</ul>
+            </> : booking.status === "approved" && <form method="post">
+              <input type="hidden" name="csrf" value={session.csrf} />
+              <label>Payment deadline (UTC) <input name="deadline" type="datetime-local" required /></label>
+              <button name="action" value="request-synthetic-payment">Create synthetic payment request</button>
+            </form>}
           </section>}
           <h2>Status history</h2>
           <ol>

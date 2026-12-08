@@ -165,3 +165,9 @@ Authorized customers can view stored reservation details and approved amounts, d
 ## Integrated audit and staging baseline
 
 PRs #24 and #25 merged at `8c93374` and `aa7f7e0`. The [legacy URL register](legacy-url-decisions.csv) records a treatment and next decision for every previously unmapped source URL. The draft destination directory and fitness guide use verified source records, and stay under the existing bilingual review gates. See [audit scope](legacy-url-decisions.md) for missing evidence and disposition rules.
+
+## Synthetic payment reconciliation
+
+The payment ledger stores one full-amount request against a confirmed booking snapshot, with an explicit UTC deadline and currency in integer EUR minor units. No approved deposit schedule is present. Requests and event simulation live in the private administrator dashboard. The independent event intake verifies an HMAC over the raw body before validating the request, currency, amount and provider transaction. It serializes requests per booking and records applied or ignored events once. An original event ID can be replayed idempotently. Reusing an ID with different content or attempting to refund more than captured is rejected.
+
+The synthetic adapter is enabled only on the isolated CI or private staging database with a configured secret. No payment gateway or notification service is contacted. Refunds record the money returned without opening a fresh collection request. The rehearsal covers failed, successful, duplicate, delayed, invalid and refunded events, after catalog activation, supplier assignment, reservation approval and capacity allocation. Partial commercial collection requires approved business rules before implementation.
