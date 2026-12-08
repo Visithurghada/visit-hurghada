@@ -108,3 +108,4 @@ jobs:
       - run: npm run build:booking-server
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npm run check:booking-admin
+      - run: ./staging/rehearse-restore.sh "${{ job.services.mariadb.id }}"
