@@ -6,10 +6,10 @@
 | --- | --- | --- |
 | P0 | Website design and functional acceptance | Open. Owner opens the private Codespaces URL, records the commit and reviews both languages, checkout, admin, synthetic payment and confirmation. |
 | P0 | Legal content and policies | Open. Record approved bilingual terms, privacy, cancellation, effective dates and publication sign-off. |
-| P1 | WordPress URL mappings | Open. Record each approved action in the [15 trip register](legacy-trip-decisions.csv) or [35 additional dispositions](legacy-url-decisions.csv). Explicitly confirm Topaz Floating Resort versus Sea Pirates and Orange Island versus Orange Bay. |
+| P1 | WordPress URL mappings | Open. Record each approved action in the [15 trip register](legacy-trip-decisions.csv) or [35 additional dispositions](legacy-url-decisions.csv). The owner approved the M.Y. TOPAZ and Orange Bay replacement identities. Publication and redirect authorizations remain open. |
 | P1 | Media rights and photography | Open. Confirm usage rights, approvals and final media for each product. Five of the legacy trip candidates lack approved images. |
 | P1 | Liveaboard commercial information | Open. Confirm vessel and supplier identity, departure-specific rates, inclusions, and charter allocation. |
-| P0 when payments are in scope | Payment provider | Open. Approve an eligible provider and contract, commercial terms, finance controls and sandbox evidence. Current payments are synthetic. |
+| P0 when payments are in scope | Payment provider | Open. Approve an eligible provider and contract, commercial terms, finance controls and sandbox evidence. Current payments are synthetic. Initial commercial operation uses manual arrangements; an online provider is not a storefront prerequisite. |
 | P0 for production customer access | Customer contact verification | Open. Approve the identity procedure, delivery channel, staff controls and revocation path. Current access codes remain isolated. |
 | P0 | Production hosting | Open. Choose and fund a topology, confirm data processing region and service ownership. [Hosting and operations](production-operations.md) |
 | P0 | Trusted ingress | Open. Approve proxy identity handling, production rate limits and representative multi-instance checks. |

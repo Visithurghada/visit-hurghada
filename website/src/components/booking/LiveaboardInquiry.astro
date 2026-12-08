@@ -90,9 +90,7 @@ const inquiryUrl =
     </span>
 
     <h3 id="liveaboard-inquiry-heading">
-      {de
-        ? 'Ihr nächstes Abenteuer im Roten Meer'
-        : 'Your next Red Sea adventure'}
+      {config.primaryVessel.name} · {operator.name}
     </h3>
 
     <p>
@@ -101,6 +99,10 @@ const inquiryUrl =
         : 'Discover multi-day diving safaris, dolphin experiences and private yacht charters.'}
     </p>
   </div>
+
+  <p>{de
+    ? 'Einzelplätze, Gruppen, Halbcharter und Vollcharter können angefragt werden. Kabinenkategorien, Ausstattung, Termine, Preise und enthaltene Leistungen werden für die gewünschte Abfahrt bestätigt.'
+    : 'Inquire about individual places, groups, half-charter or full-charter. Cabin categories, facilities, departures, prices and inclusions are confirmed for your chosen sailing.'}</p>
 
   <ul class="liveaboard-products">
     {config.products.map(product => (

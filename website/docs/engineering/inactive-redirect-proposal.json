@@ -1,0 +1,206 @@
+{
+  "active": false,
+  "rules": [
+    {
+      "source": "/trip/luxor-day-trip/",
+      "productId": "3072",
+      "status": 301,
+      "futureDestination": "/en/tours/luxor-day-trip/",
+      "localeCandidates": {
+        "en": "/en/tours/luxor-day-trip/",
+        "de": "/de/ausfluege/luxor-tagesausflug/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/explore-hurghada-unforgettable-city-tour-with-stunning-sights-local-secrets/",
+      "productId": "11464",
+      "status": 301,
+      "futureDestination": "/en/tours/hurghada-city-tour/",
+      "localeCandidates": {
+        "en": "/en/tours/hurghada-city-tour/",
+        "de": "/de/ausfluege/hurghada-stadtrundfahrt/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/discover-el-gouna-authentic-tour-of-hidden-gems-and-life/",
+      "productId": "11535",
+      "status": 301,
+      "futureDestination": "/en/tours/el-gouna-city-tour/",
+      "localeCandidates": {
+        "en": "/en/tours/el-gouna-city-tour/",
+        "de": "/de/ausfluege/el-gouna-stadtrundfahrt/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/cairo-private-tour-luxury-sightseeing-with-the-pyramids-sphinx-more/",
+      "productId": "11636",
+      "status": 301,
+      "futureDestination": "/en/tours/private-cairo-tour/",
+      "localeCandidates": {
+        "en": "/en/tours/private-cairo-tour/",
+        "de": "/de/ausfluege/privater-kairo-ausflug/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/exclusive-snorkeling-adventure-discover-hidden-marine-life-vibrant-reefs/",
+      "productId": "11683",
+      "status": 301,
+      "futureDestination": "/en/tours/abu-dabbab-snorkeling/",
+      "localeCandidates": {
+        "en": "/en/tours/abu-dabbab-snorkeling/",
+        "de": "/de/ausfluege/abu-dabbab-schnorcheln/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/sail-to-stunning-orange-island-a-luxury-snorkeling-tour/",
+      "productId": "11714",
+      "status": 301,
+      "futureDestination": "/en/tours/orange-bay-island/",
+      "localeCandidates": {
+        "en": "/en/tours/orange-bay-island/",
+        "de": "/de/ausfluege/orange-bay-insel/"
+      },
+      "identityApproval": {
+        "identity": "Orange Bay excursion",
+        "approvedOn": "2026-12-08"
+      },
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/dive-into-the-stunning-underwater-world-of-paradise-island/",
+      "productId": "11728",
+      "status": 301,
+      "futureDestination": "/en/tours/paradise-island/",
+      "localeCandidates": {
+        "en": "/en/tours/paradise-island/",
+        "de": "/de/ausfluege/paradise-island/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/soar-high-dive-deep-the-best-parasailing-water-games/",
+      "productId": "11809",
+      "status": 301,
+      "futureDestination": "/en/activities/parasailing-hurghada/",
+      "localeCandidates": {
+        "en": "/en/activities/parasailing-hurghada/",
+        "de": "/de/aktivitaeten/parasailing-hurghada/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/experience-the-magic-of-the-ultimate-mega-safari/",
+      "productId": "11821",
+      "status": 301,
+      "futureDestination": "/en/tours/mega-safari/",
+      "localeCandidates": {
+        "en": "/en/tours/mega-safari/",
+        "de": "/de/ausfluege/mega-safari/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/adventure-begins-at-sunrise-join-the-ultimate-moto-safari/",
+      "productId": "11851",
+      "status": 301,
+      "futureDestination": "/en/tours/sunrise-quad-safari/",
+      "localeCandidates": {
+        "en": "/en/tours/sunrise-quad-safari/",
+        "de": "/de/ausfluege/quad-safari-sonnenaufgang/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/adventure-begins-at-sunset-join-the-ultimate-moto-safari/",
+      "productId": "11857",
+      "status": 301,
+      "futureDestination": "/en/tours/sunset-quad-safari/",
+      "localeCandidates": {
+        "en": "/en/tours/sunset-quad-safari/",
+        "de": "/de/ausfluege/quad-safari-sonnenuntergang/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/a-one-of-a-kind-adventure-ride-swim-with-beautiful-horses/",
+      "productId": "11882",
+      "status": 301,
+      "futureDestination": "/en/activities/horse-riding-swimming/",
+      "localeCandidates": {
+        "en": "/en/activities/horse-riding-swimming/",
+        "de": "/de/aktivitaeten/reiten-und-schwimmen/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/red-sea-adventure-cruise/",
+      "productId": "11911",
+      "status": 301,
+      "futureDestination": "/en/diving/red-sea-liveaboard/",
+      "localeCandidates": {
+        "en": "/en/diving/red-sea-liveaboard/",
+        "de": "/de/tauchen/rotes-meer-tauchsafari/"
+      },
+      "identityApproval": {
+        "identity": "Sea Pirates Egypt M.Y. TOPAZ liveaboard",
+        "approvedOn": "2026-12-08"
+      },
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/mini-egypt-park-explore-egypts-greatest-sites-in-one-place/",
+      "productId": "11917",
+      "status": 301,
+      "futureDestination": "/en/activities/mini-egypt-park/",
+      "localeCandidates": {
+        "en": "/en/activities/mini-egypt-park/",
+        "de": "/de/aktivitaeten/mini-egypt-park/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    },
+    {
+      "source": "/trip/private-dolphin-trip-with-speed-boat/",
+      "productId": "12718",
+      "status": 301,
+      "futureDestination": "/en/tours/private-dolphin-speedboat/",
+      "localeCandidates": {
+        "en": "/en/tours/private-dolphin-speedboat/",
+        "de": "/de/ausfluege/private-delfin-speedboot-tour/"
+      },
+      "identityApproval": null,
+      "destinationStatus": "protected editorial preview only",
+      "active": false
+    }
+  ]
+}

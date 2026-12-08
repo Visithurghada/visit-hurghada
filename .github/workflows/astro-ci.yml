@@ -51,6 +51,8 @@ jobs:
           python3 scripts/audit-wordpress-migration.py --verify-cutover dist docs/engineering/wordpress-migration-matrix.csv docs/engineering/legacy-url-decisions.csv
           python3 scripts/audit-wordpress-migration.py --legacy-trip-register docs/engineering/wordpress-migration-matrix.csv "$RUNNER_TEMP/legacy-trip-decisions.csv"
           diff -u docs/engineering/legacy-trip-decisions.csv "$RUNNER_TEMP/legacy-trip-decisions.csv"
+          python3 scripts/audit-wordpress-migration.py --redirect-proposal docs/engineering/wordpress-migration-matrix.csv "$RUNNER_TEMP/inactive-redirect-proposal.json"
+          diff -u docs/engineering/inactive-redirect-proposal.json "$RUNNER_TEMP/inactive-redirect-proposal.json"
       - name: Verify development routes excluded
         run: |
           test -f dist/index.html

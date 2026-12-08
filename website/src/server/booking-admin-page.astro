@@ -1,6 +1,7 @@
 ---
 import { randomUUID } from "node:crypto";
 import { applySyntheticWebhook, createSyntheticPayment, getSyntheticPayment, signSyntheticEvent, syntheticPaymentsEnabled } from "./synthetic-payments";
+import { getManualPaymentRehearsal, manualPaymentRehearsalEnabled, recordManualPaymentRehearsal } from "./manual-payment-rehearsals";
 import AdminLayout from "../components/admin/AdminLayout.astro";
 import {
   adminHeaders as headers, adminResponse as respond, canReadBookings, canDecideBookings, adminCookie, allowAdminLogin, createAdminSession, deleteAdminSession, getAdminSession,
@@ -25,6 +26,7 @@ let customerChanges: Awaited<ReturnType<typeof getCustomerChanges>> = [];
 const method = Astro.request.method;
 let session: Awaited<ReturnType<typeof getAdminSession>> = null;
 let payment: Awaited<ReturnType<typeof getSyntheticPayment>> = null;
+let manualPayment: Awaited<ReturnType<typeof getManualPaymentRehearsal>> = null;
 let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
 let results: Awaited<ReturnType<typeof listAdminBookings>> = null;
 let overview: Awaited<ReturnType<typeof getBookingOverview>> = [];
@@ -64,6 +66,14 @@ try {
         await deleteAdminSession(pool, token);
         Astro.cookies.delete(adminCookie, cookieOptions);
         return respond(303, null, root);
+      }
+      if (action === "record-manual-payment-rehearsal") {
+        if (!manualPaymentRehearsalEnabled() || session.role !== "administrator") return respond(403, "Payment administration restricted");
+        if (form.get("received") !== "confirmed") return respond(422, "Attest receipt in the rehearsal");
+        const result = await recordManualPaymentRehearsal(pool, reference, session.id, form.get("amount") ?? "", form.get("evidence") ?? "");
+        if (result === "invalid") return respond(422, "Approved booking, exact amount and fixture evidence required");
+        if (result === "conflict") return respond(409, "A different reconciliation already exists");
+        return respond(303, null, root + reference.toLowerCase() + "/");
       }
       if (action === "request-synthetic-payment" || action === "synthetic-payment-event") {
         if (!syntheticPaymentsEnabled() || session.role !== "administrator") return respond(403, "Payment administration restricted");
@@ -134,7 +144,10 @@ try {
     if (reference) {
       booking = await getAdminBooking(pool, reference);
       if (!booking) return respond(404, "Booking not found");
-      if (session.role === "administrator") payment = await getSyntheticPayment(pool, reference);
+      if (session.role === "administrator") {
+        payment = await getSyntheticPayment(pool, reference);
+        manualPayment = await getManualPaymentRehearsal(pool, reference);
+      }
       if (portal && canDecideBookings(session.role)) customerChanges = await getCustomerChanges(pool, reference);
     } else {
       results = await listAdminBookings(pool, filters);
@@ -269,6 +282,17 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
               <input type="hidden" name="csrf" value={session.csrf} />
               <label>Payment deadline (UTC) <input name="deadline" type="datetime-local" required /></label>
               <button name="action" value="request-synthetic-payment">Create synthetic payment request</button>
+            </form>}
+          </section>}
+          {manualPaymentRehearsalEnabled() && session.role === "administrator" && booking.status === "approved" && <section>
+            <h2>Manual payment rehearsal</h2>
+            <p>Use fixture evidence. This record never represents money received from a customer.</p>
+            {manualPayment ? <p>Reconciled in rehearsal · {currency.format(Number(manualPayment.amount_minor) / 100)} · {manualPayment.evidence_ref} · {manualPayment.recorded_by}</p> : <form method="post">
+              <input type="hidden" name="csrf" value={session.csrf} />
+              <label>Amount in EUR cents <input name="amount" inputmode="numeric" pattern="[0-9]{1,12}" required /></label>
+              <label>Fixture evidence reference <input name="evidence" pattern="fixture-[a-zA-Z0-9_\-]{1,56}" required /></label>
+              <label class="attest"><input type="checkbox" name="received" value="confirmed" required /> I verified receipt in the rehearsal</label>
+              <button name="action" value="record-manual-payment-rehearsal">Record rehearsal receipt</button>
             </form>}
           </section>}
           <h2>Status history</h2>

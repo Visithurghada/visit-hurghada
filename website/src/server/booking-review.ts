@@ -42,7 +42,7 @@ function transferMessage(reference: string, decision: Decision, request: Transfe
     german ? `Gesamtpreis: ${total}.` : `Total fare: ${total}.`,
     paymentNote ?? (paymentPreference === "cash"
       ? german ? "Bitte zahle am Tag des Transfers in bar." : "Please pay in cash on the day of the transfer."
-      : german ? "Wir senden dir den Zahlungslink separat per E-Mail." : "We will email your payment link separately.")
+      : german ? "Wir stimmen die Zahlungsdetails separat mit dir ab." : "We will arrange payment details with you separately.")
   ].join("\n");
 }
 
@@ -62,7 +62,7 @@ function experienceMessage(reference: string, decision: Decision, request: Exper
     de ? `Gesamtpreis: ${total}.` : `Total fare: ${total}.`,
     paymentNote ?? (paymentPreference === "cash"
       ? de ? "Bitte zahle am Tag des Erlebnisses in bar." : "Please pay in cash on the day of the experience."
-      : de ? "Wir senden dir den Zahlungslink separat per E-Mail." : "We will email your payment link separately.")
+      : de ? "Wir stimmen die Zahlungsdetails separat mit dir ab." : "We will arrange payment details with you separately.")
   ].join("\n");
 }
 

@@ -155,5 +155,9 @@
     "inventoryVerificationRequiredForDirectBooking": true
   },
   "vessels": [],
-  "departures": []
+  "departures": [],
+  "primaryVessel": {
+    "name": "M.Y. TOPAZ",
+    "operatorId": "sea-pirates-egypt"
+  }
 }

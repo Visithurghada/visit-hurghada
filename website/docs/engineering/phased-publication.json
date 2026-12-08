@@ -1,0 +1,10 @@
+{
+  "releaseAuthorized": false,
+  "storefrontTarget": "2026-12-21",
+  "phases": [
+    {"phase": "A", "scope": "Informational tourism storefront", "readyForPrivateReview": ["homepage", "private transfers", "contact"], "protectedUntilApproved": ["activities", "tours", "diving", "destination guides", "legal pages"], "requires": ["owner design and content approval", "media rights", "applicable legal sign-off", "verified static hosting and rollback", "explicit release authorization"]},
+    {"phase": "B", "scope": "Manual experience and transfer booking", "requires": ["supplier and inventory verification", "approved customer communications and contact verification", "approved manual payment and reconciliation procedure", "production security and operational ownership", "booking activation authorization"]},
+    {"phase": "C", "scope": "Expanded hotels, liveaboards, diving and experiences", "requires": ["approved inventory, pricing, inclusions, asset rights and publication per product"]},
+    {"phase": "D", "scope": "Online payments", "requires": ["provider selection and contract", "provider sandbox acceptance", "separate payment activation authorization"]}
+  ]
+}
