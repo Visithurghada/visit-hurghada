@@ -40,11 +40,11 @@ const {
   </head>
   <body>
     <a class="skip-to-content" href="#main-content">{lang === 'de' ? 'Zum Inhalt springen' : 'Skip to content'}</a>
-    <Header lang={lang} />
+    <slot name="header"><Header lang={lang} /></slot>
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
-    <Footer lang={lang} />
+    <slot name="footer"><Footer lang={lang} /></slot>
   </body>
 </html>
 

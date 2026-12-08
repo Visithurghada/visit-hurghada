@@ -102,7 +102,9 @@
     "check:booking-admin": "node scripts/smoke-booking-admin.mjs",
     "check:booking-storage": "node scripts/smoke-booking-storage.mjs",
     "build:editorial-review": "PUBLIC_VH_EDITORIAL_REVIEW=1 astro build",
-    "test:catalog-promotion": "node --test tests/catalog-promotion.test.mjs"
+    "test:catalog-promotion": "node --test tests/catalog-promotion.test.mjs",
+    "build:phase-a": "astro build --config astro.phase-a.config.mjs",
+    "check:phase-a": "node scripts/smoke-phase-a.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",

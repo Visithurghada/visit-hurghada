@@ -1,0 +1,19 @@
+{
+  "releaseAuthorized": false,
+  "pages": {
+    "home": {
+      "en": {"path": "/en/", "title": "Discover Hurghada", "description": "Explore Hurghada and plan a visit to Egypt’s Red Sea coast."},
+      "de": {"path": "/de/", "title": "Entdecke Hurghada", "description": "Entdecke Hurghada und plane deine Reise an die ägyptische Rote-Meer-Küste."}
+    },
+    "transfers": {
+      "en": {"path": "/en/transfers/", "title": "Airport transfer information", "description": "Plan your journey from Hurghada Airport and ask about pickup and luggage arrangements."},
+      "de": {"path": "/de/flughafentransfer/", "title": "Informationen zum Flughafentransfer", "description": "Plane deine Fahrt ab dem Flughafen Hurghada und frage nach Abholung und Gepäck."}
+    },
+    "contact": {
+      "en": {"path": "/en/contact/", "title": "Contact Visit Hurghada", "description": "Get in touch with Visit Hurghada about your trip to the Red Sea."},
+      "de": {"path": "/de/kontakt/", "title": "Kontakt zu Visit Hurghada", "description": "Kontaktiere Visit Hurghada zu deiner Reise ans Rote Meer."}
+    }
+  },
+  "protected": ["destination guides", "activities", "tours", "diving", "individual experiences", "liveaboards", "hotels", "legal pages"],
+  "disabled": ["booking submission", "customer accounts", "payment collection", "redirect activation"]
+}

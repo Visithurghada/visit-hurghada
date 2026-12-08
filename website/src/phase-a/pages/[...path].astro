@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroPicture from '../../components/images/HeroPicture.astro';
+import ResponsiveImage from '../../components/images/ResponsiveImage.astro';
+import manifest from '../../data/phase-a-routes.json';
+import business from '../../data/business-config.json';
+
+export function getStaticPaths() {
+  const languages = ['en', 'de'] as const;
+  return [
+    { params: { path: undefined }, props: { kind: 'home', language: 'en' } },
+    ...Object.entries(manifest.pages).flatMap(([kind, record]) => languages.map(language => ({
+      params: { path: record[language].path.slice(1, -1) }, props: { kind, language }
+    })))
+  ];
+}
+
+const { kind, language } = Astro.props as { kind: keyof typeof manifest.pages; language: 'en' | 'de' };
+const de = language === 'de';
+const copy = manifest.pages[kind][language];
+const url = (path: string) => new URL(path, business.website).href;
+const otherLanguage = de ? 'en' : 'de';
+const links = Object.entries(manifest.pages).map(([id, page]) => ({ id, path: page[language].path }));
+const nav = de ? ['Startseite', 'Transfers', 'Kontakt'] : ['Home', 'Transfers', 'Contact'];
+const alternates = [
+  { lang: 'en' as const, href: url(manifest.pages[kind].en.path) },
+  { lang: 'de' as const, href: url(manifest.pages[kind].de.path) },
+  ...(kind === 'home' ? [{ lang: 'x-default' as const, href: url(manifest.pages.home.en.path) }] : [])
+];
+---
+<BaseLayout title={copy.title} description={copy.description} lang={language} canonical={url(copy.path)} {alternates}>
+  <header slot="header" class="phase-header">
+    <div class="container phase-navigation">
+      <a class="brand" href={manifest.pages.home[language].path}>{business.brandName}</a>
+      <nav aria-label={de ? 'Hauptnavigation' : 'Main navigation'}>
+        {links.map(({ id, path }, index) => <a href={path} aria-current={id === kind ? 'page' : undefined}>{nav[index]}</a>)}
+      </nav>
+      <a href={manifest.pages[kind][otherLanguage].path} hreflang={otherLanguage} lang={otherLanguage}>{de ? 'English' : 'Deutsch'}</a>
+    </div>
+  </header>
+  <section class:list={['phase-hero', kind === 'home' && 'with-picture']}>
+    {kind === 'home' && <HeroPicture class="phase-picture" />}
+    <div class="container phase-copy">
+      <h1>{copy.title}</h1>
+      <p>{copy.description}</p>
+      {kind !== 'contact' && <a class="phase-action" href={manifest.pages.contact[language].path}>{de ? 'Kontakt aufnehmen' : 'Get in touch'}</a>}
+    </div>
+  </section>
+  {kind === 'home' && <section class="container phase-detail">
+    <h2>{de ? 'Zeit am Roten Meer' : 'Time by the Red Sea'}</h2>
+    <p>{de ? 'Hurghada liegt an der ägyptischen Rote-Meer-Küste. Für Fragen zu Anreise, Ausflügen oder Tauchen erreichst du unser Team über die Kontaktseite.' : 'Hurghada is on Egypt’s Red Sea coast. For questions about getting here, excursions or diving, get in touch with our team.'}</p>
+    <a href={manifest.pages.transfers[language].path}>{manifest.pages.transfers[language].title}</a>
+  </section>}
+  {kind === 'transfers' && <section class="container phase-detail phase-transfer">
+    <div>
+      <h2>{de ? 'Ankunft in Hurghada' : 'Arriving in Hurghada'}</h2>
+      <p>{de ? 'Halte Ankunftszeit, Flugnummer, Zieladresse und Angaben zu Personen und Gepäck bereit, wenn du nach einem Transfer fragst.' : 'Have your arrival time, flight number, destination and party and luggage details ready when you ask about a transfer.'}</p>
+    </div>
+    <ResponsiveImage src="/images/transfers.jpg" alt="" sizes="(max-width: 720px) 90vw, 550px" fallbackWidth={640} />
+  </section>}
+  {kind === 'contact' && <address class="container phase-detail">
+    <p>{business.legalName} · {business.address.city}, {de ? 'Ägypten' : 'Egypt'}</p>
+    <p><a href={`mailto:${business.contact.email}`}>{business.contact.email}</a></p>
+    <p><a href={`tel:${business.contact.telephone}`}>{business.contact.telephoneDisplay}</a></p>
+  </address>}
+  <footer slot="footer" class="phase-footer"><div class="container">{business.brandName} · {business.address.city}</div></footer>
+</BaseLayout>
+<style>
+  .phase-header, .phase-footer, .phase-hero { background: #102645; color: white; }
+  .phase-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem; padding-block: 1rem; }
+  .phase-navigation nav { display: flex; gap: .75rem 1.25rem; flex-wrap: wrap; margin-inline-start: auto; }
+  .phase-navigation a { color: white; padding-block: .4rem; }
+  .phase-navigation [aria-current] { text-decoration: underline; text-underline-offset: .3em; }
+  .brand { font-weight: 750; font-size: 1.25rem; }
+  .phase-hero { position: relative; isolation: isolate; overflow: hidden; }
+  .phase-hero.with-picture { background: #15364d; min-height: min(58vh, 37rem); display: grid; align-items: center; }
+  .phase-hero :global(.phase-picture) { position: absolute; inset: 0; z-index: -2; }
+  .phase-hero :global(.phase-picture img) { width: 100%; height: 100%; object-fit: cover; }
+  .with-picture::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #102645ee, #10264533); z-index: -1; }
+  .phase-copy { padding-block: clamp(2.5rem, 8vw, 6rem); }
+  h1 { font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.08; margin: 0 0 1rem; max-width: 16ch; }
+  .phase-copy p { font-size: 1.15rem; max-width: 42ch; }
+  .phase-action { display: inline-block; padding: .75rem 1rem; margin-top: 1rem; background: #ffc078; color: #102645; border-radius: .4rem; font-weight: 700; }
+  .phase-detail { padding-block: 2.5rem; font-style: normal; }
+  .phase-detail p { max-width: 65ch; }
+  .phase-detail a { color: #174e90; text-decoration: underline; overflow-wrap: anywhere; }
+  .phase-transfer { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: center; }
+  .phase-transfer :global(img) { width: 100%; height: auto; border-radius: .65rem; }
+  .phase-footer { padding-block: 1.25rem; }
+  @media (max-width: 480px) { .phase-navigation nav { margin-inline-start: 0; } }
+</style>

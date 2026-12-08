@@ -74,6 +74,12 @@ jobs:
         run: |
           npm run build:booking-server
           npm run check:booking-server
+      - name: Rehearse the isolated Phase A static storefront
+        run: |
+          npm run build:phase-a
+          python3 scripts/audit-phase-a.py --build dist-phase-a --report "$RUNNER_TEMP/phase-a-url-dispositions.csv"
+          diff -u docs/engineering/phase-a-url-dispositions.csv "$RUNNER_TEMP/phase-a-url-dispositions.csv"
+          npm run check:phase-a
 
   booking-storage:
     runs-on: ubuntu-latest
