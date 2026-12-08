@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFile, rename, rm, writeFile } from "node:fs/promises";
+import { open, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { getCategoryExperienceIds } from "../src/i18n/category-routes.mjs";
@@ -107,15 +107,21 @@ export const rates: GitCatalogRelease["rates"] = ${JSON.stringify(rates, null, 2
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [file, ...rest] = process.argv.slice(2);
   assertValid(file && rest.length === 0, "Usage: node scripts/promote-catalog-release.mjs <export.json>");
-  const branch = execFileSync("git", ["branch", "--show-current"], { encoding: "utf8" }).trim();
+  const branch = execFileSync("git", ["branch", "--show-current"], { cwd: new URL("../", import.meta.url), encoding: "utf8" }).trim();
   assertValid(branch.startsWith("feature/"), "Prepare a feature branch for Git review");
-  const manifest = await buildCatalogManifest(JSON.parse(await readFile(file, "utf8")));
   const destination = new URL("../src/data/catalog-release.ts", import.meta.url);
   const temporary = new URL(`./.catalog-release-${randomUUID()}.tmp`, destination);
+  const lockPath = new URL("./.catalog-release.lock", destination);
+  const lock = await open(lockPath, "wx", 0o600);
   try {
+    const { identity, products, rates } = await import(destination.href + "?lock=" + randomUUID());
+    assertValid(hashCatalogArtifact({ ...identity, products, rates }) === hashCatalogArtifact(gitCatalogRelease),
+      "The working catalog changed while acquiring the lock");
+    const manifest = await buildCatalogManifest(JSON.parse(await readFile(file, "utf8")));
     await writeFile(temporary, renderCatalogManifest(manifest), { flag: "wx" });
     await rename(temporary, destination);
   } finally {
-    await rm(temporary, { force: true });
+    await lock.close();
+    await Promise.all([rm(temporary, { force: true }), rm(lockPath)]);
   }
 }
