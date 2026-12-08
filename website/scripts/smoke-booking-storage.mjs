@@ -111,7 +111,7 @@ try {
   );
   assert.deepEqual(recordedApprovals, [{ availability_confirmed: 1 }]);
   assert.match(approvals[0].customerMessage, /€324\.00/);
-  assert.match(approvals[0].customerMessage, /payment link separately/);
+  assert.match(approvals[0].customerMessage, /arrange payment details with you separately/);
   assert.doesNotMatch(approvals[0].customerMessage, /guest@example\.test/);
   assert.deepEqual(await reviewTransferBooking(pool, "status", english, { now }), approvals[0]);
   assert.deepEqual(await reviewTransferBooking(pool, "decline", english, { now }), {

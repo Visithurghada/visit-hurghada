@@ -388,6 +388,7 @@ try {
   const manual = { action: "record-manual-payment-rehearsal", csrf: manualCsrf, received: "confirmed",
     amount: String(manualPayload.quotation.totalCents), evidence: "fixture-owner-reconciliation" };
   assert.equal((await decision(reviewerContext, transfer, { ...manual, csrf })).status(), 403);
+  assert.equal((await decision(approverContext, aged, manual)).status(), 422);
   assert.equal((await decision(approverContext, transfer, { ...manual, amount: "1" })).status(), 422);
   assert.equal((await decision(approverContext, transfer, { ...manual, received: "" })).status(), 422);
   assert.deepEqual((await Promise.all([decision(approverContext, transfer, manual), decision(approverContext, transfer, manual)]))
