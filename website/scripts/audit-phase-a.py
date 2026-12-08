@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 from collections import defaultdict
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree
@@ -18,6 +19,31 @@ site = audit.SITE
 engineering = root / "docs/engineering"
 manifest = json.loads((root / "src/data/phase-a-routes.json").read_text())
 pages = {page["path"]: (language, pair) for pair in manifest["pages"].values() for language, page in pair.items()}
+
+
+def referenced_images(build):
+    class ImageSources(HTMLParser):
+        def handle_starttag(self, tag, raw):
+            attrs = dict(raw)
+            for name in ("src", "srcset", "href", "imagesrcset"):
+                for candidate in (attrs.get(name) or "").split(","):
+                    parts = candidate.split()
+                    if parts and parts[0].startswith("/images/"):
+                        references.add(parts[0].lstrip("/"))
+
+    references = set()
+    for html in build.rglob("*.html"):
+        ImageSources().feed(html.read_text())
+    return references
+
+
+def trim_images():
+    build = root / "dist-phase-a"
+    references = referenced_images(build)
+    assert references and all((build / path).is_file() for path in references)
+    for asset in (build / "images").rglob("*"):
+        if asset.is_file() and asset.relative_to(build).as_posix() not in references:
+            asset.unlink()
 
 
 def read_csv(name):
@@ -38,6 +64,7 @@ def verify(build):
     sitemap = [loc.text for loc in ElementTree.parse(build / "sitemap.xml").findall("{*}url/{*}loc")]
     assert sorted(sitemap) == sorted(site + route for route in pages), "Sitemap must list exactly the localized canonical pages"
     assert (build / "robots.txt").read_text() == "User-agent: *\nDisallow: /\n"
+    assert referenced_images(build) == {path.relative_to(build).as_posix() for path in (build / "images").rglob("*") if path.is_file()}
     for route, (language, pair) in expected_paths.items():
         html = rendered[route].read_text()
         page = audit.Page(html)
@@ -90,7 +117,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path)
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--trim-images", action="store_true", help="Remove unrelated copied images from the generated Phase A build")
     args = parser.parse_args()
+    if args.trim_images:
+        trim_images()
     if args.build:
         verify(args.build)
     if args.report:
