@@ -52,16 +52,16 @@ const description = tour.description
   .trim();
 ---
 
-<BaseLayout title={`${tour.title} | Visit Hurghada`} lang="en">
+<BaseLayout title={tour.title} description={description.slice(0, 155).replace(/\s+\S*$/, '') || undefined} lang="en">
 
-  <main class="trip-page">
+  <div class="trip-page">
 
-    <nav class="breadcrumbs">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="/">Home</a>
       <span> / </span>
       <a href="/#featured-experiences">Experiences</a>
       <span> / </span>
-      <span>{tour.title}</span>
+      <span aria-current="page">{tour.title}</span>
     </nav>
 
     <header class="trip-heading">
@@ -144,7 +144,7 @@ const description = tour.description
       </div>
     </section>
 
-  </main>
+  </div>
 
 </BaseLayout>
 

@@ -29,6 +29,13 @@ try {
     const response = await page.goto(origin + route);
     assert.equal(response.status(), 200, route);
     assert.equal(response.headers()["x-robots-tag"], "noindex, nofollow");
+    if (route === "/en/" || route === "/de/") {
+      await page.keyboard.press("Tab");
+      const skip = page.getByRole("link", { name: route === "/en/" ? "Skip to content" : "Zum Inhalt springen" });
+      assert.equal(await skip.evaluate(link => link === document.activeElement), true);
+      await page.keyboard.press("Enter");
+      assert.equal(await page.locator("main").evaluate(main => main === document.activeElement), true);
+    }
     if (route.endsWith("/checkout/")) {
       assert.doesNotMatch(await page.locator(".booking-benefits").textContent(), /free cancellation|kostenlose stornierung/i);
     }
