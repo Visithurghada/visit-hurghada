@@ -46,6 +46,8 @@ jobs:
         run: npm test
       - name: Build production
         run: npm run build
+      - name: Verify the public build against WordPress migration evidence
+        run: python3 scripts/audit-wordpress-migration.py --verify-cutover dist docs/engineering/wordpress-migration-matrix.csv docs/engineering/legacy-url-decisions.csv
       - name: Verify development routes excluded
         run: |
           test -f dist/index.html

@@ -36,6 +36,7 @@ const {
     ))}
     <meta name="generator" content={Astro.generator} />
     <title>{title} | Visit Hurghada</title>
+    <slot name="head" />
   </head>
   <body>
     <Header lang={lang} />

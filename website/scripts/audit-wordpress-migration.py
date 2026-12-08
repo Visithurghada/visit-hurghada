@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 import json
 from pathlib import Path
 import subprocess
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
 SITE = "https://visit-hurghada.de"
@@ -19,7 +19,11 @@ class Page(HTMLParser):
         self.info = {}
         self.images = set()
         self.links = set()
+        self.anchors = set()
+        self.alternates = {}
+        self.json_ld = []
         self.in_title = False
+        self.in_json_ld = False
         self.feed(source)
 
     def handle_starttag(self, tag, raw):
@@ -28,6 +32,8 @@ class Page(HTMLParser):
             self.in_title = True
         if tag == "a":
             href = attrs.get("href", "")
+            if href:
+                self.anchors.add(href)
             if href.startswith("/") and not href.startswith("//"):
                 self.links.add(urlsplit(href).path)
         if tag == "html":
@@ -38,19 +44,26 @@ class Page(HTMLParser):
             self.images.add(attrs["src"])
         if tag == "script" and attrs.get("type") == "application/ld+json":
             self.info["structured data"] = "yes"
+            self.in_json_ld = True
+            self.json_ld.append("")
         if tag == "link" and attrs.get("rel") == "canonical":
             self.info["canonical"] = attrs.get("href", "")
         if tag == "link" and attrs.get("hreflang"):
             self.info["alternates"] = "yes"
+            self.alternates[attrs["hreflang"]] = attrs.get("href", "")
 
 
     def handle_endtag(self, tag):
         if tag == "title":
             self.in_title = False
+        if tag == "script":
+            self.in_json_ld = False
 
     def handle_data(self, data):
         if self.in_title:
             self.info["title"] = self.info.get("title", "") + data
+        if self.in_json_ld:
+            self.json_ld[-1] += data
 
 
 def load(path):
@@ -149,8 +162,89 @@ def matrix(args):
     print(f"{len(live)} live sitemap URLs, {len(rows)} matrix rows")
 
 
+def verify_cutover(build, matrix_file, decisions_file):
+    def page_path(route):
+        return build.joinpath(unquote(route).lstrip("/"), "index.html")
+
+    def check_links(route, page):
+        count = 0
+        for href in page.anchors:
+            destination = urlsplit(urljoin(SITE + route, href))
+            if destination.scheme in {"http", "https"} and destination.netloc == urlsplit(SITE).netloc:
+                link = build / unquote(destination.path).lstrip("/")
+                assert link.is_file() or (link / "index.html").is_file(), (route, href)
+                count += 1
+        return count
+
+    with matrix_file.open(newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    with decisions_file.open(newline="") as stream:
+        decisions = list(csv.DictReader(stream))
+    public = {row["Replacement Astro URL"] for row in rows if row["Content migration status"] == "Public build"}
+    protected = {row["Private review route"] for row in rows if row["Private review route"]}
+    checkouts = {"/en/checkout/", "/de/checkout/"}
+    pages = {route: Page(page_path(route).read_text()) for route in sorted(public)}
+    sitemap = [loc.text for loc in ElementTree.parse(build / "sitemap.xml").findall("{*}url/{*}loc")]
+    assert sorted(sitemap) == sorted(SITE + route for route in public - checkouts), "Public matrix and sitemap differ"
+    assert all(not page_path(route).exists() for route in protected), "A protected review route exists in the public build"
+    assert all(not page_path(urlsplit(row["Original URL"]).path).exists() for row in decisions), "An unresolved legacy URL exists in the build"
+
+    internal_links = 0
+    structured_pages = []
+    for route, page in pages.items():
+        assert page.info.get("title", "").strip() and page.info.get("description", "").strip(), route
+        assert page.info.get("language") == route.split("/")[1], route
+        if route in checkouts:
+            assert "noindex" in page.info.get("robots", "").split(", "), route
+            assert not page.info.get("canonical") and not page.alternates, route
+        else:
+            assert "noindex" not in page.info.get("robots", ""), route
+            assert page.info.get("canonical") == SITE + route, route
+            assert {"en", "de"} <= set(page.alternates) <= {"en", "de", "x-default"}, route
+            assert page.alternates[page.info["language"]] == SITE + route, route
+            if "x-default" in page.alternates:
+                assert page.alternates["x-default"] == page.alternates["en"], route
+            for language in ("en", "de"):
+                alternate = page.alternates[language]
+                assert alternate in sitemap, (route, alternate)
+                target = pages[urlsplit(alternate).path]
+                assert target.info["language"] == language and target.alternates == page.alternates, (route, alternate)
+        if page.json_ld:
+            for block in page.json_ld:
+                json.loads(block)
+            structured_pages.append(route)
+        if route in {"/en/", "/de/"}:
+            assert len(page.json_ld) == 1, route
+            graph = json.loads(page.json_ld[0])["@graph"]
+            assert {entity["@type"] for entity in graph} == {"Organization", "WebSite"}, route
+            assert all(entity["url"] == SITE for entity in graph), route
+            website = next(entity for entity in graph if entity["@type"] == "WebSite")
+            assert set(website["inLanguage"]) == {"en", "de"}, route
+        if route in checkouts:
+            assert not page.json_ld, route
+        internal_links += check_links(route, page)
+
+    bridges = {"/" + path.parent.relative_to(build).as_posix() + "/": Page(path.read_text())
+               for path in (build / "trip").glob("*/index.html")}
+    bridges_without_canonical = sum(not page.info.get("canonical") for page in bridges.values())
+    bridge_links = sum(check_links(route, page) for route, page in bridges.items())
+    print(f"{len(pages)} public matrix pages, {len(sitemap)} sitemap URLs, {internal_links} same-site links, "
+          f"{len(protected)} protected previews absent, {len(decisions)} unresolved legacy URLs absent")
+    print(f"JSON-LD on {len(structured_pages)} public matrix pages; "
+          f"{bridges_without_canonical} of {len(bridges)} legacy trip pages without a canonical, "
+          f"{bridge_links} legacy trip same-site links")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("sitemap", "public", "editorial", "output"):
-        parser.add_argument(name, type=Path)
-    matrix(parser.parse_args())
+    parser.add_argument("--verify-cutover", action="store_true", help="Verify a local public build against existing migration evidence")
+    parser.add_argument("paths", nargs="+", type=Path)
+    args = parser.parse_args()
+    if args.verify_cutover:
+        if len(args.paths) != 3:
+            parser.error("--verify-cutover takes PUBLIC_BUILD MATRIX_CSV DECISIONS_CSV")
+        verify_cutover(*args.paths)
+    else:
+        if len(args.paths) != 4:
+            parser.error("the migration audit takes SITEMAP PUBLIC_BUILD EDITORIAL_BUILD OUTPUT_CSV")
+        matrix(argparse.Namespace(**dict(zip(("sitemap", "public", "editorial", "output"), args.paths))))
