@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -17,6 +17,12 @@ try {
   const cert = join(scratch, 'cert.pem');
   const routing = join(scratch, 'routing-mode');
   const candidatePaths = Object.values(manifest.pages).flatMap(pair => [pair.en.path, pair.de.path]);
+  for (const directory of ['images', '_astro']) {
+    const assets = await readdir(join('dist-phase-a', directory), { recursive: true, withFileTypes: true });
+    for (const asset of assets) {
+      if (asset.isFile()) candidatePaths.push('/' + join(asset.parentPath, asset.name).slice('dist-phase-a/'.length));
+    }
+  }
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
     '-subj', '/CN=localhost', '-addext', 'subjectAltName=DNS:localhost', '-keyout', key, '-out', cert], { stdio: 'ignore' });
   server = spawn('python3', ['-u', '-c', `
@@ -29,11 +35,11 @@ class Review(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         mode = modefile.read_text() if modefile.exists() else 'static'
         path = urlsplit(self.path).path
-        if mode == 'rollback' or mode == 'overlay' and path not in eligible and not path.startswith(('/_astro/', '/images/')):
+        if mode == 'rollback' or mode == 'overlay' and path not in eligible:
             self.send_response(200)
             self.send_header('Content-Type', 'text/plain; charset=utf-8')
             self.end_headers()
-            self.wfile.write(('WordPress origin fixture: ' + path).encode())
+            self.wfile.write(('WordPress origin fixture: ' + self.path).encode())
             return
         super().do_GET()
     def end_headers(self):
@@ -96,7 +102,7 @@ server.serve_forever()
   }
   await writeFile(routing, 'overlay');
   assert.match(await (await context.request.get(origin + '/en/')).text(), /Discover Hurghada/);
-  for (const route of ['/', '/trip/luxor-day-trip/', '/destination/', '/sitemap.xml']) {
+  for (const route of ['/', '/trip/luxor-day-trip/?source=fixture', '/destination/', '/sitemap.xml', '/images/wordpress-only.jpg', '/_astro/wordpress-only.css']) {
     assert.equal(await (await context.request.get(origin + route)).text(), `WordPress origin fixture: ${route}`);
   }
   await writeFile(routing, 'rollback');
