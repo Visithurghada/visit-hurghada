@@ -1,3 +1,4 @@
+import { gitCatalogRelease } from "../lib/catalog-release.ts";
 import metadataFile from '../data/experiences/metadata.json';
 
 import {
@@ -87,7 +88,8 @@ export function getExperienceContent(
   const path =
     `../data/experiences/${language}/${experienceId}.json`;
 
-  const content = contentModules[path];
+  const product = Object.hasOwn(gitCatalogRelease.products, experienceId) ? gitCatalogRelease.products[experienceId] : undefined;
+  const content = product?.[language] ?? contentModules[path];
 
   const result = validateExperienceContent(
     content,

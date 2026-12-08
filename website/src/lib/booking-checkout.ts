@@ -1,3 +1,4 @@
+import { applyReleasedExperienceRates, type ReleasedRate } from "./catalog-release-rates.ts";
 import {
   calculatePrice,
   type BookingConfig,
@@ -85,6 +86,7 @@ export interface CheckoutPolicy {
 }
 
 export interface CheckoutDependencies {
+  catalogRates?: readonly ReleasedRate[];
   checkout: CheckoutPolicy;
   policies: BookingPolicies;
 
@@ -250,6 +252,7 @@ export function calculateCheckout(
   } = {}
 ): CheckoutResult {
 
+  dependencies = applyReleasedExperienceRates(dependencies.catalogRates ?? [], input, dependencies);
   const policy = dependencies.checkout;
 
   const state: CheckoutResult = {

@@ -1,3 +1,5 @@
+import { applies } from "./catalog-release-rates.ts";
+import { rates as releasedRates } from "../data/catalog-release.ts";
 import tariffData from "../data/transfer-tariffs.json" with { type: "json" };
 
 export const transferVehicles = {
@@ -103,9 +105,16 @@ export function getTransferExtrasCity(from: string, to: string) {
 
 export function quotePrivateTransfer(
   selection: TransferSelection,
-  tariffs: TransferTariffs = tariffData,
+  tariffs: TransferTariffs | undefined = undefined,
   now = new Date()
 ) {
+  const rates = tariffs ? [] : releasedRates;
+  tariffs ??= tariffData;
+  const scopedCents = (key: string, localDateTime: string, source: ApprovedAmount | undefined) => {
+    const cents = approvedCents(source);
+    if (cents === null) return null;
+    return rates.find(rate => rate.id === key && applies(rate, localDateTime.slice(0, 10)))?.minorUnits ?? cents;
+  };
   const { from, to, trip, vehicle, passengers, suitcases, outbound, returning, extras = [] } = selection;
   const route = transferRoutes.find(candidate => candidate.from === from && candidate.to === to);
   if (!route || (trip !== "one-way" && trip !== "round-trip")) {
@@ -139,16 +148,16 @@ export function quotePrivateTransfer(
   }
 
   // Amounts are explicitly approved EUR cents per vehicle leg or with an explicit charging basis for add-ons.
-  const outboundCents = approvedCents(tariffs.routes[route.id]?.[vehicle]);
+  const outboundCents = scopedCents(`transfer:${route.id}:${vehicle}`, outbound.dateTime, tariffs.routes[route.id]?.[vehicle]);
   const returnCents = trip === "round-trip"
-    ? approvedCents(tariffs.routes[`${to}:${from}`]?.[vehicle]) : 0;
+    ? scopedCents(`transfer:${to}:${from}:${vehicle}`, returning!.dateTime, tariffs.routes[`${to}:${from}`]?.[vehicle]) : 0;
   if (tariffs.currency !== "EUR" || outboundCents === null || returnCents === null) {
     return { status: "unpriced", reason: "tariff" } as const;
   }
   let extrasCents = 0;
   for (const extra of extras) {
     const amount = city ? tariffs.extras[city]?.[extra] : undefined;
-    const cents = approvedCents(amount);
+    const cents = scopedCents(`transfer-extra:${city}:${extra}`, outbound.dateTime, amount);
     if (cents === null || (amount?.basis !== "booking" && amount?.basis !== "passenger")) {
       return { status: "unpriced", reason: "addon" } as const;
     }

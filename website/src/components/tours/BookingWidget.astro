@@ -22,8 +22,11 @@ const config = (
 
 const de = lang === 'de';
 
+import { rates as releasedRates } from '../../data/catalog-release.ts';
+const hasScopedPrice = releasedRates.some(rate => rate.id.startsWith(`experience:${tourId}:`));
+
 const startingPrice = getExperienceStartingPrice(
-  config as StartingPriceConfig | undefined
+  (hasScopedPrice ? undefined : config) as StartingPriceConfig | undefined
 );
 
 const minimumAdults = getMinimumAdults(
@@ -220,6 +223,8 @@ const available = config &&
   } from '../../lib/booking-checkout-eligibility';
 
   import { CHECKOUT_STORAGE_KEY } from "../../lib/checkout-selection";
+  import { applyReleasedExperienceRates } from '../../lib/catalog-release-rates.ts';
+  import { checkoutDependencies } from '../../lib/checkout-dependencies.ts';
   import { calculatePrice } from '../../lib/booking-pricing';
 
   import {
@@ -635,8 +640,13 @@ const available = config &&
         infants: Number(getInput('infants').value)
       };
 
+      const tourId = widget.dataset.tourId ?? '';
+      const modeId = mode.value as 'private' | 'shared';
+      const datedConfig = applyReleasedExperienceRates(checkoutDependencies.catalogRates ?? [], {
+        tourId, mode: modeId, date: date.value, departure: departure?.value
+      }, checkoutDependencies).tours[tourId];
       const result = calculatePrice(
-        config,
+        datedConfig ?? config,
         mode.value as 'private' | 'shared',
         counts
       );

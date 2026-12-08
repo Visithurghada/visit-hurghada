@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { buildCatalogManifest } from "./promote-catalog-release.mjs";
 import { execFileSync, spawn } from "node:child_process";
 import { randomBytes, randomUUID, scryptSync } from "node:crypto";
 import { once } from "node:events";
@@ -504,6 +505,10 @@ try {
   const artifact = await download.json();
   assert.equal(artifact.id, firstId);
   assert.equal(artifact.artifact.rates[0].minorUnits, 12345);
+  const manifest = await buildCatalogManifest(artifact);
+  assert.equal(manifest.id, firstId);
+  assert.equal(manifest.rates[0].minorUnits, 12345);
+  assert.match(manifest.products["3072"].de.shortDescription, /Testtext/);
   assert.match(artifact.artifact.products[0].draft.locales.de.description, /Testtext/);
   assert.equal((await reviewerContext.request.get(activePreview + "?download=1")).status(), 403);
   await approver.goto(previewQuote(firstId, "de"));
