@@ -75,14 +75,19 @@ try {
     headers: { Origin: origin }, form: { action: "login", reference, code }, maxRedirects: 0
   });
   assert.equal(login.status(), 303);
+  const anonymousPortal = await browser.newContext({
+    ignoreHTTPSErrors: true,
+    httpCredentials: { username: "preview", password: credentials.STAGING_ACCESS_PASSWORD, origin, send: "always" }
+  });
   const attempts = await Promise.all(Array.from({ length: 10 }, (_, index) => {
     const address = `192.0.2.${index + 1}`;
-    return portal.request.post(origin + "/en/manage-booking/", {
+    return anonymousPortal.request.post(origin + "/en/manage-booking/", {
       headers: { Origin: origin, Forwarded: `for=${address}`, "X-Forwarded-For": address, "X-Real-IP": address },
       form: { action: "login", reference: "", code: "" }
     });
   }));
   assert.deepEqual(attempts.map(response => response.status()).sort(), [...Array(7).fill(401), 429, 429, 429]);
+  await anonymousPortal.close();
   for (const route of ["/en/manage-booking/?pdf=receipt", "/de/buchung-verwalten/?pdf=confirmation"]) {
     const pdf = await portal.request.get(origin + route);
     assert.equal(pdf.status(), 200, route);
