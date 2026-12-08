@@ -122,8 +122,8 @@ def write_legacy_trip_register(matrix_file, output):
         for tour, entry, drafts, image, booking in legacy_trip_evidence(rows):
             id = entry["experienceId"]
             decision = {
-                "11911": "Confirm that the Sea Pirates liveaboard offering is an equivalent replacement for the Topaz Floating Resort page; verify departure rates, inclusions, photography and charter allocation.",
-                "11714": "Confirm the equivalence of the Orange Island source title and the Orange Bay candidate before redirecting.",
+                "11911": "Owner approved Sea Pirates Egypt M.Y. TOPAZ as the replacement on 2026-12-08. Verify departure rates, inclusions, photography and charter allocation; obtain separate release approval.",
+                "11714": "Owner approved Orange Bay as the replacement on 2026-12-08. Confirm publication and redirect authorization separately.",
             }.get(id, "Approve localized copy, image rights, commercial details and route equivalence before publication.")
             writer.writerow([tour["originalUrl"], id, tour["title"], entry["localized"]["en"]["pathname"], entry["localized"]["de"]["pathname"],
                              f"EN {drafts['en']['status']}; DE {drafts['de']['status']}; editorial and commercial review pending",
@@ -132,6 +132,25 @@ def write_legacy_trip_register(matrix_file, output):
                              f"{'Booking enabled' if booking.get('bookingEnabled') else 'Booking disabled'}; {'schedule config present' if booking.get('availability') else 'no schedule config'}; verify supplier inventory",
                              "Keep legacy metadata unchanged. After owner approval, self-canonicalize each published locale and add reciprocal EN/DE alternates.",
                              "Retain existing legacy page. No redirect or localized publication. " + decision])
+
+
+def write_redirect_proposal(matrix_file, output):
+    with matrix_file.open(newline="") as stream:
+        evidence = list(legacy_trip_evidence(list(csv.DictReader(stream))))
+    sources = {entry["legacyPath"] for _, entry, _, _, _ in evidence}
+    destinations = set()
+    rules = []
+    for _, entry, _, _, _ in evidence:
+        localized = {language: value["pathname"] for language, value in entry["localized"].items()}
+        for language, target in localized.items():
+            assert target.startswith(f"/{language}/") and target != f"/{language}/", target
+            assert target not in sources | destinations, target
+            destinations.add(target)
+        rules.append({"source": entry["legacyPath"], "productId": entry["experienceId"], "status": 301,
+                      "futureDestination": localized["en"], "localeCandidates": localized,
+                      "identityApproval": entry.get("ownerReplacementApproval"),
+                      "destinationStatus": "protected editorial preview only", "active": False})
+    output.write_text(json.dumps({"active": False, "rules": rules}, ensure_ascii=False, indent=2) + "\n")
 
 
 def probe(url):
@@ -335,9 +354,14 @@ if __name__ == "__main__":
     modes.add_argument("--verify-cutover", action="store_true", help="Verify a local public build against existing migration evidence")
     modes.add_argument("--verify-editorial", action="store_true", help="Verify localized protection of all recorded previews")
     modes.add_argument("--legacy-trip-register", action="store_true", help="Write the protected legacy trip decision register from committed evidence")
+    modes.add_argument("--redirect-proposal", action="store_true", help="Write inactive redirect proposals from verified WordPress identities")
     parser.add_argument("paths", nargs="+", type=Path)
     args = parser.parse_args()
-    if args.legacy_trip_register:
+    if args.redirect_proposal:
+        if len(args.paths) != 2:
+            parser.error("--redirect-proposal takes MATRIX_CSV OUTPUT_JSON")
+        write_redirect_proposal(*args.paths)
+    elif args.legacy_trip_register:
         if len(args.paths) != 2:
             parser.error("--legacy-trip-register takes MATRIX_CSV OUTPUT_CSV")
         write_legacy_trip_register(*args.paths)

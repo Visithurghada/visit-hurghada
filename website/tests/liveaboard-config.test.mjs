@@ -90,6 +90,17 @@ test("Operator configuration and branding", () => {
   assert.equal(operator.apiIntegrationEnabled, false);
 });
 
+test("Owner-approved replacement identity preserves protected booking and SEO routes", () => {
+  const registry = read("src/data/seo-url-registry.json");
+  assert.deepEqual(config.primaryVessel, { name: "M.Y. TOPAZ", operatorId: "sea-pirates-egypt" });
+  assert.equal(registry.experiences["11911"].ownerReplacementApproval.identity, "Sea Pirates Egypt M.Y. TOPAZ liveaboard");
+  assert.equal(registry.experiences["11714"].ownerReplacementApproval.identity, "Orange Bay excursion");
+  for (const id of ["11911", "11714"]) {
+    assert.equal(registry.experiences[id].publicationApproved, false);
+    assert.equal(registry.experiences[id].redirectActive, false);
+  }
+});
+
 test("Liveaboard transfer pricing requires confirmation", () => {
   const pickup = read("src/data/pickup-config.json")["11911"];
   assert.equal(pickup.confirmed, false);

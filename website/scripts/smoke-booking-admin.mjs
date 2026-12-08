@@ -34,7 +34,7 @@ async function unusedPort() {
   return port;
 }
 try {
-  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal", "synthetic-payments", "synthetic-payments"]) {
+  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal", "synthetic-payments", "synthetic-payments", "manual-payment-rehearsals", "manual-payment-rehearsals"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
   }
@@ -143,6 +143,7 @@ try {
     const salt = randomBytes(16);
     return { id: role, role, salt: salt.toString("hex"), passwordHash: scryptSync(password, salt, 64).toString("hex") };
   });
+  process.env.BOOKING_MANUAL_PAYMENT_REHEARSAL = "1";
   process.env.BOOKING_SYNTHETIC_PAYMENTS_ENABLED = "1";
   process.env.BOOKING_SYNTHETIC_PAYMENT_SECRET = randomBytes(32).toString("hex");
   const serverEnv = { ...process.env, HOST: "127.0.0.1", PORT: String(port), SERVER_CERT_PATH: cert, SERVER_KEY_PATH: key,
@@ -379,6 +380,23 @@ try {
   approverContext.setDefaultTimeout(7500);
   const pricingEditor = await login(priceContext, "pricing-editor", "Pricing");
   const approver = await login(approverContext, "administrator");
+  await approver.goto(base + transfer + "/");
+  const manualForm = approver.locator("form").filter({ has: approver.getByRole("button", { name: "Record rehearsal receipt" }) });
+  const manualCsrf = await manualForm.locator("input[name=csrf]").inputValue();
+  const [manualQuote] = await pool.execute("SELECT payload FROM booking_requests WHERE reference = ?", [transfer]);
+  const manualPayload = typeof manualQuote[0].payload === "string" ? JSON.parse(manualQuote[0].payload) : manualQuote[0].payload;
+  const manual = { action: "record-manual-payment-rehearsal", csrf: manualCsrf, received: "confirmed",
+    amount: String(manualPayload.quotation.totalCents), evidence: "fixture-owner-reconciliation" };
+  assert.equal((await decision(reviewerContext, transfer, { ...manual, csrf })).status(), 403);
+  assert.equal((await decision(approverContext, aged, manual)).status(), 422);
+  assert.equal((await decision(approverContext, transfer, { ...manual, amount: "1" })).status(), 422);
+  assert.equal((await decision(approverContext, transfer, { ...manual, received: "" })).status(), 422);
+  assert.deepEqual((await Promise.all([decision(approverContext, transfer, manual), decision(approverContext, transfer, manual)]))
+    .map(response => response.status()), [303, 303]);
+  assert.equal((await decision(approverContext, transfer, { ...manual, evidence: "fixture-conflicting-receipt" })).status(), 409);
+  await approver.reload();
+  assert.match(await approver.locator("main").textContent(), /Reconciled in rehearsal.*fixture-owner-reconciliation.*administrator/s);
+  assert.equal(await getSyntheticPayment(pool, transfer), null);
   assert.equal((await priceContext.request.get(base + experience + "/")).status(), 403);
   const rateId = "experience:3072:shared:adultPrice";
   const rateUrl = pricingRoot + encodeURIComponent(rateId) + "/";

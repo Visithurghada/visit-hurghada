@@ -14,13 +14,11 @@ def faq(id, question, answer):
 
 
 en = {
-    "title": "Red Sea Diving Liveaboard Safaris",
+    "title": "M.Y. TOPAZ Liveaboard in the Red Sea",
 
     "shortDescription": (
-        "Discover Egypt's offshore reefs, legendary wrecks "
-        "and remote marine environments with Sea Pirates Egypt. "
-        "Explore 3-night and 7-night diving safaris, dolphin "
-        "snorkeling experiences, group trips and private charters."
+        "Explore the M.Y. TOPAZ liveaboard offering from Sea Pirates Egypt. "
+        "Final routes, rates, cabin availability and inclusions are confirmed for each departure."
     ),
 
     "overview": [
@@ -132,25 +130,21 @@ en = {
     "imageAlt": "Diving liveaboard yacht in the Egyptian Red Sea",
 
     "seo": {
-        "title": "Red Sea Liveaboard Diving Safaris in Egypt",
+        "title": "M.Y. TOPAZ Liveaboard in the Red Sea",
         "description": (
-            "Explore 3-night and 7-night Red Sea diving safaris, "
-            "dolphin snorkeling trips and private liveaboard "
-            "charters with Visit Hurghada and Sea Pirates Egypt."
+            "Explore the M.Y. TOPAZ liveaboard offering from Sea Pirates Egypt. "
+            "Final routes, rates, cabin availability and inclusions are confirmed for each departure."
         )
     }
 }
 
 
 de = {
-    "title": "Tauchsafaris im Roten Meer",
+    "title": "M.Y. TOPAZ – Tauchsafaris im Roten Meer",
 
     "shortDescription": (
-        "Entdecken Sie Ägyptens abgelegene Riffe, legendäre "
-        "Wracks und faszinierende Unterwasserwelten mit "
-        "Sea Pirates Egypt. Entdecken Sie Tauchsafaris mit "
-        "3 oder 7 Nächten, Delfin-Schnorchelsafaris, "
-        "Gruppenreisen und private Vollcharter."
+        "Entdecke das Tauchsafari-Angebot der M.Y. TOPAZ von Sea Pirates Egypt. "
+        "Routen, Preise, Kabinenverfügbarkeit und Leistungen werden je Abfahrt bestätigt."
     ),
 
     "overview": [
@@ -262,11 +256,10 @@ de = {
     "imageAlt": "Tauchsafari-Yacht im ägyptischen Roten Meer",
 
     "seo": {
-        "title": "Tauchsafari Rotes Meer – Tauchreisen in Ägypten",
+        "title": "M.Y. TOPAZ – Tauchsafaris im Roten Meer",
         "description": (
-            "Entdecken Sie Tauchsafaris mit 3 oder 7 Nächten, "
-            "Delfin-Schnorchelsafaris und private Charter mit "
-            "Visit Hurghada und Sea Pirates Egypt."
+            "Entdecke das Tauchsafari-Angebot der M.Y. TOPAZ von Sea Pirates Egypt. "
+            "Routen, Preise, Kabinenverfügbarkeit und Leistungen werden je Abfahrt bestätigt."
         )
     }
 }

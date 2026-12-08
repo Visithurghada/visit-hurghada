@@ -165,6 +165,10 @@
           "pathname": "/de/ausfluege/orange-bay-insel/",
           "absoluteUrl": "https://visit-hurghada.de/de/ausfluege/orange-bay-insel/"
         }
+      },
+      "ownerReplacementApproval": {
+        "identity": "Orange Bay excursion",
+        "approvedOn": "2026-12-08"
       }
     },
     "11728": {
@@ -340,6 +344,10 @@
           "pathname": "/de/tauchen/rotes-meer-tauchsafari/",
           "absoluteUrl": "https://visit-hurghada.de/de/tauchen/rotes-meer-tauchsafari/"
         }
+      },
+      "ownerReplacementApproval": {
+        "identity": "Sea Pirates Egypt M.Y. TOPAZ liveaboard",
+        "approvedOn": "2026-12-08"
       }
     },
     "11917": {
