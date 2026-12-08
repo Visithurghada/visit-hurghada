@@ -51,3 +51,5 @@ Phase B additionally requires a supported persistent Node runtime, process lifec
 | P2 | Review typography, crops and keyboard flow across viewports; repeat performance and accessibility checks on the actual private host. |
 
 No hosting purchase, public upload, DNS change, live WordPress modification, public booking, payments or indexing activation is part of this rehearsal.
+
+The [Hostinger and owner acceptance checklist](phase-a-hostinger-acceptance.md) records the current capability gaps, offline and authenticated private review methods, and the tested indexing isolation in the inactive overlay model.
