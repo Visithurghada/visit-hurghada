@@ -59,7 +59,7 @@ for (const language of ["en", "de"]) {
 const salt = randomBytes(16);
 const env = { ...process.env, HOST: "127.0.0.1", PORT: "4322", ASTRO_TELEMETRY_DISABLED: "1",
   BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin.origin, BOOKING_INVENTORY_ENABLED: "1",
-  BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", VH_PRIVATE_STAGING: "1",
+  BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", VH_PRIVATE_STAGING: "1", PUBLIC_VH_EDITORIAL_REVIEW: "1",
   BOOKING_ADMIN_ACCOUNTS: JSON.stringify([{ id: "owner", role: "administrator", salt: salt.toString("hex"),
     passwordHash: scryptSync(password, salt, 64).toString("hex") }]) };
 for (const name of ["STAGING_ADMIN_PASSWORD", "STAGING_ACCESS_PASSWORD", "BOOKING_SITE_ORIGIN"]) delete env[name];

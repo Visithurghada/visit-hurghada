@@ -24,7 +24,7 @@ try {
   assert.equal((await context.request.get(origin + "/_staging/health")).status(), 204);
   for (const route of ["/en/", "/de/", "/dev/content/en/index/", "/dev/content/de/index/",
     "/dev/content/en/category-activities/", "/dev/experiences/preview/de/luxor-tagesausflug/",
-    "/en/transfers/", "/de/flughafentransfer/", "/en/checkout/", "/de/checkout/"]) {
+    "/en/transfers/", "/de/flughafentransfer/", "/dev/transfers-en/", "/dev/transfers-de/", "/en/checkout/", "/de/checkout/"]) {
     const response = await page.goto(origin + route);
     assert.equal(response.status(), 200, route);
     assert.equal(response.headers()["x-robots-tag"], "noindex, nofollow");
