@@ -21,5 +21,12 @@ case "${1:-up}" in
   down)
     STAGING_ORIGIN=https://localhost:4321 docker compose -p vh-staging --env-file .staging.env -f compose.staging.yml down
     ;;
-  *) printf 'Usage: %s [up|down]\n' "$0" >&2; exit 2 ;;
+  reset)
+    if [[ "${2:-}" != --synthetic || "$#" -ne 2 ]]; then
+      printf 'Reset deletes the private synthetic database volume. Use reset --synthetic to proceed.\n' >&2
+      exit 2
+    fi
+    STAGING_ORIGIN=https://localhost:4321 docker compose -p vh-staging --env-file .staging.env -f compose.staging.yml down --volumes
+    ;;
+  *) printf 'Usage: %s [up|down|reset --synthetic]\n' "$0" >&2; exit 2 ;;
 esac
