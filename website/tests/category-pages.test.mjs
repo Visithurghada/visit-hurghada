@@ -141,6 +141,16 @@ test("editorial review gates keep drafts out of production navigation and index 
       assert.equal(preview.status, 200);
       assert.match(await preview.text(), /name="robots" content="noindex, nofollow"/);
     }
+    for (const id of ["terms", "privacy", "cancellation", "legal-notice", "cookies"]) {
+      const reviewPath = `/dev/content/${language}/legal-${id}/`;
+      assert.ok(html.includes(`href="${reviewPath}"`));
+      const preview = await get(reviewPath);
+      assert.equal(preview.status, 200);
+      const review = await preview.text();
+      assert.match(review, /name="robots" content="noindex, nofollow"/);
+      assert.doesNotMatch(review, /rel="canonical"/);
+      assert.ok(review.includes(`href="/dev/content/${language === "en" ? "de" : "en"}/legal-${id}/"`));
+    }
     assert.equal((await get(`/${language}/faq/`)).status, 404);
     assert.doesNotMatch(await (await get(`/${language}/`)).text(), new RegExp(`href="/${language}/faq/"`));
   }
