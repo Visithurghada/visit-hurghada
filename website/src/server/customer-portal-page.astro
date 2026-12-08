@@ -1,0 +1,170 @@
+---
+import { adminHeaders, adminResponse as respond, readAdminForm, validAdminCsrf } from "./booking-admin-auth";
+import { getAdminPool, getAdminBooking } from "./booking-admin-data";
+import { formatCustomerConfirmation } from "./booking-review";
+import {
+  allowCustomerAttempt, customerCookie, customerCookieOptions, customerCsrf, customerOrigin,
+  customerReference, endCustomerSession, getCustomerChanges, redeemCustomerCode, submitCustomerChange
+} from "./customer-portal";
+import { getLocalizedExperience } from "../i18n/experience-registry";
+import business from "../data/business-config.json";
+
+export const prerender = false;
+const origin = customerOrigin();
+if (!origin || Astro.url.origin !== origin) return respond(404, "Not found");
+const de = Astro.url.pathname.startsWith("/de/");
+const language = de ? "de" : "en";
+const root = de ? "/de/buchung-verwalten/" : "/en/manage-booking/";
+const alt = de ? "/en/manage-booking/" : "/de/buchung-verwalten/";
+const token = Astro.cookies.get(customerCookie)?.value ?? "";
+const label = (en: string, german: string) => de ? german : en;
+const title = label("Manage booking", "Buchung verwalten");
+const method = Astro.request.method;
+if (method !== "GET" && method !== "POST") return respond(405, "Method not allowed");
+if (method === "POST" && Astro.request.headers.get("origin") !== origin) return respond(403, "Invalid request origin");
+for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
+
+let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
+let changes: Awaited<ReturnType<typeof getCustomerChanges>> = [];
+let reference: string | null = null;
+let error = "";
+try {
+  const pool = getAdminPool();
+  reference = await customerReference(pool, token);
+  if (method === "POST") {
+    const form = await readAdminForm(Astro.request);
+    if (!form) return respond(400, "Invalid form");
+    const action = form.get("action");
+    if (action === "login" && !reference) {
+      if (!allowCustomerAttempt(Astro.clientAddress)) return respond(429, label("Try again later.", "Bitte versuche es später erneut."));
+      const session = await redeemCustomerCode(pool, form.get("reference")?.trim() ?? "", form.get("code")?.trim() ?? "");
+      if (session) {
+        Astro.cookies.set(customerCookie, session, customerCookieOptions);
+        return respond(303, null, root);
+      }
+      error = label("Booking reference or access code could not be verified.", "Buchungsnummer oder Zugangscode konnte nicht bestätigt werden.");
+      Astro.response.status = 401;
+    } else {
+      if (!reference || !validAdminCsrf(customerCsrf(token), form.get("csrf") ?? "")) return respond(403, "Forbidden");
+      if (action === "logout") {
+        await endCustomerSession(pool, token);
+        Astro.cookies.delete(customerCookie, customerCookieOptions);
+        return respond(303, null, root);
+      }
+      const note = form.get("note")?.trim() ?? "";
+      if ((action !== "modify" && action !== "cancel") || !note || note.length > 1000)
+        return respond(422, label("Provide request details.", "Bitte beschreibe deine Anfrage."));
+      if (!await submitCustomerChange(pool, token, action, note)) return respond(403, "Forbidden");
+      return respond(303, null, root);
+    }
+  }
+  if (reference) {
+    booking = await getAdminBooking(pool, reference);
+    if (booking) changes = await getCustomerChanges(pool, reference);
+  }
+  if (Astro.url.searchParams.get("document") === "confirmation") {
+    if (!reference || !booking || booking.status !== "approved") return respond(404, "Not found");
+    return new Response(formatCustomerConfirmation(reference, booking.request, language), {
+      headers: { ...adminHeaders, "Content-Type": "text/plain; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="visit-hurghada-confirmation.txt"' }
+    });
+  }
+} catch {
+  return respond(503, label("Booking access is temporarily unavailable.", "Der Buchungszugang ist vorübergehend nicht verfügbar."));
+}
+const request = booking?.request;
+const experience = request?.product === "experience" ? request.draft.experience : null;
+const transfer = request?.product === "transfer" ? request.draft.transfer : null;
+const amount = request?.product === "transfer" ? request.quotation.totalCents / 100 : request?.quotation.breakdown?.total;
+const experienceTitle = experience ? getLocalizedExperience(experience.tourId, language, { preview: true })?.content.title : null;
+const printable = booking?.status === "approved" && booking && reference ? formatCustomerConfirmation(reference, booking.request, language) : null;
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} | Visit Hurghada</title>
+  </head>
+  <body>
+    <header><strong>Visit Hurghada</strong><a href={alt}>{de ? "English" : "Deutsch"}</a></header>
+    <main>
+      <h1>{title}</h1>
+      {error && <p role="alert">{error}</p>}
+      {booking && request ? <>
+        <dl>
+          <dt>{label("Booking reference", "Buchungsnummer")}</dt><dd>{reference}</dd>
+          <dt>{label("Status", "Status")}</dt><dd>{booking.status === "approved" ? label("Confirmed", "Bestätigt") :
+            booking.status === "declined" ? label("Declined", "Abgelehnt") : label("Awaiting review", "Wird geprüft")}</dd>
+          <dt>{label("Guest", "Gast")}</dt><dd>{request.draft.customer.firstName} {request.draft.customer.lastName}</dd>
+          {transfer && <>
+            <dt>{label("Private transfer", "Privattransfer")}</dt><dd>{transfer.outbound.pickup} → {transfer.outbound.dropoff}</dd>
+            <dt>{label("Pickup in Egypt local time", "Abholung in ägyptischer Ortszeit")}</dt><dd>{transfer.outbound.dateTime.replace("T", " ")}</dd>
+            {transfer.returning && <>
+              <dt>{label("Return pickup", "Abholung für die Rückfahrt")}</dt><dd>{transfer.returning.dateTime.replace("T", " ")} · {transfer.returning.pickup}</dd>
+            </>}
+            <dt>{label("Passengers", "Fahrgäste")}</dt><dd>{transfer.passengers}</dd>
+          </>}
+          {experience && request.product === "experience" && <>
+            <dt>{label("Experience", "Erlebnis")}</dt><dd>{experienceTitle ?? experience.tourId}</dd>
+            <dt>{label("Travel date", "Reisedatum")}</dt><dd>{experience.date} {request.quotation.departure}</dd>
+            <dt>{label("Participants", "Teilnehmende")}</dt>
+            <dd>{experience.participants.adults} {label("adults", "Erwachsene")} · {experience.participants.children}
+              {" "}{label("children", "Kinder")} · {experience.participants.infants} {label("infants", "Kleinkinder")}</dd>
+          </>}
+          {printable && amount !== undefined && <>
+            <dt>{label("Confirmed price", "Bestätigter Preis")}</dt>
+            <dd>{new Intl.NumberFormat(de ? "de-DE" : "en", { style: "currency", currency: "EUR" }).format(amount)}</dd>
+          </>}
+          <dt>{label("Payment status", "Zahlungsstatus")}</dt><dd>{label("Contact us for the current payment status.", "Kontaktiere uns für den aktuellen Zahlungsstatus.")}</dd>
+        </dl>
+        {printable && <section>
+          <h2>{label("Confirmation", "Buchungsbestätigung")}</h2>
+          <p class="confirmation">{printable}</p>
+          <a href="?document=confirmation">{label("Download confirmation", "Bestätigung herunterladen")}</a>
+        </section>}
+        <section>
+          <h2>{label("Modification or cancellation", "Änderung oder Stornierung")}</h2>
+          <p>{label("Our team reviews requests before changing the booking.", "Unser Team prüft Anfragen, bevor es die Buchung ändert.")}</p>
+          <form method="post">
+            <input type="hidden" name="csrf" value={customerCsrf(token)} />
+            <label>{label("Request details", "Details der Anfrage")} <textarea name="note" required maxlength="1000"></textarea></label>
+            <button name="action" value="modify">{label("Request modification", "Änderung anfragen")}</button>
+            <button name="action" value="cancel">{label("Request cancellation", "Stornierung anfragen")}</button>
+          </form>
+          {changes.length > 0 && <ul>
+            {changes.map(change => <li>{change.kind === "modify" ? label("Modification", "Änderung") : label("Cancellation", "Stornierung")}
+              {" · "}{change.reviewed_at ? label("Reviewed", "Geprüft") : label("Awaiting review", "Wird geprüft")}</li>)}
+          </ul>}
+        </section>
+        <form method="post">
+          <input type="hidden" name="csrf" value={customerCsrf(token)} />
+          <button name="action" value="logout">{label("Sign out", "Abmelden")}</button>
+        </form>
+      </> : <form method="post">
+        <label>{label("Booking reference", "Buchungsnummer")} <input maxlength="36" required name="reference" /></label>
+        <label>{label("Access code", "Zugangscode")} <input maxlength="43" required name="code" type="password" autocomplete="one-time-code" /></label>
+        <button name="action" value="login">{label("Open booking", "Buchung öffnen")}</button>
+      </form>}
+      <p><a href={`mailto:${business.contact.email}`}>{label("Contact Visit Hurghada", "Visit Hurghada kontaktieren")}</a></p>
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(body) { margin: 0; color: #172a37; background: #f5f8fa; font: 1rem/1.65 system-ui, sans-serif; }
+  header, main { inline-size: min(100% - 2rem, 45rem); margin-inline: auto; }
+  header { display: flex; justify-content: space-between; padding-block: 1.25rem; }
+  main { padding-block: 1rem 3rem; overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem 1rem; }
+  dt { font-weight: 650; } dd { margin: 0; }
+  section, form { margin-block: 1.25rem; }
+  label { display: block; margin-bottom: .75rem; }
+  input, textarea { display: block; inline-size: min(100%, 30rem); font: inherit; padding: .5rem; box-sizing: border-box; }
+  button { color: white; background: #135263; border: 0; border-radius: .35rem; padding: .75rem; margin: .25rem .25rem .25rem 0; font: inherit; }
+  a { color: #0e4d60; }
+  .confirmation { white-space: pre-line; }
+  @media print { header a, button, form { display: none; } }
+</style>

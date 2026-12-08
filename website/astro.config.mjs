@@ -4,15 +4,16 @@ import node from '@astrojs/node';
 import developmentRoutes from './integrations/development-routes.mjs';
 
 const bookingServer = process.env.VH_BOOKING_SERVER === '1';
-const configuredAdminOrigin = bookingServer && process.env.BOOKING_ADMIN_ORIGIN;
-const adminOrigin = configuredAdminOrigin && URL.canParse(configuredAdminOrigin)
-  ? new URL(configuredAdminOrigin) : null;
-const adminDomain = adminOrigin?.protocol === 'https:' && adminOrigin.origin === configuredAdminOrigin
-  ? { hostname: adminOrigin.hostname, protocol: /** @type {const} */ ('https'), port: adminOrigin.port || '443' }
-  : null;
+const allowedDomains = [process.env.BOOKING_ADMIN_ORIGIN, process.env.BOOKING_CUSTOMER_ORIGIN]
+  .flatMap(value => {
+    if (!bookingServer || !value || !URL.canParse(value)) return [];
+    const origin = new URL(value);
+    return origin.protocol === 'https:' && origin.origin === value
+      ? [{ hostname: origin.hostname, protocol: /** @type {const} */ ('https'), port: origin.port || '443' }] : [];
+  });
 
 export default defineConfig({
-  ...(adminDomain ? { security: { allowedDomains: [adminDomain] } } : {}),
+  ...(allowedDomains.length ? { security: { allowedDomains } } : {}),
   ...(bookingServer ? { adapter: node({ mode: 'standalone' }) } : {}),
   integrations: [
     developmentRoutes({ editorialReview: process.env.PUBLIC_VH_EDITORIAL_REVIEW === "1" && !bookingServer,
@@ -22,6 +23,9 @@ export default defineConfig({
       hooks: {
         'astro:config:setup': ({ injectRoute }) => {
           if (bookingServer) {
+            for (const pattern of ['/en/manage-booking/', '/de/buchung-verwalten/']) {
+              injectRoute({ pattern, entrypoint: './src/server/customer-portal-page.astro', prerender: false });
+            }
             injectRoute({
               pattern: '/admin/bookings/[...reference]',
               entrypoint: './src/server/booking-admin-page.astro',

@@ -24,7 +24,7 @@ const certDir = await mkdtemp(join(tmpdir(), "vh-admin-test-"));
 let server;
 let browser;
 try {
-  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers"]) {
+  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
   }
@@ -138,7 +138,7 @@ try {
   });
   server = spawn(process.execPath, ["dist/server/entry.mjs"], {
     env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), SERVER_CERT_PATH: cert, SERVER_KEY_PATH: key,
-      BOOKING_INVENTORY_ENABLED: "1", BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_PRIVATE_REHEARSAL_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
+      BOOKING_INVENTORY_ENABLED: "1", BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_PRIVATE_REHEARSAL_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin, BOOKING_CUSTOMER_ORIGIN: origin, BOOKING_CUSTOMER_PORTAL_ENABLED: "1", BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
     stdio: "inherit"
   });
   browser = await chromium.launch();
@@ -210,6 +210,67 @@ try {
   await reviewer.getByRole("button", { name: "Approve", exact: true }).click();
   assert.equal(await reviewer.locator(".message").getAttribute("lang"), "de");
   assert.match(await reviewer.locator(".message").textContent(), /Privattransfer bestätigt/);
+  const portal = origin + "/en/manage-booking/";
+  const customerContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  const unrelatedContext = await browser.newContext({ ignoreHTTPSErrors: true });
+  const portalPost = (context, url, form, requestOrigin = origin) => context.request.post(url, {
+    headers: { Origin: requestOrigin }, form, maxRedirects: 0
+  });
+  const anonymous = await customerContext.request.get(portal + "?reference=" + transfer);
+  assert.equal(anonymous.status(), 200);
+  assert.doesNotMatch(await anonymous.text(), /Synthetic Guest|Example Hotel/);
+  assert.equal((await customerContext.request.get(portal + "?document=confirmation")).status(), 404);
+  assert.equal((await portalPost(customerContext, portal, { action: "login", reference: transfer, code: "" })).status(), 401);
+  assert.equal((await decision(viewerContext, transfer, { action: "issue-customer-code", csrf: viewerCsrf })).status(), 403);
+  const grant = await decision(reviewerContext, transfer, { action: "issue-customer-code", csrf });
+  const grantCode = (await grant.text()).match(/id="customer-access-code"[^>]*>([\w-]{43})</)?.[1];
+  assert.ok(grantCode);
+  assert.equal((await portalPost(unrelatedContext, portal, { action: "login", reference: experience, code: grantCode })).status(), 401);
+  const [redemption, concurrentRedemption] = await Promise.all([
+    portalPost(customerContext, portal, { action: "login", reference: transfer, code: grantCode }),
+    portalPost(unrelatedContext, portal, { action: "login", reference: transfer, code: grantCode })
+  ]);
+  assert.deepEqual([redemption.status(), concurrentRedemption.status()].sort(), [303, 401]);
+  const authorized = redemption.status() === 303 ? customerContext : unrelatedContext;
+  const rejectedCustomer = authorized === customerContext ? unrelatedContext : customerContext;
+  const customerSession = (await authorized.cookies()).find(cookie => cookie.name === "__Host-vh-customer-booking");
+  assert.ok(customerSession?.secure && customerSession.httpOnly && customerSession.sameSite === "Strict");
+  assert.equal((await rejectedCustomer.request.get(portal + "?document=confirmation")).status(), 404);
+  const customerPage = await authorized.newPage();
+  await customerPage.goto(portal + "?reference=" + experience);
+  assert.match(await customerPage.locator("main").textContent(), /Example Hotel/);
+  assert.ok(!(await customerPage.locator("main").textContent()).includes(experience));
+  const confirmationDownload = await authorized.request.get(origin + "/de/buchung-verwalten/?document=confirmation");
+  assert.equal(confirmationDownload.status(), 200);
+  assert.match(await confirmationDownload.text(), /Privattransfer bestätigt/);
+  const customerCsrf = await customerPage.locator("input[name=csrf]").first().inputValue();
+  const change = { action: "cancel", csrf: customerCsrf, note: "Synthetic cancellation inquiry" };
+  assert.equal((await portalPost(authorized, portal, { ...change, csrf: "invalid" })).status(), 403);
+  assert.equal((await portalPost(authorized, portal, change, "https://other.example.test")).status(), 403);
+  assert.equal((await portalPost(authorized, portal, change)).status(), 303);
+  assert.equal((await portalPost(authorized, portal, change)).status(), 303);
+  await reviewer.goto(base + transfer + "/");
+  assert.equal(await reviewer.getByText("Synthetic cancellation inquiry", { exact: true }).count(), 1);
+  await reviewer.getByRole("button", { name: "Mark as reviewed" }).click();
+  assert.match(await reviewer.locator("main").textContent(), /Reviewed/);
+  assert.match(await reviewer.locator(".message").textContent(), /Privattransfer bestätigt/);
+  assert.equal((await decision(reviewerContext, transfer, { action: "revoke-customer-access", csrf })).status(), 303);
+  assert.equal((await authorized.request.get(portal + "?document=confirmation")).status(), 404);
+  const expiring = await decision(reviewerContext, transfer, { action: "issue-customer-code", csrf });
+  const expiredCode = (await expiring.text()).match(/id="customer-access-code"[^>]*>([\w-]{43})</)?.[1];
+  assert.ok(expiredCode);
+  await pool.execute(`UPDATE customer_booking_access a JOIN booking_requests r USING (request_key)
+    SET a.access_expires_at = UTC_TIMESTAMP(3) - INTERVAL 1 SECOND WHERE r.reference = ?`, [transfer]);
+  assert.equal((await portalPost(rejectedCustomer, portal, { action: "login", reference: transfer, code: expiredCode })).status(), 401);
+  const responses = [];
+  for (let attempt = 0; attempt < 9; attempt++) {
+    responses.push((await portalPost(rejectedCustomer, portal, { action: "login", reference: transfer, code: "" })).status());
+  }
+  assert.ok(responses.includes(429));
+
+  await rejectedCustomer.close();
+  await authorized.close();
+
 
   await reviewer.goto(base + germanExperience + "/");
   await reviewer.getByRole("checkbox").check();
