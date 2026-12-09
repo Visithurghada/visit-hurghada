@@ -65,11 +65,7 @@ jobs:
         run: |
           npm run build:editorial-review
           python3 scripts/audit-wordpress-migration.py --verify-editorial dist docs/engineering/wordpress-migration-matrix.csv
-          for language in en de; do
-            for category in activities tours diving; do
-              test -f "dist/dev/content/$language/category-$category/index.html"
-            done
-          done
+          node scripts/check-editorial-release-review.mjs
       - name: Build and verify booking server
         run: |
           npm run build:booking-server

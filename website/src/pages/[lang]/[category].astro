@@ -48,7 +48,7 @@ export function getStaticPaths() {
 const { route, redirect } = Astro.props;
 if (redirect) return Astro.redirect(redirect, 301);
 const { id, language } = route;
-const article = articles[id as keyof typeof articles]?.[language as keyof typeof articles.hotels];
+const article = id === "hotels" || id === "guide" ? articles[id][language as keyof typeof articles.hotels] : undefined;
 const title = article?.title ?? getCategoryLabel(id, language);
 const experiences = getCategoryExperienceIds(id).flatMap(experienceId => {
   const experience = getLocalizedExperience(experienceId, language);

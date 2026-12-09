@@ -1,14 +1,16 @@
 ---
 import ExperienceCard from "./experiences/ExperienceCard.astro";
 import ResponsiveImage from "./images/ResponsiveImage.astro";
-import { getCategoryExperienceIds, getCategoryImage, getCategoryLabel, type CategoryId } from "../i18n/category-routes.mjs";
+import { getCategoryExperienceIds, getCategoryImage } from "../i18n/category-routes.mjs";
+import { editorialReviewCategories, type EditorialReviewCategory } from "../i18n/editorial-category-review";
 import { getExperiencePreviewInventory } from "../i18n/experience-registry";
 import type { Language } from "../i18n/config";
+import articles from "../data/editorial/category-articles.json";
 
-const { id, language } = Astro.props as { id: CategoryId; language: Language };
+const { id, language } = Astro.props as { id: EditorialReviewCategory; language: Language };
 const de = language === "de";
 const peer = de ? "en" : "de";
-const title = getCategoryLabel(id, language);
+const article = articles[id][language];
 const inventory = new Map(getExperiencePreviewInventory()
   .filter(experience => experience.language === language)
   .map(experience => [experience.id, experience]));
@@ -19,7 +21,7 @@ const experiences = getCategoryExperienceIds(id).map(experienceId => {
 });
 ---
 
-<section class="container category-review">
+<article class="container category-review">
   <nav aria-label={de ? "Redaktionelle Prüfung" : "Editorial review"} class="review-nav">
     <a href={`/dev/content/${language}/index/`}>{de ? "Zur Übersicht" : "Review index"}</a>
     <a href={`/dev/content/${peer}/category-${id}/`} lang={peer} hreflang={peer}>{de ? "English" : "Deutsch"}</a>
@@ -27,25 +29,44 @@ const experiences = getCategoryExperienceIds(id).map(experienceId => {
 
   <div class="category-hero">
     <div>
-      <h1>{title}</h1>
-      <p>{de
-        ? "Vergleiche Ziele, Dauer und Preisangaben. Informationen zu Abholung, Leistungen und Teilnahme findest du beim jeweiligen Erlebnis."
-        : "Compare destinations, durations and price information. Open an experience for pickup details, inclusions and participation requirements."}</p>
+      <h1>{article.title}</h1>
+      <p>{article.description}</p>
     </div>
     <ResponsiveImage src={getCategoryImage(id)} alt="" sizes="(max-width: 700px) 100vw, 50vw"
       fallbackWidth={960} loading="eager" />
   </div>
 
-  <h2>{de ? "Erlebnisse" : "Experiences"}</h2>
-  <div class="category-grid">
-    {experiences.map(experience => <ExperienceCard experience={experience} renderingContext="preview" />)}
+  <div class="planning-copy">
+    {article.sections.map(({ heading, paragraphs }) => (
+      <section>
+        <h2>{heading}</h2>
+        {paragraphs.map(paragraph => <p>{paragraph}</p>)}
+      </section>
+    ))}
   </div>
-</section>
+
+  {experiences.length > 0 && <section aria-labelledby="review-experiences">
+    <h2 id="review-experiences">{de ? "Erlebnisse zur Prüfung" : "Experiences for review"}</h2>
+    <div class="category-grid">
+      {experiences.map(experience => <ExperienceCard experience={experience} renderingContext="preview" />)}
+    </div>
+  </section>}
+
+  <nav aria-label={de ? "Reiseplanung" : "Trip planning"} class="related-planning">
+    {editorialReviewCategories.filter(category => category !== id).map(category => (
+      <a href={`/dev/content/${language}/category-${category}/`}>{articles[category][language].title}</a>
+    ))}
+  </nav>
+</article>
 
 <style>
   .category-review { padding-block: 2rem 4rem; }
   .review-nav { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin-bottom: 1.25rem; }
-  .review-nav a { color: var(--primary); }
+  .review-nav a, .related-planning a { color: var(--primary); text-decoration: underline; }
+  .review-nav a, .related-planning a { display: inline-flex; align-items: center; min-height: 44px; }
+  .planning-copy { max-width: 65ch; margin-block: 0 2.5rem; }
+  .planning-copy section + section { margin-top: 1.5rem; }
+  .related-planning { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: 2rem; }
   .category-hero {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

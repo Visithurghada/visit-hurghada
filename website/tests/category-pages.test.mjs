@@ -229,8 +229,10 @@ test("hotel and guide drafts have bilingual noindex previews behind category app
       assert.equal(response.status, 200);
       const html = await response.text();
       assert.match(html, /name="robots" content="noindex, nofollow"/);
-      assert.match(html, /<article[^>]*category-article/);
+      assert.match(html, /<article[^>]*category-review/);
       assert.doesNotMatch(html, /rel="canonical"/);
+      const peer = language === "en" ? "de" : "en";
+      assert.ok(html.includes(`href="/dev/content/${peer}/category-${id}/" lang="${peer}" hreflang="${peer}"`));
       assert.equal((await get(publicPath)).status, 404);
     }
   }
@@ -253,6 +255,7 @@ test("hotel and guide drafts have bilingual noindex previews behind category app
 
 test("experience category previews are localized, responsive and isolated from public discovery", { timeout: 60000 }, async t => {
   const registry = JSON.parse(await readFile(registryPath, "utf8"));
+  const articles = JSON.parse(await readFile(new URL("../src/data/editorial/category-articles.json", import.meta.url), "utf8"));
   const seo = JSON.parse(await readFile(new URL("../src/data/seo-url-registry.json", import.meta.url), "utf8"));
   const get = await startSite(t);
   const browser = await chromium.launch();
@@ -274,7 +277,9 @@ test("experience category previews are localized, responsive and isolated from p
       const response = await page.goto(new URL(previewPath, index.url).href);
       assert.equal(response.status(), 200);
       assert.equal(await page.locator("html").getAttribute("lang"), language);
-      assert.equal(await page.locator(".category-hero h1").textContent(), category.localized[language].label);
+      assert.equal(await page.locator(".category-hero h1").textContent(), articles[id][language].title);
+      assert.deepEqual(await page.locator(".planning-copy h2").allTextContents(),
+        articles[id][language].sections.map(section => section.heading));
       assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex, nofollow");
       assert.equal(await page.locator('head link[rel="canonical"], head link[hreflang]').count(), 0);
       assert.equal(await page.locator(`nav a[hreflang="${peer}"]`).getAttribute("href"),
