@@ -1,4 +1,5 @@
 """Exercise the actual ZIP using synthetic credentials."""
+import argparse
 import base64
 import json
 import os
@@ -12,17 +13,23 @@ from http.client import HTTPConnection
 from pathlib import Path
 from zipfile import ZipFile
 
+cli = argparse.ArgumentParser(description=__doc__)
+cli.add_argument("--artifact", type=Path, help="Test the ZIP from this checkout instead of generating one")
+args = cli.parse_args()
+
 root = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(prefix="vh-hostinger-preview-") as directory:
     work = Path(directory)
-    artifact = work / "preview.zip"
+    artifact = args.artifact or work / "preview.zip"
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
-    subprocess.run([sys.executable, str(root / "scripts/package-hostinger-preview.py"), str(artifact), "--revision", revision], check=True)
+    if not args.artifact:
+        subprocess.run([sys.executable, str(root / "scripts/package-hostinger-preview.py"), str(artifact), "--revision", revision], check=True)
     with ZipFile(artifact) as bundle:
         assert bundle.testzip() is None
         assert all(not name.startswith(("public/", "database/")) and ".env" not in name for name in bundle.namelist())
         bundle.extractall(work)
     manifest = json.loads((work / "preview-manifest.json").read_text())
+    assert manifest["revision"] == revision, "ZIP must match the checkout under test"
     assert len(manifest["pages"]) == 7
     assert any(path.endswith(".js") for path in manifest["assets"])
     with socket.socket() as sock:
