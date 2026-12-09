@@ -200,7 +200,9 @@ PR #33 merged at `b0a231a`. The [integrated Astro suite](https://github.com/Visi
 
 PR #38 merged at `6b45d6e` after PR #37 at `9b34229`. [Editorial release readiness](editorial-release-readiness.md) records the expanded bilingual private content, exact owner review routes and evidence, commercial and image dependencies, and hosting options. The six Phase A pages remain unchanged by the editorial milestone.
 
-The shared experience gallery announces the current photo position and image description together for screen reader users. The editorial Chromium check covers keyboard opening, photo navigation, the announcement, Escape dismissal and focus return on the English and German Luxor and Orange Bay previews at mobile and desktop widths. This engineering check can run while owner acceptance and the Hostinger preview remain open.
+The shared experience gallery announces the current photo position and image description together for screen reader users. The editorial Chromium check covers keyboard opening, the announcement, Escape dismissal and focus return on the English and German Luxor and Orange Bay previews at mobile and desktop widths. A synthetic second slide tests keyboard photo changes without changing editorial media. These checks can run while owner acceptance and the Hostinger preview remain open.
+
+Local verification passed 10,051 regression tests, TypeScript, the static build, the public and editorial SEO audits, and 32 Chromium viewport checks across 16 protected localized routes.
 
 ## Hostinger Business owner preview
 
