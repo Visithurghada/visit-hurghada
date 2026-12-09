@@ -203,3 +203,7 @@ PR #38 merged at `6b45d6e` after PR #37 at `9b34229`. [Editorial release readine
 ## Hostinger Business owner preview
 
 The owner confirmed the Business subscription and approved the existing Phase A informational copy. The [Hostinger Business runbook](hostinger-business-preview.md) links the authenticated Node package, local Apache fixture, operational requirements and open acceptance gates. Continue the bilingual editorial and manual booking review independently of hPanel deployment.
+
+## Hostinger staging separation
+
+The [Hostinger staging isolation and credential procedure](hostinger-staging-isolation.md) records the current Git staging deployment, response gaps, owner-run rotation, and separate authenticated Astro release packaging. The staging security candidate stays off the connected branch pending explicit authorization.
