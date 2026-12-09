@@ -60,7 +60,12 @@ test("private staging gates pages, fingerprinted assets and booking requests", a
       assert.match(home.headers.get("www-authenticate"), /^Basic /);
       assert.equal((await fetch(origin, { headers: { authorization: "Basic invalid" } })).status, 401);
       const paths = ["/", "/en/checkout/", "/de/", `/_astro/${css}`, `/_astro/${script}`,
-        imagePath, "/staging-test.woff2", "/favicon.svg", "/favicon.ico", "/robots.txt?review=1", "/sitemap.xml"];
+        imagePath, "/staging-test.woff2", "/favicon.svg", "/favicon.ico", "/robots.txt", "/sitemap.xml"];
+      const assertPrivate = (result, path) => {
+        assert.equal(result.headers.get("cache-control"), "private, no-store", path);
+        assert.equal(result.headers.get("x-robots-tag"), "noindex, nofollow", path);
+        assert.match(result.headers.get("vary"), /(?:^|,\s*)Authorization(?:,|$)/i, path);
+      };
       for (const [path, method, authenticatedStatus] of [
         ...paths.flatMap(path => ["GET", "HEAD"].map(method => [path, method, 200])),
         ["/api/booking-requests", "POST", 503]
@@ -72,16 +77,27 @@ test("private staging gates pages, fingerprinted assets and booking requests", a
         assert.equal(await denied.text(), "", path);
         const allowed = await fetch(origin + path, { ...options, headers: { ...headers, authorization } });
         assert.equal(allowed.status, authenticatedStatus, path);
-        for (const result of [denied, allowed]) {
-          assert.equal(result.headers.get("cache-control"), "private, no-store", path);
-          assert.equal(result.headers.get("x-robots-tag"), "noindex, nofollow", path);
-          assert.match(result.headers.get("vary"), /(?:^|,\s*)Authorization(?:,|$)/i, path);
-        }
+        assertPrivate(denied, path);
+        assertPrivate(allowed, path);
         if (path.startsWith("/robots.txt") && method === "GET") {
           assert.equal(await allowed.text(), "User-agent: *\nDisallow: /\n");
         } else if (method === "HEAD") {
           assert.equal(await allowed.text(), "", path);
         } else await allowed.arrayBuffer();
+        if (method === "POST") continue;
+
+        // A warmed response or a conditional request must never skip the authorization gate.
+        const afterAuthenticated = await fetch(origin + path, {
+          method, headers: { "if-none-match": allowed.headers.get("etag") ?? "*" }
+        });
+        assert.equal(afterAuthenticated.status, 401, `${method} ${path} after authenticated request`);
+        assertPrivate(afterAuthenticated, path);
+        assert.equal(await afterAuthenticated.text(), "", path);
+
+        const withQuery = await fetch(`${origin}${path}?review=1`, { method, headers: { range: "bytes=0-9" } });
+        assert.equal(withQuery.status, 401, `${method} ${path} with query and range`);
+        assertPrivate(withQuery, path);
+        assert.equal(await withQuery.text(), "", path);
       }
 
     } finally {
