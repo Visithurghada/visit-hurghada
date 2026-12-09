@@ -15,21 +15,21 @@
         "symbol": "$",
         "name": "US Dollar",
         "enabled": true,
-        "exchangeRate": 1.08420057
+        "exchangeRate": 1.08720012
       },
       {
         "code": "GBP",
         "symbol": "£",
         "name": "British Pound",
         "enabled": true,
-        "exchangeRate": 0.83480269
+        "exchangeRate": 0.83409404
       }
     ],
     "conversionMode": "automatic",
     "manualOverrides": {},
-    "lastUpdated": "2026-12-08T13:49:09.460737+00:00",
+    "lastUpdated": "2026-12-09T14:22:51.828776+00:00",
     "lockRateOnConfirmation": true,
-    "rateDate": "2026-12-08",
+    "rateDate": "2026-12-09",
     "rateSource": "Central Bank of Egypt",
     "rateProvider": "AllRatesToday",
     "rateMethod": "midpoint"
