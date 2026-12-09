@@ -22,11 +22,16 @@ jobs:
       run:
         working-directory: website
     steps:
-      - name: Require exact source
+      - name: Require a private repository and exact source
         working-directory: .
         env:
           REQUESTED_SOURCE: ${{ inputs.source_commit }}
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
         run: |
+          if [ "$REPOSITORY_PRIVATE" != true ]; then
+            echo 'Run this artifact workflow only in an authorized private repository.' >&2
+            exit 1
+          fi
           test "$REQUESTED_SOURCE" = "$GITHUB_SHA"
       - uses: actions/checkout@v5
         with:
