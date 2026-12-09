@@ -1,10 +1,10 @@
 # Phase A hosting verification and owner acceptance
 
-The existing Hostinger evidence confirms historical static staging and a protected editorial endpoint. The current subscription and available controls remain unverified. Keep WordPress serving the domain while those controls and the release approvals are open.
+The existing Hostinger evidence confirms historical static staging and a protected editorial endpoint. The owner confirmed Hostinger Business Web Hosting and an existing temporary Node app on December 9, 2026. The actual ingress and rollback controls still need verification. See the [Hostinger Business runbook](hostinger-business-preview.md) for the prepared authenticated ZIP. Keep WordPress serving the domain while those controls and the release approvals are open.
 
 ## Hostinger evidence to collect in hPanel
 
-Start at the existing site in **Websites** and open its **Dashboard** or management view. Record the exact plan name from the hosting subscription or billing view and the website type shown on the site card. Dashboard labels vary by subscription. For each capability below, record the available control and whether an authorized owner was able to validate it privately. Use cropped evidence that excludes secrets, account numbers, credentials and customer records. Leave settings untouched.
+Start at the existing site in **Websites** and open its **Dashboard** or management view. Record the plan generation and actual quotas for the confirmed Business subscription, and the website type shown on the site card. Dashboard labels vary by subscription. For each capability below, record the available control and whether an authorized owner was able to validate it privately. Use cropped evidence that excludes secrets, account numbers, credentials and customer records. Leave settings untouched.
 
 | Scope | Controls to find and verify | Decision |
 | --- | --- | --- |
@@ -38,4 +38,4 @@ Before any future authorized switch, snapshot the complete routing revision, Wor
 
 ## Decision
 
-**Go for private review. No-go for public rollout pending evidence.** The December 21, 2026 target is feasible only for a narrowly scoped informational overlay if Hostinger routing and rollback can be proven, owner visual and wording acceptance and applicable legal approvals are recorded, and the owner explicitly approves the exact source revision, routes, indexing policy and release window. A whole-domain replacement remains unsafe. If the controls cannot be verified in time, keep WordPress serving and defer the overlay. Booking, accounts and payments stay out of Phase A.
+**Go for private review. No-go for public rollout pending evidence.** The December 21, 2026 target is feasible only for a narrowly scoped informational overlay if Hostinger routing and rollback can be proven, owner visual acceptance, media rights and applicable legal approvals are recorded, and the owner explicitly approves the exact source revision, routes, indexing policy and release window. A whole-domain replacement remains unsafe. If the controls cannot be verified in time, keep WordPress serving and defer the overlay. Booking, accounts and payments stay out of Phase A.
