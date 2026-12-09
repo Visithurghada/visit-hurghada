@@ -27,3 +27,5 @@ pnpm-debug.log*
 # Python generated files
 __pycache__/
 *.pyc
+
+/.vh-booking-staging/

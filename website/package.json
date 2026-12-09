@@ -94,7 +94,7 @@
     "test:transfer-checkout": "node --test tests/transfer-checkout.test.mjs",
     "test:category-pages": "node --test tests/category-pages.test.mjs",
     "build:booking-server": "VH_BOOKING_SERVER=1 PUBLIC_VH_BOOKING_SERVER=1 astro build",
-    "build:booking-staging": "npm run build:booking-server && rolldown scripts/run-staging-notification-test.mjs --platform node --format esm --external mysql2/promise --external nodemailer --file dist/staging/run-staging-notification-test.mjs && node -e \"const fs = require('node:fs'); fs.copyFileSync('booking-staging.cjs', 'dist/booking-staging.cjs'); fs.mkdirSync('dist/staging', { recursive: true }); for (const name of ['booking-database.ts', 'booking-request-store.ts', 'check-staging-booking-write.mjs', 'booking-smtp.mjs']) fs.copyFileSync('src/server/' + name, 'dist/staging/' + name)\"",
+    "build:booking-staging": "VH_BOOKING_STAGING_ARTIFACT=1 npm run build:booking-server && rolldown scripts/run-staging-notification-test.mjs --platform node --format esm --external mysql2/promise --external nodemailer --file .vh-booking-staging/staging/run-staging-notification-test.mjs && node -e \"const fs = require('node:fs'); fs.copyFileSync('booking-staging.cjs', '.vh-booking-staging/booking-staging.cjs'); fs.mkdirSync('.vh-booking-staging/staging', { recursive: true }); for (const name of ['booking-database.ts', 'booking-request-store.ts', 'check-staging-booking-write.mjs', 'booking-smtp.mjs']) fs.copyFileSync('src/server/' + name, '.vh-booking-staging/staging/' + name)\"",
     "test:booking-staging": "node --test tests/booking-staging.test.mjs",
     "start:booking-server": "node dist/server/entry.mjs",
     "booking:send-notifications": "node src/server/send-booking-notifications.ts",
