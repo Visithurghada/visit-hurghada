@@ -1,0 +1,49 @@
+name: Prepare Hostinger preview artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Full commit SHA of this workflow run
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: 'true'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - name: Require exact source
+        working-directory: .
+        env:
+          REQUESTED_SOURCE: ${{ inputs.source_commit }}
+        run: |
+          test "$REQUESTED_SOURCE" = "$GITHUB_SHA"
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.22.2'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm run build:phase-a
+      - run: bash scripts/prepare-hostinger-preview-release.sh "$RUNNER_TEMP/hostinger-preview"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hostinger-preview-${{ github.sha }}
+          path: ${{ runner.temp }}/hostinger-preview
+          include-hidden-files: false
+          retention-days: 7
+          if-no-files-found: error

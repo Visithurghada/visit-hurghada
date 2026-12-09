@@ -34,7 +34,7 @@ def package(output, revision):
     assets["/robots.txt"] = {"name": "robots.txt", "type": "text/plain; charset=utf-8"}
 
     with ZipFile(output, "x", ZIP_DEFLATED) as bundle:
-        for name in ("package.json", "server.cjs"):
+        for name in ("package.json", "package-lock.json", "server.cjs"):
             bundle.write(ROOT / "hosting/hostinger" / name, name)
         bundle.writestr("preview-manifest.json", json.dumps({"revision": revision, "pages": pages, "assets": assets}, indent=2) + "\n")
         for record in [*pages.values(), *assets.values()]:

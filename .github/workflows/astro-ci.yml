@@ -78,7 +78,7 @@ jobs:
           npm run check:phase-a
       - name: Verify Hostinger preview and inactive file overlay
         run: |
-          python3 scripts/check-hostinger-preview.py
+          bash scripts/prepare-hostinger-preview-release.sh "$RUNNER_TEMP/hostinger-preview"
           sudo apt-get update
           sudo apt-get install -y apache2-bin media-types
           python3 scripts/check-hostinger-overlay.py
