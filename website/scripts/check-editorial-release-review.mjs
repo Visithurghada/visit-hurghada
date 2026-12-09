@@ -88,6 +88,29 @@ try {
       assert.ok(await skip.evaluate(link => link === document.activeElement), path);
       await page.keyboard.press('Enter');
       assert.ok(await page.getByRole('main').evaluate(main => main === document.activeElement), path);
+      if (!category) {
+        const gallery = page.locator('[data-experience-gallery]');
+        const trigger = gallery.locator('button[data-gallery-index]').first();
+        await trigger.focus();
+        await page.keyboard.press('Enter');
+        const dialog = gallery.getByRole('dialog');
+        const close = dialog.getByRole('button', { name: language === 'de' ? 'Schließen' : 'Close', exact: true });
+        assert.ok(await close.evaluate(button => button === document.activeElement), path);
+
+        const activePhoto = dialog.locator('[data-gallery-active]');
+        const firstDescription = await activePhoto.getAttribute('alt');
+        assert.ok(firstDescription, path);
+        await page.keyboard.press('ArrowRight');
+        const nextDescription = await activePhoto.getAttribute('alt');
+        assert.ok(nextDescription && nextDescription !== firstDescription, path);
+        const position = await dialog.locator('[data-gallery-counter]').textContent();
+        assert.match(position, /^2 \/ (?:[2-9]|[1-9]\d+)$/, path);
+        assert.equal(await dialog.getByRole('status').textContent(), `${position}. ${nextDescription}`, path);
+
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+        await page.waitForFunction(button => button === document.activeElement, await trigger.elementHandle());
+      }
     }
     if (output) index.push(`| \`${path}\` | ${captures.join(' | ')} |`);
   }

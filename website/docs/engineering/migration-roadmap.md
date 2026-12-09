@@ -200,6 +200,8 @@ PR #33 merged at `b0a231a`. The [integrated Astro suite](https://github.com/Visi
 
 PR #38 merged at `6b45d6e` after PR #37 at `9b34229`. [Editorial release readiness](editorial-release-readiness.md) records the expanded bilingual private content, exact owner review routes and evidence, commercial and image dependencies, and hosting options. The six Phase A pages remain unchanged by the editorial milestone.
 
+The shared experience gallery announces the current photo position and image description together for screen reader users. The editorial Chromium check covers keyboard opening, photo navigation, the announcement, Escape dismissal and focus return on the English and German Luxor and Orange Bay previews at mobile and desktop widths. This engineering check can run while owner acceptance and the Hostinger preview remain open.
+
 ## Hostinger Business owner preview
 
 The owner confirmed the Business subscription and approved the existing Phase A informational copy. The [Hostinger Business runbook](hostinger-business-preview.md) links the authenticated Node package, local Apache fixture, operational requirements and open acceptance gates. Continue the bilingual editorial and manual booking review independently of hPanel deployment.
