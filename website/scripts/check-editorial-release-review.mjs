@@ -7,6 +7,7 @@ import { createInterface } from 'node:readline';
 import { chromium } from 'playwright';
 import { editorialReviewCategories } from '../src/i18n/editorial-category-review.ts';
 import { getExperiencePreviewPath } from '../src/i18n/experience-preview-routes.ts';
+import phaseARoutes from '../src/data/phase-a-routes.json' with { type: 'json' };
 
 const output = process.env.EDITORIAL_RELEASE_REVIEW_DIR;
 const products = ['3072', '11714'];
@@ -14,11 +15,16 @@ const locales = ['en', 'de'];
 const categories = editorialReviewCategories.flatMap(id => locales.map(language => ({
   id, language, path: `/dev/content/${language}/category-${id}/`, category: true
 })));
-const routes = [...categories, ...products.flatMap(id => locales.map(language => ({
+const storefront = [
+  ...locales.map(language => ({ id: 'home', language, path: `/${language}/`, template: '#featured-experiences .experience-card' })),
+  ...locales.map(language => ({ id: 'transfer-calculator', language, path: phaseARoutes.pages.transfers[language].path, template: '.transfer-checkout form' })),
+  { id: 'legacy-luxor', language: 'en', path: '/trip/luxor-day-trip/', template: '.trip-page .booking-card' }
+];
+const routes = [...storefront, ...categories, ...products.flatMap(id => locales.map(language => ({
   id, language, path: getExperiencePreviewPath(id, language), category: false
 })))];
 const viewports = [['mobile', 390, 844], ['desktop', 1440, 1000]];
-const index = ['# Private bilingual editorial review', '', 'Keep these captures private. Publication decisions are recorded separately.', '',
+const index = ['# Private storefront and editorial review', '', 'Keep these captures private. Publication decisions are recorded separately.', '',
   '| Localized review route | Mobile | Desktop |', '| --- | --- | --- |'];
 
 const server = spawn('python3', ['-u', '-c', `
@@ -39,14 +45,27 @@ try {
   await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
   const page = await context.newPage();
   if (output) await mkdir(output, { recursive: true, mode: 0o700 });
-  for (const { id, language, path, category } of routes) {
+  for (const { id, language, path, category, template } of routes) {
     const captures = [];
     for (const [device, width, height] of viewports) {
       await page.setViewportSize({ width, height });
       assert.equal((await page.goto(origin + path)).status(), 200, path);
       assert.equal(await page.locator('html').getAttribute('lang'), language);
-      assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /\bnoindex\b/);
-      assert.equal(await page.locator('link[rel=canonical], link[hreflang]').count(), 0, path);
+      if (template) {
+        assert.ok(await page.locator(template).first().isVisible(), path);
+        if (id === 'transfer-calculator') {
+          for (const name of ['from', 'to', 'trip', 'vehicle', 'passengers', 'suitcases', 'outbound-date', 'outbound-flight']) {
+            assert.equal(await page.locator(`[name="${name}"]`).count(), 1, path);
+          }
+        }
+      } else {
+        assert.match(await page.locator('meta[name=robots]').getAttribute('content'), /\bnoindex\b/);
+        assert.equal(await page.locator('link[rel=canonical], link[hreflang]').count(), 0, path);
+        if (!category) {
+          assert.ok(await page.locator('[data-experience-gallery]').isVisible(), path);
+          assert.ok(await page.locator('#experience-booking').isVisible(), path);
+        }
+      }
       assert.equal(await page.getByRole('main').count(), 1, path);
       assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1, path);
       const { brokenImages, overflow } = await page.evaluate(async () => {

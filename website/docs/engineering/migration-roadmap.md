@@ -206,6 +206,8 @@ The owner confirmed the Business subscription and approved the existing Phase A 
 
 The owner asked to continue from the original storefront design in `main`. Phase A now reuses the established logo header, photo hero, category search and photographic cards. The search filters cards in the browser. The release manifest still allows the same six localized pages. The category grid links to transfer information, and Featured Experiences stays in the full storefront for protected review. The previous Hostinger ZIP predates this design work. Review the revised private build before making a publication decision.
 
+The [private storefront review workflow](private-staging.md) checks the original transfer calculator, legacy trip and localized experience templates without changing their markup or booking gates. It also checks the original homepages with Featured Experiences.
+
 ## Hostinger staging separation
 
 The [Hostinger staging isolation and credential procedure](hostinger-staging-isolation.md) records the current Git staging deployment, response gaps, owner-run rotation, and separate authenticated Astro release packaging. The staging security candidate stays off the connected branch pending explicit authorization.

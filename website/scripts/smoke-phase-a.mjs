@@ -115,6 +115,13 @@ server.serve_forever()
           return photo.x === frame.x && photo.y === frame.y && photo.width === frame.width &&
             photo.height === frame.height && getComputedStyle(image).objectFit === 'cover';
         }), `Hero should fill its frame on ${device} ${route}`);
+        assert.equal(await page.locator('.hero-content p').textContent(), language === 'de'
+          ? 'Dein Tor zu unvergesslichen Erlebnissen am Roten Meer.'
+          : 'Your gateway to unforgettable Red Sea experiences.', route);
+        assert.equal(await page.getByRole('searchbox').getAttribute('placeholder'), language === 'de'
+          ? 'Was möchtest du erleben?' : 'What would you like to experience?', route);
+        assert.deepEqual(await page.locator('header nav a').evaluateAll(links =>
+          links.map(link => link.getAttribute('href'))), [manifest.pages.transfers[language].path], route);
         assert.equal(await page.locator('#experiences .category').count(), 6, route);
         assert.deepEqual(await page.locator('#experiences a.category').evaluateAll(cards =>
           cards.map(card => card.getAttribute('href'))), [manifest.pages.transfers[language].path], route);

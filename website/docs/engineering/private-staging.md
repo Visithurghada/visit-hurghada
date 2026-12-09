@@ -24,6 +24,8 @@ Run `./website/staging/staging.sh down` to stop the stack. The named database vo
 - Experience checkout at `/en/checkout/` and `/de/checkout/`. For private transfers start at `/en/transfers/` or `/de/flughafentransfer/`.
 - Booking, product, pricing, availability, supplier, and release pages from the navigation at `/admin/bookings/`.
 
+Use the full storefront for design review of the transfer calculator, trip pages and Featured Experiences. The Phase A build shows transfer information and contact links only. It has a separate route allowlist and leaves booking submission disabled. To capture the full storefront design locally without creating a reservation, run `npm run build:editorial-review` and `EDITORIAL_RELEASE_REVIEW_DIR=/path/to/private/folder node scripts/check-editorial-release-review.mjs` from `website/`. The loopback check covers both homepages, both transfer calculators, the existing legacy Luxor trip and the protected English and German trip previews.
+
 The launcher uses `STAGING_ORIGIN` for the expected browser origin, and the generated `STAGING_DB_PASSWORD`, `STAGING_ACCESS_PASSWORD` and `STAGING_ADMIN_PASSWORD` for isolated database and access control. The staging flags are set inside the container. Every start generates an application account salt, invalidating earlier admin sessions. Public intake, payment and message delivery stay gated. The Codespaces URL depends on the owner's GitHub session and private port access.
 
 A Docker build behind a private package proxy may require its trusted CA. Use Docker BuildKit's `npm_ca` build secret, tag the result `vh-staging-website`, and start the same Compose project with `--no-build` and its normal origin. Keep npm TLS verification enabled.

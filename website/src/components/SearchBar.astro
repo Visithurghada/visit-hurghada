@@ -1,4 +1,6 @@
 ---
+import { useTranslations } from '../i18n/utils';
+
 interface Props {
   lang: 'en' | 'de';
   localOnly?: boolean;
@@ -6,6 +8,7 @@ interface Props {
 
 const { lang, localOnly = false } = Astro.props;
 const isDE = lang === 'de';
+const t = useTranslations(lang);
 const SearchContainer = localOnly ? 'div' : 'form';
 ---
 
@@ -23,7 +26,7 @@ const SearchContainer = localOnly ? 'div' : 'form';
       id="search-input"
       type="search"
       aria-label={isDE ? 'Erlebnisse suchen' : 'Search experiences'}
-      placeholder={isDE ? 'Erlebnisse suchen' : 'Find an experience'}
+      placeholder={t('hero.search')}
     />
 
     <button type={localOnly ? 'button' : 'submit'}>

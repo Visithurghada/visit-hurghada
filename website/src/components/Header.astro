@@ -15,7 +15,9 @@ const { lang, phaseAPage } = Astro.props;
 const navigation = phaseAPage
   ? [
       { label: getCategoryLabel('transfers', lang), pathname: phaseARoutes.pages.transfers[lang].path },
-      { label: lang === 'de' ? 'Kontakt' : 'Contact', pathname: phaseARoutes.pages.contact[lang].path }
+      ...(phaseAPage === 'home' ? [] : [
+        { label: lang === 'de' ? 'Kontakt' : 'Contact', pathname: phaseARoutes.pages.contact[lang].path }
+      ])
     ]
   : getAvailableCategoryRoutes(lang).map(route => ({
       label: getCategoryLabel(route.id, lang), pathname: route.pathname
