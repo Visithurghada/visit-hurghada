@@ -26,7 +26,7 @@ Review the 14 captures in `visual-review/index.md`, then open the actual exporte
 
 Visual review identified uneven desktop hero coverage and awkward transfer heading wraps. The hero now fills its frame at both widths, capture waits for image decoding, transfer headings are shorter, and navigation keyboard focus is clearer on the dark header. The local rehearsal checks skip links, language metadata, image loading and hero coverage, and horizontal overflow. Owner review remains open for both languages' wording and typography, contact details, intended email and phone inquiry flow, image crop and rights, and legal and privacy requirements. Verify accessibility and performance on the actual private hosting path before release. Record decisions against the exact commit.
 
-The revised design reuses the full storefront's blue logo header, original hero and photographic category cards. Check that the search filters the visual categories locally, that the transfer card and contact navigation work in both languages, and that gated category and experience destinations stay protected. Featured Experiences is still available in the full storefront build for private review.
+The owner approved continuing with the original storefront design on December 9, 2026 after reviewing captures from `90a5a68`. The revised Phase A design reuses the full storefront's blue logo header, original hero and photographic category cards. Confirm local category search, transfer and contact navigation, and protected destination exclusions on the exact hosted candidate. Featured Experiences remains available in the full storefront build for private review. [Owner decision register](owner-commercial-direction.md)
 
 ## Inactive exact-path overlay
 
@@ -40,4 +40,4 @@ Before any future authorized switch, snapshot the complete routing revision, Wor
 
 ## Decision
 
-**Go for private review. No-go for public rollout pending evidence.** The December 21, 2026 target is feasible only for a narrowly scoped informational overlay if Hostinger routing and rollback can be proven, owner visual acceptance, media rights and applicable legal approvals are recorded, and the owner explicitly approves the exact source revision, routes, indexing policy and release window. A whole-domain replacement remains unsafe. If the controls cannot be verified in time, keep WordPress serving and defer the overlay. Booking, accounts and payments stay out of Phase A.
+**Go for private review. No-go for public rollout pending evidence.** The December 21, 2026 target remains conditional on a successful Hostinger routing and rollback rehearsal, recorded media rights and applicable legal approvals, and explicit authorization for the exact revision, routes, indexing policy and release window. Keep WordPress serving if the controls cannot be verified in time. Booking, accounts and payments stay out of Phase A.
