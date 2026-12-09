@@ -4,18 +4,30 @@ import { resolveRuntimeLanguageSwitch } from '../i18n/runtime-language-routing';
 import CurrencySelector from './CurrencySelector.astro';
 import ResponsiveImage from './images/ResponsiveImage.astro';
 import { getAvailableCategoryRoutes, getCategoryLabel } from '../i18n/category-routes.mjs';
+import phaseARoutes from '../data/phase-a-routes.json';
 
 interface Props {
   lang: 'en' | 'de';
+  phaseAPage?: keyof typeof phaseARoutes.pages;
 }
 
-const { lang } = Astro.props;
-const categoryRoutes = getAvailableCategoryRoutes(lang);
+const { lang, phaseAPage } = Astro.props;
+const navigation = phaseAPage
+  ? [
+      { label: getCategoryLabel('transfers', lang), pathname: phaseARoutes.pages.transfers[lang].path },
+      { label: lang === 'de' ? 'Kontakt' : 'Contact', pathname: phaseARoutes.pages.contact[lang].path }
+    ]
+  : getAvailableCategoryRoutes(lang).map(route => ({
+      label: getCategoryLabel(route.id, lang), pathname: route.pathname
+    }));
 const home = lang === 'en' ? '/en/' : '/de/';
 
 const allowLanguagePreview = import.meta.env.DEV
   || import.meta.env.PUBLIC_VH_EDITORIAL_REVIEW === "1" && Astro.url.pathname.startsWith("/dev/content/");
-const languageSwitchPaths = {
+const languageSwitchPaths = phaseAPage ? {
+  en: phaseARoutes.pages[phaseAPage].en.path,
+  de: phaseARoutes.pages[phaseAPage].de.path
+} : {
   en: resolveRuntimeLanguageSwitch(
     Astro.url.pathname,
     'en',
@@ -49,11 +61,11 @@ const checkoutLanguageSwitch =
       />
     </a>
 
-    {categoryRoutes.length > 0 && (
+    {navigation.length > 0 && (
       <nav aria-label={lang === 'en' ? 'Main navigation' : 'Hauptnavigation'}>
-        {categoryRoutes.map(route => (
+        {navigation.map(route => (
           <a href={route.pathname} aria-current={Astro.url.pathname === route.pathname ? 'page' : undefined}>
-            {getCategoryLabel(route.id, lang)}
+            {route.label}
           </a>
         ))}
       </nav>

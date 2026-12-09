@@ -98,6 +98,7 @@ server.serve_forever()
       assert.equal(await page.locator('html').getAttribute('lang'), language);
       assert.equal(await page.locator('h1').count(), 1);
       assert.equal(await page.locator('form').count(), 0);
+      assert.equal(await page.locator('header .logo img').getAttribute('alt'), 'Visit Hurghada');
       const metrics = await page.evaluate(async () => {
         const images = Array.from(document.images);
         await Promise.all(images.map(image => { image.loading = 'eager'; return image.decode().catch(() => undefined); }));
@@ -114,6 +115,10 @@ server.serve_forever()
           return photo.x === frame.x && photo.y === frame.y && photo.width === frame.width &&
             photo.height === frame.height && getComputedStyle(image).objectFit === 'cover';
         }), `Hero should fill its frame on ${device} ${route}`);
+        assert.equal(await page.locator('#experiences .category').count(), 6, route);
+        assert.deepEqual(await page.locator('#experiences a.category').evaluateAll(cards =>
+          cards.map(card => card.getAttribute('href'))), [manifest.pages.transfers[language].path], route);
+        assert.equal(await page.locator('#featured-experiences').count(), 0, route);
       }
       if (output) await page.screenshot({ path: join(output, `${device}-${id}.png`), fullPage: true, animations: 'disabled' });
       const skip = page.getByRole('link', { name: language === 'de' ? 'Zum Inhalt springen' : 'Skip to content' });
@@ -121,6 +126,16 @@ server.serve_forever()
       assert.ok(await skip.evaluate(link => link === document.activeElement));
       await page.keyboard.press('Enter');
       assert.ok(await page.locator('main').evaluate(main => main === document.activeElement));
+      if (id === 'root' || id.startsWith('home-')) {
+        const search = page.getByRole('searchbox');
+        await search.fill('Transfers');
+        await search.press('Enter');
+        assert.equal(await page.locator('#experiences .category:visible').count(), 1, route);
+        assert.equal(await page.locator('#experiences .category:visible').getAttribute('href'), manifest.pages.transfers[language].path);
+        assert.equal(new URL(page.url()).pathname, route);
+        await search.fill('');
+        assert.equal(await page.locator('#experiences .category:visible').count(), 6, route);
+      }
       report.push(`| ${device} ${route} | [${device}-${id}](${device}-${id}.png) | ${metrics.interactive}ms | ${metrics.count} passed |`);
     }
   }
@@ -143,6 +158,10 @@ server.serve_forever()
       for (const asset of assets) {
         assert.ok(asset.startsWith(overlayModel.assetNamespace));
         assert.equal((await context.request.get(origin + asset)).status(), 200);
+      }
+      if (entry.path === manifest.pages.home[language].path) {
+        await page.locator('[data-query="Transfers"]').click();
+        assert.equal(await page.locator('#experiences .category:visible').count(), 1, entry.path);
       }
     }
   }
