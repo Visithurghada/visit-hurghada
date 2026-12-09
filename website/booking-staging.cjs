@@ -5,7 +5,7 @@ const { pathToFileURL } = require("node:url");
 
 const { existsSync } = require("node:fs");
 const packed = existsSync(join(__dirname, "server", "entry.mjs"));
-const astroEntry = join(__dirname, packed ? "" : "dist", "server", "entry.mjs");
+const astroEntry = join(__dirname, packed ? "" : ".vh-booking-staging", "server", "entry.mjs");
 
 async function verifySmtp() {
   const smtpModule = join(__dirname, packed ? "staging" : "src/server", "booking-smtp.mjs");
@@ -60,19 +60,53 @@ async function start() {
   process.env.ASTRO_NODE_AUTOSTART = "disabled";
   const { handler } = await import(pathToFileURL(astroEntry).href);
 
+  const protectedHeaders = {
+    "cache-control": "private, no-store",
+    "x-robots-tag": "noindex, nofollow",
+    vary: "Authorization"
+  };
+  const sharedCacheHeaders = new Set(["cdn-cache-control", "surrogate-control", "cache-tag", "surrogate-key"]);
+  const protectedNames = new Set([...Object.keys(protectedHeaders), ...sharedCacheHeaders]);
   const server = createServer((request, response) => {
-    response.setHeader("X-Robots-Tag", "noindex, nofollow");
-    const setHeader = response.setHeader;
-    response.setHeader = function (name, value) {
-      // Astro normally marks fingerprinted assets public and cacheable.
-      return setHeader.call(this, name, name.toLowerCase() === "cache-control" ? "private, no-store" : value);
+    const writeHead = response.writeHead;
+    response.writeHead = function (code, message, headers) {
+      // Apply the staging policy at header commit, including headers supplied directly to writeHead.
+      const explicit = typeof message === "string" ? headers : message;
+      let safe;
+      if (Array.isArray(explicit)) {
+        safe = [];
+        for (let i = 0; i < explicit.length; i += 2) {
+          if (!protectedNames.has(explicit[i].toLowerCase())) safe.push(explicit[i], explicit[i + 1]);
+        }
+      } else if (explicit) {
+        safe = Object.fromEntries(Object.entries(explicit).filter(([name]) => !protectedNames.has(name.toLowerCase())));
+      }
+      const vary = this.getHeader("Vary");
+      const explicitVary = Array.isArray(explicit)
+        ? explicit.filter((value, i) => i % 2 && String(explicit[i - 1]).toLowerCase() === "vary")
+        : Object.entries(explicit ?? {}).filter(([name]) => name.toLowerCase() === "vary").map(([, value]) => value);
+      const fields = [vary, ...explicitVary].flatMap(value => String(value ?? "").split(",")).map(value => value.trim()).filter(Boolean);
+      if (!fields.some(value => value === "*" || value.toLowerCase() === "authorization")) fields.push("Authorization");
+      for (const header of sharedCacheHeaders) this.removeHeader(header);
+      this.setHeader("Cache-Control", protectedHeaders["cache-control"]);
+      this.setHeader("X-Robots-Tag", protectedHeaders["x-robots-tag"]);
+      this.setHeader("Vary", fields.join(", "));
+      return typeof message === "string" ? writeHead.call(this, code, message, safe) : writeHead.call(this, code, safe);
     };
-    response.setHeader("Cache-Control", "private, no-store");
+
     const authorization = /^Basic (\S+)$/i.exec(request.headers.authorization ?? "");
     if (!authorization || !timingSafeEqual(hash(authorization[1]), expected)) {
       response.setHeader("WWW-Authenticate", 'Basic realm="Visit Hurghada Staging", charset="UTF-8"');
       response.writeHead(401);
       response.end();
+      return;
+    }
+    const pathname = request.url.split("?", 1)[0];
+    if (pathname === "/robots.txt" && (request.method === "GET" || request.method === "HEAD")) {
+      const robots = "User-agent: *\nDisallow: /\n";
+      response.setHeader("Content-Type", "text/plain; charset=utf-8");
+      response.setHeader("Content-Length", Buffer.byteLength(robots));
+      response.end(request.method === "HEAD" ? undefined : robots);
       return;
     }
     handler(request, response);

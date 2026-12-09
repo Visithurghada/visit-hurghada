@@ -1,0 +1,11 @@
+# Booking staging HTTP boundary
+
+This candidate is based on the deployed staging revision `d9522399`. The current Hostinger deployment is GitHub-connected. Keep this branch separate from `feature/private-booking-staging`, which may trigger automatic deployment on updates. This candidate requires separate authorization before any hosted change.
+
+The deployed Node entry already challenged requests before invoking Astro. Both observed exceptions, public `/favicon.svg` and `/robots.txt`, therefore indicate a response outside the expected wrapper or a cached response. The inspected evidence does not establish which Hostinger layer supplied them. Any static document root, cache, or other ingress that answers before the Node process can bypass the same policy for HTML, scripts, stylesheets, fonts, images, favicon, robots and sitemap. Hostinger-specific routing remains to be verified.
+
+The candidate uses `.vh-booking-staging` instead of the conventional deployment output `dist`. Do not publish the source `public/` directory, the Astro client directory or the build tree as a static output. An authorized deployment needs a Node-only entry point and every request forwarded through it. If hPanel cannot provide that topology, keep this candidate off that ingress. Do not rely on robots as authentication.
+
+The entrypoint applies private no-store, noindex/nofollow and Authorization variance when the response headers are committed. It clears shared-cache directives, and supplies a disallow-all robots response through the same authentication gate. Astro retains control over allowed application requests, including booking API decisions and existing synthetic fixture gates.
+
+Run `npm run test:booking-staging` against the pinned checkout. It tests both the source launcher and the packed entry, missing credentials, bad credentials, GET and HEAD for the exposed resource types and sitemap, authenticated disallow-all robots, and the unchanged response from the disabled POST path. The historical Astro CI also runs regression and MariaDB storage checks. Before authorized hosted acceptance repeat GET and HEAD anonymously and authenticated through the real ingress, including real hashed assets and a clean request after an authenticated warm-up. Confirm the current rollback ID and exact prior Git source first.
