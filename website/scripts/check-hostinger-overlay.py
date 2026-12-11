@@ -36,7 +36,22 @@ with tempfile.TemporaryDirectory(prefix="vh-apache-overlay-") as scratch:
         file = public / name
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_bytes(data)
-    rewrite = """RewriteEngine On
+    # WordPress behavior observed on December 9, 2026 on the six Phase A URLs.
+    # Use relative targets so the rehearsal stays on loopback.
+    wordpress_candidates = {
+        "/en/": "/enquiry-thank-you-page-2/",
+        "/de/": "/destination/",
+        "/en/contact/": "/contact-us-2/",
+        "/en/transfers/": None,
+        "/de/flughafentransfer/": None,
+        "/de/kontakt/": None,
+    }
+    rewrite = "RewriteEngine On\n"
+    for path, target in wordpress_candidates.items():
+        rewrite += "RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$\n"
+        rule = f"RewriteRule ^{path.lstrip('/')}$"
+        rewrite += f"{rule} {target} [R=301,L]\n" if target else f"{rule} - [R=404,L]\n"
+    rewrite += """
 # Model the existing WordPress front controller and preserve the original query.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
@@ -78,6 +93,11 @@ Header always set X-Fixture-Query "expr=%{{QUERY_STRING}}"
         finally:
             conn.close()
 
+    def route_outcome(path):
+        status, _, headers = request(path)
+        location = headers.get("Location")
+        return status, urlsplit(location).path if location else None
+
     with subprocess.Popen([apache, "-X", "-f", str(config)], stdout=subprocess.DEVNULL) as process:
         try:
             for _ in range(50):
@@ -89,6 +109,9 @@ Header always set X-Fixture-Query "expr=%{{QUERY_STRING}}"
             untouched = ["/", "/robots.txt", "/sitemap.xml", "/wp-admin/", "/wp-content/uploads/original.jpg"]
             historical = list({urlsplit(url).path + "?source=wordpress" for url in old})
             baseline = {path: request(path)[:2] for path in untouched + historical}
+            fallback = {path: (301, target) if target else (404, None)
+                        for path, target in wordpress_candidates.items()}
+            assert {path: route_outcome(path) for path in fallback} == fallback
             for directory in ("_vh_phase_a_pages", "vh-phase-a"):
                 shutil.copytree(model / directory, public / directory)
             fragment = (model / "inactive-overlay.htaccess.txt").read_text()
@@ -98,7 +121,8 @@ Header always set X-Fixture-Query "expr=%{{QUERY_STRING}}"
             assert all(request(path)[2]["X-Fixture-Query"] == "source=wordpress" for path in historical)
             assert request("/wp-admin/")[2]["X-Robots-Tag"] == "noindex, nofollow"
             pages = sorted((model / "_vh_phase_a_pages").rglob("index.html"))
-            assert len(pages) == 6
+            assert {"/" + file.parent.relative_to(model / "_vh_phase_a_pages").as_posix() + "/"
+                    for file in pages} == set(fallback)
             for file in pages:
                 path = "/" + str(file.parent.relative_to(model / "_vh_phase_a_pages")) + "/"
                 status, body, headers = request(path + "?utm_source=fixture")
@@ -114,10 +138,11 @@ Header always set X-Fixture-Query "expr=%{{QUERY_STRING}}"
             assert request("/vh-phase-a/not-present.css")[:2] == (200, b"WordPress root")
             # Losing one staged page fails back to the original front controller.
             shutil.rmtree(public / "_vh_phase_a_pages")
-            assert request("/en/?utm_source=fixture")[:2] == (200, b"WordPress root")
+            assert {path: route_outcome(path) for path in fallback} == fallback
             (public / ".htaccess").write_text(rewrite)
             assert all(request(path)[:2] == expected for path, expected in baseline.items())
+            assert {path: route_outcome(path) for path in fallback} == fallback
         finally:
             process.terminate()
             process.wait(timeout=10)
-    print("Apache overlay passed six exact paths, 62 historical URLs, WordPress assets, and rollback.")
+    print("Apache overlay passed six exact paths, 62 historical URLs, WordPress assets, and redirect/404 rollback.")
