@@ -390,7 +390,7 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
           {booking.confirmation && liveaboardStatus?.status !== "cancelled" && <>
             <h2>Customer message preview</h2>
             <p class="message" lang={request.draft.language}>{flexible
-              ? formatCustomerConfirmation(reference, request, request.draft.language, flexiblePaymentNote(request.draft.language))
+              ? formatCustomerConfirmation(reference, liveaboardStatus?.booking ?? request, request.draft.language, flexiblePaymentNote(request.draft.language))
               : manualPayment || payment ? formatCustomerConfirmation(reference, request, request.draft.language,
                 manualPaymentNote(manualPayment?.scope ?? "rehearsal", request.draft.language))
               : booking.confirmation}</p>

@@ -182,6 +182,11 @@ export async function amendLiveaboardBooking(pool: Pool, form: URLSearchParams, 
       before = { cabin: from, guests: allocation.guests, group: allocation.sharing_group };
       after = { cabin: to, guests: allocation.guests, group: allocation.sharing_group };
     } else {
+      const current = await currentSchedule(connection, departure);
+      if (!current) return "conflict";
+      const [assignments] = await connection.execute<RowDataPacket[]>(
+        "SELECT cabin_id FROM liveaboard_hold_allocations WHERE departure_id=? AND hold_id=? ORDER BY cabin_id", [departure, hold.hold_id]);
+      before = { status: "confirmed", schedule: current.details, cabins: assignments.map(assignment => assignment.cabin_id) };
       await connection.execute("UPDATE liveaboard_inventory_holds SET released_at=UTC_TIMESTAMP(3) WHERE departure_id=? AND hold_id=?",
         [departure, hold.hold_id]);
     }

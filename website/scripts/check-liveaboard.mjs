@@ -181,10 +181,17 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
   }
   assert.equal((await post(admin, details, pending, csrf)).status(), 409, "the reviewed inventory impact is stale");
   assert.equal((await post(admin, details, { ...pending, action: "reject-sailing-amendment" }, csrf)).status(), 303);
+  const staleSelection = roster("Synthetic stale itinerary");
+  staleSelection.cabin = "upper-b";
+  const oldQuote = await post(admin, details, { ...staleSelection, action: "quote" }, csrf);
+  assert.equal(oldQuote.status(), 200);
+  staleSelection.reviewed_fingerprint = (await oldQuote.text()).match(/name="reviewed_fingerprint" value="([a-f0-9]{64})"/)?.[1];
+  assert.ok(staleSelection.reviewed_fingerprint);
   const updated = await propose();
   assert.equal((await post(admin, details, { ...updated, guest_agreement: "" }, csrf)).status(), 422);
   assert.equal((await post(admin, details, updated, csrf)).status(), 303);
   assert.equal((await post(admin, details, updated, csrf)).status(), 409);
+  assert.equal((await hold(staleSelection, 1275)).status(), 409, "an unchanged price does not validate an old itinerary");
   const [[beforeMove]] = await pool.execute("SELECT payload FROM booking_requests WHERE reference=?", [reference]);
   const move = { action: "reassign-cabin", departure: sailing.id, reference, from_cabin: "upper-a", to_cabin: "upper-b",
     evidence: "Synthetic guest approved same-category move", guest_agreement: "yes" };
@@ -234,7 +241,9 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
     .map(response => response.status()).sort(), [303, 409]);
   assert.equal((await customer.request.get(portal + "?pdf=voucher")).status(), 404);
   assert.equal((await customer.request.get(portal + "?pdf=receipt")).status(), 200);
-  assert.match(await pdfText(await customer.request.get(portal + "?pdf=confirmation")), /Stornierungsbestätigung/);
+  const cancellationDocument = await pdfText(await customer.request.get(portal + "?pdf=confirmation"));
+  assert.match(cancellationDocument, /Stornierungsbestätigung/);
+  assert.match(cancellationDocument, /Synthetic amended port/);
   assert.match(await pdfText(await customer.request.get(portal + "?pdf=confirmation&version=original")), /Synthetic departure port/);
   assert.equal((await post(admin, booking + reference + "/", { action: "append-payment-event", kind: "payment",
     evidence: "CI-BOAT-AFTER-CANCELLATION", verified: "yes", amount: "1" }, paymentCsrf)).status(), 422);
