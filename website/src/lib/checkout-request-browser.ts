@@ -3,6 +3,7 @@ import {
 } from "./checkout-participant-ages-browser";
 
 import {
+  getReviewedExperiencePrice,
   validateBookingRequest,
   type BookingRequestDependencies,
   type BookingRequestInput
@@ -61,6 +62,7 @@ export function initializeCheckoutRequest() {
 
   let busy = false;
   let sent = false;
+  let needsRefresh = false;
   const send = createBookingRequestSender();
 
   const lang = document.documentElement.lang === "de"
@@ -88,7 +90,7 @@ export function initializeCheckoutRequest() {
   function updateButton() {
 
     button!.disabled =
-      busy || sent ||
+      busy || sent || needsRefresh ||
       !terms!.checked ||
       !privacy!.checked ||
       !getCheckoutQuotation().canReview ||
@@ -97,8 +99,10 @@ export function initializeCheckoutRequest() {
 
   function clearValidation() {
 
-    message!.textContent = "";
-    message!.removeAttribute("data-state");
+    if (!needsRefresh) {
+      message!.textContent = "";
+      message!.removeAttribute("data-state");
+    }
 
     updateButton();
   }
@@ -206,7 +210,7 @@ export function initializeCheckoutRequest() {
   );
 
   button.addEventListener("click", async () => {
-    if (busy || sent) return;
+    if (busy || sent || needsRefresh) return;
 
     const quote = refreshCheckoutQuotation();
 
@@ -264,6 +268,7 @@ export function initializeCheckoutRequest() {
         );
 
       const input: BookingRequestInput = {
+        reviewedPrice: getReviewedExperiencePrice(quote.result) ?? null,
 
         draft: {
 
@@ -320,8 +325,17 @@ export function initializeCheckoutRequest() {
         busy = true;
         updateButton();
 
-        const reference = await send(input);
-        if (!reference) {
+        const submission = await send(input);
+        if (submission.status === "quote-changed") {
+          needsRefresh = true;
+          resetAcceptance();
+          showMessage(t(
+            "The reviewed price has changed. Reload checkout to review the current price before sending your request.",
+            "Der geprüfte Preis hat sich geändert. Lade die Buchungsseite neu und prüfe den aktuellen Preis, bevor du deine Anfrage sendest."
+          ), "error");
+          return;
+        }
+        if (submission.status !== "received") {
           showMessage(t(
             "We could not confirm receipt. Check your details and try again.",
             "Der Eingang konnte nicht bestätigt werden. Bitte prüfe deine Angaben und versuche es erneut."
@@ -330,7 +344,7 @@ export function initializeCheckoutRequest() {
         }
 
         sent = true;
-        showMessage(getBookingRequestReceipt(lang, reference), "success");
+        showMessage(getBookingRequestReceipt(lang, submission.reference), "success");
         return;
       }
 

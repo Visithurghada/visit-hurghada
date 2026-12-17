@@ -5,7 +5,7 @@ Updated 2026-12-08. See [migration evidence](wordpress-astro-migration.md) for a
 ## Implemented
 
 - Astro serves the existing international routing and SEO architecture. The approved English and German Transfers and Contact pages have public routes. Other content and redirects use independent gates. Hosting-level HTTP redirects remain a cutover task.
-- Transfer checkout has Hurghada Airport and intercity pickup areas, exact pickup and drop-off details, per-leg Egypt times and airport flight details, one-way and return pricing, and two vehicle capacities. The approved catalog holds 30 directional fares per vehicle. The approved intercity routes include Cairo city. Cairo Airport transfers are outside the current scope.
+- Transfer checkout has Hurghada Airport and intercity pickup areas, exact pickup and drop-off details, per-leg Egypt times and airport flight details, one-way and return pricing, and two vehicle capacities. The approved catalog holds 30 directional fares per vehicle and includes Cairo city. Cairo Airport needs approved pickup and drop-off routes, operating rules and directional tariffs before it can enter the catalog.
 - The booking server recalculates transfer quotes and validates guest details and legal acceptance. Storage commits a pending-approval request and operator notification together. The reference confirms receipt for manual review. Payment preferences are cash on the trip day or an operator-issued link after approval.
 - Checkout requires explicit route, trip, vehicle, passenger, luggage and currency choices. Destinations follow the pickup area, and passenger and luggage choices follow vehicle capacity.
 - The shared quote engine validates both pickup times against the Africa/Cairo timezone and compares resolved instants. Checkout explains skipped and repeated local times in English and German. Guests choose an unambiguous time because the form has no offset selector.
@@ -211,3 +211,9 @@ The [private storefront review workflow](private-staging.md) checks the original
 ## Hostinger staging separation
 
 The [Hostinger staging isolation and credential procedure](hostinger-staging-isolation.md) records the current Git staging deployment, response gaps, owner-run rotation, and separate authenticated Astro release packaging. The staging security candidate stays off the connected branch pending explicit authorization.
+
+## Booking platform development after Issue #45
+
+The owner withdrew the December 21 public rollout. Prioritize private verification of checkout, MariaDB persistence, operator decisions and customer confirmations. Keep the approved storefront design and WordPress service in place. [Issue #45](https://github.com/Visithurghada/visit-hurghada/issues/45)
+
+Experience checkout sends the reviewed base and display totals in minor units. A new request with a changed total or currency receives HTTP 409 and asks the guest to review the current price. MariaDB can recover the original receipt for the same request key without replacing the stored quote or creating another notification. An experience can still request an individual quotation when the client and server both show inquiry pricing. Public submission and payment gates retain their existing settings.

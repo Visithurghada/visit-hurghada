@@ -64,6 +64,7 @@ export function createBookingRequestHandler(
       );
       switch (result.status) {
         case "pending-approval": return reply(200, result);
+        case "quote-changed":
         case "conflict": return reply(409, result);
         case "unavailable": return reply(503, result);
         case "invalid": return reply(422, result);

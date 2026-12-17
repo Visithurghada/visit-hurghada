@@ -67,6 +67,7 @@ function createInput(
   });
 
   return {
+    reviewedPrice: { currency, baseTotalMinor: 27050, displayTotalMinor: 27050 },
     draft: {
       experience: {
         tourId: "3072",
@@ -452,7 +453,8 @@ test("booking endpoint rejects cross-origin and oversized requests, then accepts
   const key = "test_request_key_202706010001";
   let saved = 0;
   let allowRequest = true;
-  const handle = createBookingRequestHandler(config, origin, async (id, record) => {
+  const handle = createBookingRequestHandler(config, origin, async (id, record, mode) => {
+    if (mode === "replay-only") return { status: "quote-changed" };
     saved++;
     assert.equal(id, key);
     assert.equal(record.notification.recipient, "info@visit-hurghada.de");
@@ -480,6 +482,18 @@ test("booking endpoint rejects cross-origin and oversized requests, then accepts
   assert.equal(saved, 0);
 
   allowRequest = true;
+  assert.equal((await post(JSON.stringify({ ...input, reviewedPrice: undefined }))).status, 422);
+  for (const reviewedPrice of [
+    null,
+    { ...input.reviewedPrice, currency: "GBP" },
+    { ...input.reviewedPrice, baseTotalMinor: 27049 },
+    { ...input.reviewedPrice, displayTotalMinor: 27051 }
+  ]) {
+    const changed = await post(JSON.stringify({ ...input, reviewedPrice }));
+    assert.equal(changed.status, 409);
+    assert.deepEqual(await changed.json(), { status: "quote-changed" });
+  }
+  assert.equal(saved, 0);
   const response = await post(JSON.stringify(input));
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("cache-control"), "no-store");
@@ -487,6 +501,29 @@ test("booking endpoint rejects cross-origin and oversized requests, then accepts
     status: "pending-approval", reference: "VH-TEST", paymentDueNow: false
   });
   assert.equal(saved, 1);
+});
+
+test("an experience with inquiry pricing still creates a pending request when reviewed as an inquiry", async () => {
+  const { receiveBookingRequest } = await import("../src/server/booking-request-intake.ts");
+  const config = structuredClone(dependencies);
+  config.draft.checkout.checkoutEnabled = true;
+  config.legalPolicy.submissionEnabled = true;
+  config.fingerprints.documentsApproved = true;
+  const input = createInput();
+  for (const entry of input.legal.entries) {
+    entry.effectiveDate = "2027-01-01";
+    Object.assign(config.fingerprints.documents[entry.documentId].en, {
+      effectiveDate: entry.effectiveDate, published: true, status: "published"
+    });
+  }
+  input.draft.experience.pickupZoneId = "unknown";
+  input.reviewedPrice = null;
+  const result = await receiveBookingRequest(config, async (_key, record, mode) => {
+    assert.notEqual(mode, "replay-only");
+    assert.equal(record.quotation.status, "inquiry");
+    return { status: "created", reference: "VH-INQUIRY" };
+  }, "test_request_key_202706010001", input, now);
+  assert.deepEqual(result, { status: "pending-approval", reference: "VH-INQUIRY", paymentDueNow: false });
 });
 
 test("database adapter returns the original reference for identical retries and rejects altered intent", async () => {
@@ -607,11 +644,13 @@ test("shared request sender coalesces duplicate submissions and retains each ret
   assert.equal(first, concurrent);
   assert.equal(calls.length, 1);
   releaseFirst(new Response(null, { status: 503 }));
-  assert.equal(await first, null);
+  assert.deepEqual(await first, { status: "unavailable" });
 
-  assert.equal(await send(transfer), "synthetic-reference");
-  assert.equal(await send(experience), "synthetic-reference");
+  assert.deepEqual(await send(transfer), { status: "received", reference: "synthetic-reference" });
+  assert.deepEqual(await send(experience), { status: "received", reference: "synthetic-reference" });
   assert.notEqual(calls[0].headers["Idempotency-Key"], calls[1].headers["Idempotency-Key"]);
   assert.equal(calls[0].headers["Idempotency-Key"], calls[2].headers["Idempotency-Key"]);
   assert.equal(calls[0].body, calls[2].body);
+  t.mock.method(globalThis, "fetch", async () => Response.json({ status: "quote-changed" }, { status: 409 }));
+  assert.deepEqual(await send(experience), { status: "quote-changed" });
 });

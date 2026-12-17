@@ -18,6 +18,8 @@ import { getCatalogRate, getCatalogRates } from "../src/server/admin-pricing-cat
 import { recordRateRevision } from "../src/server/admin-pricing-revisions.ts";
 import { reviewBooking } from "../src/server/booking-review.ts";
 import { checkoutDependencies } from "../src/lib/checkout-dependencies.ts";
+import { calculateCheckout } from "../src/lib/booking-checkout.ts";
+import { getReviewedExperiencePrice } from "../src/lib/booking-request.ts";
 
 assert.equal(process.env.BOOKING_DB_HOST, "127.0.0.1");
 assert.equal(process.env.BOOKING_DB_NAME, "booking_ci");
@@ -107,9 +109,21 @@ try {
       }
     };
     const key = randomUUID();
+    let stale;
+    if (product === "experience") {
+      submission.reviewedPrice = getReviewedExperiencePrice(calculateCheckout(dependencies.draft, submission.draft.experience, now));
+      assert.ok(submission.reviewedPrice);
+      stale = { ...submission, reviewedPrice: { ...submission.reviewedPrice, displayTotalMinor: submission.reviewedPrice.displayTotalMinor + 1 } };
+      assert.deepEqual(await receiveBookingRequest(dependencies, store, key, stale, now), { status: "quote-changed" });
+      const [requests] = await pool.execute("SELECT reference FROM booking_requests WHERE request_key = ?", [key]);
+      assert.equal(requests.length, 0);
+    }
     const receipt = await receiveBookingRequest(dependencies, store, key, submission, now);
     assert.equal(receipt.status, "pending-approval");
     assert.deepEqual(await receiveBookingRequest(dependencies, store, key, submission, now), receipt);
+    if (stale) {
+      assert.deepEqual(await receiveBookingRequest(dependencies, store, key, stale, now), receipt);
+    }
     fixtures.set(receipt.reference, key);
     return receipt.reference;
   }
