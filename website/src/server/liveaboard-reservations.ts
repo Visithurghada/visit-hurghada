@@ -147,9 +147,8 @@ function allocate(cabins: ReturnType<typeof inventory>, count: number, shared: b
     if (!remaining) break;
     if (cabin.free < 1) continue;
     if (shared) {
-      if (cabin.sharing === "private" || (cabin.sharing === "compatible" && group === "any") ||
-        cabin.bookings.some(entry => entry.sharing_group === "exclusive" ||
-          (cabin.sharing === "compatible" && entry.sharing_group !== group))) continue;
+      if (cabin.sharing === "private" || (cabin.sharing === "compatible" && group === "any")) continue;
+      if (cabin.bookings.some(entry => entry.sharing_group !== group)) continue;
     } else if (cabin.bookings.length) continue;
     const guests = Math.min(remaining, cabin.free);
     allocations.push({ cabin: cabin.cabin_id, guests, berths: shared ? guests : cabin.berths_per_cabin, group: shared ? group : "exclusive" });

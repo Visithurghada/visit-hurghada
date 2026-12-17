@@ -127,6 +127,11 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
     JOIN booking_payment_terms t USING(request_key) JOIN liveaboard_reservation_links l USING(request_key) WHERE r.reference=?`, [reference]);
   assert.equal(Number(terms.total_minor), 1275);
   assert.ok(Number(terms.deposit_minor) > 0 && terms.confirmed_at);
+  await pool.execute(`UPDATE liveaboard_inventory_holds h JOIN liveaboard_reservation_links l USING(departure_id,hold_id)
+    JOIN booking_requests r USING (request_key) SET h.created_at=UTC_TIMESTAMP(3)-INTERVAL 2 MINUTE,
+      h.expires_at=UTC_TIMESTAMP(3)-INTERVAL 1 MINUTE WHERE r.reference=?`, [reference]);
+  assert.equal((await hold(roster("Synthetic Oversell Attempt"), 1275)).status(), 409,
+    "The original hold deadline must not free a confirmed cabin berth");
   await admin.goto(booking + reference + "/");
   const paymentCsrf = await admin.locator('form:has(button[value="append-payment-event"]) input[name=csrf]').inputValue();
   assert.equal((await post(admin, booking + reference + "/", { action: "append-payment-event", kind: "payment",
