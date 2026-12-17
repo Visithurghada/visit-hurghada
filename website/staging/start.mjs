@@ -1,3 +1,4 @@
+import migrations from "../database/migration-order.json" with { type: "json" };
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
 import { readFile, mkdtemp } from "node:fs/promises";
@@ -14,6 +15,8 @@ import { createBookingRequestStore } from "../src/server/booking-request-store.t
 import { receiveBookingRequest } from "../src/server/booking-request-intake.ts";
 
 const origin = new URL(process.env.STAGING_ORIGIN);
+const suppliedRevision = process.env.STAGING_SOURCE_REVISION ?? "";
+const revision = /^[a-f0-9]{40}(?:-dirty)?$/.test(suppliedRevision) ? suppliedRevision : "unverified";
 const local = origin.origin === "https://localhost:4321";
 const loopbackDatabase = local && process.env.BOOKING_DB_HOST === "127.0.0.1";
 if (origin.origin !== process.env.STAGING_ORIGIN ||
@@ -27,9 +30,8 @@ if (![access, password].every(value => /^[a-f0-9]{48}$/.test(value)) || access =
   throw new Error("Separate generated staging passwords are required");
 }
 const pool = connectBookingDatabase();
-for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions",
-  "availability", "liveaboard-inventory", "catalog-releases", "suppliers", "customer-portal", "synthetic-payments", "manual-payment-rehearsals", "manual-payments", "flexible-manual-payments", "liveaboard-reservations", "liveaboard-operations"]) {
-  const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
+for (const migration of migrations.files) {
+  const sql = await readFile(new URL(`../database/${migration}`, import.meta.url), "utf8");
   for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
 }
 
@@ -70,12 +72,14 @@ if (!ready) {
 const digest = value => createHash("sha256").update(value).digest();
 const expected = digest("Basic " + Buffer.from("preview:" + access).toString("base64"));
 const forward = async (request, response) => {
-  response.setHeader("Cache-Control", "no-store");
+  response.setHeader("Cache-Control", "private, no-store");
+  response.setHeader("Vary", "Authorization");
   response.setHeader("X-Robots-Tag", "noindex, nofollow");
   if (!timingSafeEqual(expected, digest(request.headers.authorization ?? ""))) {
     response.writeHead(401, { "WWW-Authenticate": 'Basic realm="Visit Hurghada private staging"' }).end();
     return;
   }
+  response.setHeader("X-Visit-Hurghada-Revision", revision);
   if (request.url === "/_staging/health") {
     try {
       await pool.query("SELECT 1");
@@ -89,7 +93,8 @@ const forward = async (request, response) => {
       const result = await rehearsalCheckout(new Request(origin.origin + request.url, {
         method: request.method, headers: request.headers, body, duplex: "half"
       }), request.socket.remoteAddress);
-      response.writeHead(result.status, Object.fromEntries(result.headers)).end(await result.text());
+      const headers = Object.fromEntries(result.headers);
+      response.writeHead(result.status, { ...headers, "cache-control": "private, no-store" }).end(await result.text());
     } catch {
       response.writeHead(400).end();
     }
@@ -99,7 +104,10 @@ const forward = async (request, response) => {
     "x-forwarded-proto": "https", "x-forwarded-port": origin.port || "443" };
   for (const name of ["authorization", "forwarded", "x-forwarded-for", "x-real-ip", "connection", "upgrade"]) delete headers[name];
   const upstream = http.request({ hostname: "127.0.0.1", port: 4322, method: request.method, path: request.url, headers }, result => {
-    response.writeHead(result.statusCode, { ...result.headers, "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" });
+    const vary = String(result.headers.vary ?? "").split(",").map(value => value.trim()).filter(Boolean);
+    if (!vary.some(name => name === "*" || name.toLowerCase() === "authorization")) vary.push("Authorization");
+    response.writeHead(result.statusCode, { ...result.headers, vary: vary.join(", "),
+      "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow" });
     result.pipe(response);
   });
   upstream.on("error", () => response.destroy());

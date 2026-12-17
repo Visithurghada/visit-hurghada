@@ -1,0 +1,21 @@
+{
+  "engine": "MariaDB 11.4",
+  "files": [
+    "booking-requests.sql",
+    "transfer-booking-decisions.sql",
+    "booking-admin.sql",
+    "product-drafts.sql",
+    "pricing-revisions.sql",
+    "availability.sql",
+    "liveaboard-inventory.sql",
+    "catalog-releases.sql",
+    "suppliers.sql",
+    "customer-portal.sql",
+    "synthetic-payments.sql",
+    "manual-payment-rehearsals.sql",
+    "manual-payments.sql",
+    "flexible-manual-payments.sql",
+    "liveaboard-reservations.sql",
+    "liveaboard-operations.sql"
+  ]
+}
