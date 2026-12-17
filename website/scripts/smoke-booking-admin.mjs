@@ -897,10 +897,10 @@ try {
   await settlementPage.goto(settlementBase + unpaid + "/");
   await readonlyPage.goto(settlementBase + unpaid + "/");
   const paymentForm = settlementPage.locator("form").filter({ has: settlementPage.getByRole("button", { name: "Record verified payment" }) });
-  const paymentCsrf = await paymentForm.locator("input[name=csrf]").inputValue();
+  const settlementCsrf = await paymentForm.locator("input[name=csrf]").inputValue();
   const readCsrf = await readonlyPage.locator("input[name=csrf]").first().inputValue();
   const amount = await paymentForm.locator("input[name=amount]").inputValue();
-  const form = { csrf: paymentCsrf, action: "record-manual-payment", amount, received: "confirmed", evidence: "ci-ledger-0001" };
+  const form = { csrf: settlementCsrf, action: "record-manual-payment", amount, received: "confirmed", evidence: "ci-ledger-0001" };
   const settle = (reference, override = {}, context = settlementAdmin) => context.request.post(settlementBase + reference + "/", {
     headers: { Origin: peerOrigin }, form: { ...form, ...override }, maxRedirects: 0
   });

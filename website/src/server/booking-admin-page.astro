@@ -1,7 +1,7 @@
 ---
 import { randomUUID } from "node:crypto";
 import { applySyntheticWebhook, createSyntheticPayment, getSyntheticPayment, signSyntheticEvent, syntheticPaymentsEnabled } from "./synthetic-payments";
-import { bookingTotalMinor, getManualPayment, manualPaymentNote, manualPaymentScope, recordManualPayment } from "./manual-payments";
+import { bookingTotalMinor, getManualPayment, manualPaymentNote, manualPaymentScope, manualPaymentWritesAllowed, recordManualPayment } from "./manual-payments";
 import AdminLayout from "../components/admin/AdminLayout.astro";
 import {
   adminHeaders as headers, adminResponse as respond, canReadBookings, canDecideBookings, adminCookie, allowAdminLogin, createAdminSession, deleteAdminSession, getAdminSession,
@@ -71,7 +71,7 @@ try {
       }
       if (action === "record-manual-payment-rehearsal" || action === "record-manual-payment") {
         const scope = action === "record-manual-payment" ? "external" : "rehearsal";
-        if (paymentScope !== scope || session.role !== "administrator") return respond(403, "Payment administration restricted");
+        if (paymentScope !== scope || !manualPaymentWritesAllowed(scope) || session.role !== "administrator") return respond(403, "Payment administration restricted");
         if (form.get("received") !== "confirmed") return respond(422, "Verify that the full amount was received");
         const result = await recordManualPayment(pool, reference, session.id, form.get("amount") ?? "", form.get("evidence") ?? "");
         if (result === "invalid") return respond(422, "An approved booking, its exact EUR amount, and a valid evidence reference are required");
@@ -295,7 +295,7 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
             <p>{paymentScope === "rehearsal" ? "Use fixture evidence. This record never represents money received from a customer."
               : "Record a verified full payment received outside this platform. Use a unique accounting reference without personal or banking details."}</p>
             {manualPayment ? <p>{paymentScope === "rehearsal" ? "Reconciled in rehearsal" : "Full payment verified"} · {currency.format(Number(manualPayment.amount_minor) / 100)} · {manualPayment.evidence_ref} · {manualPayment.recorded_by} · <time datetime={manualPayment.recorded_at.toISOString()}>{manualPayment.recorded_at.toISOString()}</time></p>
-              : <form method="post">
+              : manualPaymentWritesAllowed(paymentScope) ? <form method="post">
                 <input type="hidden" name="csrf" value={session.csrf} />
                 <label>Amount in EUR cents <input name="amount" inputmode="numeric" pattern="[0-9]{1,12}" required
                   value={paymentScope === "external" ? bookingTotalMinor(request) : undefined} /></label>
@@ -306,7 +306,7 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
                 <button name="action" value={paymentScope === "rehearsal" ? "record-manual-payment-rehearsal" : "record-manual-payment"}>
                   {paymentScope === "rehearsal" ? "Record rehearsal receipt" : "Record verified payment"}
                 </button>
-              </form>}
+              </form> : <p>Manual payment recording is paused.</p>}
           </section>}
           <h2>Status history</h2>
           <ol>

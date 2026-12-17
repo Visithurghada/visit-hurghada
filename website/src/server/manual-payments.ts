@@ -22,11 +22,16 @@ export function manualPaymentScope(): ManualPaymentScope | null {
   const staging = process.env.VH_PRIVATE_STAGING === "1";
   const rehearsal = process.env.BOOKING_MANUAL_PAYMENT_REHEARSAL === "1";
   if (process.env.BOOKING_MANUAL_PAYMENTS_ENABLED === "1") {
-    return staging || rehearsal || process.env.BOOKING_SYNTHETIC_PAYMENTS_ENABLED === "1" ? null : "external";
+    return staging || database === "booking_preview" || rehearsal || process.env.BOOKING_SYNTHETIC_PAYMENTS_ENABLED === "1"
+      ? null : "external";
   }
   if (rehearsal && ((host === "127.0.0.1" && database === "booking_ci") ||
     (staging && database === "booking_preview" && (host === "database" || host === "127.0.0.1")))) return "rehearsal";
   return null;
+}
+
+export function manualPaymentWritesAllowed(scope: ManualPaymentScope | null) {
+  return scope === "rehearsal" || (scope === "external" && process.env.BOOKING_MANUAL_PAYMENTS_READ_ONLY !== "1");
 }
 
 export async function getManualPayment(pool: Pool, reference: string) {
@@ -49,7 +54,7 @@ export function manualPaymentNote(scope: ManualPaymentScope, language: "en" | "d
 
 export async function recordManualPayment(pool: Pool, reference: string, operator: string, amount: string, evidence: string) {
   const scope = manualPaymentScope();
-  if (!scope || !isBookingReference(reference) || !/^\d{1,12}$/.test(amount)) return "invalid";
+  if (!scope || !manualPaymentWritesAllowed(scope) || !isBookingReference(reference) || !/^\d{1,12}$/.test(amount)) return "invalid";
   if (scope === "rehearsal" ? !/^fixture-[a-zA-Z0-9_-]{1,56}$/.test(evidence)
     : !/^[a-zA-Z0-9][a-zA-Z0-9._/-]{2,63}$/.test(evidence) || /^fixture-/i.test(evidence)) return "invalid";
   const canonicalEvidence = scope === "external" ? evidence.toUpperCase() : evidence;
