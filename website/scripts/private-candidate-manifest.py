@@ -43,19 +43,28 @@ def digest(value):
     return hashlib.sha256(value).hexdigest()
 
 
-def booking_code_fingerprint(root, files):
-    # Astro generates an encryption key in the neutral server bundle at build time.
-    # It stays in the exact-byte inventory and is excluded only from this cross-build comparison.
+def booking_code_fingerprint(root, files, checkout):
+    # Preserve exact-byte hashes separately. Normalize only the specific generated key
+    # and build checkout location so different machines can compare the emitted code.
     slot = re.compile(rb'("serverIslandBodySizeLimit":[0-9]+,"allowedDomains":\[\],"key":")([A-Za-z0-9+/_=-]{43,64})(")')
     bundle = re.compile(r"server/chunks/server_[^/]+\.mjs")
+    checkout_uri = checkout.as_uri().encode() + b"/"
+    checkout_path = (checkout.as_posix() + "/").encode()
     normalized = []
     matches = 0
     for entry in files:
-        if bundle.fullmatch(entry["path"]):
-            raw = (root / entry["path"]).read_bytes()
-            scrubbed, count = slot.subn(lambda match: match[1] + b"0" * len(match[2]) + match[3], raw)
-            matches += count
-            entry = {**entry, "sha256": digest(scrubbed)}
+        filename = entry["path"]
+        if filename.startswith("server/") and filename.endswith(".mjs"):
+            raw = (root / filename).read_bytes()
+            scrubbed = raw
+            if bundle.fullmatch(filename):
+                if b'"rootDir":"' + checkout_uri not in raw:
+                    raise ValueError("Booking server manifest does not reference the expected checkout")
+                scrubbed, count = slot.subn(lambda match: match[1] + b"0" * len(match[2]) + match[3], scrubbed)
+                matches += count
+            scrubbed = scrubbed.replace(checkout_uri, b"file:///__candidate_source__/")
+            scrubbed = scrubbed.replace(checkout_path, b"/__candidate_source__/")
+            entry = {**entry, "sha256": digest(scrubbed), "bytes": len(scrubbed)}
         normalized.append(entry)
     if matches != 1:
         raise ValueError("Expected one generated Astro key in the neutral booking server build")
@@ -92,7 +101,7 @@ def build_manifest(repo, revision, artifacts, node):
             raise ValueError(f"Private routes present in {variant}")
         results[variant] = {"files": files, "sha256": digest(encode(files))}
         if variant == "booking-server":
-            results[variant]["codeSha256"] = booking_code_fingerprint(root, files)
+            results[variant]["codeSha256"] = booking_code_fingerprint(root, files, repo / "website")
     return {
         "schema": 1,
         "purpose": "private-owner-acceptance",
@@ -122,8 +131,8 @@ def main():
             if args.build_root or args.manifest or args.revision or args.verify:
                 parser.error("--compare-booking-build is a standalone booking server check")
             booking = args.compare_booking_build
-            print("Booking code SHA-256 (generated Astro key excluded): " +
-                  booking_code_fingerprint(booking, checksums(booking)))
+            print("Booking code SHA-256 (generated Astro key and checkout path excluded): " +
+                  booking_code_fingerprint(booking, checksums(booking), repo / "website"))
             return
         if not (args.revision and args.build_root and args.manifest):
             parser.error("--revision, --build-root and --manifest are required for candidate manifests")
@@ -141,7 +150,7 @@ def main():
     print(f"Private candidate {args.revision} SHA-256 {digest(payload)}")
     for variant, artifact in manifest["artifacts"].items():
         print(f"{variant}: {len(artifact['files'])} files, SHA-256 {artifact['sha256']}")
-    print("Booking code SHA-256 (generated Astro key excluded): " + manifest["artifacts"]["booking-server"]["codeSha256"])
+    print("Booking code SHA-256 (generated Astro key and checkout path excluded): " + manifest["artifacts"]["booking-server"]["codeSha256"])
 
 
 if __name__ == "__main__":
