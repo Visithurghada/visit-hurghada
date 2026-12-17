@@ -10,7 +10,7 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
   const guest = { first_name: "Synthetic", last_name: "Diver", email: "diver@example.test", phone: "+49 170 1234567" };
   const date = days => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
   const roster = subject => ({ ...guest, key: randomUUID(), departure: "fixture-sailing", type: "individual", category: "shared-deck",
-    occupancy: "shared", sharing_group: "women", passengers: subject, extras: "equipment", offer: "fixture-early", language: "de" });
+    occupancy: "shared", cabin: "upper-a", sharing_group: "women", passengers: subject, extras: "equipment", offer: "fixture-early", language: "de" });
   const post = (context, url, form, csrf, requestOrigin = origin) => context.request.post(url, {
     headers: { Origin: requestOrigin }, form: { csrf, ...form }, maxRedirects: 0
   });
@@ -34,6 +34,7 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
     capacity: 4, minimum: 3, holdMinutes: 45, evidence: "Approved synthetic inventory evidence", cancellation: "Fixture cancellation terms for CI.",
     cabins: [
       { id: "upper-a", category: "shared-deck", deck: "Upper", berths: 2, sharing: "compatible" },
+      { id: "upper-b", category: "shared-deck", deck: "Upper", berths: 2, sharing: "compatible" },
       { id: "lower-a", category: "private-deck", deck: "Lower", berths: 2, sharing: "private" }
     ],
     terms: {
@@ -61,6 +62,7 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
   assert.match(await admin.locator("main").textContent(), /4 guest places/);
 
   await admin.locator("#liveaboard-reserve [name=category]").selectOption("shared-deck");
+  await admin.locator("#liveaboard-reserve [name=cabin]").fill("upper-a");
   await admin.locator("#liveaboard-reserve [name=occupancy]").selectOption("shared");
   await admin.locator("#liveaboard-reserve [name=sharing_group]").selectOption("women");
   for (const [field, value] of Object.entries({ passengers: "Synthetic First", ...guest, extras: "equipment", offer: "fixture-early" })) {
@@ -73,8 +75,17 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
   assert.match(await admin.locator("#liveaboard-quote").textContent(), /12[.]75/);
   const firstForm = Object.fromEntries(await admin.locator("#liveaboard-quote input[type=hidden]").evaluateAll(elements =>
     elements.map(field => [field.name, field.value])));
-  const hold = (input, total, extra = {}) => post(admin, details,
-    { ...input, action: "hold", reviewed_total: String(total), accepted: "yes", ...extra }, csrf);
+  const hold = async (input, total, extra = {}) => {
+    let fingerprint = input.reviewed_fingerprint;
+    if (!fingerprint) {
+      const currentQuote = await post(admin, details, { ...input, action: "quote" }, csrf);
+      if (currentQuote.status() !== 200) return currentQuote;
+      fingerprint = (await currentQuote.text()).match(/name="reviewed_fingerprint" value="([a-f0-9]{64})"/)?.[1];
+      assert.ok(fingerprint, "Private quote includes the reviewed sailing revision");
+    }
+    return post(admin, details,
+      { ...input, action: "hold", reviewed_total: String(total), reviewed_fingerprint: fingerprint, accepted: "yes", ...extra }, csrf);
+  };
   assert.equal((await hold(firstForm, 1)).status(), 409);
   assert.equal((await hold({ ...roster("Outside contact"), email: "someone@example.com" }, 1275)).status(), 422);
   assert.equal((await post(admin, details, { action: "pause", departure: sailing.id, evidence: "Synthetic sales pause" }, csrf)).status(), 303);
@@ -90,7 +101,7 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
   assert.deepEqual(competing.map(response => response.status()).sort(), [303, 409]);
   const secondLocation = competing.find(response => response.status() === 303).headers().location;
   const secondRef = secondLocation.split("/").filter(Boolean).at(-1);
-  const group = { ...roster("Synthetic Group One\nSynthetic Group Two"), type: "group", category: "private-deck", occupancy: "private",
+  const group = { ...roster("Synthetic Group One\nSynthetic Group Two"), type: "group", category: "private-deck", cabin: "", occupancy: "private",
     extras: "", offer: "" };
   const groupHold = await hold(group, 2800);
   assert.equal(groupHold.status(), 303);
@@ -118,7 +129,8 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
     JOIN booking_requests r USING (request_key) SET h.created_at=UTC_TIMESTAMP(3)-INTERVAL 2 MINUTE,
       h.expires_at=UTC_TIMESTAMP(3)-INTERVAL 1 MINUTE WHERE r.reference=?`, [secondRef]);
   assert.equal((await approve(secondLocation)).status(), 409);
-  assert.equal((await hold(roster("Synthetic Replacement"), 1275)).status(), 303);
+  const replacement = await hold(roster("Synthetic Replacement"), 1275);
+  assert.equal(replacement.status(), 303);
   assert.equal((await approve(firstLocation, { payment_terms_accepted: "" })).status(), 409);
   assert.equal((await approve(firstLocation)).status(), 303);
 
@@ -149,6 +161,92 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
   assert.match(text, /Synthetic Vessel Two/);
   assert.match(text, /PRIVATE SIMULATION/);
   assert.doesNotMatch(text, /CI-BOAT-DEPOSIT/);
+  const schedule = { action: "propose-sailing-amendment", departure: sailing.id, starts: date(31), returns: date(38),
+    boarding: "10:00", from: "Synthetic amended port", to: sailing.arrivalPort, itinerary: "Synthetic changed route",
+    evidence: "Approved synthetic sailing proposal" };
+  const propose = async () => {
+    assert.equal((await post(reviewer, details, schedule, reviewerCsrf)).status(), 303);
+    const [[proposal]] = await pool.query("SELECT amendment_id FROM liveaboard_sailing_amendments ORDER BY proposed_at DESC LIMIT 1");
+    return { action: "approve-sailing-amendment", departure: sailing.id, amendment: proposal.amendment_id,
+      evidence: "Synthetic staff decision", guest_agreement: "yes" };
+  };
+  const pending = await propose();
+  assert.equal((await post(reviewer, details, pending, reviewerCsrf)).status(), 403);
+  assert.equal((await post(admin, details, pending, csrf)).status(), 409, "active holds block approval");
+  for (const location of [replacement.headers().location, groupHold.headers().location]) {
+    const url = origin + location;
+    await reviewer.goto(url);
+    const token = await reviewer.locator(".decision input[name=csrf]").inputValue();
+    assert.equal((await post(reviewer, url, { action: "decline" }, token)).status(), 303);
+  }
+  assert.equal((await post(admin, details, pending, csrf)).status(), 409, "the reviewed inventory impact is stale");
+  assert.equal((await post(admin, details, { ...pending, action: "reject-sailing-amendment" }, csrf)).status(), 303);
+  const updated = await propose();
+  assert.equal((await post(admin, details, { ...updated, guest_agreement: "" }, csrf)).status(), 422);
+  assert.equal((await post(admin, details, updated, csrf)).status(), 303);
+  assert.equal((await post(admin, details, updated, csrf)).status(), 409);
+  const [[beforeMove]] = await pool.execute("SELECT payload FROM booking_requests WHERE reference=?", [reference]);
+  const move = { action: "reassign-cabin", departure: sailing.id, reference, from_cabin: "upper-a", to_cabin: "upper-b",
+    evidence: "Synthetic guest approved same-category move", guest_agreement: "yes" };
+  assert.equal((await post(admin, details, { ...move, to_cabin: "lower-a" }, csrf)).status(), 409);
+  assert.deepEqual((await Promise.all([post(admin, details, move, csrf), post(admin, details, move, csrf)]))
+    .map(response => response.status()).sort(), [303, 409]);
+  const current = await customer.request.get(portal + "?pdf=confirmation");
+  assert.equal(current.status(), 200);
+  const pdfText = async response => execFileSync("pdftotext", ["-", "-"], { input: await response.body(), encoding: "utf8" });
+  assert.match(await pdfText(current), /Synthetic amended port/);
+  const original = await customer.request.get(portal + "?pdf=confirmation&version=original");
+  assert.match(await pdfText(original), /Synthetic departure port/);
+  assert.match(await (await customer.request.get(portal)).text(), /upper-b/);
+  const [[afterMove]] = await pool.execute("SELECT payload FROM booking_requests WHERE reference=?", [reference]);
+  assert.deepEqual(afterMove, beforeMove);
+
+  const halfRule = { action: "charter-rule", departure: sailing.id, type: "half-charter", cabins: "lower-a",
+    minimum: "1", maximum: "2", hold_minutes: "30", evidence: "Synthetic half-charter rule", verified: "yes" };
+  assert.equal((await post(admin, details, { ...halfRule, verified: "" }, csrf)).status(), 422);
+  assert.equal((await post(admin, details, halfRule, csrf)).status(), 303);
+  assert.equal((await post(admin, details, { ...halfRule, type: "full-charter", cabins: "", maximum: "4" }, csrf)).status(), 303);
+  assert.equal((await post(admin, details, { ...charter, count: "2" }, csrf)).status(), 303);
+  const [[half]] = await pool.query("SELECT inquiry_id FROM liveaboard_charter_inquiries WHERE charter_type='half-charter' AND guest_count=2 LIMIT 1");
+  const [[full]] = await pool.query("SELECT inquiry_id FROM liveaboard_charter_inquiries WHERE charter_type='full-charter' LIMIT 1");
+  const charterHold = inquiry => post(admin, details, { action: "hold-charter", departure: sailing.id, inquiry, evidence: "Synthetic approved claim" }, csrf);
+  assert.deepEqual((await Promise.all([charterHold(half.inquiry_id), charterHold(half.inquiry_id)]))
+    .map(response => response.status()).sort(), [303, 409]);
+  assert.equal((await charterHold(full.inquiry_id)).status(), 409);
+  assert.equal((await hold({ ...group, key: randomUUID() }, 2800)).status(), 409, "the half charter controls its cabins exclusively");
+  const [[halfClaim]] = await pool.execute("SELECT claim_id FROM liveaboard_charter_claims WHERE inquiry_id=?", [half.inquiry_id]);
+  const fixClaim = (action, inquiry, claim, extra = {}) => post(admin, details,
+    { action, inquiry, claim, departure: sailing.id, evidence: "Synthetic charter decision", ...extra }, csrf);
+  assert.equal((await fixClaim("confirm-charter", half.inquiry_id, halfClaim.claim_id, { guest_agreement: "yes" })).status(), 303);
+  assert.equal((await fixClaim("release-charter", half.inquiry_id, halfClaim.claim_id)).status(), 303);
+  assert.equal((await charterHold(full.inquiry_id)).status(), 409, "the full charter cannot displace a confirmed guest");
+
+  const customerPage = await customer.newPage();
+  await customerPage.goto(portal);
+  const customerCsrf = await customerPage.locator('form:has(button[value="cancel"]) input[name=csrf]').inputValue();
+  assert.equal((await post(customer, portal, { action: "cancel", note: "Synthetic guest cancellation" }, customerCsrf)).status(), 303);
+  const [[cancelRequest]] = await pool.execute(`SELECT change_id FROM customer_booking_changes JOIN booking_requests USING(request_key)
+    WHERE reference=? AND kind='cancel'`, [reference]);
+  const cancellation = { action: "cancel-liveaboard", departure: sailing.id, reference, change: cancelRequest.change_id,
+    evidence: "Synthetic supplier cancellation acknowledgement", guest_agreement: "yes" };
+  assert.equal((await post(reviewer, details, cancellation, reviewerCsrf)).status(), 403);
+  assert.deepEqual((await Promise.all([post(admin, details, cancellation, csrf), post(admin, details, cancellation, csrf)]))
+    .map(response => response.status()).sort(), [303, 409]);
+  assert.equal((await customer.request.get(portal + "?pdf=voucher")).status(), 404);
+  assert.equal((await customer.request.get(portal + "?pdf=receipt")).status(), 200);
+  assert.match(await pdfText(await customer.request.get(portal + "?pdf=confirmation")), /Stornierungsbestätigung/);
+  assert.match(await pdfText(await customer.request.get(portal + "?pdf=confirmation&version=original")), /Synthetic departure port/);
+  assert.equal((await post(admin, booking + reference + "/", { action: "append-payment-event", kind: "payment",
+    evidence: "CI-BOAT-AFTER-CANCELLATION", verified: "yes", amount: "1" }, paymentCsrf)).status(), 422);
+  assert.equal((await charterHold(full.inquiry_id)).status(), 303);
+  assert.equal((await hold(roster("Synthetic blocked after full charter"), 1275)).status(), 409);
+  const [[fullClaim]] = await pool.execute("SELECT claim_id FROM liveaboard_charter_claims WHERE inquiry_id=?", [full.inquiry_id]);
+  assert.equal((await fixClaim("confirm-charter", full.inquiry_id, fullClaim.claim_id, { guest_agreement: "yes" })).status(), 303);
+  const [[historical]] = await pool.execute(`SELECT t.total_minor,SUM(e.delta_minor) AS paid FROM booking_requests r
+    JOIN booking_payment_terms t USING(request_key) JOIN booking_manual_payment_events e USING(request_key) WHERE reference=? GROUP BY t.total_minor`, [reference]);
+  assert.equal(Number(historical.total_minor), 1275);
+  assert.equal(Number(historical.paid), Number(terms.deposit_minor));
+  console.log("Liveaboard operations passed: approval and stale impact, cabin lock, supplier charter exclusions, booked prices, cancelled documents and retained deposits.");
   await customer.close();
   console.log("Private Liveaboard lifecycle passed: verified departures, shared cabins, competing holds, group occupancy, inquiry isolation, expiry, payment terms and receipt.");
 }

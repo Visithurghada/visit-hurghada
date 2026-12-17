@@ -39,7 +39,7 @@ async function unusedPort() {
   return port;
 }
 try {
-  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal", "synthetic-payments", "synthetic-payments", "manual-payment-rehearsals", "manual-payment-rehearsals", "manual-payments", "manual-payments", "flexible-manual-payments", "flexible-manual-payments", "liveaboard-reservations", "liveaboard-reservations"]) {
+  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal", "synthetic-payments", "synthetic-payments", "manual-payment-rehearsals", "manual-payment-rehearsals", "manual-payments", "manual-payments", "flexible-manual-payments", "flexible-manual-payments", "liveaboard-reservations", "liveaboard-reservations", "liveaboard-operations", "liveaboard-operations"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
   }

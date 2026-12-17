@@ -96,14 +96,20 @@ const sailingQuery = `SELECT d.departure_id,d.vessel_id,d.guest_capacity,v.vesse
   FROM liveaboard_departures d JOIN liveaboard_sailing_terms t USING (departure_id)
   JOIN liveaboard_vessels v USING (vessel_id) LEFT JOIN liveaboard_sales_state s USING (departure_id)`;
 
-const activeInventory = (db: Pool | PoolConnection, id: string, now: Date) => db.execute<ActiveRow[]>(
+export const activeInventory = (db: Pool | PoolConnection, id: string, now: Date) => db.execute<ActiveRow[]>(
   `SELECT h.hold_id,h.guest_count,a.cabin_id,a.guests,a.berths,a.sharing_group
    FROM liveaboard_inventory_holds h LEFT JOIN liveaboard_hold_allocations a USING (departure_id,hold_id)
    LEFT JOIN liveaboard_reservation_links r USING (departure_id,hold_id)
-   WHERE h.departure_id = ? AND h.released_at IS NULL AND (r.confirmed_at IS NOT NULL OR h.expires_at > ?)`, [id, now]
+   WHERE h.departure_id = ? AND h.released_at IS NULL AND (r.confirmed_at IS NOT NULL OR h.expires_at > ?)
+   UNION ALL
+   SELECT ch.claim_id,ch.guest_count,c.cabin_id,NULL,b.berths_per_cabin,'exclusive'
+   FROM liveaboard_charter_claims ch JOIN liveaboard_charter_cabins c USING (claim_id,departure_id)
+   JOIN liveaboard_cabins cb USING (departure_id,cabin_id)
+   JOIN liveaboard_departure_cabins b USING (departure_id,category_id)
+   WHERE ch.departure_id = ? AND ch.released_at IS NULL AND (ch.confirmed_at IS NOT NULL OR ch.expires_at > ?)`, [id, now, id, now]
 );
 
-const cabinsForSailing = (db: Pool | PoolConnection, id: string) => db.execute<CabinRow[]>(
+export const cabinsForSailing = (db: Pool | PoolConnection, id: string) => db.execute<CabinRow[]>(
   `SELECT c.cabin_id,c.category_id,c.deck,c.sharing,b.berths_per_cabin FROM liveaboard_cabins c
    JOIN liveaboard_departure_cabins b USING(departure_id,category_id) WHERE c.departure_id = ? ORDER BY c.cabin_id`, [id]
 );
@@ -114,7 +120,7 @@ function inventory(cabins: CabinRow[], active: ActiveRow[]) {
     return { ...cabin, bookings, free: cabin.berths_per_cabin - bookings.reduce((sum, row) => sum + Number(row.berths ?? 0), 0) };
   });
 }
-const reservedGuests = (active: ActiveRow[]) => [...new Map(active.map(row => [row.hold_id, row.guest_count])).values()]
+export const reservedGuests = (active: ActiveRow[]) => [...new Map(active.map(row => [row.hold_id, row.guest_count])).values()]
   .reduce((sum, guests) => sum + guests, 0);
 
 export async function liveaboardDashboard(pool: Pool, id: string) {
@@ -122,7 +128,8 @@ export async function liveaboardDashboard(pool: Pool, id: string) {
     `SELECT v.vessel_id,v.vessel_name,p.specifications FROM liveaboard_vessels v LEFT JOIN liveaboard_vessel_profiles p USING(vessel_id)
       ORDER BY v.vessel_name LIMIT 100`);
   const [departures] = await pool.execute<SailingRow[]>(sailingQuery + " ORDER BY d.starts_on DESC LIMIT 100");
-  const departure = departures.find(row => row.departure_id === id);
+  const departure = departures.find(row => row.departure_id === id) ?? (id
+    ? (await pool.execute<SailingRow[]>(sailingQuery + " WHERE d.departure_id = ?", [id]))[0][0] : undefined);
   if (!departure) return { vessels, departures, departure, cabins: [], reservations: [], inquiries: [] };
   const [[cabins], [active], [reservations], [inquiries]] = await Promise.all([
     cabinsForSailing(pool, id), activeInventory(pool, id, new Date()),
@@ -241,8 +248,12 @@ export async function reserveLiveaboard(pool: Pool, form: URLSearchParams, now =
     if (!allocations) return { status: "unavailable" } as const;
     const price = quote(sailing, input, allocations, now);
     if (!price) return { status: "invalid" } as const;
-    if (!committing) return { status: "quote", price } as const;
-    if (form.get("reviewed_total") !== String(price.total)) return { status: "quote-changed" } as const;
+    const fingerprint = createHash("sha256").update(JSON.stringify([hash, sailing.starts_on, sailing.returns_on,
+      sailing.boarding_time, sailing.departure_port, sailing.arrival_port, dbJson(sailing.route), allocations, price])).digest("hex");
+    if (!committing) return { status: "quote", price, fingerprint } as const;
+    if (form.get("reviewed_total") !== String(price.total) || form.get("reviewed_fingerprint") !== fingerprint) {
+      return { status: "quote-changed" } as const;
+    }
     if (form.get("accepted") !== "yes") return { status: "invalid" } as const;
     const holdId = randomUUID();
     const reference = randomUUID();
@@ -363,10 +374,25 @@ export async function reviewCharterInquiry(pool: Pool, form: URLSearchParams, op
   const id = form.get("inquiry") ?? "";
   const resolution = form.get("resolution");
   if (!liveaboardEnabled() || !/^[a-f0-9-]{36}$/.test(id) || (resolution !== "reviewed" && resolution !== "declined")) return "invalid";
-  const [result] = await pool.execute<ResultSetHeader>(
-    "UPDATE liveaboard_charter_inquiries SET resolution=?,reviewed_by=?,reviewed_at=UTC_TIMESTAMP(3) WHERE inquiry_id=? AND resolution IS NULL",
-    [resolution, operator, id]);
-  return result.affectedRows === 1 ? "saved" : "conflict";
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[inquiry]] = await connection.execute<RowDataPacket[]>(
+      "SELECT departure_id FROM liveaboard_charter_inquiries WHERE inquiry_id=?", [id]);
+    if (!inquiry) return "invalid";
+    await connection.execute("SELECT departure_id FROM liveaboard_departures WHERE departure_id=? FOR UPDATE", [inquiry.departure_id]);
+    if (resolution === "declined") {
+      const [[claim]] = await connection.execute<RowDataPacket[]>(
+        `SELECT claim_id FROM liveaboard_charter_claims WHERE inquiry_id=? AND released_at IS NULL
+          AND (confirmed_at IS NOT NULL OR expires_at>UTC_TIMESTAMP(3)) FOR UPDATE`, [id]);
+      if (claim) return "conflict";
+    }
+    const [result] = await connection.execute<ResultSetHeader>(
+      "UPDATE liveaboard_charter_inquiries SET resolution=?,reviewed_by=?,reviewed_at=UTC_TIMESTAMP(3) WHERE inquiry_id=? AND resolution IS NULL",
+      [resolution, operator, id]);
+    await connection.commit();
+    return result.affectedRows === 1 ? "saved" : "conflict";
+  } finally { try { await connection.rollback(); } finally { connection.release(); } }
 }
 
 

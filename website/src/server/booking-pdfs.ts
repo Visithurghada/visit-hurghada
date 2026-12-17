@@ -5,6 +5,7 @@ import type { PendingBookingRequest } from "./booking-request-intake.ts";
 import { bookingTotalMinor, type ManualPayment } from "./manual-payments.ts";
 import { paymentLabel, type FlexiblePayment } from "./flexible-manual-payments.ts";
 import type { getSyntheticPayment } from "./synthetic-payments.ts";
+import { cancelledPaymentNote, liveaboardStatusLabel, type LiveaboardCurrent } from "./liveaboard-current.ts";
 import business from "../data/business-config.json" with { type: "json" };
 
 const titles = {
@@ -24,7 +25,7 @@ const clean = (value: string) => value.replace(/[\u0000-\u001f\u007f]/g, " ").tr
 
 export function bookingPdfModel(kind: BookingPdfKind, language: Language, reference: string,
   booking: PendingBookingRequest, payment: Payment, manual: ManualPayment | null = null,
-  flexible: FlexiblePayment | null = null, transaction: string | null = null) {
+  flexible: FlexiblePayment | null = null, transaction: string | null = null, liveaboard?: LiveaboardCurrent | { original: true }) {
   const de = language === "de";
   const text = (en: string, german: string) => de ? german : en;
   const amount = (minor: number) => new Intl.NumberFormat(de ? "de-DE" : "en-GB",
@@ -34,10 +35,18 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
   const selected = transaction ? flexible?.entries.find(entry => String(entry.event_id) === transaction) : null;
   if (transaction && !selected) return null;
   if (kind === "invoice-specimen" && manual?.scope !== "rehearsal") return null;
+  const current = liveaboard && "status" in liveaboard ? liveaboard : undefined;
+  const original = liveaboard && "original" in liveaboard;
+  const cancelled = current?.status === "cancelled";
   const rows: [string, string][] = [
     [text("Booking reference", "Buchungsnummer"), reference],
     [text("Guest", "Gast"), `${booking.draft.customer.firstName} ${booking.draft.customer.lastName}`]
   ];
+  if (current) rows.push([text("Reservation status", "Buchungsstatus"), liveaboardStatusLabel(current.status, language)],
+    [text("Assigned cabins", "Zugewiesene Kabinen"), current.cabins.join(", ")]);
+  if (original && booking.product === "experience" && booking.liveaboard) {
+    rows.push([text("Original cabin allocation", "Ursprüngliche Kabinenzuteilung"), booking.liveaboard.allocations.map(item => item.cabin).join(", ")]);
+  }
   const minor = bookingTotalMinor(booking);
   if (!Number.isSafeInteger(minor) || minor < 0) return null;
   if (booking.product === "transfer") {
@@ -73,7 +82,8 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
   }
 
   rows.push([text("Confirmed amount", "Bestätigter Betrag"), amount(minor)]);
-  if (flexible) {
+  if (cancelled) rows.push([text("Settlement", "Abrechnung"), cancelledPaymentNote(language)]);
+  else if (flexible) {
     const { summary, entries } = flexible;
     rows.push(
       [text("Payment status", "Zahlungsstatus"), paymentLabel(summary.payment_status, language)],
@@ -117,7 +127,9 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
     );
   }
   return {
-    title: titles[kind][de ? 1 : 0],
+    title: cancelled ? text("Cancellation confirmation", "Stornierungsbestätigung")
+      : original ? text("Original booking confirmation", "Ursprüngliche Buchungsbestätigung")
+      : titles[kind][de ? 1 : 0],
     continued: text("continued", "Fortsetzung"),
     note: kind === "invoice-specimen"
       ? text("Test document only. No amount is due and no tax invoice has been issued.",
