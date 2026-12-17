@@ -9,9 +9,13 @@ export function manualPaymentRehearsalEnabled() {
   );
 }
 
+type RehearsalReceipt = RowDataPacket & {
+  amount_minor: number; currency: "EUR"; evidence_ref: string; recorded_by: string; recorded_at: Date;
+};
+
 export async function getManualPaymentRehearsal(pool: Pool, reference: string) {
   if (!manualPaymentRehearsalEnabled() || !isBookingReference(reference)) return null;
-  const [rows] = await pool.execute<RowDataPacket[]>(`SELECT p.amount_minor, p.currency, p.evidence_ref, p.recorded_by, p.recorded_at
+  const [rows] = await pool.execute<RehearsalReceipt[]>(`SELECT p.amount_minor, p.currency, p.evidence_ref, p.recorded_by, p.recorded_at
     FROM booking_manual_payment_rehearsals p JOIN booking_requests r USING (request_key) WHERE r.reference = ?`, [reference.toLowerCase()]);
   return rows[0] ?? null;
 }
