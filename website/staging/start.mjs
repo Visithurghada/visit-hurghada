@@ -28,7 +28,7 @@ if (![access, password].every(value => /^[a-f0-9]{48}$/.test(value)) || access =
 }
 const pool = connectBookingDatabase();
 for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions",
-  "availability", "liveaboard-inventory", "catalog-releases", "suppliers", "customer-portal", "synthetic-payments", "manual-payment-rehearsals", "manual-payments"]) {
+  "availability", "liveaboard-inventory", "catalog-releases", "suppliers", "customer-portal", "synthetic-payments", "manual-payment-rehearsals", "manual-payments", "flexible-manual-payments"]) {
   const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
   for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
 }

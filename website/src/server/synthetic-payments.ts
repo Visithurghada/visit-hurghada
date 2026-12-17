@@ -59,7 +59,8 @@ export async function createSyntheticPayment(pool: Pool, reference: string, oper
     if (!request) return null;
     const requestKey = rows[0].request_key;
     const [[settled]] = await connection.execute<RowDataPacket[]>(
-      "SELECT EXISTS(SELECT 1 FROM booking_manual_payments WHERE request_key = ?) AS present", [requestKey]
+      `SELECT EXISTS(SELECT 1 FROM booking_manual_payments WHERE request_key = ?) OR
+        EXISTS(SELECT 1 FROM booking_payment_terms WHERE request_key = ?) AS present`, [requestKey, requestKey]
     );
     if (settled.present) return null;
     const [existing] = await connection.execute<PaymentRow[]>(

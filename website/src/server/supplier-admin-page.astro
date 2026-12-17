@@ -10,6 +10,8 @@ import {
   getAdminSession, loadAdminConfig, readAdminForm, validAdminCsrf
 } from "./booking-admin-auth";
 import { getAdminPool } from "./booking-admin-data";
+import { flexibleTermsEnabled, manualPaymentWritesAllowed } from "./payment-mode";
+import { publishPaymentPolicy, readPaymentPolicy, recentPaymentPolicies } from "./payment-terms";
 import { listSuppliers, loadSupplier, parseSupplierAction, saveSupplier, suppliersEnabled } from "./private-suppliers";
 
 export const prerender = false;
@@ -42,6 +44,7 @@ let session: NonNullable<Awaited<ReturnType<typeof getAdminSession>>>;
 let canReadCosts: boolean;
 let record: Awaited<ReturnType<typeof loadSupplier>> = null;
 let suppliers: Awaited<ReturnType<typeof listSuppliers>> | undefined;
+let policies: Awaited<ReturnType<typeof recentPaymentPolicies>> = [];
 let drafts: Awaited<ReturnType<typeof listProductDrafts>> | undefined;
 try {
   const pool = getAdminPool();
@@ -51,10 +54,21 @@ try {
   if (!canEditSuppliers(session.role)) return respond(403, "Supplier access required");
   canReadCosts = canManageSupplierCosts(session.role);
   if (method === "POST") {
-    if (!id) return respond(405, "Method not allowed");
     const form = await readAdminForm(Astro.request, 32768);
     if (!form) return respond(400, "Invalid form");
     if (!validAdminCsrf(session.csrf, form.get("csrf") ?? "")) return respond(403, "Forbidden");
+    if (form.get("action") === "approve-payment-policy") {
+      if (!flexibleTermsEnabled() || !manualPaymentWritesAllowed("external") || session.role !== "administrator") return respond(403, "Payment policy administration restricted");
+      const draft = readPaymentPolicy(form);
+      const product = form.get("product")?.trim() ?? "";
+      const supplier = id && !isNew ? await loadSupplier(pool, id, false) : null;
+      if (!draft || (id ? supplier?.profile.status !== "active" : !catalogIds.has(product))) {
+        return respond(422, "Approved payment values and a valid product or active supplier are required");
+      }
+      await publishPaymentPolicy(pool, id ? "supplier" : "product", id || product, draft, session.id);
+      return respond(303, null, (id ? root + id + "/" : root) + "?policy-saved=1");
+    }
+    if (!id) return respond(405, "Method not allowed");
     if (form.get("action") === "cost" && !canReadCosts) return respond(403, failure.forbidden);
     const revision = form.get("revision") ?? "";
     const action = parseSupplierAction(form, catalogIds);
@@ -62,6 +76,9 @@ try {
     const result = await saveSupplier(pool, isNew ? null : id, Number(revision), action, session.id, canReadCosts);
     if (result.status === "saved") return respond(303, null, root + result.id + "/?saved=1");
     return respond(result.status === "forbidden" ? 403 : result.status === "invalid" ? 422 : 409, failure[result.status]);
+  }
+  if (flexibleTermsEnabled() && session.role === "administrator" && !isNew) {
+    policies = await recentPaymentPolicies(pool, id ? "supplier" : "product", id || undefined);
   }
   if (!id) suppliers = await listSuppliers(pool, query, page, filter);
   if (id && !isNew) {
@@ -81,6 +98,29 @@ const activeAssignments = record?.assignments.filter(item => item.active) ?? [];
 <AdminLayout title="Private supplier management" section="suppliers" {session} detail={id ? profile?.name ?? "New supplier" : undefined}>
   <h1>{profile?.name ?? (isNew ? "New supplier" : "Suppliers")}</h1>
   {Astro.url.searchParams.get("saved") === "1" && <p role="status">Supplier change recorded.</p>}
+  {flexibleTermsEnabled() && session.role === "administrator" && !isNew && <section>
+    <h2>{id ? "Supplier default payment policy" : "Product payment policy overrides"}</h2>
+    {Astro.url.searchParams.get("policy-saved") === "1" && <p role="status">Approved revision recorded for future reservations.</p>}
+    {manualPaymentWritesAllowed("external") && (!id || profile?.status === "active") && <form method="post" class="fields">
+      <input type="hidden" name="csrf" value={session.csrf} />
+      <input type="hidden" name="action" value="approve-payment-policy" />
+      {!id && <label>Product or transfer route ID <input name="product" required list="payment-policy-products" />
+        <datalist id="payment-policy-products">{[...catalogIds].map(value => <option value={value}>{productLabel(value)}</option>)}</datalist></label>}
+      <label>Payment terms <select name="kind">
+        <option value="full">Full payment</option><option value="percentage">Percentage deposit</option><option value="fixed">Fixed deposit</option>
+      </select></label>
+      <label>Deposit value (basis points or EUR cents) <input name="deposit_value" type="number" min="1" step="1" /></label>
+      <label>Deposit due days after confirmation <input name="deposit_after_days" type="number" min="0" max="730" step="1" /></label>
+      <label>Balance due days before departure <input name="balance_before_days" type="number" min="0" max="730" step="1" required /></label>
+      <label>Approval evidence <input name="approval_evidence" maxlength="300" required /></label>
+      <label><input type="checkbox" name="approved" value="yes" required /> I verified approval for these values</label>
+      <button>Approve payment policy</button>
+    </form>}
+    {policies.length > 0 && <ul aria-label="Recent approved payment policy revisions">{policies.map(policy => <li>
+      {policy.subject_id} · {policy.kind}{policy.kind !== "full" && ` · ${policy.deposit_value} ${policy.kind === "fixed" ? "EUR cents" : "basis points"}, due ${policy.deposit_after_days} days after confirmation`}
+      · Balance due {policy.balance_before_days} days before departure · {policy.approval_evidence} · {policy.approved_by} · {policy.approved_at.toISOString()}
+    </li>)}</ul>}
+  </section>}
   {!id ? <>
     <p><a href={root + "new/"}>Create supplier profile</a></p>
     <form method="get" class="fields">

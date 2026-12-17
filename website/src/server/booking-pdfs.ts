@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import PDFDocument from "pdfkit";
 import type { PendingBookingRequest } from "./booking-request-intake.ts";
 import { bookingTotalMinor, type ManualPayment } from "./manual-payments.ts";
+import { paymentLabel, type FlexiblePayment } from "./flexible-manual-payments.ts";
 import type { getSyntheticPayment } from "./synthetic-payments.ts";
 import business from "../data/business-config.json" with { type: "json" };
 
@@ -22,13 +23,16 @@ const localDateTime = (value: string) => value.replace("T", " ");
 const clean = (value: string) => value.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
 
 export function bookingPdfModel(kind: BookingPdfKind, language: Language, reference: string,
-  booking: PendingBookingRequest, payment: Payment, manual: ManualPayment | null = null) {
+  booking: PendingBookingRequest, payment: Payment, manual: ManualPayment | null = null,
+  flexible: FlexiblePayment | null = null, transaction: string | null = null) {
   const de = language === "de";
   const text = (en: string, german: string) => de ? german : en;
   const amount = (minor: number) => new Intl.NumberFormat(de ? "de-DE" : "en-GB",
     { style: "currency", currency: "EUR", currencyDisplay: "code" }).format(minor / 100);
-  if (kind === "payment-request" && (!payment || manual || payment.expired || Number(payment.captured_minor))) return null;
-  if (kind === "receipt" && !manual && !Number(payment?.captured_minor)) return null;
+  if (kind === "payment-request" && (!payment || manual || flexible || payment.expired || Number(payment.captured_minor))) return null;
+  if (kind === "receipt" && !manual && !flexible?.entries.length && !Number(payment?.captured_minor)) return null;
+  const selected = transaction ? flexible?.entries.find(entry => String(entry.event_id) === transaction) : null;
+  if (transaction && !selected) return null;
   if (kind === "invoice-specimen" && manual?.scope !== "rehearsal") return null;
   const rows: [string, string][] = [
     [text("Booking reference", "Buchungsnummer"), reference],
@@ -58,7 +62,26 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
   }
 
   rows.push([text("Confirmed amount", "Bestätigter Betrag"), amount(minor)]);
-  if (manual) {
+  if (flexible) {
+    const { summary, entries } = flexible;
+    rows.push(
+      [text("Payment status", "Zahlungsstatus"), paymentLabel(summary.payment_status, language)],
+      [text("Net paid", "Netto bezahlt"), amount(Number(summary.net_minor))],
+      [text("Outstanding", "Offener Betrag"), amount(Number(summary.outstanding_minor))]
+    );
+    if (summary.deposit_due) rows.push([text("Deposit due (UTC)", "Anzahlung fällig (UTC)"),
+      `${amount(Number(summary.deposit_minor))} · ${summary.deposit_due.toISOString()}`]);
+    rows.push([summary.deposit_due ? text("Balance due (UTC)", "Restbetrag fällig (UTC)")
+      : text("Full amount due (UTC)", "Gesamtbetrag fällig (UTC)"), summary.balance_due.toISOString()]);
+    if (kind === "receipt") {
+      const reversed = new Set(entries.filter(entry => entry.kind === "correction").map(entry => Number(entry.related_event)));
+      for (const entry of (selected ? [selected] : entries)) {
+        const correction = reversed.has(Number(entry.event_id)) ? text(" · Corrected", " · Korrigiert") : "";
+        rows.push([`${paymentLabel(entry.kind, language)} #${entry.event_id}${correction}`,
+          `${amount(Number(entry.delta_minor))} · ${entry.recorded_at.toISOString()}`]);
+      }
+    }
+  } else if (manual) {
     const recorded = manual.scope === "rehearsal"
       ? text("Simulated manual payment recorded", "Simulierter manueller Zahlungseingang erfasst")
       : text("Verified manual payment", "Bestätigter manueller Zahlungseingang");

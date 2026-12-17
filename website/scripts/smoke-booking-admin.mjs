@@ -1,3 +1,4 @@
+import { checkFlexiblePayments } from "./check-flexible-payments.mjs";
 import { createSyntheticPayment, getSyntheticPayment, signSyntheticEvent } from "../src/server/synthetic-payments.ts";
 import assert from "node:assert/strict";
 import { buildCatalogManifest } from "./promote-catalog-release.mjs";
@@ -37,7 +38,7 @@ async function unusedPort() {
   return port;
 }
 try {
-  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal", "synthetic-payments", "synthetic-payments", "manual-payment-rehearsals", "manual-payment-rehearsals", "manual-payments", "manual-payments"]) {
+  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal", "synthetic-payments", "synthetic-payments", "manual-payment-rehearsals", "manual-payment-rehearsals", "manual-payments", "manual-payments", "flexible-manual-payments", "flexible-manual-payments"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
   }
@@ -861,7 +862,7 @@ try {
   const peerOrigin = `https://localhost:${await unusedPort()}`;
   peerServer = spawn(process.execPath, ["dist/server/entry.mjs"], {
     env: { ...serverEnv, PORT: new URL(peerOrigin).port, BOOKING_CUSTOMER_ORIGIN: peerOrigin, BOOKING_ADMIN_ORIGIN: peerOrigin,
-      BOOKING_MANUAL_PAYMENT_REHEARSAL: "0", BOOKING_SYNTHETIC_PAYMENTS_ENABLED: "0", BOOKING_MANUAL_PAYMENTS_ENABLED: "1" },
+      BOOKING_MANUAL_PAYMENT_REHEARSAL: "0", BOOKING_SYNTHETIC_PAYMENTS_ENABLED: "0", BOOKING_MANUAL_PAYMENTS_ENABLED: "1", BOOKING_FLEXIBLE_PAYMENT_TERMS: "1" },
     stdio: "inherit"
   });
   const limitedCustomer = await browser.newContext({ ignoreHTTPSErrors: true });
@@ -955,6 +956,7 @@ try {
     assert.ok(receiptText.includes(settled));
   }
   await settlementCustomer.close();
+  await checkFlexiblePayments({ pool, origin: peerOrigin, admin: settlementPage, reviewer: readonlyPage, browser, seed, supplierId });
   await settlementAdmin.close();
   await settlementReviewer.close();
   console.log("Isolated manual settlement passed: role and CSRF gates, exact amount, cross-booking duplicate race, audit, and bilingual customer receipts.");

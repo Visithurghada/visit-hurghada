@@ -1,12 +1,11 @@
 import type { Pool, RowDataPacket } from "mysql2/promise";
 import { isBookingReference, parseBookingPayload } from "./booking-review.ts";
-import type { PendingBookingRequest } from "./booking-request-intake.ts";
+import { manualPaymentScope, manualPaymentWritesAllowed, type ManualPaymentScope } from "./payment-mode.ts";
+import { bookingTotalMinor } from "./payment-terms.ts";
+export { manualPaymentScope, manualPaymentWritesAllowed } from "./payment-mode.ts";
+export { bookingTotalMinor } from "./payment-terms.ts";
 
-const ledgers = {
-  rehearsal: "booking_manual_payment_rehearsals",
-  external: "booking_manual_payments"
-} as const;
-export type ManualPaymentScope = keyof typeof ledgers;
+const ledgers = { rehearsal: "booking_manual_payment_rehearsals", external: "booking_manual_payments" } as const;
 
 export interface ManualPayment extends RowDataPacket {
   scope: ManualPaymentScope;
@@ -17,33 +16,12 @@ export interface ManualPayment extends RowDataPacket {
   recorded_at: Date;
 }
 
-export function manualPaymentScope(): ManualPaymentScope | null {
-  const { BOOKING_DB_HOST: host, BOOKING_DB_NAME: database } = process.env;
-  const staging = process.env.VH_PRIVATE_STAGING === "1";
-  const rehearsal = process.env.BOOKING_MANUAL_PAYMENT_REHEARSAL === "1";
-  if (process.env.BOOKING_MANUAL_PAYMENTS_ENABLED === "1") {
-    return staging || database === "booking_preview" || rehearsal || process.env.BOOKING_SYNTHETIC_PAYMENTS_ENABLED === "1"
-      ? null : "external";
-  }
-  if (rehearsal && ((host === "127.0.0.1" && database === "booking_ci") ||
-    (staging && database === "booking_preview" && (host === "database" || host === "127.0.0.1")))) return "rehearsal";
-  return null;
-}
-
-export function manualPaymentWritesAllowed(scope: ManualPaymentScope | null) {
-  return scope === "rehearsal" || (scope === "external" && process.env.BOOKING_MANUAL_PAYMENTS_READ_ONLY !== "1");
-}
-
 export async function getManualPayment(pool: Pool, reference: string) {
   const scope = manualPaymentScope();
   if (!scope || !isBookingReference(reference)) return null;
   const [rows] = await pool.execute<ManualPayment[]>(`SELECT p.amount_minor, p.currency, p.evidence_ref, p.recorded_by, p.recorded_at
     FROM ${ledgers[scope]} p JOIN booking_requests r USING (request_key) WHERE r.reference = ?`, [reference.toLowerCase()]);
   return rows[0] ? { ...rows[0], scope } : null;
-}
-
-export function bookingTotalMinor(booking: PendingBookingRequest) {
-  return booking.product === "transfer" ? booking.quotation.totalCents : Math.round((booking.quotation.breakdown?.total ?? NaN) * 100);
 }
 
 export function manualPaymentNote(scope: ManualPaymentScope, language: "en" | "de") {
@@ -77,12 +55,14 @@ export async function recordManualPayment(pool: Pool, reference: string, operato
       if (booking.product === "experience" && booking.privateCatalogReleaseId) return "conflict";
       const [[simulated]] = await connection.execute<RowDataPacket[]>(
         `SELECT EXISTS(SELECT 1 FROM booking_manual_payment_rehearsals WHERE request_key = ?) OR
-          EXISTS(SELECT 1 FROM booking_payment_requests WHERE request_key = ?) AS present`, [requestKey, requestKey]);
+          EXISTS(SELECT 1 FROM booking_payment_requests WHERE request_key = ?) OR
+          EXISTS(SELECT 1 FROM booking_payment_terms WHERE request_key = ?) AS present`, [requestKey, requestKey, requestKey]);
       if (simulated.present) return "conflict";
     }
     const [existing] = await connection.execute<RowDataPacket[]>(
       `SELECT evidence_ref FROM ${table} WHERE request_key = ?`, [requestKey]);
     if (existing[0]) return existing[0].evidence_ref === canonicalEvidence ? "duplicate" : "conflict";
+    if (scope === "external") await connection.execute("INSERT INTO booking_manual_evidence VALUES (?,?)", [canonicalEvidence, requestKey]);
     await connection.execute(`INSERT INTO ${table}
       (request_key, amount_minor, currency, evidence_ref, recorded_by, recorded_at) VALUES (?, ?, 'EUR', ?, ?, UTC_TIMESTAMP(3))`,
       [requestKey, total, canonicalEvidence, operator]);
