@@ -20,10 +20,10 @@ export default defineConfig({
       name: 'visit-hurghada-astro-actions-build-mode',
       enforce: 'pre',
       transform(source, id) {
-        if (!id.endsWith('/node_modules/astro/dist/actions/runtime/client.js') ||
-          !source.includes('import.meta.env?.PROD')) return;
-        // A direct Vite flag read avoids embedding the ambient build environment in SSR output.
-        return { code: source.replaceAll('import.meta.env?.PROD', 'import.meta.env.PROD'), map: null };
+        if (!/\/node_modules\/astro\/dist\/actions\/runtime\/(?:client|server)\.js$/.test(id)) return;
+        // Direct Vite flag reads prevent the actions runtime from embedding ambient variables in SSR output.
+        const code = source.replace(/import\.meta\.env\?\.(PROD|DEV)\b/g, 'import.meta.env.$1');
+        if (code !== source) return { code, map: null };
       }
     }]
   },
