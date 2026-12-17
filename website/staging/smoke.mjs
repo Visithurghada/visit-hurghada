@@ -7,10 +7,19 @@ import { rehearseBookingLifecycle } from "./booking-lifecycle.mjs";
 const origin = "https://localhost:4321";
 const credentials = Object.fromEntries((await readFile(new URL("../../.staging.env", import.meta.url), "utf8"))
   .trim().split("\n").map(line => line.split("=")));
+const assertPrivateHeaders = response => {
+  assert.match(response.headers()["cache-control"] ?? "", /(?:^|,\s*)no-store(?:,|$)/i);
+  assert.match(response.headers().vary ?? "", /(?:^|,\s*)(?:Authorization|\*)(?:,|$)/i);
+  assert.equal(response.headers()["x-robots-tag"], "noindex, nofollow");
+};
 const unauthenticated = await request.newContext({ ignoreHTTPSErrors: true });
 try {
   for (const route of ["/en/", "/dev/content/en/index/", "/admin/bookings/", "/admin/liveaboard/", "/_staging/booking-rehearsal"]) {
-    assert.equal((await unauthenticated.get(origin + route)).status(), 401);
+    for (const method of ["GET", "HEAD"]) {
+      const response = await unauthenticated.fetch(origin + route, { method, maxRedirects: 0 });
+      assert.equal(response.status(), 401, method + " " + route);
+      assertPrivateHeaders(response);
+    }
   }
 } finally {
   await unauthenticated.dispose();
@@ -23,6 +32,7 @@ try {
     httpCredentials: { username: "preview", password: credentials.STAGING_ACCESS_PASSWORD, origin }
   });
   const page = await context.newPage();
+  const warmed = new Set(["/en/", "/admin/bookings/", "/en/manage-booking/?pdf=receipt"]);
   assert.equal((await context.request.get(origin + "/_staging/health")).status(), 204);
   for (const route of ["/en/", "/de/", "/dev/content/en/index/", "/dev/content/de/index/",
     "/dev/content/en/category-activities/", "/dev/experiences/preview/de/luxor-tagesausflug/",
@@ -41,7 +51,12 @@ try {
       assert.doesNotMatch(await page.locator(".booking-benefits").textContent(), /free cancellation|kostenlose stornierung/i);
     }
     const localAsset = await page.locator("img[src^='/']").first().getAttribute("src", { timeout: 500 }).catch(() => null);
-    if (localAsset) assert.equal((await context.request.get(origin + localAsset)).status(), 200);
+    if (localAsset && !warmed.has(localAsset)) {
+      const asset = await context.request.get(origin + localAsset);
+      assert.equal(asset.status(), 200);
+      assertPrivateHeaders(asset);
+      warmed.add(localAsset);
+    }
   }
   await page.goto(origin + "/admin/bookings/");
   await page.getByLabel("Operator ID").fill("owner");
@@ -72,8 +87,26 @@ try {
     ignoreHTTPSErrors: true,
     httpCredentials: { username: "preview", password: credentials.STAGING_ACCESS_PASSWORD, origin, send: "always" }
   });
+  const portalRoutes = ["/en/manage-booking/", "/de/buchung-verwalten/"];
+  const forwarding = { Forwarded: "for=192.0.2.1;host=untrusted.example.test;proto=http",
+    "X-Forwarded-Host": "untrusted.example.test", "X-Forwarded-Proto": "http", "X-Forwarded-Port": "81",
+    "X-Forwarded-For": "192.0.2.1" };
+  const anonymousStaff = await browser.newContext({
+    ignoreHTTPSErrors: true,
+    httpCredentials: { username: "preview", password: credentials.STAGING_ACCESS_PASSWORD, origin, send: "always" }
+  });
+  const staffPage = await anonymousStaff.request.get(origin + "/admin/bookings/", { headers: forwarding, maxRedirects: 0 });
+  assert.equal(staffPage.status(), 200);
+  assert.match(await staffPage.text(), /Operator sign-in/);
+  assertPrivateHeaders(staffPage);
+  for (const route of portalRoutes) {
+    const response = await anonymousStaff.request.get(origin + route + "?pdf=receipt", { headers: forwarding, maxRedirects: 0 });
+    assert.equal(response.status(), 404);
+    assertPrivateHeaders(response);
+  }
+  await anonymousStaff.close();
   const login = await portal.request.post(origin + "/en/manage-booking/", {
-    headers: { Origin: origin }, form: { action: "login", reference, code }, maxRedirects: 0
+    headers: { ...forwarding, Origin: origin }, form: { action: "login", reference, code }, maxRedirects: 0
   });
   assert.equal(login.status(), 303);
   const anonymousPortal = await browser.newContext({
@@ -100,9 +133,22 @@ try {
   for (const route of ["/en/manage-booking/?pdf=receipt", "/de/buchung-verwalten/?pdf=confirmation"]) {
     const pdf = await portal.request.get(origin + route);
     assert.equal(pdf.status(), 200, route);
+    assertPrivateHeaders(pdf);
+    warmed.add(route);
     assert.equal((await pdf.body()).subarray(0, 4).toString(), "%PDF");
   }
   await portal.close();
+  const clean = await request.newContext({ ignoreHTTPSErrors: true });
+  try {
+    for (const route of warmed) {
+      for (const method of ["GET", "HEAD"]) {
+        const response = await clean.fetch(origin + route, { method, headers: forwarding, maxRedirects: 0 });
+        assert.equal(response.status(), 401, "Anonymous access to warmed " + route);
+        assertPrivateHeaders(response);
+      }
+    }
+  } finally { await clean.dispose(); }
+  console.log("Private ingress rejected anonymous reads after authenticated cache warming and normalized forwarded host and scheme.");
   console.log("Private staging completed a synthetic transfer, payment and authenticated bilingual document downloads.");
   console.log("Private staging ignores client-supplied forwarding headers for login accounting.");
   console.log("Private loopback staging passed the access gate, bilingual routes, assets, session and admin modules.");

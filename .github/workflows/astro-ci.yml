@@ -44,6 +44,10 @@ jobs:
         run: npm run check:types
       - name: Run regression suite
         run: npm test
+      - name: Prepare source-pinned build evidence
+        run: |
+          echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/candidate-builds"
       - name: Build production
         run: npm run build
       - name: Verify the public build against WordPress migration evidence
@@ -63,13 +67,16 @@ jobs:
           find dist -type f -name '*.html' | wc -l
       - name: Verify the editorial review build
         run: |
+          mv dist "$RUNNER_TEMP/candidate-builds/storefront"
           npm run build:editorial-review
           python3 scripts/audit-wordpress-migration.py --verify-editorial dist docs/engineering/wordpress-migration-matrix.csv
           node scripts/check-editorial-release-review.mjs
       - name: Build and verify booking server
         run: |
+          mv dist "$RUNNER_TEMP/candidate-builds/editorial-review"
           npm run build:booking-server
           npm run check:booking-server
+          mv dist "$RUNNER_TEMP/candidate-builds/booking-server"
       - name: Rehearse the isolated Phase A static storefront
         run: |
           npm run build:phase-a
@@ -82,6 +89,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y apache2-bin media-types
           python3 scripts/check-hostinger-overlay.py
+      - name: Verify deterministic private candidate evidence
+        run: |
+          mv dist-phase-a "$RUNNER_TEMP/candidate-builds/phase-a"
+          revision=$(git rev-parse HEAD)
+          args=(--revision "$revision" --build-root "$RUNNER_TEMP/candidate-builds" --manifest "$RUNNER_TEMP/candidate.json")
+          python3 scripts/private-candidate-manifest.py "${args[@]}"
+          python3 scripts/private-candidate-manifest.py "${args[@]}" --verify
+          file="$RUNNER_TEMP/candidate-builds/storefront/index.html"
+          cp "$file" "$RUNNER_TEMP/original-index.html"
+          printf '\n' >> "$file"
+          if python3 scripts/private-candidate-manifest.py "${args[@]}" --verify; then
+            echo "Manifest failed to reject modified build bytes"
+            exit 1
+          fi
+          mv "$RUNNER_TEMP/original-index.html" "$file"
+          python3 scripts/private-candidate-manifest.py "${args[@]}" --verify
 
   booking-storage:
     runs-on: ubuntu-latest
@@ -125,3 +148,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npm run check:booking-admin
       - run: ./staging/rehearse-restore.sh "${{ job.services.mariadb.id }}"
+      - name: Rehearse the previous paired booking build
+        run: |
+          git fetch --no-tags --depth=1 origin 9d334b7c2ce6ceca850be8b9a0a6551994d60b7c
+          ./staging/rehearse-app-rollback.sh 9d334b7c2ce6ceca850be8b9a0a6551994d60b7c
