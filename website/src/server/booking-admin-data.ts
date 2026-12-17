@@ -13,16 +13,20 @@ const joins = `FROM booking_requests r
 const status = "COALESCE(t.decision, e.decision, 'pending-approval')";
 const product = "JSON_UNQUOTE(JSON_EXTRACT(r.payload, '$.product'))";
 
-export async function listAdminBookings(pool: Pool, filters: { query: string; product: string; status: string; page: number }) {
-  // Search by exact/prefix reference. Lists intentionally omit customer data.
+export async function listAdminBookings(pool: Pool, filters: { query: string; product: string; status: string; page: number; payment?: string }) {
+  // Search by exact/prefix reference. Lists intentionally omit customer data and payment evidence.
+  const payment = filters.payment ?? "";
   if (!Number.isInteger(filters.page) || filters.page < 1 || filters.page > 10000
     || !/^[\da-f-]{0,36}$/i.test(filters.query)
     || !["", "transfer", "experience"].includes(filters.product)
-    || !["", "pending-approval", "approved", "declined"].includes(filters.status)) return null;
+    || !["", "pending-approval", "approved", "declined"].includes(filters.status)
+    || !["", "recorded", "unrecorded"].includes(payment)) return null;
+  const paymentFilter = payment === "" ? "" : `AND ${status} = 'approved'
+    AND ${payment === "unrecorded" ? "NOT" : ""} EXISTS (SELECT 1 FROM booking_manual_payments p WHERE p.request_key = r.request_key)`;
   const [rows] = await pool.execute<RowDataPacket[]>(
     `SELECT r.reference, r.received_at, ${product} AS product, ${status} AS status
      ${joins}
-     WHERE r.reference LIKE ? AND (? = '' OR ${product} = ?) AND (? = '' OR ${status} = ?)
+     WHERE r.reference LIKE ? AND (? = '' OR ${product} = ?) AND (? = '' OR ${status} = ?) ${paymentFilter}
      ORDER BY r.received_at DESC, r.reference LIMIT 26 OFFSET ?`,
     [filters.query.toLowerCase() + "%", filters.product, filters.product, filters.status, filters.status, (filters.page - 1) * 25]
   );
