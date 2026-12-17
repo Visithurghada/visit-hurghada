@@ -27,3 +27,15 @@ The integrated booking baseline is `4df19e3`. The [main Astro suite](https://git
 ## Reproduce the local SEO evidence
 
 From `website/`, run `npm run build`, then `python3 scripts/audit-wordpress-migration.py --verify-cutover dist docs/engineering/wordpress-migration-matrix.csv docs/engineering/legacy-url-decisions.csv`. This local check reads the committed matrix and build only. It checks six indexable sitemap URLs and two noindex checkout pages, reciprocal localized alternates, 94 same-site links on matrix pages and 208 on the legacy trip pages. It verifies that 64 protected previews and all 35 unresolved legacy URLs are absent from the public build. The integrated SEO regressions cover registered route and redirect behavior. Production redirect rules, canonicals, publication and indexing gates were left in their existing state.
+
+## Integrated booking and operations candidate
+
+Use a single Git revision that includes the reviewed checkout, payment and Liveaboard series. Pair the source SHA with the exact catalog manifest, migration manifest, and build checksums using the [release-candidate procedure](release-candidate.md). Keep owner review artifacts and booking data outside public GitHub artifacts. The owner withdrew the December 21 rollout. This candidate is for private acceptance.
+
+Record CI and private staging run URLs from the same head SHA. Astro CI must pass regression, TypeScript, storefront, editorial and server builds, and the SEO and inactive-overlay checks. MariaDB recovery must restore booking snapshots, amended and cancelled sailing records, supplier-approved charter rules, cabin claims and payment events, and invalidate restored sessions. Private Docker staging must pass both sides of the synthetic reset.
+
+The booking-server smoke check probes protected staff and customer routes with anonymous GET and HEAD and checks that state-changing Liveaboard, customer and synthetic payment requests remain closed. Both localized checkout pages must keep submission disabled. This proves the running build policy on loopback. A separate ingress and cache acceptance test is still required on the exact authorized private hostname and hosting topology.
+
+For the owner rehearsal use the [private staging access steps](private-staging.md), then exercise the fixture workflows in [PR #52](https://github.com/Visithurghada/visit-hurghada/pull/52) and the existing bilingual transfer and excursion tests. Record the revision and the owner’s decision after reviewing the amendment and original confirmations side by side, a cancelled reservation’s receipt and withdrawn voucher, an exclusive charter and a failed competing hold. Retain the existing WordPress fallback and release gates.
+
+The public decision remains open until the approved revision has owner acceptance, verified supplier inventory and terms, legal and media rights, production ingress and recovery ownership, and an approved customer identity handoff. Fiscal invoices need approved tax and issuer requirements. Online card payments are deferred. Launch requires a separate authorization for the target, scope and revision.

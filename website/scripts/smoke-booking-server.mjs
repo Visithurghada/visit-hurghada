@@ -30,18 +30,27 @@ try {
   assert.equal(home?.status, 200);
   assert.match(await home.text(), /Visit Hurghada/);
   assert.equal((await fetch(origin + "/dev/transfers-en/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/bookings/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/products/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/pricing/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/availability/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/catalog-releases/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/suppliers/")).status, 404);
-  assert.equal((await fetch(origin + "/en/manage-booking/")).status, 404);
-  assert.equal((await fetch(origin + "/api/synthetic-payment-events", { method: "POST" })).status, 404);
+  const protectedRoutes = [
+    "/admin/bookings/", "/admin/products/", "/admin/pricing/", "/admin/availability/",
+    "/admin/catalog-releases/", "/admin/suppliers/", "/admin/liveaboard/",
+    "/en/manage-booking/", "/de/buchung-verwalten/"
+  ];
+  for (const pathname of protectedRoutes) {
+    for (const method of ["GET", "HEAD"]) {
+      assert.equal((await fetch(origin + pathname, { method, redirect: "manual" })).status, 404,
+        `${method} ${pathname} stays unavailable in the production build`);
+    }
+  }
+  for (const pathname of ["/admin/liveaboard/", "/en/manage-booking/", "/de/buchung-verwalten/", "/api/synthetic-payment-events"]) {
+    assert.equal((await fetch(origin + pathname, { method: "POST", headers: { Origin: origin }, redirect: "manual" })).status,
+      404, `POST ${pathname} stays unavailable in the production build`);
+  }
 
-  const checkout = await fetch(origin + "/en/checkout/");
-  assert.equal(checkout.status, 200);
-  assert.match(await checkout.text(), /data-submission-enabled="false"/);
+  for (const pathname of ["/en/checkout/", "/de/checkout/"]) {
+    const checkout = await fetch(origin + pathname);
+    assert.equal(checkout.status, 200);
+    assert.match(await checkout.text(), /data-submission-enabled="false"/);
+  }
 
   const submission = await fetch(origin + "/api/booking-requests", {
     method: "POST",
