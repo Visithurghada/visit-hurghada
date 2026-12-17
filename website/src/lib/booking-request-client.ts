@@ -54,3 +54,9 @@ export function getBookingRequestReceipt(language: Language, reference: string) 
     ? `Anfrage erhalten. Referenz ${reference}. Unser Team prüft die Verfügbarkeit. Jetzt ist keine Zahlung erforderlich.`
     : `Request received. Reference ${reference}. Our team will check availability. No payment is due now.`;
 }
+
+export function getBookingRequestPriceChanged(language: Language) {
+  return language === "de"
+    ? "Der geprüfte Preis hat sich geändert. Lade die Buchungsseite neu und prüfe den aktuellen Preis, bevor du deine Anfrage sendest."
+    : "The reviewed price has changed. Reload this page to review the current price before sending your request.";
+}

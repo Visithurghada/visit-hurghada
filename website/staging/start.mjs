@@ -10,6 +10,7 @@ import { connectBookingDatabase } from "../src/server/booking-database.ts";
 import { checkoutDependencies } from "../src/lib/checkout-dependencies.ts";
 import { createBookingRequestStore } from "../src/server/booking-request-store.ts";
 import { receiveBookingRequest } from "../src/server/booking-request-intake.ts";
+import { getReviewedTransferPrice, quotePrivateTransfer } from "../src/lib/private-transfers.ts";
 
 const origin = new URL(process.env.STAGING_ORIGIN);
 const local = origin.origin === "https://localhost:4321";
@@ -47,11 +48,14 @@ for (const language of ["en", "de"]) {
     Object.assign(document, { effectiveDate: "2020-01-01", published: true, status: "published" });
     return { ...document, documentId, language, action, confirmed: true };
   });
+  const transfer = { from: "airport", to: "hurghada", trip: "one-way", vehicle: "sedan", passengers: 2, suitcases: 1,
+    outbound: { dateTime: day + "T13:00", pickup: "Airport terminal", dropoff: "Example Hotel", flightNumber: "EX123" } };
+  const quote = quotePrivateTransfer(transfer);
+  if (quote.status !== "priced") throw new Error("Cannot price the synthetic transfer fixture");
   const result = await receiveBookingRequest(fixtures, store, key, {
     product: "transfer", language, legal: { language, entries }, currency: "EUR", paymentPreference: "cash",
     customer: { firstName: "Synthetic", lastName: "Guest", email: "guest@example.test", phone: "+49 170 1234567" },
-    transfer: { from: "airport", to: "hurghada", trip: "one-way", vehicle: "sedan", passengers: 2, suitcases: 1,
-      outbound: { dateTime: day + "T13:00", pickup: "Airport terminal", dropoff: "Example Hotel", flightNumber: "EX123" } }
+    transfer, reviewedPrice: getReviewedTransferPrice(quote.totalCents, "EUR", quote.totalCents / 100)
   });
   if (result.status !== "pending-approval") throw new Error("Synthetic transfer fixture failed validation");
 }

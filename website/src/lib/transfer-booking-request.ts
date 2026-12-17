@@ -2,7 +2,7 @@ import type { BookingLanguage, CustomerDetails, PaymentPreference } from "./book
 import { normalizeRequiredBookingContact } from "./booking-draft.ts";
 import { convertPrice } from "./currency.ts";
 import { validateLegalAcceptance, type LegalAcceptanceInput } from "./legal-acceptance.ts";
-import type { BookingRequestDependencies } from "./booking-request.ts";
+import type { BookingRequestDependencies, ReviewedBookingPrice } from "./booking-request.ts";
 import { quotePrivateTransfer, type TransferSelection } from "./private-transfers.ts";
 
 export interface TransferBookingRequestInput {
@@ -11,6 +11,7 @@ export interface TransferBookingRequestInput {
   customer: CustomerDetails;
   language: BookingLanguage;
   currency: string;
+  reviewedPrice: ReviewedBookingPrice;
   paymentPreference: PaymentPreference;
   legal: LegalAcceptanceInput;
 }

@@ -1,5 +1,6 @@
 import { normalizeRequiredBookingContact } from "./booking-draft";
-import { createBookingRequestSender, getBookingRequestReceipt } from "./booking-request-client";
+import { createBookingRequestSender, getBookingRequestPriceChanged, getBookingRequestReceipt } from "./booking-request-client";
+import type { ReviewedBookingPrice } from "./booking-request";
 import type { TransferBookingRequestInput } from "./transfer-booking-request";
 import type { TransferSelection } from "./private-transfers";
 
@@ -24,13 +25,14 @@ export function initializeTransferRequest() {
     email: value("customer-email"),
     phone: value("customer-phone")
   });
-  let quoted: { transfer: TransferSelection; currency: string } | null = null;
+  let quoted: { transfer: TransferSelection; reviewedPrice: ReviewedBookingPrice } | null = null;
   let busy = false;
   let sent = false;
+  let needsRefresh = false;
   const payment = () => panel.querySelector<HTMLInputElement>('input[name="payment-preference"]:checked')?.value;
 
   function updateButton() {
-    button!.disabled = !quoted || busy || sent || !terms!.checked || !privacy!.checked
+    button!.disabled = !quoted || busy || sent || needsRefresh || !terms!.checked || !privacy!.checked
       || !payment() || !readCustomer() || [...panel!.querySelectorAll<HTMLInputElement>("input")].some(input => !input.validity.valid);
   }
 
@@ -46,6 +48,7 @@ export function initializeTransferRequest() {
     updateButton();
     const submission = await send({
       ...quoted,
+      currency: quoted.reviewedPrice.currency,
       product: "transfer",
       language: lang,
       paymentPreference: choice,
@@ -63,20 +66,22 @@ export function initializeTransferRequest() {
 
     busy = false;
     sent = submission.status === "received";
+    needsRefresh = submission.status === "quote-changed";
     message.textContent = submission.status === "received"
       ? getBookingRequestReceipt(lang, submission.reference)
-      : lang === "de" ? "Der Eingang konnte nicht bestätigt werden." : "We could not confirm receipt. Try again.";
+      : needsRefresh ? getBookingRequestPriceChanged(lang)
+        : lang === "de" ? "Der Eingang konnte nicht bestätigt werden." : "We could not confirm receipt. Try again.";
     message.dataset.state = sent ? "success" : "error";
     updateButton();
   });
 
-  return (transfer?: TransferSelection, currency?: string) => {
-    quoted = transfer && currency ? { transfer, currency } : null;
+  return (transfer?: TransferSelection, reviewedPrice?: ReviewedBookingPrice) => {
+    quoted = transfer && reviewedPrice ? { transfer, reviewedPrice } : null;
     panel.hidden = !quoted;
     sent = false;
     terms.checked = false;
     privacy.checked = false;
-    message.textContent = "";
+    if (!needsRefresh) message.textContent = "";
     updateButton();
   };
 }
