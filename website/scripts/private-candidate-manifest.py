@@ -43,6 +43,25 @@ def digest(value):
     return hashlib.sha256(value).hexdigest()
 
 
+def booking_code_fingerprint(root, files):
+    # Astro generates an encryption key in the neutral server bundle at build time.
+    # It stays in the exact-byte inventory and is excluded only from this cross-build comparison.
+    slot = re.compile(rb'("serverIslandBodySizeLimit":[0-9]+,"allowedDomains":\[\],"key":")([A-Za-z0-9+/_=-]{43,64})(")')
+    bundle = re.compile(r"server/chunks/server_[^/]+\.mjs")
+    normalized = []
+    matches = 0
+    for entry in files:
+        if bundle.fullmatch(entry["path"]):
+            raw = (root / entry["path"]).read_bytes()
+            scrubbed, count = slot.subn(lambda match: match[1] + b"0" * len(match[2]) + match[3], raw)
+            matches += count
+            entry = {**entry, "sha256": digest(scrubbed)}
+        normalized.append(entry)
+    if matches != 1:
+        raise ValueError("Expected one generated Astro key in the neutral booking server build")
+    return digest(encode(normalized))
+
+
 def build_manifest(repo, revision, artifacts, node):
     if not re.fullmatch(r"[a-f0-9]{40}", revision) or git(repo, "rev-parse", "HEAD").decode().strip() != revision:
         raise ValueError("Check out the exact full source SHA")
@@ -72,6 +91,8 @@ def build_manifest(repo, revision, artifacts, node):
         if variant in ("phase-a", "storefront") and any(path.startswith(("admin/", "dev/")) for path in paths):
             raise ValueError(f"Private routes present in {variant}")
         results[variant] = {"files": files, "sha256": digest(encode(files))}
+        if variant == "booking-server":
+            results[variant]["codeSha256"] = booking_code_fingerprint(root, files)
     return {
         "schema": 1,
         "purpose": "private-owner-acceptance",
@@ -88,15 +109,25 @@ def build_manifest(repo, revision, artifacts, node):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--revision", required=True)
-    parser.add_argument("--build-root", type=Path, required=True)
-    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--revision")
+    parser.add_argument("--build-root", type=Path)
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--compare-booking-build", type=Path)
     parser.add_argument("--node", default="node")
     parser.add_argument("--verify", action="store_true")
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[2]
-    base = args.build_root.resolve()
     try:
+        if args.compare_booking_build:
+            if args.build_root or args.manifest or args.revision or args.verify:
+                parser.error("--compare-booking-build is a standalone booking server check")
+            booking = args.compare_booking_build
+            print("Booking code SHA-256 (generated Astro key excluded): " +
+                  booking_code_fingerprint(booking, checksums(booking)))
+            return
+        if not (args.revision and args.build_root and args.manifest):
+            parser.error("--revision, --build-root and --manifest are required for candidate manifests")
+        base = args.build_root.resolve()
         manifest = build_manifest(repo, args.revision, {name: base / name for name in VARIANTS}, args.node)
         payload = encode(manifest)
         if args.verify:
@@ -110,6 +141,7 @@ def main():
     print(f"Private candidate {args.revision} SHA-256 {digest(payload)}")
     for variant, artifact in manifest["artifacts"].items():
         print(f"{variant}: {len(artifact['files'])} files, SHA-256 {artifact['sha256']}")
+    print("Booking code SHA-256 (generated Astro key excluded): " + manifest["artifacts"]["booking-server"]["codeSha256"])
 
 
 if __name__ == "__main__":

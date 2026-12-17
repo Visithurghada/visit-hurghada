@@ -145,6 +145,7 @@ jobs:
       - run: npm run check:booking-storage
       - run: npx playwright install --with-deps chromium
       - run: npm run build:booking-server
+      - run: python3 scripts/private-candidate-manifest.py --compare-booking-build dist
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: npm run check:booking-admin
       - run: ./staging/rehearse-restore.sh "${{ job.services.mariadb.id }}"
