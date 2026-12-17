@@ -4,14 +4,15 @@
 
 | Priority | Decision | Status and acceptance evidence |
 | --- | --- | --- |
-| P0 | Website design and functional acceptance | Open. Owner opens the private Codespaces URL, records the commit and reviews both languages, checkout, admin, synthetic payment and confirmation. |
+| Accepted | Website design | Owner approved continuing with the original homepage, transfer calculator and trip layouts from `main` on December 9, 2026 after the private captures at `90a5a68`. [Owner decision](owner-commercial-direction.md) |
+| P0 | Hosted functional acceptance | Open for the final candidate. Confirm the revised Phase A build and its host protections. Review checkout, admin, synthetic payment and confirmation separately before the booking phase. |
 | P0 | Legal content and policies | Open. Record approved bilingual terms, privacy, cancellation, effective dates and publication sign-off. |
 | P1 | WordPress URL mappings | Open. Record each approved action in the [15 trip register](legacy-trip-decisions.csv) or [35 additional dispositions](legacy-url-decisions.csv). The owner approved the M.Y. TOPAZ and Orange Bay replacement identities. Publication and redirect authorizations remain open. |
 | P1 | Media rights and photography | Open. Confirm usage rights, approvals and final media for each product. Five of the legacy trip candidates lack approved images. |
 | P1 | Liveaboard commercial information | Open. Confirm vessel and supplier identity, departure-specific rates, inclusions, and charter allocation. |
 | P0 when payments are in scope | Payment provider | Open. Approve an eligible provider and contract, commercial terms, finance controls and sandbox evidence. Current payments are synthetic. Initial commercial operation uses manual arrangements; an online provider is not a storefront prerequisite. |
 | P0 for production customer access | Customer contact verification | Open. Approve the identity procedure, delivery channel, staff controls and revocation path. Current access codes remain isolated. |
-| P0 | Production hosting | Open. Choose and fund a topology, confirm data processing region and service ownership. [Hosting and operations](production-operations.md) |
+| P0 | Production hosting | Hostinger Business is confirmed. Actual exact-path routing, WordPress fallback and rollback remain open for the Phase A overlay. [Phase A hosting verification](phase-a-hostinger-acceptance.md) |
 | P0 | Trusted ingress | Open. Approve proxy identity handling, production rate limits and representative multi-instance checks. |
 | P0 | Backup ownership and recovery | Open. Name responsible operators and approve encrypted storage, retention, recovery targets and a representative restore exercise. |
 | P0 | Production release authorization | Open. Record the approved revision, cutover window, release and rollback owners, and explicit gate changes. |
@@ -28,7 +29,7 @@ Provider-specific event normalization, hosted payment links and settlement recon
 
 ## Owner acceptance required
 
-Review the private English and German storefront, checkout, customer portal, confirmations and the English administration dashboard across the three viewport sizes. Review the synthetic PDFs and confirm the remaining legacy URL identities and equivalent destinations with analytics or other operational evidence. Open the forwarded Codespaces URL from an authorized GitHub session after checking that port 4321 is Private. See the [private staging guide](./private-staging.md).
+Verify English and German navigation, media, contact details and inquiry behavior on the final private Phase A build. For the later booking phase, review checkout, the customer portal, bilingual confirmations and the administration dashboard. Confirm remaining legacy URL identities and equivalent destinations with analytics or other operational evidence. [Private staging guide](./private-staging.md)
 
 ## Commercial information required
 

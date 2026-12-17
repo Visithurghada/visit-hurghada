@@ -1,14 +1,19 @@
 ---
+import { useTranslations } from '../i18n/utils';
+
 interface Props {
   lang: 'en' | 'de';
+  localOnly?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, localOnly = false } = Astro.props;
 const isDE = lang === 'de';
+const t = useTranslations(lang);
+const SearchContainer = localOnly ? 'div' : 'form';
 ---
 
 <div class="search-wrapper">
-  <form id="experience-search" role="search">
+  <SearchContainer id="experience-search" class="search-bar" role="search" data-local-search={localOnly ? '' : undefined}>
     <span class="search-icon" aria-hidden="true">
       <svg width="24" height="24" viewBox="0 0 24 24"
         fill="none" stroke="currentColor" stroke-width="2">
@@ -21,13 +26,13 @@ const isDE = lang === 'de';
       id="search-input"
       type="search"
       aria-label={isDE ? 'Erlebnisse suchen' : 'Search experiences'}
-      placeholder={isDE ? 'Erlebnisse suchen' : 'Find an experience'}
+      placeholder={t('hero.search')}
     />
 
-    <button type="submit">
+    <button type={localOnly ? 'button' : 'submit'}>
       {isDE ? 'Suchen' : 'Search'}
     </button>
-  </form>
+  </SearchContainer>
 
   <div class="popular">
     <span>{isDE ? 'Beliebt:' : 'Popular:'}</span>
@@ -64,6 +69,16 @@ const isDE = lang === 'de';
     searchCategories(input?.value || '');
   });
 
+  if (form?.hasAttribute('data-local-search')) {
+    form.querySelector('button')?.addEventListener('click', () => searchCategories(input?.value || ''));
+    input?.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault();
+        searchCategories(input.value);
+      }
+    });
+  }
+
   input?.addEventListener('input', () => {
     if (!input.value) {
       document.querySelectorAll<HTMLElement>('.category')
@@ -86,7 +101,7 @@ const isDE = lang === 'de';
     margin-top: 32px;
   }
 
-  form {
+  .search-bar {
     display: flex;
     align-items: center;
     background: white;
@@ -118,7 +133,7 @@ const isDE = lang === 'de';
     outline: 2px solid var(--primary);
   }
 
-  form button {
+  .search-bar button {
     background: var(--accent);
     color: var(--text);
     border: 0;
@@ -150,7 +165,7 @@ const isDE = lang === 'de';
   }
 
   @media(max-width: 600px) {
-    form button {
+    .search-bar button {
       padding: 14px;
     }
 

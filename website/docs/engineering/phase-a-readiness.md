@@ -1,6 +1,6 @@
 # Phase A static storefront readiness
 
-**Ready for private owner review. Whole-domain cutover is a no-go.** The December 21, 2026 target remains conditional on approval of a route-scoped rollout, verification of current hosting, legal review and a successful private rehearsal of the actual ingress. Keep WordPress serving if those conditions are unresolved.
+**The original storefront design is approved. Whole-domain cutover is a no-go.** The December 21, 2026 target remains conditional on approval of a route-scoped rollout, legal review and a successful private rehearsal of the actual ingress and rollback. Keep WordPress serving while those conditions are unresolved. [Owner decision register](owner-commercial-direction.md)
 
 ## Candidate page inventory
 
@@ -25,7 +25,7 @@ The local HTTPS fixture exercises directory indexes, both languages, protected r
 
 ## Existing Hostinger capabilities
 
-Historical evidence verifies static staging and a password-protected editorial endpoint only. The current subscription and dashboard capabilities are unconfirmed. [Existing hosting evidence](wordpress-astro-migration.md) · [Operations requirements](production-operations.md)
+The owner confirmed Hostinger Business Web Hosting and separate preview app controls. The isolated temporary preview is reachable, but its edge behavior and the proposed shared-domain routing still require verification. [Hostinger preview evidence](hostinger-business-preview.md) · [Operations requirements](production-operations.md)
 
 | Needed for Phase A | Dashboard or operational evidence |
 | --- | --- |
@@ -44,11 +44,11 @@ Phase B additionally requires a supported persistent Node runtime, process lifec
 | --- | --- |
 | P0 | Approve the exact route-scoped topology and prove preservation of the live WordPress URL space and sitemap. Full replacement fails the coverage check. |
 | P0 | Verify the actual private edge and rollback controls, or keep WordPress in service. |
-| P0 | Review visual and functional evidence in English and German, verify the private owner URL, and approve applicable legal and privacy notices for the chosen scope. No legal drafts are included in this candidate. |
+| P0 | Verify English and German functionality on the exact privately hosted candidate and approve applicable legal and privacy notices for the chosen scope. No legal drafts are included in this candidate. |
 | P0 | Record explicit approval for the final commit, hosting upload and path changes, release window, operator, rollback owner and review-gate changes. |
 | P1 | Approve hero and transfer imagery and confirm media usage rights, contact details, localized wording and intended customer inquiry flow. Hold detailed product and category content until approved. |
 | P1 | Decide each of the 15 protected trip mappings and 35 unresolved historical dispositions before any corresponding redirect or indexing change. |
-| P2 | Review typography, crops and keyboard flow across viewports; repeat performance and accessibility checks on the actual private host. |
+| P2 | Repeat keyboard, accessibility and performance checks across viewports on the actual private host. |
 
 No hosting purchase, public upload, DNS change, live WordPress modification, public booking, payments or indexing activation is part of this rehearsal.
 

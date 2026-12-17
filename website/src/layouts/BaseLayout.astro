@@ -3,6 +3,8 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getLanguageConfig, type Language } from '../i18n/config';
+import business from '../data/business-config.json';
+import phaseARoutes from '../data/phase-a-routes.json';
 
 interface Props {
   title: string;
@@ -11,6 +13,7 @@ interface Props {
   canonical?: string;
   alternates?: { lang: Language | 'x-default'; href: string }[];
   noindex?: boolean;
+  phaseAPage?: keyof typeof phaseARoutes.pages;
 }
 
 const {
@@ -19,7 +22,8 @@ const {
   lang = 'en',
   noindex = false,
   canonical,
-  alternates = []
+  alternates = [],
+  phaseAPage
 } = Astro.props;
 ---
 
@@ -40,11 +44,15 @@ const {
   </head>
   <body>
     <a class="skip-to-content" href="#main-content">{lang === 'de' ? 'Zum Inhalt springen' : 'Skip to content'}</a>
-    <slot name="header"><Header lang={lang} /></slot>
+    <slot name="header"><Header lang={lang} {phaseAPage} /></slot>
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
-    <slot name="footer"><Footer lang={lang} /></slot>
+    <slot name="footer">
+      {phaseAPage
+        ? <footer class="phase-footer"><div class="container">{business.brandName} · {business.address.city}</div></footer>
+        : <Footer lang={lang} />}
+    </slot>
   </body>
 </html>
 
@@ -59,4 +67,9 @@ const {
     transform: translateY(calc(-100% - 2rem));
   }
   .skip-to-content:focus { transform: none; }
+  .phase-footer {
+    background: var(--text);
+    color: white;
+    padding-block: 1.25rem;
+  }
 </style>
