@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 
 VARIANTS = ("phase-a", "storefront", "editorial-review", "booking-server")
@@ -43,13 +44,23 @@ def digest(value):
     return hashlib.sha256(value).hexdigest()
 
 
-def booking_code_fingerprint(root, files, checkout):
+def booking_code_fingerprint(root, files):
     # Preserve exact-byte hashes separately. Normalize only the specific generated key
     # and build checkout location so different machines can compare the emitted code.
     slot = re.compile(rb'("serverIslandBodySizeLimit":[0-9]+,"allowedDomains":\[\],"key":")([A-Za-z0-9+/_=-]{43,64})(")')
     bundle = re.compile(r"server/chunks/server_[^/]+\.mjs")
-    checkout_uri = checkout.as_uri().encode() + b"/"
-    checkout_path = (checkout.as_posix() + "/").encode()
+    manifests = [
+        (root / entry["path"]).read_bytes()
+        for entry in files if bundle.fullmatch(entry["path"])
+    ]
+    manifests = [generated for generated in manifests if slot.search(generated)]
+    if len(manifests) != 1:
+        raise ValueError("Expected one generated Astro manifest in the neutral booking server build")
+    embedded = re.search(rb'"rootDir":"(file:///[^"\r\n]+/website/)"', manifests[0])
+    if not embedded:
+        raise ValueError("Expected a file-based Astro build checkout under website/")
+    checkout_uri = embedded[1]
+    checkout_path = unquote(urlsplit(checkout_uri.decode()).path).encode()
     chunks = {}
     chunk_name = re.compile(r"server/chunks/(.+)_[A-Za-z0-9_-]{8}\.mjs")
     for entry in files:
@@ -73,8 +84,6 @@ def booking_code_fingerprint(root, files, checkout):
             scrubbed = raw
             if bundle.fullmatch(filename):
                 scrubbed, count = slot.subn(lambda match: match[1] + b"0" * len(match[2]) + match[3], scrubbed)
-                if count and b'"rootDir":"' + checkout_uri not in raw:
-                    raise ValueError("Booking server manifest does not reference the expected checkout")
                 matches += count
             scrubbed = scrubbed.replace(checkout_uri, b"file:///__candidate_source__/")
             scrubbed = scrubbed.replace(checkout_path, b"/__candidate_source__/")
@@ -116,7 +125,7 @@ def build_manifest(repo, revision, artifacts, node):
             raise ValueError(f"Private routes present in {variant}")
         results[variant] = {"files": files, "sha256": digest(encode(files))}
         if variant == "booking-server":
-            results[variant]["codeSha256"] = booking_code_fingerprint(root, files, repo / "website")
+            results[variant]["codeSha256"] = booking_code_fingerprint(root, files)
     return {
         "schema": 1,
         "purpose": "private-owner-acceptance",
@@ -147,7 +156,7 @@ def main():
                 parser.error("--compare-booking-build is a standalone booking server check")
             booking = args.compare_booking_build
             print("Booking code SHA-256 (generated Astro key, paths and chunk IDs normalized): " +
-                  booking_code_fingerprint(booking, checksums(booking), repo / "website"))
+                  booking_code_fingerprint(booking, checksums(booking)))
             return
         if not (args.revision and args.build_root and args.manifest):
             parser.error("--revision, --build-root and --manifest are required for candidate manifests")
