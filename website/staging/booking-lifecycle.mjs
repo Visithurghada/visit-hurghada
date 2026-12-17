@@ -24,8 +24,9 @@ export async function rehearseBookingLifecycle({ origin, page, browser, previewO
     for (const receipt of receipts) assert.equal(receipt.status(), 200, kind);
     const { reference, status } = await receipts[0].json();
     assert.equal(status, "pending-approval");
-    assert.deepEqual(await receipts[1].json(), { reference, status });
-    assert.deepEqual(await (await submit(stale)).json(), { reference, status });
+    const expectedReceipt = { reference, status, paymentDueNow: false };
+    assert.deepEqual(await receipts[1].json(), expectedReceipt);
+    assert.deepEqual(await (await submit(stale)).json(), expectedReceipt);
 
     const adminUrl = origin + "/admin/bookings/" + reference + "/";
     await page.goto(adminUrl);
