@@ -50,6 +50,20 @@ def booking_code_fingerprint(root, files, checkout):
     bundle = re.compile(r"server/chunks/server_[^/]+\.mjs")
     checkout_uri = checkout.as_uri().encode() + b"/"
     checkout_path = (checkout.as_posix() + "/").encode()
+    chunks = {}
+    chunk_name = re.compile(r"server/chunks/(.+)_[A-Za-z0-9_-]{8}\.mjs")
+    for entry in files:
+        filename = entry["path"]
+        chunk = chunk_name.fullmatch(filename)
+        if chunk:
+            name = chunk[1]
+            if name == "server":
+                name = "server-manifest" if slot.search((root / filename).read_bytes()) else "server-runtime"
+            chunks[filename] = f"server/chunks/{name}.mjs"
+    if len(set(chunks.values())) != len(chunks):
+        raise ValueError("Ambiguous generated booking chunks")
+    names = {Path(source).name.encode(): Path(target).name.encode() for source, target in chunks.items()}
+    references = re.compile(b"|".join(map(re.escape, sorted(names))))
     normalized = []
     matches = 0
     for entry in files:
@@ -64,11 +78,12 @@ def booking_code_fingerprint(root, files, checkout):
                 matches += count
             scrubbed = scrubbed.replace(checkout_uri, b"file:///__candidate_source__/")
             scrubbed = scrubbed.replace(checkout_path, b"/__candidate_source__/")
-            entry = {**entry, "sha256": digest(scrubbed), "bytes": len(scrubbed)}
+            scrubbed = references.sub(lambda match: names[match[0]], scrubbed)
+            entry = {"path": chunks.get(filename, filename), "sha256": digest(scrubbed), "bytes": len(scrubbed)}
         normalized.append(entry)
     if matches != 1:
         raise ValueError("Expected one generated Astro key in the neutral booking server build")
-    return digest(encode(normalized))
+    return digest(encode(sorted(normalized, key=lambda entry: entry["path"])))
 
 
 def build_manifest(repo, revision, artifacts, node):
@@ -131,7 +146,7 @@ def main():
             if args.build_root or args.manifest or args.revision or args.verify:
                 parser.error("--compare-booking-build is a standalone booking server check")
             booking = args.compare_booking_build
-            print("Booking code SHA-256 (generated Astro key and checkout path excluded): " +
+            print("Booking code SHA-256 (generated Astro key, paths and chunk IDs normalized): " +
                   booking_code_fingerprint(booking, checksums(booking), repo / "website"))
             return
         if not (args.revision and args.build_root and args.manifest):
@@ -150,7 +165,7 @@ def main():
     print(f"Private candidate {args.revision} SHA-256 {digest(payload)}")
     for variant, artifact in manifest["artifacts"].items():
         print(f"{variant}: {len(artifact['files'])} files, SHA-256 {artifact['sha256']}")
-    print("Booking code SHA-256 (generated Astro key and checkout path excluded): " + manifest["artifacts"]["booking-server"]["codeSha256"])
+    print("Booking code SHA-256 (generated Astro key, paths and chunk IDs normalized): " + manifest["artifacts"]["booking-server"]["codeSha256"])
 
 
 if __name__ == "__main__":

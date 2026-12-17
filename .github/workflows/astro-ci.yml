@@ -74,7 +74,11 @@ jobs:
       - name: Build and verify booking server
         run: |
           mv dist "$RUNNER_TEMP/candidate-builds/editorial-review"
-          npm run build:booking-server
+          NETWORK=vh-candidate-ambient-build-sentinel npm run build:booking-server
+          if grep -R -F -q 'vh-candidate-ambient-build-sentinel' dist; then
+            echo "Booking build unexpectedly embedded an ambient environment value"
+            exit 1
+          fi
           npm run check:booking-server
           mv dist "$RUNNER_TEMP/candidate-builds/booking-server"
       - name: Rehearse the isolated Phase A static storefront

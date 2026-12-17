@@ -15,6 +15,18 @@ const allowedDomains = [process.env.BOOKING_ADMIN_ORIGIN, process.env.BOOKING_CU
 export default defineConfig({
   ...(allowedDomains.length ? { security: { allowedDomains } } : {}),
   ...(bookingServer ? { adapter: node({ mode: 'standalone' }) } : {}),
+  vite: {
+    plugins: [{
+      name: 'visit-hurghada-astro-actions-build-mode',
+      enforce: 'pre',
+      transform(source, id) {
+        if (!id.endsWith('/node_modules/astro/dist/actions/runtime/client.js') ||
+          !source.includes('import.meta.env?.PROD')) return;
+        // A direct Vite flag read avoids embedding the ambient build environment in SSR output.
+        return { code: source.replaceAll('import.meta.env?.PROD', 'import.meta.env.PROD'), map: null };
+      }
+    }]
+  },
   integrations: [
     developmentRoutes({ editorialReview: process.env.PUBLIC_VH_EDITORIAL_REVIEW === "1" && !bookingServer,
       privateStaging: bookingServer && process.env.VH_PRIVATE_STAGING === "1" }),
