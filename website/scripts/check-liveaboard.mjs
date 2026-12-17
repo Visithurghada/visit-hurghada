@@ -60,13 +60,16 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
   assert.equal(await admin.getByRole("button", { name: "Mark reviewed" }).count(), 1);
   assert.match(await admin.locator("main").textContent(), /4 guest places/);
 
+  await admin.locator("#liveaboard-reserve [name=category]").selectOption("shared-deck");
   await admin.locator("#liveaboard-reserve [name=occupancy]").selectOption("shared");
   await admin.locator("#liveaboard-reserve [name=sharing_group]").selectOption("women");
   for (const [field, value] of Object.entries({ passengers: "Synthetic First", ...guest, extras: "equipment", offer: "fixture-early" })) {
     await admin.locator(`#liveaboard-reserve [name=${field}]`).fill(value);
   }
+  const quotePost = admin.waitForResponse(response => response.request().method() === "POST");
   await admin.getByRole("button", { name: "Review quote" }).click();
-  await admin.locator("#liveaboard-quote").waitFor();
+  assert.equal((await quotePost).status(), 200, "Shared cabin quote must render for the chosen category");
+  await admin.locator("#liveaboard-quote").waitFor({ timeout: 5000 });
   assert.match(await admin.locator("#liveaboard-quote").textContent(), /12[.]75/);
   const firstForm = Object.fromEntries(await admin.locator("#liveaboard-quote input[type=hidden]").evaluateAll(elements =>
     elements.map(field => [field.name, field.value])));
