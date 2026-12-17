@@ -58,6 +58,17 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
       [text("Travel date", "Reisedatum"), [experience.date, booking.quotation.departure].filter(Boolean).join(" ")],
       [text("Adults / children / infants", "Erwachsene / Kinder / Kleinkinder"), `${adults} / ${children} / ${infants}`]
     );
+    if (booking.liveaboard) {
+      const trip = booking.liveaboard;
+      rows.push(
+        [text("Vessel", "Schiff"), trip.vessel],
+        [text("Departure and arrival ports", "Abfahrts- und Ankunftshafen"), `${trip.departurePort} → ${trip.arrivalPort}`],
+        [text("Return date", "Rückkehrdatum"), trip.endsOn],
+        [text("Cabin category", "Kabinenkategorie"), trip.cabinCategory],
+        [text("Itinerary", "Reiseroute"), trip.itinerary.join(" · ")],
+        [text("Cancellation terms", "Stornierungsbedingungen"), trip.cancellation]
+      );
+    }
     if (accommodation.hotelName) rows.push([text("Hotel supplied for pickup", "Für die Abholung angegebenes Hotel"), accommodation.hotelName]);
   }
 
@@ -112,7 +123,7 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
       ? text("Test document only. No amount is due and no tax invoice has been issued.",
         "Nur ein Testdokument. Es ist kein Betrag fällig und es wurde keine Steuerrechnung ausgestellt.")
       : text("Travel times are local to Egypt.", "Reisezeiten sind ägyptische Ortszeit."),
-    watermark: payment || manual?.scope === "rehearsal" || (booking.product === "experience" && booking.privateCatalogReleaseId)
+    watermark: payment || manual?.scope === "rehearsal" || (booking.product === "experience" && (booking.privateCatalogReleaseId || booking.liveaboard))
       ? "PRIVATE SIMULATION" : null,
     rows: rows.map(([key, value]) => [key, clean(value)] as const)
   };

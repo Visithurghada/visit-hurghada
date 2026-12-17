@@ -101,7 +101,12 @@ export async function resolvePaymentTerms(connection: Pool | PoolConnection, boo
     `SELECT * FROM admin_payment_policy_revisions WHERE scope = 'product' AND subject_id = ? ORDER BY policy_id DESC LIMIT 1`,
     [product]);
   let rule = override;
-  if (!rule) {
+  if (!rule && booking.product === "experience" && booking.liveaboard) {
+    [[rule]] = await connection.execute<PolicyRow[]>(
+      `SELECT p.* FROM admin_payment_policy_revisions p JOIN admin_suppliers s ON s.supplier_id=p.subject_id
+       WHERE p.scope='supplier' AND p.subject_id=? AND s.status='active' ORDER BY p.policy_id DESC LIMIT 1`,
+      [booking.liveaboard.supplier]);
+  } else if (!rule) {
     const [suppliers] = await connection.execute<RowDataPacket[]>(
       `SELECT a.supplier_id, MAX(a.booking_mode IS NOT NULL) AS is_departure
        FROM admin_supplier_assignments a JOIN admin_suppliers s USING (supplier_id)
