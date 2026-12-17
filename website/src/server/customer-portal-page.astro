@@ -8,7 +8,7 @@ import {
 } from "./customer-portal";
 import { getLocalizedExperience } from "../i18n/experience-registry";
 import { bookingPdfModel, isBookingPdfKind, renderBookingPdf } from "./booking-pdfs";
-import { getManualPaymentRehearsal } from "./manual-payment-rehearsals";
+import { getManualPayment, manualPaymentNote } from "./manual-payments";
 import { getSyntheticPayment } from "./synthetic-payments";
 import business from "../data/business-config.json";
 
@@ -28,14 +28,13 @@ if (method === "POST" && Astro.request.headers.get("origin") !== origin) return 
 for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
 
 let payment: Awaited<ReturnType<typeof getSyntheticPayment>> = null;
-let rehearsal: Awaited<ReturnType<typeof getManualPaymentRehearsal>> = null;
+let manual: Awaited<ReturnType<typeof getManualPayment>> = null;
 let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
 let changes: Awaited<ReturnType<typeof getCustomerChanges>> = [];
 let reference: string | null = null;
 let error = "";
-const paymentNote = () => payment || rehearsal
-  ? label("Private simulation. No payment is due.", "Private Simulation. Es ist keine Zahlung fällig.")
-  : undefined;
+const paymentNote = () => manual ? manualPaymentNote(manual.scope, language)
+  : payment ? manualPaymentNote("rehearsal", language) : undefined;
 try {
   const pool = getAdminPool();
   reference = await customerReference(pool, token);
@@ -72,14 +71,14 @@ try {
       changes = await getCustomerChanges(pool, reference);
       if (booking.status === "approved") {
         payment = await getSyntheticPayment(pool, reference);
-        rehearsal = await getManualPaymentRehearsal(pool, reference);
+        manual = await getManualPayment(pool, reference);
       }
     }
   }
   const kind = Astro.url.searchParams.get("pdf");
   if (kind) {
     if (!reference || !booking || booking.status !== "approved" || !isBookingPdfKind(kind)) return respond(404, "Not found");
-    const model = bookingPdfModel(kind, language, reference, booking.request, payment, rehearsal);
+    const model = bookingPdfModel(kind, language, reference, booking.request, payment, manual);
     if (!model) return respond(404, "Not found");
     return new Response(new Uint8Array(await renderBookingPdf(model)), {
       headers: { ...adminHeaders, "Content-Type": "application/pdf",
@@ -142,7 +141,7 @@ const printable = booking?.status === "approved" && booking && reference ? forma
             <dt>{label("Confirmed price", "Bestätigter Preis")}</dt>
             <dd>{new Intl.NumberFormat(de ? "de-DE" : "en", { style: "currency", currency: "EUR" }).format(amount)}</dd>
           </>}
-          <dt>{label("Payment status", "Zahlungsstatus")}</dt><dd>{payment || rehearsal
+          <dt>{label("Payment status", "Zahlungsstatus")}</dt><dd>{manual?.scope === "external" ? paymentNote() : payment || manual
             ? label("Simulation only. See applicable payment documents below.", "Nur Simulation. Verfügbare Zahlungsdokumente stehen unten.")
             : label("Contact us for the current payment status.", "Kontaktiere uns für den aktuellen Zahlungsstatus.")}</dd>
         </dl>
@@ -152,11 +151,11 @@ const printable = booking?.status === "approved" && booking && reference ? forma
           <ul>
             <li><a href="?pdf=confirmation">{label("Download confirmation PDF", "Bestätigung als PDF herunterladen")}</a></li>
             <li><a href="?pdf=voucher">{label("Download travel voucher", "Reisegutschein herunterladen")}</a></li>
-            {payment && !rehearsal && !payment.expired && !Number(payment.captured_minor) && (
+            {payment && !manual && !payment.expired && !Number(payment.captured_minor) && (
               <li><a href="?pdf=payment-request">{label("Download payment request", "Zahlungsaufforderung herunterladen")}</a></li>)}
-            {(rehearsal || Number(payment?.captured_minor) > 0) && (
+            {(manual || Number(payment?.captured_minor) > 0) && (
               <li><a href="?pdf=receipt">{label("Download payment receipt", "Zahlungsbeleg herunterladen")}</a></li>)}
-            {rehearsal && <li><a href="?pdf=invoice-specimen">{label("Download invoice specimen", "Musterrechnung herunterladen")}</a></li>}
+            {manual?.scope === "rehearsal" && <li><a href="?pdf=invoice-specimen">{label("Download invoice specimen", "Musterrechnung herunterladen")}</a></li>}
           </ul>
         </section>}
         <section>

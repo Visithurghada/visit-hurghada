@@ -37,7 +37,7 @@ async function unusedPort() {
   return port;
 }
 try {
-  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal", "synthetic-payments", "synthetic-payments", "manual-payment-rehearsals", "manual-payment-rehearsals"]) {
+  for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions", "availability", "availability", "liveaboard-inventory", "liveaboard-inventory", "catalog-releases", "catalog-releases", "suppliers", "suppliers", "customer-portal", "customer-portal", "synthetic-payments", "synthetic-payments", "manual-payment-rehearsals", "manual-payment-rehearsals", "manual-payments", "manual-payments"]) {
     const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
     for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
   }
@@ -188,9 +188,9 @@ try {
     headers: { Origin: origin }, form: { action: "approve" }
   })).status(), 403);
 
-  async function login(context, operator, heading = "Bookings") {
+  async function login(context, operator, heading = "Bookings", loginUrl = base) {
     const page = await context.newPage();
-    await page.goto(base);
+    await page.goto(loginUrl);
     await page.getByLabel("Operator ID").fill(operator);
     await page.getByLabel("Password", { exact: true }).fill(password);
     const post = page.waitForResponse(response => response.request().method() === "POST");
@@ -860,7 +860,9 @@ try {
 
   const peerOrigin = `https://localhost:${await unusedPort()}`;
   peerServer = spawn(process.execPath, ["dist/server/entry.mjs"], {
-    env: { ...serverEnv, PORT: new URL(peerOrigin).port, BOOKING_CUSTOMER_ORIGIN: peerOrigin }, stdio: "inherit"
+    env: { ...serverEnv, PORT: new URL(peerOrigin).port, BOOKING_CUSTOMER_ORIGIN: peerOrigin, BOOKING_ADMIN_ORIGIN: peerOrigin,
+      BOOKING_MANUAL_PAYMENT_REHEARSAL: "0", BOOKING_SYNTHETIC_PAYMENTS_ENABLED: "0", BOOKING_MANUAL_PAYMENTS_ENABLED: "1" },
+    stdio: "inherit"
   });
   const limitedCustomer = await browser.newContext({ ignoreHTTPSErrors: true });
   const peerPortal = peerOrigin + "/en/manage-booking/";
@@ -881,6 +883,81 @@ try {
   assert.deepEqual(responses.map(response => response.status()).sort(), [...Array(8).fill(401), ...Array(8).fill(429)]);
   await limitedCustomer.close();
   console.log("Customer login rate limit shared across two booking-server processes; expired sessions deny PDF downloads.");
+
+  const manualReferences = await Promise.all([seed("transfer", "en"), seed("transfer", "de")]);
+  for (const reference of manualReferences) {
+    assert.equal((await decision(reviewerContext, reference, { csrf, action: "approve", availability: "confirmed" })).status(), 303);
+  }
+  const settlementBase = peerOrigin + "/admin/bookings/";
+  const settlementAdmin = await browser.newContext({ ignoreHTTPSErrors: true });
+  const settlementReviewer = await browser.newContext({ ignoreHTTPSErrors: true });
+  const settlementPage = await login(settlementAdmin, "administrator", "Bookings", settlementBase);
+  const readonlyPage = await login(settlementReviewer, "reviewer", "Bookings", settlementBase);
+  const [unpaid] = manualReferences;
+  await settlementPage.goto(settlementBase + unpaid + "/");
+  await readonlyPage.goto(settlementBase + unpaid + "/");
+  const paymentForm = settlementPage.locator("form").filter({ has: settlementPage.getByRole("button", { name: "Record verified payment" }) });
+  const settlementCsrf = await paymentForm.locator("input[name=csrf]").inputValue();
+  const readCsrf = await readonlyPage.locator("input[name=csrf]").first().inputValue();
+  const amount = await paymentForm.locator("input[name=amount]").inputValue();
+  const form = { csrf: settlementCsrf, action: "record-manual-payment", amount, received: "confirmed", evidence: "ci-ledger-0001" };
+  const settle = (reference, override = {}, context = settlementAdmin) => context.request.post(settlementBase + reference + "/", {
+    headers: { Origin: peerOrigin }, form: { ...form, ...override }, maxRedirects: 0
+  });
+  assert.equal((await settle(unpaid, { csrf: readCsrf }, settlementReviewer)).status(), 403);
+  assert.equal((await settle(unpaid, { csrf: "invalid" })).status(), 403);
+  assert.equal((await decision(approverContext, unpaid, { ...form, csrf: manualCsrf })).status(), 403);
+  assert.equal((await settle(aged)).status(), 422);
+  assert.equal((await settle(unpaid, { received: "" })).status(), 422);
+  assert.equal((await settle(unpaid, { amount: "1" })).status(), 422);
+  assert.equal((await settle(transfer)).status(), 409);
+  const race = await Promise.all(manualReferences.map(reference => settle(reference)));
+  assert.deepEqual(race.map(response => response.status()).sort(), [303, 409]);
+  const settled = manualReferences[race.findIndex(response => response.status() === 303)];
+  const outstanding = manualReferences.find(reference => reference !== settled);
+  await settlementPage.goto(settlementBase);
+  await settlementPage.getByLabel("Manual payment").selectOption("recorded");
+  await settlementPage.getByRole("button", { name: "Filter bookings" }).click();
+  assert.equal(await settlementPage.locator(".bookings li").count(), 1);
+  assert.match(await settlementPage.locator(".bookings").textContent(), new RegExp(settled));
+  const pendingSearch = settlementBase + "?" + new URLSearchParams({ q: outstanding, payment: "unrecorded" });
+  await settlementPage.goto(pendingSearch);
+  assert.equal(await settlementPage.locator(".bookings li").count(), 1);
+  assert.match(await settlementPage.locator(".bookings").textContent(), new RegExp(outstanding));
+  assert.equal((await settlementReviewer.request.get(pendingSearch)).status(), 403);
+  assert.equal((await settle(settled, { evidence: "CI-LEDGER-0001" })).status(), 303);
+  assert.equal((await settle(settled, { evidence: "CI-LEDGER-0002" })).status(), 409);
+  assert.equal(await createSyntheticPayment(pool, settled, "synthetic fixture", new Date(Date.now() + 86400000)), null);
+  const [ledger] = await pool.query("SELECT amount_minor, currency, evidence_ref, recorded_by FROM booking_manual_payments");
+  assert.deepEqual({ ...ledger[0], amount_minor: Number(ledger[0].amount_minor) }, {
+    amount_minor: Number(amount), currency: "EUR", evidence_ref: "CI-LEDGER-0001", recorded_by: "administrator"
+  });
+  assert.equal(ledger.length, 1);
+  await settlementPage.goto(settlementBase + settled + "/");
+  assert.match(await settlementPage.locator(".message").textContent(), /verified manually|manuell bestätigt/);
+  assert.doesNotMatch(await settlementPage.locator(".message").textContent(), /pay in cash|in bar/);
+  assert.match(await settlementPage.getByText(/Full payment verified/).textContent(), /CI-LEDGER-0001.*administrator/);
+
+  await settlementPage.getByRole("button", { name: "Issue one-time code" }).click();
+  const settlementCode = await settlementPage.locator("#customer-access-code").textContent();
+  await pool.query("DELETE FROM customer_login_limits");
+  const settlementCustomer = await browser.newContext({ ignoreHTTPSErrors: true });
+  assert.equal((await portalPost(settlementCustomer, peerPortal,
+    { action: "login", reference: settled, code: settlementCode }, peerOrigin)).status(), 303);
+  for (const locale of [peerPortal, peerOrigin + "/de/buchung-verwalten/"]) {
+    assert.equal((await settlementCustomer.request.get(locale + "?pdf=invoice-specimen")).status(), 404);
+    assert.equal((await settlementCustomer.request.get(locale + "?pdf=payment-request")).status(), 404);
+    const receipt = await settlementCustomer.request.get(locale + "?pdf=receipt");
+    assert.equal(receipt.status(), 200);
+    const receiptText = execFileSync("pdftotext", ["-", "-"], { input: await receipt.body(), encoding: "utf8" });
+    assert.match(receiptText, /Verified manual payment|Bestätigter manueller Zahlungseingang/);
+    assert.doesNotMatch(receiptText, /CI-LEDGER-0001|PRIVATE SIMULATION/);
+    assert.ok(receiptText.includes(settled));
+  }
+  await settlementCustomer.close();
+  await settlementAdmin.close();
+  await settlementReviewer.close();
+  console.log("Isolated manual settlement passed: role and CSRF gates, exact amount, cross-booking duplicate race, audit, and bilingual customer receipts.");
 
   const oldCookie = (await reviewerContext.cookies()).find(item => item.name === "__Host-vh-booking-admin");
   await reviewer.getByRole("button", { name: "Sign out" }).click();
