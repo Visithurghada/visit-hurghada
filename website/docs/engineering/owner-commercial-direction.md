@@ -9,6 +9,7 @@ The owner brief of December 8, 2026 approves preparation of the following change
 | Other WordPress URLs | Prepare verified mappings. Resolve the 35 unresolved dispositions with specific evidence and keep uncertain equivalence open. |
 | Payments and confirmation | Begin commercial booking with supplier verification, operator confirmation and manually arranged payments. The existing synthetic gateway remains isolated. |
 | Hosting, confirmed December 9, 2026 | Hostinger Business Web Hosting for visit-hurghada.de. Owner reports MySQL, phpMyAdmin, FTP and SSH in hPanel and a separate Node.js app on a temporary Hostinger hostname. Evaluate existing hosting first. |
+| Independent preview, owner-confirmed hPanel evidence, December 9, 2026 | The owner verified spare Business Web Hosting capacity and both ZIP and Git source options for a new Node app, plus a separate temporary hostname, Node routing, HTTPS, environment variables and rollback controls. ZIP is preferred for the independent Phase A review app. Runtime acceptance and separate authorization are pending. |
 | Phase A content, approved December 9, 2026 | Owner approved the informational content for the existing bilingual homepage, transfer and contact pages. Legal approval, media rights, visual acceptance, upload, publication and deployment authorization remain open. |
 | Release | Ship approved sections in phases. The conditional target for the informational storefront is December 21, 2026. |
 
