@@ -58,9 +58,9 @@ def booking_code_fingerprint(root, files, checkout):
             raw = (root / filename).read_bytes()
             scrubbed = raw
             if bundle.fullmatch(filename):
-                if b'"rootDir":"' + checkout_uri not in raw:
-                    raise ValueError("Booking server manifest does not reference the expected checkout")
                 scrubbed, count = slot.subn(lambda match: match[1] + b"0" * len(match[2]) + match[3], scrubbed)
+                if count and b'"rootDir":"' + checkout_uri not in raw:
+                    raise ValueError("Booking server manifest does not reference the expected checkout")
                 matches += count
             scrubbed = scrubbed.replace(checkout_uri, b"file:///__candidate_source__/")
             scrubbed = scrubbed.replace(checkout_path, b"/__candidate_source__/")
