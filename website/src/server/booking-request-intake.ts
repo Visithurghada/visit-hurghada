@@ -1,3 +1,4 @@
+import type { LiveaboardSnapshot } from "./liveaboard-reservations.ts";
 import business from "../data/business-config.json" with { type: "json" };
 import {
   getReviewedExperiencePrice,
@@ -15,6 +16,7 @@ import { getReviewedTransferPrice } from "../lib/private-transfers.ts";
 type ExperienceIntake = {
   product: "experience";
   privateCatalogReleaseId?: string;
+  liveaboard?: LiveaboardSnapshot;
   draft: NonNullable<NonNullable<BookingRequestResult["draft"]>["draft"]>;
   quotation: NonNullable<NonNullable<BookingRequestResult["draft"]>["quotation"]>;
   legalAcceptance: NonNullable<BookingRequestResult["legal"]>["entries"];

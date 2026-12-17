@@ -56,6 +56,7 @@ export default defineConfig({
               entrypoint: './src/server/supplier-admin-page.astro',
               prerender: false
             });
+            injectRoute({ pattern: '/admin/liveaboard/', entrypoint: './src/server/liveaboard-admin-page.astro', prerender: false });
             injectRoute({ pattern: '/api/synthetic-payment-events', entrypoint: './src/server/synthetic-payment-endpoint.ts', prerender: false });
             injectRoute({
               pattern: '/api/booking-requests',

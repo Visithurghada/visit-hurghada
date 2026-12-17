@@ -141,6 +141,7 @@ try {
         }
         if (result.status === "not-found") return respond(404, "Booking not found");
         const inventoryErrors: Record<string, string> = {
+          "liveaboard-hold-unavailable": "The sailing needs supplier confirmation and the cabin hold must still be active.",
           "inventory-blocked": "The requested date is blocked in availability.",
           "inventory-full": "The departure has too few seats left for this party.",
           "inventory-cutoff": "The departure booking cutoff has passed.",
@@ -237,6 +238,9 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
             <dt>Payment preference</dt><dd>{request.draft.paymentPreference === "cash" ? "Cash on the day" : "Manual payment link"}</dd>
           </dl>
           <h2>Availability review</h2>
+          {request.product === "experience" && request.liveaboard && <p>
+            Liveaboard · {request.liveaboard.vessel} · <a href={`/admin/liveaboard/?departure=${request.liveaboard.departureId}`}>Inspect cabin hold</a>
+          </p>}
           {experience && request.product === "experience" && <dl>
             <dt>Experience</dt><dd>{experienceTitle ?? experience.tourId} ({experience.tourId})</dd>
             <dt>Departure (Egypt time)</dt><dd>{experience.date} {request.quotation.departure}</dd>

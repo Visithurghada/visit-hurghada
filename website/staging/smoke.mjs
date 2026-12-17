@@ -9,7 +9,7 @@ const credentials = Object.fromEntries((await readFile(new URL("../../.staging.e
   .trim().split("\n").map(line => line.split("=")));
 const unauthenticated = await request.newContext({ ignoreHTTPSErrors: true });
 try {
-  for (const route of ["/en/", "/dev/content/en/index/", "/admin/bookings/", "/_staging/booking-rehearsal"]) {
+  for (const route of ["/en/", "/dev/content/en/index/", "/admin/bookings/", "/admin/liveaboard/", "/_staging/booking-rehearsal"]) {
     assert.equal((await unauthenticated.get(origin + route)).status(), 401);
   }
 } finally {
@@ -50,7 +50,7 @@ try {
   await page.getByRole("heading", { name: "Bookings" }).waitFor();
   const cookie = (await context.cookies()).find(value => value.name === "__Host-vh-booking-admin");
   assert.ok(cookie?.secure && cookie.httpOnly);
-  for (const route of ["bookings", "products", "pricing", "availability", "suppliers", "catalog-releases"]) {
+  for (const route of ["bookings", "products", "pricing", "availability", "suppliers", "catalog-releases", "liveaboard"]) {
     assert.equal((await page.goto(origin + "/admin/" + route + "/")).status(), 200, route);
   }
   await page.goto(origin + "/admin/bookings/");

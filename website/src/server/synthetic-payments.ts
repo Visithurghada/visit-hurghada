@@ -56,7 +56,7 @@ export async function createSyntheticPayment(pool: Pool, reference: string, oper
       `SELECT request_key, payload FROM booking_requests WHERE reference = ? FOR UPDATE`, [reference.toLowerCase()]
     );
     const request = parseBookingPayload(rows[0]?.payload);
-    if (!request) return null;
+    if (!request || (request.product === "experience" && request.liveaboard)) return null;
     const requestKey = rows[0].request_key;
     const [[settled]] = await connection.execute<RowDataPacket[]>(
       `SELECT EXISTS(SELECT 1 FROM booking_manual_payments WHERE request_key = ?) OR
