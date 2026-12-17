@@ -81,7 +81,7 @@ export async function rehearseBookingLifecycle({ origin, page, browser, previewO
         const response = await portal.request.get(origin + route + "?pdf=invoice-specimen");
         assert.equal(response.status(), 200);
         assert.equal(response.headers()["content-type"], "application/pdf");
-        assert.equal(response.headers()["cache-control"], "no-store");
+        assert.equal(response.headers()["cache-control"], "private, no-store");
         assert.equal(response.headers()["x-robots-tag"], "noindex, nofollow");
         const pdf = execFileSync("pdftotext", ["-", "-"], { input: await response.body(), encoding: "utf8" });
         assert.match(pdf, title);

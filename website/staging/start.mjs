@@ -15,6 +15,8 @@ import { createBookingRequestStore } from "../src/server/booking-request-store.t
 import { receiveBookingRequest } from "../src/server/booking-request-intake.ts";
 
 const origin = new URL(process.env.STAGING_ORIGIN);
+const suppliedRevision = process.env.STAGING_SOURCE_REVISION ?? "";
+const revision = /^[a-f0-9]{40}(?:-dirty)?$/.test(suppliedRevision) ? suppliedRevision : "unverified";
 const local = origin.origin === "https://localhost:4321";
 const loopbackDatabase = local && process.env.BOOKING_DB_HOST === "127.0.0.1";
 if (origin.origin !== process.env.STAGING_ORIGIN ||
@@ -77,6 +79,7 @@ const forward = async (request, response) => {
     response.writeHead(401, { "WWW-Authenticate": 'Basic realm="Visit Hurghada private staging"' }).end();
     return;
   }
+  response.setHeader("X-Visit-Hurghada-Revision", revision);
   if (request.url === "/_staging/health") {
     try {
       await pool.query("SELECT 1");

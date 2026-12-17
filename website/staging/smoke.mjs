@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium, request } from "playwright";
@@ -18,6 +19,7 @@ try {
     for (const method of ["GET", "HEAD"]) {
       const response = await unauthenticated.fetch(origin + route, { method, maxRedirects: 0 });
       assert.equal(response.status(), 401, method + " " + route);
+      assert.equal(response.headers()["x-visit-hurghada-revision"], undefined);
       assertPrivateHeaders(response);
     }
   }
@@ -33,7 +35,11 @@ try {
   });
   const page = await context.newPage();
   const warmed = new Set(["/en/", "/admin/bookings/", "/en/manage-booking/?pdf=receipt"]);
-  assert.equal((await context.request.get(origin + "/_staging/health")).status(), 204);
+  const health = await context.request.get(origin + "/_staging/health");
+  assert.equal(health.status(), 204);
+  const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  assert.equal(health.headers()["x-visit-hurghada-revision"], revision);
+  console.log("Authenticated staging source revision " + revision);
   for (const route of ["/en/", "/de/", "/dev/content/en/index/", "/dev/content/de/index/",
     "/dev/content/en/category-activities/", "/dev/experiences/preview/de/luxor-tagesausflug/",
     "/en/transfers/", "/de/flughafentransfer/", "/dev/transfers-en/", "/dev/transfers-de/", "/en/checkout/", "/de/checkout/"]) {
