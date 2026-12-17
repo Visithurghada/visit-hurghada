@@ -42,7 +42,12 @@ export function readPaymentPolicy(form: URLSearchParams) {
   const balanceBeforeDays = unsigned(form.get("balance_before_days"), 730);
   if (!approvalEvidence || approvalEvidence.length > 300 || form.get("approved") !== "yes" ||
     balanceBeforeDays === null || (kind !== "full" && kind !== "percentage" && kind !== "fixed")) return null;
-  const depositValue = kind === "full" ? 0 : unsigned(form.get("deposit_value"), kind === "percentage" ? 9999 : 999_999_999_999);
+  const percentage = form.get("deposit_percentage") ?? "";
+  const fixed = form.get("deposit_minor") ?? "";
+  if ((kind !== "percentage" && percentage) || (kind !== "fixed" && fixed)) return null;
+  const percentParts = /^(\d{1,2})(?:[.,](\d{1,2}))?$/.exec(percentage);
+  const depositValue = kind === "full" ? 0 : kind === "fixed" ? unsigned(fixed, 999_999_999_999)
+    : percentParts ? Number(percentParts[1]) * 100 + Number((percentParts[2] ?? "").padEnd(2, "0")) : null;
   const depositAfterDays = kind === "full" ? null : unsigned(form.get("deposit_after_days"), 730);
   if (kind !== "full" && (!depositValue || depositAfterDays === null)) return null;
   return { kind, depositValue: depositValue ?? 0, depositAfterDays, balanceBeforeDays, approvalEvidence };

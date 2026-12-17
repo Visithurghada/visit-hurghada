@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { calculatePaymentTerms } from "../src/server/payment-terms.ts";
 
-export async function checkFlexiblePayments({ pool, origin, admin, reviewer, browser, seed, supplierId }) {
+export async function checkFlexiblePayments({ pool, origin, admin, reviewer, browser, seed, supplierId, legacyUnpaid }) {
   const transfers = await Promise.all([
     seed("transfer", "en"), seed("transfer", "de", "shared", true), seed("transfer", "en")
   ]);
@@ -32,15 +33,15 @@ export async function checkFlexiblePayments({ pool, origin, admin, reviewer, bro
     (supplier_id,assignment_key,product_id) VALUES (?,?,?)`, [supplierId, "airport:hurghada", "airport:hurghada"]);
 
   assert.equal((await supplierPost(suppliers + supplierId + "/", {
-    ...approvedPolicy, kind: "percentage", deposit_value: "2500", approved: ""
+    ...approvedPolicy, kind: "percentage", deposit_percentage: "25,00", approved: ""
   })).status(), 422);
   assert.equal((await supplierPost(suppliers + supplierId + "/", {
-    ...approvedPolicy, kind: "percentage", deposit_value: "2500"
+    ...approvedPolicy, kind: "percentage", deposit_percentage: "25,00"
   })).status(), 303);
   assert.equal((await approve(percentage, { payment_terms_accepted: "" })).status(), 409);
   assert.equal((await approve(percentage)).status(), 303);
   assert.equal((await supplierPost(suppliers, {
-    ...approvedPolicy, kind: "fixed", product: "airport:hurghada", deposit_value: "600"
+    ...approvedPolicy, kind: "fixed", product: "airport:hurghada", deposit_minor: "600"
   })).status(), 303);
   assert.equal((await approve(fixed, { payment_policy: "1" })).status(), 409);
   assert.equal((await approve(fixed)).status(), 303);
@@ -79,6 +80,20 @@ export async function checkFlexiblePayments({ pool, origin, admin, reviewer, bro
     try { await clock.query("SET timestamp = DEFAULT"); } finally { clock.release(); }
   }
 
+  // Re-run the additive migration with a payment from the pre-event schema already present.
+  await pool.execute(`INSERT INTO booking_manual_payments
+    SELECT r.request_key, JSON_VALUE(r.payload, '$.quotation.totalCents'), 'EUR',
+      'CI-HISTORIC-RECEIPT', 'historic fixture', '2020-01-01 12:00:00.000'
+    FROM booking_requests r WHERE r.reference = ?`, [legacyUnpaid]);
+  const migration = await readFile(new URL("../database/flexible-manual-payments.sql", import.meta.url), "utf8");
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (const statement of migration.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
+  }
+  const [[historic]] = await pool.query(`SELECT p.recorded_by, p.recorded_at FROM booking_manual_payments p
+    JOIN booking_manual_evidence e USING(evidence_ref,request_key) WHERE p.evidence_ref = 'CI-HISTORIC-RECEIPT'`);
+  assert.equal(historic.recorded_by, "historic fixture");
+  assert.equal(historic.recorded_at.toISOString(), "2020-01-01T12:00:00.000Z");
+
   const fixedPage = root + fixed + "/";
   const eventForm = { action: "append-payment-event", kind: "payment", amount: "600",
     evidence: "ci-flex-deposit", reason: "", verified: "yes" };
@@ -90,6 +105,7 @@ export async function checkFlexiblePayments({ pool, origin, admin, reviewer, bro
   assert.equal((await formPost(reviewer, fixedPage, eventForm, reviewerCsrf)).status(), 403);
   assert.equal((await event({ csrf: "invalid" })).status(), 403);
   assert.equal((await event({ evidence: "CI-LEDGER-0001" })).status(), 409, "legacy accounting reference cannot be reused");
+  assert.equal((await event({ evidence: "CI-HISTORIC-RECEIPT" })).status(), 409, "migrated accounting reference cannot be reused");
   const duplicate = await Promise.all([event(), event({ evidence: "CI-FLEX-DEPOSIT" })]);
   assert.deepEqual(duplicate.map(response => response.status()), [303, 303]);
   assert.equal((await event({ amount: "601" })).status(), 409);

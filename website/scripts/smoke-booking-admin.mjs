@@ -956,7 +956,7 @@ try {
     assert.ok(receiptText.includes(settled));
   }
   await settlementCustomer.close();
-  await checkFlexiblePayments({ pool, origin: peerOrigin, admin: settlementPage, reviewer: readonlyPage, browser, seed, supplierId });
+  await checkFlexiblePayments({ pool, origin: peerOrigin, admin: settlementPage, reviewer: readonlyPage, browser, seed, supplierId, legacyUnpaid: outstanding });
   await settlementAdmin.close();
   await settlementReviewer.close();
   console.log("Isolated manual settlement passed: role and CSRF gates, exact amount, cross-booking duplicate race, audit, and bilingual customer receipts.");

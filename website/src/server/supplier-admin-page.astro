@@ -109,7 +109,8 @@ const activeAssignments = record?.assignments.filter(item => item.active) ?? [];
       <label>Payment terms <select name="kind">
         <option value="full">Full payment</option><option value="percentage">Percentage deposit</option><option value="fixed">Fixed deposit</option>
       </select></label>
-      <label>Deposit value (basis points or EUR cents) <input name="deposit_value" type="number" min="1" step="1" /></label>
+      <label>Percentage deposit (%) <input name="deposit_percentage" inputmode="decimal" maxlength="5" /></label>
+      <label>Fixed deposit (EUR cents) <input name="deposit_minor" type="number" min="1" step="1" /></label>
       <label>Deposit due days after confirmation <input name="deposit_after_days" type="number" min="0" max="730" step="1" /></label>
       <label>Balance due days before departure <input name="balance_before_days" type="number" min="0" max="730" step="1" required /></label>
       <label>Approval evidence <input name="approval_evidence" maxlength="300" required /></label>
@@ -117,7 +118,7 @@ const activeAssignments = record?.assignments.filter(item => item.active) ?? [];
       <button>Approve payment policy</button>
     </form>}
     {policies.length > 0 && <ul aria-label="Recent approved payment policy revisions">{policies.map(policy => <li>
-      {policy.subject_id} · {policy.kind}{policy.kind !== "full" && ` · ${policy.deposit_value} ${policy.kind === "fixed" ? "EUR cents" : "basis points"}, due ${policy.deposit_after_days} days after confirmation`}
+      {policy.subject_id} · {policy.kind}{policy.kind !== "full" && ` · ${policy.kind === "fixed" ? policy.deposit_value + " EUR cents" : Number(policy.deposit_value) / 100 + "%"}, due ${policy.deposit_after_days} days after confirmation`}
       · Balance due {policy.balance_before_days} days before departure · {policy.approval_evidence} · {policy.approved_by} · {policy.approved_at.toISOString()}
     </li>)}</ul>}
   </section>}
