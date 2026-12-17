@@ -5,8 +5,8 @@ import { adminCookie, adminHeaders, adminResponse as respond, canDecideBookings,
   loadAdminConfig, readAdminForm, validAdminCsrf } from "./booking-admin-auth";
 import { getAdminPool } from "./booking-admin-data";
 import { dbJson, liveaboardEnabled, readJson, readSailing } from "./liveaboard-configuration";
-import { confirmSailing, createSailing, liveaboardDashboard, recordCharterInquiry,
-  reserveLiveaboard, reviewCharterInquiry, saveVessel } from "./liveaboard-reservations";
+import { updateSailingStatus, createSailing, liveaboardDashboard, recordCharterInquiry,
+  reserveLiveaboard, revisePassengerManifest, reviewCharterInquiry, saveVessel } from "./liveaboard-reservations";
 
 export const prerender = false;
 const root = "/admin/liveaboard/";
@@ -44,10 +44,11 @@ try {
       let result: string;
       if (action === "charter") result = await recordCharterInquiry(pool, form, session.id);
       else if (action === "review-charter") result = await reviewCharterInquiry(pool, form, session.id);
+      else if (action === "revise-passengers") result = await revisePassengerManifest(pool, form, session.id);
       else {
         if (!administrator) return respond(403, "Liveaboard administration restricted");
         if (action === "vessel") result = await saveVessel(pool, form);
-        else if (action === "confirm-sailing") result = await confirmSailing(pool, form);
+        else if (action === "confirm-sailing" || action === "pause" || action === "resume") result = await updateSailingStatus(pool, form, session.id);
         else if (action === "sailing") {
           const sailing = readSailing(readJson(form.get("manifest") ?? ""));
           if (!sailing || form.get("verified") !== "yes") return respond(422, "Approved supplier evidence and a valid departure manifest are required");
@@ -105,15 +106,34 @@ const key = randomUUID();
       <label>Supplier confirmation evidence <input name="evidence" required maxlength="300" /></label>
       <button name="action" value="confirm-sailing">Confirm departure status</button>
     </form>}
+    {administrator && <form method="post">
+      <input type="hidden" name="csrf" value={session.csrf} />
+      <input type="hidden" name="departure" value={departure.departure_id} />
+      <label>Reason or supplier evidence <input name="evidence" required maxlength="300" /></label>
+      <button name="action" value={departure.sales_paused ? "resume" : "pause"}>
+        {departure.sales_paused ? "Resume new holds" : "Pause new holds"}
+      </button>
+    </form>}
     <h3>Cabin occupancy</h3>
-    <p>{dashboard.available} guest places before cabin and sharing checks. Expired holds release automatically.</p>
+    <p>{departure.sales_paused ? "New holds are paused. " : ""}{dashboard.available} guest places before cabin and sharing checks. Expired holds release automatically.</p>
     <ul>{cabins.map(cabin => <li>{cabin.cabin_id} · {cabin.category_id} · {cabin.deck} · {cabin.free} free berths of {cabin.berths_per_cabin} · {cabin.sharing}
       {cabin.bookings.length > 0 && <span> · Hold IDs {cabin.bookings.map(booking => booking.hold_id).join(", ")}</span>}</li>)}</ul>
     <h3>Reservations and passenger list</h3>
     <ul>{reservations.map(reservation => <li><a href={`/admin/bookings/${reservation.reference}/`}>{reservation.reference}</a>
       · {reservation.reservation_type} · {reservation.guest_count} guests · {reservation.released_at ? "Released" :
         reservation.confirmed_at ? "Confirmed" : reservation.expires_at <= new Date() ? "Expired" : "Held until " + reservation.expires_at.toISOString()}
-      · {dbJson<string[]>(reservation.passengers).join(", ")}</li>)}</ul>
+      · {dbJson<string[]>(reservation.passengers).join(", ")}
+      {!reservation.released_at && (reservation.confirmed_at || reservation.expires_at > new Date()) && <details>
+        <summary>Correct passenger names</summary>
+        <form method="post">
+          <input type="hidden" name="csrf" value={session.csrf} />
+          <input type="hidden" name="departure" value={departure.departure_id} />
+          <input type="hidden" name="reference" value={reservation.reference} />
+          <label>Passenger names (keep the same guest count) <textarea name="passengers" required>{dbJson<string[]>(reservation.passengers).join("\n")}</textarea></label>
+          <label>Correction reason or evidence <input name="evidence" required maxlength="300" /></label>
+          <button name="action" value="revise-passengers">Save passenger correction</button>
+        </form>
+      </details>}</li>)}</ul>
     {quote && <form method="post" id="liveaboard-quote">
       <h3>Reviewed reservation quote</h3>
       <ul>{quote.price.items.map(item => <li>{item.label} · {currency.format(item.minor / 100)}</li>)}</ul>
@@ -132,6 +152,7 @@ const key = randomUUID();
       <input type="hidden" name="departure" value={departure.departure_id} />
       <label>Party <select name="type"><option value="individual">Individual</option><option value="group">Group</option></select></label>
       <label>Cabin category <select name="category">{[...new Set(cabins.map(cabin => cabin.category_id))].map(category => <option>{category}</option>)}</select></label>
+      <label>Preferred cabin ID (optional) <input name="cabin" maxlength="63" /></label>
       <label>Occupancy <select name="occupancy"><option value="private">Private cabin</option><option value="shared">Shared cabin</option></select></label>
       <label>Shared cabin preference <select name="sharing_group"><option value="any">Unrestricted</option><option value="women">Women only</option><option value="men">Men only</option></select></label>
       <label>Passengers (one name per line) <textarea name="passengers" required></textarea></label>

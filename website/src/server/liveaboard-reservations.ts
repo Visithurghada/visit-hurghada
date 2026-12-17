@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
+import type { Pool, PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { localDepartureToUtc } from "../lib/booking-availability.ts";
 import { normalizeRequiredBookingContact } from "../lib/booking-draft.ts";
 import type { PendingBookingRequest } from "./booking-request-intake.ts";
@@ -19,7 +19,7 @@ type SailingRow = RowDataPacket & {
   departure_id: string; vessel_id: string; vessel_name: string; starts_on: string; returns_on: string;
   route: string | string[]; guest_capacity: number; supplier_id: string; minimum_guests: number; hold_minutes: number;
   departure_port: string; arrival_port: string; boarding_time: string; status: "open" | "confirmed";
-  cancellation_terms: string; rate_terms: RateTerms | string;
+  cancellation_terms: string; rate_terms: RateTerms | string; sales_paused: number;
 };
 
 export interface LiveaboardSnapshot {
@@ -92,8 +92,9 @@ export async function createSailing(pool: Pool, sailing: SailingInput, operator:
 
 const sailingQuery = `SELECT d.departure_id,d.vessel_id,d.guest_capacity,v.vessel_name,
   DATE_FORMAT(d.starts_on,'%Y-%m-%d') AS starts_on,DATE_FORMAT(d.returns_on,'%Y-%m-%d') AS returns_on,d.route,
-  t.supplier_id,t.minimum_guests,t.hold_minutes,t.departure_port,t.arrival_port,t.boarding_time,t.status,t.cancellation_terms,t.rate_terms
-  FROM liveaboard_departures d JOIN liveaboard_sailing_terms t USING (departure_id) JOIN liveaboard_vessels v USING (vessel_id)`;
+  t.supplier_id,t.minimum_guests,t.hold_minutes,t.departure_port,t.arrival_port,t.boarding_time,t.status,t.cancellation_terms,t.rate_terms,COALESCE(s.paused,0) AS sales_paused
+  FROM liveaboard_departures d JOIN liveaboard_sailing_terms t USING (departure_id)
+  JOIN liveaboard_vessels v USING (vessel_id) LEFT JOIN liveaboard_sales_state s USING (departure_id)`;
 
 const activeInventory = (db: Pool | PoolConnection, id: string, now: Date) => db.execute<ActiveRow[]>(
   `SELECT h.hold_id,h.guest_count,a.cabin_id,a.guests,a.berths,a.sharing_group
@@ -126,7 +127,9 @@ export async function liveaboardDashboard(pool: Pool, id: string) {
   const [[cabins], [active], [reservations], [inquiries]] = await Promise.all([
     cabinsForSailing(pool, id), activeInventory(pool, id, new Date()),
     pool.execute<RowDataPacket[]>(`SELECT h.hold_id,h.guest_count,h.reservation_type,h.expires_at,h.released_at,l.confirmed_at,
-      b.reference,JSON_QUERY(b.payload,'$.liveaboard.passengers') AS passengers FROM liveaboard_reservation_links l
+      b.reference,COALESCE((SELECT p.passengers FROM liveaboard_passenger_revisions p WHERE p.request_key=l.request_key
+        ORDER BY p.revision_id DESC LIMIT 1),JSON_QUERY(b.payload,'$.liveaboard.passengers')) AS passengers
+      FROM liveaboard_reservation_links l
       JOIN liveaboard_inventory_holds h USING(departure_id,hold_id) JOIN booking_requests b USING(request_key)
       WHERE l.departure_id=? ORDER BY h.created_at DESC LIMIT 100`, [id]),
     pool.execute<RowDataPacket[]>("SELECT * FROM liveaboard_charter_inquiries WHERE departure_id=? ORDER BY recorded_at DESC LIMIT 100", [id])
@@ -163,25 +166,28 @@ function readGuest(form: URLSearchParams) {
   return guest?.email.toLowerCase().endsWith(".test") ? guest : null;
 }
 
+const passengerNames = (value: string) => value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+
 function checkoutOptions(form: URLSearchParams) {
   const departure = form.get("departure") ?? "";
   const category = form.get("category") ?? "";
   const idempotency = form.get("key") ?? "";
+  const preferredCabin = form.get("cabin")?.trim() ?? "";
   const language = form.get("language");
   const type = form.get("type");
   const occupancy = form.get("occupancy");
   const group = form.get("sharing_group");
-  const guests = (form.get("passengers") ?? "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const guests = passengerNames(form.get("passengers") ?? "");
   const extraIds = (form.get("extras") ?? "").split(",").map(value => value.trim()).filter(Boolean).sort();
   const offer = form.get("offer")?.trim() ?? "";
   const guest = readGuest(form);
-  if (!safeId(departure) || !safeId(category) || !/^[a-f0-9-]{36}$/.test(idempotency) ||
+  if (!safeId(departure) || !safeId(category) || (preferredCabin && !safeId(preferredCabin)) || !/^[a-f0-9-]{36}$/.test(idempotency) ||
     (language !== "en" && language !== "de") || (type !== "individual" && type !== "group") ||
     (occupancy !== "shared" && occupancy !== "private") || (group !== "any" && group !== "women" && group !== "men") ||
     !guest || !integer(guests.length, type === "group" ? 2 : 1, type === "group" ? 150 : 1) ||
     !guests.every(name => textField(name, 160)) || extraIds.some(id => !safeId(id)) || new Set(extraIds).size !== extraIds.length ||
     (offer && !safeId(offer))) return null;
-  return { departure, category, idempotency, language, type, occupancy, group, guests, extraIds, offer, guest } as const;
+  return { departure, category, preferredCabin, idempotency, language, type, occupancy, group, guests, extraIds, offer, guest } as const;
 }
 
 function quote(sailing: SailingRow, input: NonNullable<ReturnType<typeof checkoutOptions>>, allocations: Allocation[], now: Date) {
@@ -221,6 +227,7 @@ export async function reserveLiveaboard(pool: Pool, form: URLSearchParams, now =
       ? { status: "held", reference: String(existing.reference) } as const : { status: "conflict" } as const;
     const [[sailing]] = await connection.execute<SailingRow[]>(sailingQuery + " WHERE d.departure_id = ?", [input.departure]);
     if (!sailing) return { status: "invalid" } as const;
+    if (sailing.sales_paused) return { status: "unavailable" } as const;
     const boarding = localDepartureToUtc(sailing.starts_on, sailing.boarding_time);
     if (!boarding || boarding <= now) return { status: "invalid" } as const;
     const [active] = await activeInventory(connection, input.departure, now);
@@ -228,7 +235,9 @@ export async function reserveLiveaboard(pool: Pool, form: URLSearchParams, now =
       return { status: "unavailable" } as const;
     }
     const [cabins] = await cabinsForSailing(connection, input.departure);
-    const allocations = allocate(inventory(cabins.filter(cabin => cabin.category_id === input.category), active),
+    const categoryCabins = cabins.filter(cabin => cabin.category_id === input.category &&
+      (!input.preferredCabin || cabin.cabin_id === input.preferredCabin));
+    const allocations = allocate(inventory(categoryCabins, active),
       input.guests.length, input.occupancy === "shared", input.group);
     if (!allocations) return { status: "unavailable" } as const;
     const price = quote(sailing, input, allocations, now);
@@ -306,16 +315,35 @@ export async function decideLiveaboardHold(connection: PoolConnection, requestKe
   return true;
 }
 
-export async function confirmSailing(pool: Pool, form: URLSearchParams) {
+export async function updateSailingStatus(pool: Pool, form: URLSearchParams, operator: string) {
   const departure = form.get("departure") ?? "";
   const evidence = form.get("evidence")?.trim() ?? "";
   const participants = Number(form.get("participants"));
-  if (!liveaboardEnabled() || !safeId(departure) || !textField(evidence, 300) || !integer(participants, 1, 300)) return "invalid";
-  const [result] = await pool.execute<import("mysql2/promise").ResultSetHeader>(`UPDATE liveaboard_sailing_terms t
-    JOIN liveaboard_departures d USING(departure_id) SET t.status='confirmed',t.confirmation_evidence=?
-    WHERE t.departure_id=? AND t.status='open' AND ? BETWEEN t.minimum_guests AND d.guest_capacity`,
-    [evidence, departure, participants]);
-  return result.affectedRows === 1 ? "saved" : "invalid";
+  const action = form.get("action");
+  if (!liveaboardEnabled() || !safeId(departure) || !textField(evidence, 300) ||
+    (action !== "confirm-sailing" && action !== "pause" && action !== "resume")) return "invalid";
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[inventoryRow]] = await connection.execute<RowDataPacket[]>(
+      "SELECT guest_capacity FROM liveaboard_departures WHERE departure_id=? FOR UPDATE", [departure]);
+    const [[terms]] = await connection.execute<RowDataPacket[]>(
+      "SELECT status,minimum_guests FROM liveaboard_sailing_terms WHERE departure_id=? FOR UPDATE", [departure]);
+    if (!inventoryRow || !terms) return "invalid";
+    if (action === "confirm-sailing") {
+      if (terms.status !== "open" || !integer(participants, terms.minimum_guests, inventoryRow.guest_capacity)) return "invalid";
+      await connection.execute("UPDATE liveaboard_sailing_terms SET status='confirmed',confirmation_evidence=? WHERE departure_id=?",
+        [evidence, departure]);
+    } else {
+      await connection.execute("INSERT INTO liveaboard_sales_state VALUES (?,?) ON DUPLICATE KEY UPDATE paused=VALUES(paused)",
+        [departure, action === "pause"]);
+    }
+    await connection.execute(`INSERT INTO liveaboard_operations_audit
+      (departure_id,action,evidence,recorded_by,recorded_at) VALUES (?,?,?,?,UTC_TIMESTAMP(3))`,
+      [departure, action === "confirm-sailing" ? "confirm" : action, evidence, operator]);
+    await connection.commit();
+    return "saved";
+  } finally { try { await connection.rollback(); } finally { connection.release(); } }
 }
 
 export async function recordCharterInquiry(pool: Pool, form: URLSearchParams, operator: string) {
@@ -325,7 +353,7 @@ export async function recordCharterInquiry(pool: Pool, form: URLSearchParams, op
   const count = Number(form.get("count"));
   if (!liveaboardEnabled() || !safeId(departure) || !guest || !integer(count, 1, 300) ||
     (type !== "half-charter" && type !== "full-charter")) return "invalid";
-  const [result] = await pool.execute<import("mysql2/promise").ResultSetHeader>(`INSERT INTO liveaboard_charter_inquiries
+  const [result] = await pool.execute<ResultSetHeader>(`INSERT INTO liveaboard_charter_inquiries
     (inquiry_id,departure_id,charter_type,guest_count,contact_name,contact_email,recorded_by,recorded_at)
     SELECT ?,d.departure_id,?,?,?,?,?,UTC_TIMESTAMP(3) FROM liveaboard_departures d JOIN liveaboard_sailing_terms USING(departure_id)
     WHERE d.departure_id=? AND d.guest_capacity >= ?`, [randomUUID(), type, count, guest.firstName + " " + guest.lastName, guest.email, operator, departure, count]);
@@ -336,8 +364,33 @@ export async function reviewCharterInquiry(pool: Pool, form: URLSearchParams, op
   const id = form.get("inquiry") ?? "";
   const resolution = form.get("resolution");
   if (!liveaboardEnabled() || !/^[a-f0-9-]{36}$/.test(id) || (resolution !== "reviewed" && resolution !== "declined")) return "invalid";
-  const [result] = await pool.execute<import("mysql2/promise").ResultSetHeader>(
+  const [result] = await pool.execute<ResultSetHeader>(
     "UPDATE liveaboard_charter_inquiries SET resolution=?,reviewed_by=?,reviewed_at=UTC_TIMESTAMP(3) WHERE inquiry_id=? AND resolution IS NULL",
     [resolution, operator, id]);
   return result.affectedRows === 1 ? "saved" : "conflict";
+}
+
+
+export async function revisePassengerManifest(pool: Pool, form: URLSearchParams, operator: string) {
+  const reference = form.get("reference") ?? "";
+  const departure = form.get("departure") ?? "";
+  const reason = form.get("evidence")?.trim() ?? "";
+  const passengers = passengerNames(form.get("passengers") ?? "");
+  if (!liveaboardEnabled() || !/^[a-f0-9-]{36}$/.test(reference) || !safeId(departure) ||
+    !textField(reason, 300) || !passengers.length || passengers.length > 150 || !passengers.every(name => textField(name, 160))) return "invalid";
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[booking]] = await connection.execute<RowDataPacket[]>(
+      "SELECT request_key FROM booking_requests WHERE reference=? FOR UPDATE", [reference]);
+    if (!booking) return "invalid";
+    const [[hold]] = await connection.execute<RowDataPacket[]>(`SELECT h.guest_count FROM liveaboard_reservation_links l
+      JOIN liveaboard_inventory_holds h USING(departure_id,hold_id) WHERE l.request_key=? AND l.departure_id=?
+      AND h.released_at IS NULL AND (l.confirmed_at IS NOT NULL OR h.expires_at > UTC_TIMESTAMP(3))`, [booking.request_key, departure]);
+    if (!hold || hold.guest_count !== passengers.length) return "invalid";
+    await connection.execute(`INSERT INTO liveaboard_passenger_revisions (request_key,passengers,evidence,recorded_by,recorded_at)
+      VALUES (?,?,?,?,UTC_TIMESTAMP(3))`, [booking.request_key, JSON.stringify(passengers), reason, operator]);
+    await connection.commit();
+    return "saved";
+  } finally { try { await connection.rollback(); } finally { connection.release(); } }
 }

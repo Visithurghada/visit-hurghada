@@ -21,6 +21,22 @@ CREATE TABLE IF NOT EXISTS liveaboard_sailing_terms (
   FOREIGN KEY (supplier_id) REFERENCES admin_suppliers(supplier_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS liveaboard_sales_state (
+  departure_id VARCHAR(64) PRIMARY KEY,
+  paused BOOLEAN NOT NULL DEFAULT FALSE,
+  FOREIGN KEY (departure_id) REFERENCES liveaboard_sailing_terms(departure_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS liveaboard_operations_audit (
+  audit_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  departure_id VARCHAR(64) NOT NULL,
+  action ENUM('confirm','pause','resume') NOT NULL,
+  evidence VARCHAR(300) NOT NULL,
+  recorded_by VARCHAR(64) NOT NULL,
+  recorded_at DATETIME(3) NOT NULL,
+  FOREIGN KEY (departure_id) REFERENCES liveaboard_sailing_terms(departure_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS liveaboard_cabins (
   departure_id VARCHAR(64) NOT NULL,
   cabin_id VARCHAR(64) NOT NULL,
@@ -67,4 +83,15 @@ CREATE TABLE IF NOT EXISTS liveaboard_charter_inquiries (
   reviewed_by VARCHAR(64) NULL,
   reviewed_at DATETIME(3) NULL,
   FOREIGN KEY (departure_id) REFERENCES liveaboard_departures(departure_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS liveaboard_passenger_revisions (
+  revision_id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  request_key VARBINARY(128) NOT NULL,
+  passengers JSON NOT NULL CHECK (JSON_TYPE(passengers) = 'ARRAY' AND JSON_LENGTH(passengers) > 0),
+  evidence VARCHAR(300) NOT NULL,
+  recorded_by VARCHAR(64) NOT NULL,
+  recorded_at DATETIME(3) NOT NULL,
+  FOREIGN KEY (request_key) REFERENCES liveaboard_reservation_links(request_key),
+  INDEX latest_passengers (request_key,revision_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

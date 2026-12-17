@@ -74,11 +74,15 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
     { ...input, action: "hold", reviewed_total: String(total), accepted: "yes", ...extra }, csrf);
   assert.equal((await hold(firstForm, 1)).status(), 409);
   assert.equal((await hold({ ...roster("Outside contact"), email: "someone@example.com" }, 1275)).status(), 422);
+  assert.equal((await post(admin, details, { action: "pause", departure: sailing.id, evidence: "Synthetic sales pause" }, csrf)).status(), 303);
+  assert.equal((await hold(firstForm, 1275)).status(), 409);
+  assert.equal((await post(admin, details, { action: "resume", departure: sailing.id, evidence: "Synthetic restart" }, csrf)).status(), 303);
   const first = await hold(firstForm, 1275);
   assert.equal(first.status(), 303);
   const firstLocation = first.headers().location;
   assert.equal((await hold(firstForm, 1275)).headers().location, firstLocation);
   assert.equal((await hold({ ...roster("Synthetic Other"), sharing_group: "men" }, 1275)).status(), 409);
+  assert.equal((await hold({ ...roster("Synthetic Wrong Cabin"), cabin: "lower-a" }, 1275)).status(), 409);
   const competing = await Promise.all([roster("Synthetic Second"), roster("Synthetic Third")].map(input => hold(input, 1275)));
   assert.deepEqual(competing.map(response => response.status()).sort(), [303, 409]);
   const secondLocation = competing.find(response => response.status() === 303).headers().location;
@@ -87,6 +91,11 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
     extras: "", offer: "" };
   const groupHold = await hold(group, 2800);
   assert.equal(groupHold.status(), 303);
+  const groupReference = groupHold.headers().location.split("/").filter(Boolean).at(-1);
+  const amendment = { action: "revise-passengers", departure: sailing.id, reference: groupReference, evidence: "Synthetic name correction" };
+  assert.equal((await post(reviewer, details, { ...amendment, passengers: "Synthetic Incomplete" }, reviewerCsrf)).status(), 422);
+  assert.equal((await post(reviewer, details, { ...amendment, passengers: "Synthetic Corrected\nSynthetic Group Two" }, reviewerCsrf)).status(), 303);
+  assert.match(await (await admin.request.get(details)).text(), /Synthetic Corrected/);
   assert.equal((await hold({ ...roster("Synthetic Extra"), category: "private-deck", occupancy: "private" }, 1525)).status(), 409);
 
   async function approve(location, overridden = {}) {

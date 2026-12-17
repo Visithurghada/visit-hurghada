@@ -40,7 +40,7 @@ state_hash() {
     booking_payment_requests booking_payment_events booking_manual_payment_rehearsals booking_manual_payments booking_manual_evidence admin_payment_policy_revisions booking_payment_terms \
     booking_manual_payment_events customer_booking_changes liveaboard_vessels liveaboard_departures \
     liveaboard_departure_cabins liveaboard_inventory_holds liveaboard_hold_cabins liveaboard_vessel_profiles \
-    liveaboard_sailing_terms liveaboard_cabins liveaboard_hold_allocations liveaboard_reservation_links liveaboard_charter_inquiries |
+    liveaboard_sailing_terms liveaboard_sales_state liveaboard_operations_audit liveaboard_cabins liveaboard_hold_allocations liveaboard_reservation_links liveaboard_charter_inquiries liveaboard_passenger_revisions |
     sha256sum | cut -d ' ' -f 1
 }
 assert_fixture() {
