@@ -205,6 +205,9 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
   const original = await customer.request.get(portal + "?pdf=confirmation&version=original");
   assert.match(await pdfText(original), /Synthetic departure port/);
   assert.match(await (await customer.request.get(portal)).text(), /upper-b/);
+  const englishPortal = origin + "/en/manage-booking/";
+  assert.match(await (await customer.request.get(englishPortal)).text(), /Amendment confirmed/);
+  assert.match(await pdfText(await customer.request.get(englishPortal + "?pdf=confirmation")), /Synthetic amended port/);
   const [[afterMove]] = await pool.execute("SELECT payload FROM booking_requests WHERE reference=?", [reference]);
   assert.deepEqual(afterMove, beforeMove);
 
@@ -244,6 +247,8 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
   const cancellationDocument = await pdfText(await customer.request.get(portal + "?pdf=confirmation"));
   assert.match(cancellationDocument, /Stornierungsbestätigung/);
   assert.match(cancellationDocument, /Synthetic amended port/);
+  assert.match(await pdfText(await customer.request.get(englishPortal + "?pdf=confirmation")), /Cancellation confirmation/);
+  assert.equal((await customer.request.get(englishPortal + "?pdf=voucher")).status(), 404);
   assert.match(await pdfText(await customer.request.get(portal + "?pdf=confirmation&version=original")), /Synthetic departure port/);
   assert.equal((await post(admin, booking + reference + "/", { action: "append-payment-event", kind: "payment",
     evidence: "CI-BOAT-AFTER-CANCELLATION", verified: "yes", amount: "1" }, paymentCsrf)).status(), 422);

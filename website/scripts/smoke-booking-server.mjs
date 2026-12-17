@@ -11,7 +11,9 @@ const { port } = probe.address();
 await new Promise((resolve, reject) => probe.close(error => error ? reject(error) : resolve()));
 const origin = `http://${host}:${port}`;
 const server = spawn(process.execPath, ["dist/server/entry.mjs"], {
-  env: { ...process.env, HOST: host, PORT: String(port), BOOKING_SITE_ORIGIN: origin, BOOKING_ADMIN_ENABLED: "0" },
+  env: { ...process.env, HOST: host, PORT: String(port), BOOKING_SITE_ORIGIN: origin,
+    BOOKING_ADMIN_ENABLED: "0", BOOKING_CUSTOMER_PORTAL_ENABLED: "0", BOOKING_PRIVATE_LIVEABOARD_ENABLED: "0",
+    BOOKING_SYNTHETIC_PAYMENTS_ENABLED: "0" },
   stdio: "inherit"
 });
 const closed = once(server, "close");
