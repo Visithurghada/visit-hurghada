@@ -1,4 +1,6 @@
 import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
+import { flexibleTermsEnabled } from "./payment-mode.ts";
+import { snapshotPaymentTerms } from "./payment-terms.ts";
 import { calculateCheckout } from "../lib/booking-checkout.ts";
 import { checkoutDependencies } from "../lib/checkout-dependencies.ts";
 import { quotePrivateTransfer } from "../lib/private-transfers.ts";
@@ -95,6 +97,7 @@ async function quoteStillValid(connection: PoolConnection, request: PendingBooki
 export async function reviewBooking(pool: Pool, action: BookingReviewAction, reference: string, options: {
   now?: Date;
   availabilityConfirmed?: boolean;
+  acceptedPaymentPolicy?: string;
   product?: PendingBookingRequest["product"];
   operatorId?: string;
 } = {}) {
@@ -146,6 +149,12 @@ export async function reviewBooking(pool: Pool, action: BookingReviewAction, ref
       ? transferMessage(normalizedReference, decision, request)
       : experienceMessage(normalizedReference, decision, request);
     if (!recorded) {
+      if (decision === "approved" && flexibleTermsEnabled()) {
+        const terms = await snapshotPaymentTerms(connection, row.request_key, request, options.now ?? new Date(), options.acceptedPaymentPolicy);
+        if (terms !== "created" && terms !== "simulated") {
+          return { status: "payment-terms-required", reason: terms, reference: normalizedReference } as const;
+        }
+      }
       await connection.execute(
         `INSERT INTO ${table} (request_key, decision, availability_confirmed, decided_at) VALUES (?, ?, ?, UTC_TIMESTAMP(3))`,
         [row.request_key, decision, decision === "approved"]

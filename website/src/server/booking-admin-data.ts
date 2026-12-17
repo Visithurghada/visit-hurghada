@@ -1,4 +1,5 @@
 import type { Pool, RowDataPacket } from "mysql2/promise";
+import { paymentStatuses, type PaymentStatus } from "./payment-terms.ts";
 import { connectBookingDatabase } from "./booking-database.ts";
 import { isBookingReference, parseBookingPayload, reviewBooking } from "./booking-review.ts";
 
@@ -20,15 +21,19 @@ export async function listAdminBookings(pool: Pool, filters: { query: string; pr
     || !/^[\da-f-]{0,36}$/i.test(filters.query)
     || !["", "transfer", "experience"].includes(filters.product)
     || !["", "pending-approval", "approved", "declined"].includes(filters.status)
-    || !["", "recorded", "unrecorded"].includes(payment)) return null;
-  const paymentFilter = payment === "" ? "" : `AND ${status} = 'approved'
-    AND ${payment === "unrecorded" ? "NOT" : ""} EXISTS (SELECT 1 FROM booking_manual_payments p WHERE p.request_key = r.request_key)`;
+    || !["", "recorded", "unrecorded", ...paymentStatuses].includes(payment)) return null;
+  const legacySettled = "EXISTS (SELECT 1 FROM booking_manual_payments p WHERE p.request_key = r.request_key)";
+  const flexibleStatus = "(SELECT p.payment_status FROM booking_flexible_payment_summary p WHERE p.request_key = r.request_key)";
+  const filterStatus = `COALESCE(${flexibleStatus}, IF(${legacySettled}, 'fully-paid', 'unpaid'))`;
+  const targetStatus = payment === "recorded" ? "fully-paid" : payment === "unrecorded" ? "unpaid" : payment as PaymentStatus | "";
+  const paymentFilter = targetStatus === "" ? "" : `AND ${status} = 'approved' AND ${filterStatus} = ?`;
   const [rows] = await pool.execute<RowDataPacket[]>(
     `SELECT r.reference, r.received_at, ${product} AS product, ${status} AS status
      ${joins}
      WHERE r.reference LIKE ? AND (? = '' OR ${product} = ?) AND (? = '' OR ${status} = ?) ${paymentFilter}
      ORDER BY r.received_at DESC, r.reference LIMIT 26 OFFSET ?`,
-    [filters.query.toLowerCase() + "%", filters.product, filters.product, filters.status, filters.status, (filters.page - 1) * 25]
+    [filters.query.toLowerCase() + "%", filters.product, filters.product, filters.status, filters.status,
+      ...(targetStatus ? [targetStatus] : []), (filters.page - 1) * 25]
   );
   return { rows: rows.slice(0, 25), more: rows.length === 26 };
 }

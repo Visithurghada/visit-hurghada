@@ -10,6 +10,7 @@ import { getLocalizedExperience } from "../i18n/experience-registry";
 import { bookingPdfModel, isBookingPdfKind, renderBookingPdf } from "./booking-pdfs";
 import { getManualPayment, manualPaymentNote } from "./manual-payments";
 import { getSyntheticPayment } from "./synthetic-payments";
+import { flexiblePaymentNote, getFlexiblePayment, paymentLabel } from "./flexible-manual-payments";
 import business from "../data/business-config.json";
 
 export const prerender = false;
@@ -28,12 +29,13 @@ if (method === "POST" && Astro.request.headers.get("origin") !== origin) return 
 for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
 
 let payment: Awaited<ReturnType<typeof getSyntheticPayment>> = null;
+let flexible: Awaited<ReturnType<typeof getFlexiblePayment>> = null;
 let manual: Awaited<ReturnType<typeof getManualPayment>> = null;
 let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
 let changes: Awaited<ReturnType<typeof getCustomerChanges>> = [];
 let reference: string | null = null;
 let error = "";
-const paymentNote = () => manual ? manualPaymentNote(manual.scope, language)
+const paymentNote = () => flexible ? flexiblePaymentNote(language) : manual ? manualPaymentNote(manual.scope, language)
   : payment ? manualPaymentNote("rehearsal", language) : undefined;
 try {
   const pool = getAdminPool();
@@ -72,13 +74,16 @@ try {
       if (booking.status === "approved") {
         payment = await getSyntheticPayment(pool, reference);
         manual = await getManualPayment(pool, reference);
+        flexible = await getFlexiblePayment(pool, reference);
       }
     }
   }
   const kind = Astro.url.searchParams.get("pdf");
   if (kind) {
     if (!reference || !booking || booking.status !== "approved" || !isBookingPdfKind(kind)) return respond(404, "Not found");
-    const model = bookingPdfModel(kind, language, reference, booking.request, payment, manual);
+    const transaction = Astro.url.searchParams.get("transaction");
+    if (transaction && (!flexible || kind !== "receipt" || !/^\d{1,15}$/.test(transaction))) return respond(404, "Not found");
+    const model = bookingPdfModel(kind, language, reference, booking.request, payment, manual, flexible, transaction);
     if (!model) return respond(404, "Not found");
     return new Response(new Uint8Array(await renderBookingPdf(model)), {
       headers: { ...adminHeaders, "Content-Type": "application/pdf",
@@ -100,6 +105,10 @@ const experience = request?.product === "experience" ? request.draft.experience 
 const transfer = request?.product === "transfer" ? request.draft.transfer : null;
 const amount = request?.product === "transfer" ? request.quotation.totalCents / 100 : request?.quotation.breakdown?.total;
 const experienceTitle = experience ? getLocalizedExperience(experience.tourId, language, { preview: true })?.content.title : null;
+const displayLocale = de ? "de-DE" : "en-GB";
+const paymentAmount = (minor: number) => new Intl.NumberFormat(displayLocale, { style: "currency", currency: "EUR" }).format(Number(minor) / 100);
+const paymentDate = (date: Date) => new Intl.DateTimeFormat(displayLocale,
+  { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }).format(date);
 const printable = booking?.status === "approved" && booking && reference ? formatCustomerConfirmation(reference, booking.request, language, paymentNote()) : null;
 ---
 
@@ -141,10 +150,29 @@ const printable = booking?.status === "approved" && booking && reference ? forma
             <dt>{label("Confirmed price", "Bestätigter Preis")}</dt>
             <dd>{new Intl.NumberFormat(de ? "de-DE" : "en", { style: "currency", currency: "EUR" }).format(amount)}</dd>
           </>}
-          <dt>{label("Payment status", "Zahlungsstatus")}</dt><dd>{manual?.scope === "external" ? paymentNote() : payment || manual
+          {!flexible && <><dt>{label("Payment status", "Zahlungsstatus")}</dt><dd>{manual?.scope === "external" ? paymentNote() : payment || manual
             ? label("Simulation only. See applicable payment documents below.", "Nur Simulation. Verfügbare Zahlungsdokumente stehen unten.")
-            : label("Contact us for the current payment status.", "Kontaktiere uns für den aktuellen Zahlungsstatus.")}</dd>
+            : label("Contact us for the current payment status.", "Kontaktiere uns für den aktuellen Zahlungsstatus.")}</dd></>}
         </dl>
+        {flexible && <section aria-label={label("Agreed payment terms", "Vereinbarte Zahlungsbedingungen")}>
+          <h2>{label("Agreed payment terms", "Vereinbarte Zahlungsbedingungen")}</h2>
+          <dl>
+            <dt>{label("Status", "Status")}</dt><dd>{paymentLabel(flexible.summary.payment_status, language)}</dd>
+            <dt>{label("Net paid", "Netto bezahlt")}</dt><dd>{paymentAmount(flexible.summary.net_minor)}</dd>
+            <dt>{label("Outstanding", "Offener Betrag")}</dt><dd>{paymentAmount(flexible.summary.outstanding_minor)}</dd>
+            {flexible.summary.deposit_due && <><dt>{label("Deposit due (Egypt time)", "Anzahlung fällig (ägyptische Ortszeit)")}</dt>
+              <dd>{paymentAmount(flexible.summary.deposit_minor)} · <time datetime={flexible.summary.deposit_due.toISOString()}>{paymentDate(flexible.summary.deposit_due)}</time></dd></>}
+            <dt>{flexible.summary.deposit_due ? label("Balance due (Egypt time)", "Restbetrag fällig (ägyptische Ortszeit)")
+              : label("Full amount due (Egypt time)", "Gesamtbetrag fällig (ägyptische Ortszeit)")}</dt>
+            <dd><time datetime={flexible.summary.balance_due.toISOString()}>{paymentDate(flexible.summary.balance_due)}</time></dd>
+          </dl>
+          {flexible.entries.length > 0 && <ul aria-label={label("Payment history", "Zahlungsverlauf")}>
+            {flexible.entries.map(entry => <li>
+              {paymentLabel(entry.kind, language)} · {paymentAmount(entry.delta_minor)} · {paymentDate(entry.recorded_at)}
+              {" · "}<a href={`?pdf=receipt&transaction=${entry.event_id}`}>{label("Download transaction receipt", "Transaktionsbeleg herunterladen")}</a>
+            </li>)}
+          </ul>}
+        </section>}
         {printable && <section id="booking-confirmation">
           <h2>{label("Confirmation", "Buchungsbestätigung")}</h2>
           <p class="confirmation">{printable}</p>
@@ -153,7 +181,7 @@ const printable = booking?.status === "approved" && booking && reference ? forma
             <li><a href="?pdf=voucher">{label("Download travel voucher", "Reisegutschein herunterladen")}</a></li>
             {payment && !manual && !payment.expired && !Number(payment.captured_minor) && (
               <li><a href="?pdf=payment-request">{label("Download payment request", "Zahlungsaufforderung herunterladen")}</a></li>)}
-            {(manual || Number(payment?.captured_minor) > 0) && (
+            {(manual || flexible?.entries.length || Number(payment?.captured_minor) > 0) && (
               <li><a href="?pdf=receipt">{label("Download payment receipt", "Zahlungsbeleg herunterladen")}</a></li>)}
             {manual?.scope === "rehearsal" && <li><a href="?pdf=invoice-specimen">{label("Download invoice specimen", "Musterrechnung herunterladen")}</a></li>}
           </ul>

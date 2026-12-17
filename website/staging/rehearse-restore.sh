@@ -37,12 +37,15 @@ state_hash() {
     admin_product_drafts admin_product_revisions admin_pricing_heads admin_pricing_revisions \
     admin_catalog_releases admin_catalog_release_pointer admin_catalog_release_audit \
     admin_suppliers admin_supplier_assignments admin_supplier_costs admin_supplier_audit \
-    booking_payment_requests booking_payment_events booking_manual_payment_rehearsals booking_manual_payments customer_booking_changes |
+    booking_payment_requests booking_payment_events booking_manual_payment_rehearsals booking_manual_payments booking_manual_evidence admin_payment_policy_revisions booking_payment_terms \
+    booking_manual_payment_events customer_booking_changes |
     sha256sum | cut -d ' ' -f 1
 }
 assert_fixture() {
   test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM booking_manual_payment_rehearsals")" = 1
   test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM booking_manual_payments")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) >= 3 FROM booking_payment_terms")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM booking_manual_payment_events WHERE kind = 'correction'")" = 1
   test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM booking_payment_requests WHERE captured_minor > 0 AND refunded_minor = captured_minor")" = 1
   test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM customer_booking_changes WHERE reviewed_at IS NOT NULL")" = 1
   test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM admin_availability_departures")" = 1
