@@ -44,8 +44,16 @@ try {
     }
   }
   for (const pathname of ["/admin/liveaboard/", "/en/manage-booking/", "/de/buchung-verwalten/", "/api/synthetic-payment-events"]) {
-    assert.equal((await fetch(origin + pathname, { method: "POST", headers: { Origin: origin }, redirect: "manual" })).status,
-      404, `POST ${pathname} stays unavailable in the production build`);
+    const isApi = pathname.startsWith("/api/");
+    const response = await fetch(origin + pathname, {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": isApi ? "application/json" : "application/x-www-form-urlencoded" },
+      body: isApi ? "{}" : "action=login",
+      redirect: "manual"
+    });
+    // Astro may deny a form at ingress before the route reaches its own disabled-state check.
+    assert.ok(response.status === 403 || response.status === 404,
+      `POST ${pathname} must be forbidden or unavailable in production (received ${response.status})`);
   }
 
   for (const pathname of ["/en/checkout/", "/de/checkout/"]) {
