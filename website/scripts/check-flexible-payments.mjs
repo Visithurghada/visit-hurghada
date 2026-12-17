@@ -20,9 +20,11 @@ export async function checkFlexiblePayments({ pool, origin, admin, reviewer, bro
   };
   const approve = async (reference, overrides = {}) => {
     const url = root + reference + "/";
-    await reviewer.goto(url);
-    const csrf = await reviewer.locator(".decision input[name=csrf]").inputValue();
-    const policy = await reviewer.locator('input[name="payment_policy"]').getAttribute("value", { timeout: 500 }).catch(() => "");
+    const response = await reviewer.goto(url);
+    assert.equal(response.status(), 200, "Booking review should render even without an approved policy");
+    const csrf = await reviewer.locator(".decision input[name=csrf]").inputValue({ timeout: 3000 });
+    const selection = reviewer.locator('input[name="payment_policy"]');
+    const policy = await selection.count() ? await selection.inputValue() : "";
     return formPost(reviewer, url, { action: "approve", availability: "confirmed",
       payment_terms_accepted: "yes", payment_policy: policy, ...overrides }, csrf);
   };

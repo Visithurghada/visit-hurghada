@@ -103,13 +103,13 @@ export async function resolvePaymentTerms(connection: Pool | PoolConnection, boo
   let rule = override;
   if (!rule) {
     const [suppliers] = await connection.execute<RowDataPacket[]>(
-      `SELECT DISTINCT a.supplier_id, (a.booking_mode IS NOT NULL) AS specific
+      `SELECT a.supplier_id, MAX(a.booking_mode IS NOT NULL) AS is_departure
        FROM admin_supplier_assignments a JOIN admin_suppliers s USING (supplier_id)
        WHERE a.product_id = ? AND a.active = TRUE AND s.status = 'active'
        AND (a.booking_mode IS NULL OR (a.booking_mode = ? AND a.travel_date = ? AND a.departure = ?))
-       ORDER BY specific DESC LIMIT 2`, [product, mode, date, time]);
+       GROUP BY a.supplier_id ORDER BY is_departure DESC, a.supplier_id LIMIT 2`, [product, mode, date, time]);
     const [first, second] = suppliers;
-    if (first && second && first.specific === second.specific && first.supplier_id !== second.supplier_id) return "ambiguous" as const;
+    if (first && second && first.is_departure === second.is_departure) return "ambiguous" as const;
     if (first) {
       [[rule]] = await connection.execute<PolicyRow[]>(
         `SELECT * FROM admin_payment_policy_revisions WHERE scope = 'supplier' AND subject_id = ? ORDER BY policy_id DESC LIMIT 1`,
