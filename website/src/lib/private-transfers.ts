@@ -1,6 +1,11 @@
 import { applies } from "./catalog-release-rates.ts";
 import { rates as releasedRates } from "../data/catalog-release.ts";
 import tariffData from "../data/transfer-tariffs.json" with { type: "json" };
+import type { ReviewedBookingPrice } from "./booking-request.ts";
+
+export function getReviewedTransferPrice(totalCents: number, currency: string, displayTotal: number): ReviewedBookingPrice {
+  return { currency, baseTotalMinor: totalCents, displayTotalMinor: Math.round(displayTotal * 100) };
+}
 
 export const transferVehicles = {
   sedan: { passengers: 3, suitcases: 2 },

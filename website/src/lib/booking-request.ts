@@ -31,16 +31,16 @@ export interface BookingRequestDependencies {
 export interface BookingRequestInput {
   draft: DraftInput;
   legal: LegalAcceptanceInput;
-  reviewedPrice?: ReviewedExperiencePrice | null;
+  reviewedPrice?: ReviewedBookingPrice | null;
 }
 
-export interface ReviewedExperiencePrice {
+export interface ReviewedBookingPrice {
   currency: string;
   baseTotalMinor: number;
   displayTotalMinor: number;
 }
 
-export function getReviewedExperiencePrice(quotation: CheckoutResult | null): ReviewedExperiencePrice | undefined {
+export function getReviewedExperiencePrice(quotation: CheckoutResult | null): ReviewedBookingPrice | undefined {
   if (quotation?.status !== "priced" || !quotation.valid || !quotation.breakdown || quotation.convertedTotal === null) return;
   return {
     currency: quotation.requestedCurrency,

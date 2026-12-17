@@ -577,6 +577,7 @@ test("transfer intake prices both approved legs and rejects invalid routes and u
   const input = {
     product: "transfer", customer: draft.customer, paymentPreference: "online",
     currency: "EUR", language: "en", legal,
+    reviewedPrice: { currency: "EUR", baseTotalMinor: 32400, displayTotalMinor: 32400 },
     transfer: {
       from: "hurghada", to: "luxor", trip: "round-trip", vehicle: "minivan",
       passengers: 8, suitcases: 8, price: 1,
@@ -607,6 +608,13 @@ test("transfer intake prices both approved legs and rejects invalid routes and u
   ]) {
     assert.equal((await receiveBookingRequest(config, noStore, key, { ...input, transfer }, now)).status, "invalid");
   }
+  assert.equal((await receiveBookingRequest(config, noStore, key, { ...input, reviewedPrice: null }, now)).status, "invalid");
+  const stale = { ...input, reviewedPrice: { ...input.reviewedPrice, baseTotalMinor: 1 } };
+  const staleResult = await receiveBookingRequest(config, async (_key, _record, mode) => {
+    assert.equal(mode, "replay-only");
+    return { status: "quote-changed" };
+  }, key, stale, now);
+  assert.deepEqual(staleResult, { status: "quote-changed" });
 
   const result = await receiveBookingRequest(config, async (_key, record) => {
     assert.equal(record.product, "transfer");

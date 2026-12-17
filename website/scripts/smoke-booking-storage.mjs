@@ -66,6 +66,7 @@ try {
     };
     const submission = {
       product: "transfer", language, currency: "EUR", legal,
+      reviewedPrice: { currency: "EUR", baseTotalMinor: 32400, displayTotalMinor: 32400 },
       paymentPreference: language === "en" ? "online" : "cash",
       customer: { firstName: "Example", lastName: "Guest", email: "guest@example.test", phone: "+49 170 1234567" },
       transfer: {
@@ -76,12 +77,17 @@ try {
       }
     };
     const idempotencyKey = randomUUID();
-    const send = async () => {
-      const response = await receive(new Request(origin + "/api/booking-requests", {
-        method: "POST",
-        headers: { Origin: origin, "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
-        body: JSON.stringify(submission)
-      }), "fixture");
+    const post = input => receive(new Request(origin + "/api/booking-requests", {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
+      body: JSON.stringify(input)
+    }), "fixture");
+    const stale = { ...submission, reviewedPrice: { ...submission.reviewedPrice, displayTotalMinor: 32401 } };
+    const rejected = await post(stale);
+    assert.equal(rejected.status, 409);
+    assert.deepEqual(await rejected.json(), { status: "quote-changed" });
+    const send = async (input = submission) => {
+      const response = await post(input);
       assert.equal(response.status, 200);
       const receipt = await response.json();
       assert.equal(receipt.status, "pending-approval");
@@ -89,7 +95,7 @@ try {
       return receipt.reference;
     };
     const reference = await send();
-    assert.equal(await send(), reference);
+    assert.equal(await send(stale), reference);
     return reference;
   }
 

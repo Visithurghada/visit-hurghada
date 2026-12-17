@@ -20,7 +20,7 @@ import {
   getIndicativePricing
 } from "./checkout-indicative-pricing";
 
-import { createBookingRequestSender, getBookingRequestReceipt } from "./booking-request-client";
+import { createBookingRequestSender, getBookingRequestPriceChanged, getBookingRequestReceipt } from "./booking-request-client";
 
 import checkout from "../data/checkout-config.json";
 import fingerprints from "../data/legal/fingerprints.json";
@@ -329,10 +329,7 @@ export function initializeCheckoutRequest() {
         if (submission.status === "quote-changed") {
           needsRefresh = true;
           resetAcceptance();
-          showMessage(t(
-            "The reviewed price has changed. Reload checkout to review the current price before sending your request.",
-            "Der geprüfte Preis hat sich geändert. Lade die Buchungsseite neu und prüfe den aktuellen Preis, bevor du deine Anfrage sendest."
-          ), "error");
+          showMessage(getBookingRequestPriceChanged(lang), "error");
           return;
         }
         if (submission.status !== "received") {
