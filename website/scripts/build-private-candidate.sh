@@ -21,6 +21,12 @@ mkdir "$output"
 cd "$root"
 test ! -e dist
 test ! -e dist-phase-a
+for environment in .env .env.local .env.production .env.production.local; do
+  if [[ -e "$environment" || -L "$environment" ]]; then
+    printf 'Remove local environment overrides from the candidate checkout (%s).\n' "$environment" >&2
+    exit 2
+  fi
+done
 export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
 export ASTRO_TELEMETRY_DISABLED=1
 export CI=true
