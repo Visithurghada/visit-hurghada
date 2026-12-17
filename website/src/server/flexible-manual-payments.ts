@@ -73,7 +73,7 @@ export async function appendManualPaymentEvent(pool: Pool, reference: string, ev
   try {
     await connection.beginTransaction();
     const [[booking]] = await connection.execute<RowDataPacket[]>(
-      "SELECT request_key FROM booking_requests WHERE reference = ? FOR UPDATE", [reference.toLowerCase()]);
+      "SELECT request_key, JSON_QUERY(payload,'$.liveaboard') IS NOT NULL AS liveaboard FROM booking_requests WHERE reference = ? FOR UPDATE", [reference.toLowerCase()]);
     if (!booking) return "invalid";
     const [[summary]] = await connection.execute<Summary[]>(
       "SELECT * FROM booking_flexible_payment_summary WHERE request_key = ?", [booking.request_key]);
@@ -85,6 +85,11 @@ export async function appendManualPaymentEvent(pool: Pool, reference: string, ev
       return existing.kind === event.kind && (existing.related_event === null ? null : Number(existing.related_event)) === event.related
         && existing.reason === event.reason && (event.kind === "correction" || Math.abs(Number(existing.delta_minor)) === event.amount)
         ? "duplicate" : "conflict";
+    }
+    if (event.kind === "payment" && booking.liveaboard) {
+      const [[cancelled]] = await connection.execute<RowDataPacket[]>(
+        "SELECT request_key FROM liveaboard_booking_cancellations WHERE request_key=?", [booking.request_key]);
+      if (cancelled) return "invalid";
     }
     const delta = computeDelta(event, entries);
     if (delta === null || (event.kind === "payment" && summary.payment_status === "refunded")) return "invalid";

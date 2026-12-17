@@ -11,6 +11,7 @@ import { bookingPdfModel, isBookingPdfKind, renderBookingPdf } from "./booking-p
 import { getManualPayment, manualPaymentNote } from "./manual-payments";
 import { getSyntheticPayment } from "./synthetic-payments";
 import { flexiblePaymentNote, getFlexiblePayment, paymentLabel } from "./flexible-manual-payments";
+import { cancelledPaymentNote, getLiveaboardCurrent, liveaboardStatusLabel } from "./liveaboard-current";
 import business from "../data/business-config.json";
 
 export const prerender = false;
@@ -29,6 +30,7 @@ if (method === "POST" && Astro.request.headers.get("origin") !== origin) return 
 for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
 
 let payment: Awaited<ReturnType<typeof getSyntheticPayment>> = null;
+let liveaboard: Awaited<ReturnType<typeof getLiveaboardCurrent>> = null;
 let flexible: Awaited<ReturnType<typeof getFlexiblePayment>> = null;
 let manual: Awaited<ReturnType<typeof getManualPayment>> = null;
 let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
@@ -63,6 +65,11 @@ try {
       const note = form.get("note")?.trim() ?? "";
       if ((action !== "modify" && action !== "cancel") || !note || note.length > 1000)
         return respond(422, label("Provide request details.", "Bitte beschreibe deine Anfrage."));
+      const activeBooking = await getAdminBooking(pool, reference);
+      if (activeBooking?.request.product === "experience" && activeBooking.request.liveaboard &&
+        (await getLiveaboardCurrent(pool, reference, activeBooking.request))?.status === "cancelled") {
+        return respond(409, label("This reservation is cancelled.", "Diese Buchung wurde storniert."));
+      }
       if (!await submitCustomerChange(pool, token, action, note)) return respond(403, "Forbidden");
       return respond(303, null, root);
     }
@@ -70,6 +77,7 @@ try {
   if (reference) {
     booking = await getAdminBooking(pool, reference);
     if (booking) {
+      liveaboard = await getLiveaboardCurrent(pool, reference, booking.request);
       changes = await getCustomerChanges(pool, reference);
       if (booking.status === "approved") {
         payment = await getSyntheticPayment(pool, reference);
@@ -83,7 +91,14 @@ try {
     if (!reference || !booking || booking.status !== "approved" || !isBookingPdfKind(kind)) return respond(404, "Not found");
     const transaction = Astro.url.searchParams.get("transaction");
     if (transaction && (!flexible || kind !== "receipt" || !/^\d{1,15}$/.test(transaction))) return respond(404, "Not found");
-    const model = bookingPdfModel(kind, language, reference, booking.request, payment, manual, flexible, transaction);
+    const original = Astro.url.searchParams.get("version") === "original";
+    if (original && (!liveaboard || kind !== "confirmation")) return respond(404, "Not found");
+    if (liveaboard?.status === "cancelled" && kind !== "confirmation" && kind !== "receipt") return respond(404, "Not found");
+    const specification = original ? { original: true as const }
+      : kind === "receipt" ? undefined : liveaboard ?? undefined;
+    const displayed = original || kind === "receipt" ? booking.request : liveaboard?.booking ?? booking.request;
+    const model = bookingPdfModel(kind, language, reference, displayed, payment, manual,
+      original ? null : flexible, transaction, specification);
     if (!model) return respond(404, "Not found");
     return new Response(new Uint8Array(await renderBookingPdf(model)), {
       headers: { ...adminHeaders, "Content-Type": "application/pdf",
@@ -92,7 +107,8 @@ try {
   }
   if (Astro.url.searchParams.get("document") === "confirmation") {
     if (!reference || !booking || booking.status !== "approved") return respond(404, "Not found");
-    return new Response(formatCustomerConfirmation(reference, booking.request, language, paymentNote()), {
+    return new Response(liveaboard?.status === "cancelled" ? cancelledPaymentNote(language)
+      : formatCustomerConfirmation(reference, liveaboard?.booking ?? booking.request, language, paymentNote()), {
       headers: { ...adminHeaders, "Content-Type": "text/plain; charset=utf-8",
         "Content-Disposition": 'attachment; filename="visit-hurghada-confirmation.txt"' }
     });
@@ -100,7 +116,7 @@ try {
 } catch {
   return respond(503, label("Booking access is temporarily unavailable.", "Der Buchungszugang ist vorübergehend nicht verfügbar."));
 }
-const request = booking?.request;
+const request = liveaboard?.booking ?? booking?.request;
 const experience = request?.product === "experience" ? request.draft.experience : null;
 const transfer = request?.product === "transfer" ? request.draft.transfer : null;
 const amount = request?.product === "transfer" ? request.quotation.totalCents / 100 : request?.quotation.breakdown?.total;
@@ -109,7 +125,8 @@ const displayLocale = de ? "de-DE" : "en-GB";
 const paymentAmount = (minor: number) => new Intl.NumberFormat(displayLocale, { style: "currency", currency: "EUR" }).format(Number(minor) / 100);
 const paymentDate = (date: Date) => new Intl.DateTimeFormat(displayLocale,
   { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }).format(date);
-const printable = booking?.status === "approved" && booking && reference ? formatCustomerConfirmation(reference, booking.request, language, paymentNote()) : null;
+const printable = liveaboard?.status === "cancelled" ? cancelledPaymentNote(language)
+  : booking?.status === "approved" && request && reference ? formatCustomerConfirmation(reference, request, language, paymentNote()) : null;
 ---
 
 <!doctype html>
@@ -128,7 +145,7 @@ const printable = booking?.status === "approved" && booking && reference ? forma
       {booking && request ? <>
         <dl>
           <dt>{label("Booking reference", "Buchungsnummer")}</dt><dd>{reference}</dd>
-          <dt>{label("Status", "Status")}</dt><dd>{booking.status === "approved" ? label("Confirmed", "Bestätigt") :
+          <dt>{label("Status", "Status")}</dt><dd>{liveaboard ? liveaboardStatusLabel(liveaboard.status, language) : booking.status === "approved" ? label("Confirmed", "Bestätigt") :
             booking.status === "declined" ? label("Declined", "Abgelehnt") : label("Awaiting review", "Wird geprüft")}</dd>
           <dt>{label("Guest", "Gast")}</dt><dd>{request.draft.customer.firstName} {request.draft.customer.lastName}</dd>
           {transfer && <>
@@ -146,8 +163,12 @@ const printable = booking?.status === "approved" && booking && reference ? forma
             <dd>{experience.participants.adults} {label("adults", "Erwachsene")} · {experience.participants.children}
               {" "}{label("children", "Kinder")} · {experience.participants.infants} {label("infants", "Kleinkinder")}</dd>
           </>}
+          {liveaboard && <>
+            <dt>{label("Assigned cabins", "Zugewiesene Kabinen")}</dt><dd>{liveaboard.cabins.join(", ")}</dd>
+            <dt>{label("Itinerary", "Reiseroute")}</dt><dd>{liveaboard.booking.liveaboard?.itinerary.join(" · ")}</dd>
+          </>}
           {printable && amount !== undefined && <>
-            <dt>{label("Confirmed price", "Bestätigter Preis")}</dt>
+            <dt>{label("Booked price", "Buchungspreis")}</dt>
             <dd>{new Intl.NumberFormat(de ? "de-DE" : "en", { style: "currency", currency: "EUR" }).format(amount)}</dd>
           </>}
           {!flexible && <><dt>{label("Payment status", "Zahlungsstatus")}</dt><dd>{manual?.scope === "external" ? paymentNote() : payment || manual
@@ -159,12 +180,14 @@ const printable = booking?.status === "approved" && booking && reference ? forma
           <dl>
             <dt>{label("Status", "Status")}</dt><dd>{paymentLabel(flexible.summary.payment_status, language)}</dd>
             <dt>{label("Net paid", "Netto bezahlt")}</dt><dd>{paymentAmount(flexible.summary.net_minor)}</dd>
+            {liveaboard?.status === "cancelled" ? <><dt>{label("Settlement", "Abrechnung")}</dt>
+              <dd>{label("Under manual review", "Wird manuell geprüft")}</dd></> : <>
             <dt>{label("Outstanding", "Offener Betrag")}</dt><dd>{paymentAmount(flexible.summary.outstanding_minor)}</dd>
             {flexible.summary.deposit_due && <><dt>{label("Deposit due (Egypt time)", "Anzahlung fällig (ägyptische Ortszeit)")}</dt>
               <dd>{paymentAmount(flexible.summary.deposit_minor)} · <time datetime={flexible.summary.deposit_due.toISOString()}>{paymentDate(flexible.summary.deposit_due)}</time></dd></>}
             <dt>{flexible.summary.deposit_due ? label("Balance due (Egypt time)", "Restbetrag fällig (ägyptische Ortszeit)")
               : label("Full amount due (Egypt time)", "Gesamtbetrag fällig (ägyptische Ortszeit)")}</dt>
-            <dd><time datetime={flexible.summary.balance_due.toISOString()}>{paymentDate(flexible.summary.balance_due)}</time></dd>
+            <dd><time datetime={flexible.summary.balance_due.toISOString()}>{paymentDate(flexible.summary.balance_due)}</time></dd></>}
           </dl>
           {flexible.entries.length > 0 && <ul aria-label={label("Payment history", "Zahlungsverlauf")}>
             {flexible.entries.map(entry => <li>
@@ -178,8 +201,10 @@ const printable = booking?.status === "approved" && booking && reference ? forma
           <p class="confirmation">{printable}</p>
           <ul>
             <li><a href="?pdf=confirmation">{label("Download confirmation PDF", "Bestätigung als PDF herunterladen")}</a></li>
-            <li><a href="?pdf=voucher">{label("Download travel voucher", "Reisegutschein herunterladen")}</a></li>
-            {payment && !manual && !payment.expired && !Number(payment.captured_minor) && (
+            {liveaboard?.status !== "cancelled" && <li><a href="?pdf=voucher">{label("Download travel voucher", "Reisegutschein herunterladen")}</a></li>}
+            {liveaboard && liveaboard.status !== "confirmed" && <li><a href="?pdf=confirmation&amp;version=original">
+              {label("Download original booking confirmation", "Ursprüngliche Buchungsbestätigung herunterladen")}</a></li>}
+            {liveaboard?.status !== "cancelled" && payment && !manual && !payment.expired && !Number(payment.captured_minor) && (
               <li><a href="?pdf=payment-request">{label("Download payment request", "Zahlungsaufforderung herunterladen")}</a></li>)}
             {(manual || flexible?.entries.length || Number(payment?.captured_minor) > 0) && (
               <li><a href="?pdf=receipt">{label("Download payment receipt", "Zahlungsbeleg herunterladen")}</a></li>)}
@@ -189,12 +214,12 @@ const printable = booking?.status === "approved" && booking && reference ? forma
         <section>
           <h2>{label("Modification or cancellation", "Änderung oder Stornierung")}</h2>
           <p>{label("Our team reviews requests before changing the booking.", "Unser Team prüft Anfragen, bevor es die Buchung ändert.")}</p>
-          <form method="post">
+          {liveaboard?.status !== "cancelled" && <form method="post">
             <input type="hidden" name="csrf" value={customerCsrf(token)} />
             <label>{label("Request details", "Details der Anfrage")} <textarea name="note" required maxlength="1000"></textarea></label>
             <button name="action" value="modify">{label("Request modification", "Änderung anfragen")}</button>
             <button name="action" value="cancel">{label("Request cancellation", "Stornierung anfragen")}</button>
-          </form>
+          </form>}
           {changes.length > 0 && <ul>
             {changes.map(change => <li>{change.kind === "modify" ? label("Modification", "Änderung") : label("Cancellation", "Stornierung")}
               {" · "}{change.reviewed_at ? label("Reviewed", "Geprüft") : label("Awaiting review", "Wird geprüft")}</li>)}

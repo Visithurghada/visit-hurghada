@@ -5,6 +5,7 @@ import { bookingTotalMinor, getManualPayment, manualPaymentNote, manualPaymentSc
 import { appendManualPaymentEvent, flexiblePaymentNote, getFlexiblePayment, paymentLabel, readManualPaymentEvent } from "./flexible-manual-payments";
 import { flexibleTermsEnabled } from "./payment-mode";
 import { paymentStatuses, resolvePaymentTerms } from "./payment-terms";
+import { getLiveaboardCurrent } from "./liveaboard-current";
 import AdminLayout from "../components/admin/AdminLayout.astro";
 import {
   adminHeaders as headers, adminResponse as respond, canReadBookings, canDecideBookings, adminCookie, allowAdminLogin, createAdminSession, deleteAdminSession, getAdminSession,
@@ -31,6 +32,7 @@ const method = Astro.request.method;
 let session: Awaited<ReturnType<typeof getAdminSession>> = null;
 let payment: Awaited<ReturnType<typeof getSyntheticPayment>> = null;
 let termsPreview: Awaited<ReturnType<typeof resolvePaymentTerms>> | null = null;
+let liveaboardStatus: Awaited<ReturnType<typeof getLiveaboardCurrent>> = null;
 let flexible: Awaited<ReturnType<typeof getFlexiblePayment>> = null;
 let manualPayment: Awaited<ReturnType<typeof getManualPayment>> = null;
 let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
@@ -172,6 +174,7 @@ try {
         termsPreview = await resolvePaymentTerms(pool, booking.request);
       }
       if (booking.status === "approved") {
+        liveaboardStatus = await getLiveaboardCurrent(pool, reference, booking.request);
         payment = await getSyntheticPayment(pool, reference);
         manualPayment = await getManualPayment(pool, reference);
         flexible = await getFlexiblePayment(pool, reference, session.role === "administrator");
@@ -238,6 +241,8 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
             <dt>Payment preference</dt><dd>{request.draft.paymentPreference === "cash" ? "Cash on the day" : "Manual payment link"}</dd>
           </dl>
           <h2>Availability review</h2>
+          {liveaboardStatus?.status === "cancelled" && <p role="status">Cancelled · preserve existing payments and settle manually.</p>}
+          {liveaboardStatus?.status === "amended" && <p role="status">Approved amendments are available in the Liveaboard operations record.</p>}
           {request.product === "experience" && request.liveaboard && <p>
             Liveaboard · {request.liveaboard.vessel} · <a href={`/admin/liveaboard/?departure=${request.liveaboard.departureId}`}>Inspect cabin hold</a>
           </p>}
@@ -290,7 +295,7 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
               <button name="action" value="revoke-customer-access">Revoke customer access</button>
             </form>
             {customerChanges.length > 0 && <ul>
-              {customerChanges.map(change => <li>
+              {customerChanges.map(change => <li>{request.product === "experience" && request.liveaboard && <p>Request ID <code>{change.change_id}</code></p>}
                 <strong>{change.kind === "modify" ? "Modification" : "Cancellation"}</strong>
                 <p>{change.customer_note}</p>
                 {change.reviewed_at ? <p>Reviewed</p> : <form method="post">
@@ -347,7 +352,7 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
               </li>)}</ol>
               {flexibleTermsEnabled() && manualPaymentWritesAllowed("external") && <form method="post" class="filters">
                 <input type="hidden" name="csrf" value={session.csrf} />
-                <label>Transaction type <select name="kind"><option value="payment">Payment</option><option value="refund">Refund</option><option value="correction">Correction</option></select></label>
+                <label>Transaction type <select name="kind">{liveaboardStatus?.status !== "cancelled" && <option value="payment">Payment</option>}<option value="refund">Refund</option><option value="correction">Correction</option></select></label>
                 <label>Amount in EUR cents <input name="amount" inputmode="numeric" pattern="[0-9]{1,12}" /></label>
                 <label>Related transaction <select name="related"><option value="">None</option>
                   {flexible.entries.filter(entry => entry.kind !== "correction").map(entry => <option value={entry.event_id}>#{entry.event_id} · {paymentLabel(entry.kind, "en")}</option>)}
@@ -382,10 +387,10 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
             <li>Received · <time datetime={booking.receivedAt.toISOString()}>{booking.receivedAt.toISOString()}</time></li>
             {booking.decidedAt && <li>{label(booking.status)} · <time datetime={booking.decidedAt.toISOString()}>{booking.decidedAt.toISOString()}</time> · {booking.operatorId ?? "Transfer CLI"}{booking.availabilityConfirmed && " · Availability attested"}</li>}
           </ol>
-          {booking.confirmation && <>
+          {booking.confirmation && liveaboardStatus?.status !== "cancelled" && <>
             <h2>Customer message preview</h2>
             <p class="message" lang={request.draft.language}>{flexible
-              ? formatCustomerConfirmation(reference, request, request.draft.language, flexiblePaymentNote(request.draft.language))
+              ? formatCustomerConfirmation(reference, liveaboardStatus?.booking ?? request, request.draft.language, flexiblePaymentNote(request.draft.language))
               : manualPayment || payment ? formatCustomerConfirmation(reference, request, request.draft.language,
                 manualPaymentNote(manualPayment?.scope ?? "rehearsal", request.draft.language))
               : booking.confirmation}</p>
