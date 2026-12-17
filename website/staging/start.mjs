@@ -7,10 +7,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { connectBookingDatabase } from "../src/server/booking-database.ts";
-import { checkoutDependencies } from "../src/lib/checkout-dependencies.ts";
+import { Readable } from "node:stream";
+import { createBookingRequestHandler } from "../src/server/booking-request-http.ts";
+import { bookingFixture, fixtureDependencies, fixtureOnly } from "./booking-fixtures.mjs";
 import { createBookingRequestStore } from "../src/server/booking-request-store.ts";
 import { receiveBookingRequest } from "../src/server/booking-request-intake.ts";
-import { getReviewedTransferPrice, quotePrivateTransfer } from "../src/lib/private-transfers.ts";
 
 const origin = new URL(process.env.STAGING_ORIGIN);
 const local = origin.origin === "https://localhost:4321";
@@ -32,33 +33,17 @@ for (const migration of ["booking-requests", "transfer-booking-decisions", "book
   for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
 }
 
-const fingerprints = JSON.parse(await readFile(new URL("../src/data/legal/fingerprints.json", import.meta.url), "utf8"));
-const fixtures = structuredClone({ draft: checkoutDependencies, legalPolicy: checkoutDependencies.checkout.legalAcceptance, fingerprints });
-fixtures.draft.checkout.checkoutEnabled = true;
-fixtures.legalPolicy.submissionEnabled = true;
-fixtures.fingerprints.documentsApproved = true;
-const day = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
 const store = createBookingRequestStore(pool);
 for (const language of ["en", "de"]) {
   const key = "staging-synthetic-transfer-" + language;
   const [existing] = await pool.execute("SELECT reference FROM booking_requests WHERE request_key = ?", [key]);
   if (existing.length) continue;
-  const entries = [["terms", "accept"], ["privacy", "acknowledge"], ["cancellation", "display"]].map(([documentId, action]) => {
-    const document = fixtures.fingerprints.documents[documentId][language];
-    Object.assign(document, { effectiveDate: "2020-01-01", published: true, status: "published" });
-    return { ...document, documentId, language, action, confirmed: true };
-  });
-  const transfer = { from: "airport", to: "hurghada", trip: "one-way", vehicle: "sedan", passengers: 2, suitcases: 1,
-    outbound: { dateTime: day + "T13:00", pickup: "Airport terminal", dropoff: "Example Hotel", flightNumber: "EX123" } };
-  const quote = quotePrivateTransfer(transfer);
-  if (quote.status !== "priced") throw new Error("Cannot price the synthetic transfer fixture");
-  const result = await receiveBookingRequest(fixtures, store, key, {
-    product: "transfer", language, legal: { language, entries }, currency: "EUR", paymentPreference: "cash",
-    customer: { firstName: "Synthetic", lastName: "Guest", email: "guest@example.test", phone: "+49 170 1234567" },
-    transfer, reviewedPrice: getReviewedTransferPrice(quote.totalCents, "EUR", quote.totalCents / 100)
-  });
+  const result = await receiveBookingRequest(fixtureDependencies, store, key, bookingFixture("one-way", language));
   if (result.status !== "pending-approval") throw new Error("Synthetic transfer fixture failed validation");
 }
+
+// The private staging proxy accepts fixture customers only. The Astro public intake keeps its own release gates.
+const rehearsalCheckout = createBookingRequestHandler(fixtureDependencies, origin.origin, store, () => true, undefined, fixtureOnly);
 
 const salt = randomBytes(16);
 const env = { ...process.env, HOST: "127.0.0.1", PORT: "4322", ASTRO_TELEMETRY_DISABLED: "1",
@@ -96,6 +81,18 @@ const forward = async (request, response) => {
       await pool.query("SELECT 1");
       response.writeHead(child.exitCode === null ? 204 : 503).end();
     } catch { response.writeHead(503).end(); }
+    return;
+  }
+  if (request.url === "/_staging/booking-rehearsal") {
+    const body = request.method === "GET" || request.method === "HEAD" ? undefined : Readable.toWeb(request);
+    try {
+      const result = await rehearsalCheckout(new Request(origin.origin + request.url, {
+        method: request.method, headers: request.headers, body, duplex: "half"
+      }), request.socket.remoteAddress);
+      response.writeHead(result.status, Object.fromEntries(result.headers)).end(await result.text());
+    } catch {
+      response.writeHead(400).end();
+    }
     return;
   }
   const headers = { ...request.headers, host: origin.host, "x-forwarded-host": origin.host,
