@@ -20,6 +20,12 @@ jobs:
         with:
           node-version: '24.22.2'
       - run: npm install --global @devcontainers/cli@0.93.0
+      - name: Make the runner's netfilter modules available to nested Docker
+        run: |
+          sudo modprobe nf_tables
+          if [ -d /sys/module/ip_tables ]; then
+            sudo modprobe iptable_nat
+          fi
       - run: devcontainer up --workspace-folder .
       - run: |
           devcontainer exec --workspace-folder . sh -eu -c '
@@ -27,4 +33,6 @@ jobs:
             test "$(node --version)" = v24.22.2
             docker info --format "{{.ServerVersion}}"
             docker compose version
+            docker network create vh-devcontainer-smoke
+            docker network rm vh-devcontainer-smoke
           '
