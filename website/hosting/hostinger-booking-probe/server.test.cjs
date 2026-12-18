@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { once } = require('node:events');
+const { request } = require('node:http');
 const { randomBytes } = require('node:crypto');
 const { test } = require('node:test');
 const { createProbe, grantsMatchDatabase, readConfig } = require('./server.cjs');
@@ -16,7 +17,19 @@ async function start(t, config) {
   await once(server, 'listening');
   t.after(() => server.close());
   const base = `http://127.0.0.1:${server.address().port}`;
-  return (path, options) => fetch(base + path, options);
+  return (path, options) => new Promise((resolve, reject) => {
+    const req = request(base + path, options, async response => {
+      try {
+        const chunks = [];
+        for await (const chunk of response) chunks.push(chunk);
+        resolve(new Response(Buffer.concat(chunks), { status: response.statusCode, headers: response.headers }));
+      } catch (error) {
+        reject(error);
+      }
+    });
+    req.on('error', reject);
+    req.end();
+  });
 }
 
 test('configuration accepts only the managed port and isolated local database identity', () => {
@@ -91,4 +104,33 @@ test('reports MariaDB version, UTC, transactions, and isolated grants', {
   }
   assert.deepEqual(Object.keys(body).sort(),
     ['databaseScopedGrants', 'mariadb', 'reachable', 'transactionalInnoDB', 'utcSession', 'version']);
+});
+
+test('forwarding headers never substitute for authentication or verified ingress', async t => {
+  const host = 'fixture.hostingersite.com';
+  const get = await start(t, readConfig({ ...env, VH_PROBE_ORIGIN: 'https://' + host }));
+  const forged = {
+    host, 'x-forwarded-proto': 'https', 'x-forwarded-host': 'spoof.invalid', 'x-forwarded-port': '81',
+    forwarded: 'for=203.0.113.254;host=spoof.invalid;proto=https', 'x-forwarded-for': '203.0.113.254'
+  };
+  assert.equal((await get('/_probe/ingress', { headers: forged })).status, 401);
+  assert.equal((await get('/_probe/ingress', { headers: { ...forged, authorization: 'Basic invalid' } })).status, 401);
+  const spoofed = await get('/_probe/ingress', { headers: { ...forged, authorization: auth } });
+  assert.deepEqual(await spoofed.json(), {
+    hostMatches: true, httpsForwarded: true, forwardedHostMatches: false, forwardedPortMatches: false,
+    clientMarkerSeen: true, forwardedMarkerSeen: true
+  });
+  const missing = await get('/_probe/ingress', { headers: { authorization: auth, host } });
+  assert.equal((await missing.json()).httpsForwarded, false);
+  const chained = await get('/_probe/ingress', {
+    headers: { authorization: auth, host, 'x-forwarded-proto': 'https, http' }
+  });
+  assert.equal((await chained.json()).httpsForwarded, false);
+  const clean = await get('/_probe/ingress', {
+    headers: { authorization: auth, host, 'x-forwarded-proto': 'https', 'x-forwarded-host': host }
+  });
+  assert.deepEqual(await clean.json(), {
+    hostMatches: true, httpsForwarded: true, forwardedHostMatches: true, forwardedPortMatches: true,
+    clientMarkerSeen: false, forwardedMarkerSeen: false
+  });
 });

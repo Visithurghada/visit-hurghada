@@ -4,12 +4,13 @@ const { createHash, timingSafeEqual } = require('node:crypto');
 const { createServer } = require('node:http');
 const { createConnection } = require('mysql2/promise');
 
+const temporaryOrigin = /^https:\/\/[a-z0-9][a-z0-9-]*\.hostingersite\.com$/;
 const isolatedName = /^(?:[a-zA-Z0-9]+_)?vhbookingtest$/;
 const digest = value => createHash('sha256').update(value).digest();
 
 function readConfig(env) {
   const {
-    PORT, VH_PROBE_PASSWORD, VH_PROBE_DB_HOST, VH_PROBE_DB_NAME, VH_PROBE_DB_USER, VH_PROBE_DB_PASSWORD
+    PORT, VH_PROBE_ORIGIN, VH_PROBE_PASSWORD, VH_PROBE_DB_HOST, VH_PROBE_DB_NAME, VH_PROBE_DB_USER, VH_PROBE_DB_PASSWORD
   } = env;
   const port = Number(PORT);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Managed PORT is required');
@@ -20,11 +21,12 @@ function readConfig(env) {
   const database = [VH_PROBE_DB_NAME, VH_PROBE_DB_USER].every(value => isolatedName.test(value ?? ''))
     && Boolean(VH_PROBE_DB_PASSWORD && /^(localhost|127\.0\.0\.1)$/.test(VH_PROBE_DB_HOST ?? ''))
     ? {
-      host: VH_PROBE_DB_HOST, database: VH_PROBE_DB_NAME, user: VH_PROBE_DB_USER, password: VH_PROBE_DB_PASSWORD,
+      host: VH_PROBE_DB_HOST, port: 3306, database: VH_PROBE_DB_NAME, user: VH_PROBE_DB_USER, password: VH_PROBE_DB_PASSWORD,
       connectTimeout: 2500, multipleStatements: false
     }
     : null;
-  return { port, authorization, database };
+  const expectedHost = temporaryOrigin.test(VH_PROBE_ORIGIN ?? '') ? new URL(VH_PROBE_ORIGIN).host : null;
+  return { port, authorization, database, expectedHost };
 }
 
 function grantsMatchDatabase(grants, database) {
@@ -69,6 +71,19 @@ function reply(request, response, status, body) {
   response.end(request.method === 'HEAD' || body === undefined ? undefined : JSON.stringify(body));
 }
 
+// The ingress report is diagnostic only. Request headers never establish authentication or TLS trust.
+function inspectIngress(headers, expectedHost) {
+  const claimedSources = [headers.forwarded, headers['x-forwarded-for'], headers['x-real-ip']];
+  return {
+    hostMatches: headers.host === expectedHost,
+    httpsForwarded: headers['x-forwarded-proto'] === 'https',
+    forwardedHostMatches: headers['x-forwarded-host'] === undefined || headers['x-forwarded-host'] === expectedHost,
+    forwardedPortMatches: headers['x-forwarded-port'] === undefined || headers['x-forwarded-port'] === '443',
+    clientMarkerSeen: claimedSources.some(value => String(value ?? '').includes('203.0.113.254')),
+    forwardedMarkerSeen: String(headers.forwarded ?? '').includes('spoof.invalid')
+  };
+}
+
 function createProbe(config) {
   return createServer(async (request, response) => {
     response.setHeader('Cache-Control', 'private, no-store');
@@ -88,6 +103,14 @@ function createProbe(config) {
     if (request.url === '/') {
       reply(request, response, 200, { probe: 'visit-hurghada-hosting', node: process.versions.node,
         databaseConfigured: config.database !== null });
+      return;
+    }
+    if (request.url === '/_probe/ingress') {
+      if (!config.expectedHost) {
+        reply(request, response, 503, { reason: 'temporary-origin-configuration-required' });
+      } else {
+        reply(request, response, 200, inspectIngress(request.headers, config.expectedHost));
+      }
       return;
     }
     if (request.url !== '/_probe/database') {
