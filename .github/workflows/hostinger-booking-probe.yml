@@ -1,0 +1,60 @@
+name: Hostinger booking probe
+on:
+  pull_request:
+    paths:
+      - 'website/hosting/hostinger-booking-probe/**'
+      - '.github/workflows/hostinger-booking-probe.yml'
+  push:
+    branches:
+      - 'feature/**'
+    paths:
+      - 'website/hosting/hostinger-booking-probe/**'
+      - '.github/workflows/hostinger-booking-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: website/hosting/hostinger-booking-probe
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: vhbookingtest
+          MARIADB_USER: vhbookingtest
+          MARIADB_PASSWORD: fixture-only-probe
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.22.2'
+          cache: npm
+          cache-dependency-path: website/hosting/hostinger-booking-probe/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+        env:
+          VH_PROBE_INTEGRATION: '1'
+          VH_PROBE_DB_HOST: 127.0.0.1
+          VH_PROBE_DB_NAME: vhbookingtest
+          VH_PROBE_DB_USER: vhbookingtest
+          VH_PROBE_DB_PASSWORD: fixture-only-probe
+      - name: Verify identical packages
+        run: |
+          python3 package-probe.py "$RUNNER_TEMP/probe-a.zip"
+          python3 package-probe.py "$RUNNER_TEMP/probe-b.zip"
+          cmp "$RUNNER_TEMP/probe-a.zip" "$RUNNER_TEMP/probe-b.zip"
