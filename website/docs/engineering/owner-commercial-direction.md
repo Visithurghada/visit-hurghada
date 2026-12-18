@@ -11,7 +11,8 @@ The owner brief of December 8, 2026 approves preparation of the following change
 | Hosting, confirmed December 9, 2026 | Hostinger Business Web Hosting for visit-hurghada.de. Owner reports MySQL, phpMyAdmin, FTP and SSH in hPanel and a separate Node.js app on a temporary Hostinger hostname. Evaluate existing hosting first. |
 | Phase A content, approved December 9, 2026 | Owner approved the informational content for the existing bilingual homepage, transfer and contact pages. Legal approval, media rights and production authorization remain open. |
 | Original storefront design, approved December 9, 2026 | Continue with the existing blue-header homepage, photographic category cards and Featured Experiences, airport transfer calculator, and trip pages from `main`. Owner approved the design after private desktop and mobile captures of the full storefront at `90a5a68`. Phase A remains informational. Hosted functional acceptance, product publication and production cutover authorization remain open. |
-| Release | Ship approved sections in phases. The conditional target for the informational storefront is December 21, 2026. |
+| Private walkthrough | The owner confirmed all seven walkthrough checks on PR #54 at `897b0387ac2bbf4aae5f7dca750ff287be86a274`. Formal acceptance and public deployment authorization remain open. |
+| Release, updated December 17, 2026 | The owner withdrew the December 21 Phase A rollout and disabled the scheduled release. Keep WordPress serving while the booking platform is developed and verified privately. A public release requires fresh explicit approval of the revision and scope. [Issue #45](https://github.com/Visithurghada/visit-hurghada/issues/45) |
 
 ## SEO and product readiness
 
@@ -51,4 +52,4 @@ The [publication manifest](phased-publication.json) is a private planning artifa
 - December 8–11, 2026. Review the commercial identity decisions, confirm the hosting plan and complete the private release verification.
 - December 12–16. Obtain owner visual acceptance, review ready localized copy and rights, and decide the minimum legal and operational evidence for the informational storefront.
 - December 17–20. Rehearse the approved scope and rollback privately. Record authorization, release ownership and constraints. Any open Phase A blocker moves the launch date.
-- December 21. Conditional Phase A storefront target. Phase B manual booking, Phase C expanded inventory and Phase D online payments have separate approval gates and no committed dates. Phase A does not require an online payment provider.
+- December 17 update. The December 21 target is withdrawn. Private booking-platform implementation and acceptance evidence take priority. No replacement public date is committed. [Issue #45](https://github.com/Visithurghada/visit-hurghada/issues/45)

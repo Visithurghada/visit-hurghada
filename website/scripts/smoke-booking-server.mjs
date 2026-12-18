@@ -11,7 +11,9 @@ const { port } = probe.address();
 await new Promise((resolve, reject) => probe.close(error => error ? reject(error) : resolve()));
 const origin = `http://${host}:${port}`;
 const server = spawn(process.execPath, ["dist/server/entry.mjs"], {
-  env: { ...process.env, HOST: host, PORT: String(port), BOOKING_SITE_ORIGIN: origin, BOOKING_ADMIN_ENABLED: "0" },
+  env: { ...process.env, HOST: host, PORT: String(port), BOOKING_SITE_ORIGIN: origin,
+    BOOKING_ADMIN_ENABLED: "0", BOOKING_CUSTOMER_PORTAL_ENABLED: "0", BOOKING_PRIVATE_LIVEABOARD_ENABLED: "0",
+    BOOKING_SYNTHETIC_PAYMENTS_ENABLED: "0" },
   stdio: "inherit"
 });
 const closed = once(server, "close");
@@ -30,18 +32,35 @@ try {
   assert.equal(home?.status, 200);
   assert.match(await home.text(), /Visit Hurghada/);
   assert.equal((await fetch(origin + "/dev/transfers-en/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/bookings/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/products/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/pricing/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/availability/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/catalog-releases/")).status, 404);
-  assert.equal((await fetch(origin + "/admin/suppliers/")).status, 404);
-  assert.equal((await fetch(origin + "/en/manage-booking/")).status, 404);
-  assert.equal((await fetch(origin + "/api/synthetic-payment-events", { method: "POST" })).status, 404);
+  const protectedRoutes = [
+    "/admin/bookings/", "/admin/products/", "/admin/pricing/", "/admin/availability/",
+    "/admin/catalog-releases/", "/admin/suppliers/", "/admin/liveaboard/",
+    "/en/manage-booking/", "/de/buchung-verwalten/"
+  ];
+  for (const pathname of protectedRoutes) {
+    for (const method of ["GET", "HEAD"]) {
+      assert.equal((await fetch(origin + pathname, { method, redirect: "manual" })).status, 404,
+        `${method} ${pathname} stays unavailable in the production build`);
+    }
+  }
+  for (const pathname of ["/admin/liveaboard/", "/en/manage-booking/", "/de/buchung-verwalten/", "/api/synthetic-payment-events"]) {
+    const isApi = pathname.startsWith("/api/");
+    const response = await fetch(origin + pathname, {
+      method: "POST",
+      headers: { Origin: origin, "Content-Type": isApi ? "application/json" : "application/x-www-form-urlencoded" },
+      body: isApi ? "{}" : "action=login",
+      redirect: "manual"
+    });
+    // Astro may deny a form at ingress before the route reaches its own disabled-state check.
+    assert.ok(response.status === 403 || response.status === 404,
+      `POST ${pathname} must be forbidden or unavailable in production (received ${response.status})`);
+  }
 
-  const checkout = await fetch(origin + "/en/checkout/");
-  assert.equal(checkout.status, 200);
-  assert.match(await checkout.text(), /data-submission-enabled="false"/);
+  for (const pathname of ["/en/checkout/", "/de/checkout/"]) {
+    const checkout = await fetch(origin + pathname);
+    assert.equal(checkout.status, 200);
+    assert.match(await checkout.text(), /data-submission-enabled="false"/);
+  }
 
   const submission = await fetch(origin + "/api/booking-requests", {
     method: "POST",

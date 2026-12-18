@@ -1,6 +1,7 @@
 import {
   validateBookingDraft
 } from "./booking-draft.ts";
+import type { CheckoutResult } from "./booking-checkout.ts";
 
 import {
   validateLegalAcceptance,
@@ -30,6 +31,22 @@ export interface BookingRequestDependencies {
 export interface BookingRequestInput {
   draft: DraftInput;
   legal: LegalAcceptanceInput;
+  reviewedPrice?: ReviewedBookingPrice | null;
+}
+
+export interface ReviewedBookingPrice {
+  currency: string;
+  baseTotalMinor: number;
+  displayTotalMinor: number;
+}
+
+export function getReviewedExperiencePrice(quotation: CheckoutResult | null): ReviewedBookingPrice | undefined {
+  if (quotation?.status !== "priced" || !quotation.valid || !quotation.breakdown || quotation.convertedTotal === null) return;
+  return {
+    currency: quotation.requestedCurrency,
+    baseTotalMinor: Math.round(quotation.breakdown.total * 100),
+    displayTotalMinor: Math.round(quotation.convertedTotal * 100)
+  };
 }
 
 export interface BookingRequestResult {

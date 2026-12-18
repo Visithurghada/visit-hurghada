@@ -37,11 +37,22 @@ state_hash() {
     admin_product_drafts admin_product_revisions admin_pricing_heads admin_pricing_revisions \
     admin_catalog_releases admin_catalog_release_pointer admin_catalog_release_audit \
     admin_suppliers admin_supplier_assignments admin_supplier_costs admin_supplier_audit \
-    booking_payment_requests booking_payment_events booking_manual_payment_rehearsals customer_booking_changes |
+    booking_payment_requests booking_payment_events booking_manual_payment_rehearsals booking_manual_payments booking_manual_evidence admin_payment_policy_revisions booking_payment_terms \
+    booking_manual_payment_events customer_booking_changes liveaboard_vessels liveaboard_departures \
+    liveaboard_departure_cabins liveaboard_inventory_holds liveaboard_hold_cabins liveaboard_vessel_profiles \
+    liveaboard_sailing_terms liveaboard_sales_state liveaboard_operations_audit liveaboard_cabins liveaboard_hold_allocations liveaboard_reservation_links liveaboard_charter_inquiries liveaboard_passenger_revisions liveaboard_sailing_amendments \
+    liveaboard_booking_amendments liveaboard_booking_cancellations liveaboard_charter_rules \
+    liveaboard_charter_claims liveaboard_charter_cabins liveaboard_charter_audit |
     sha256sum | cut -d ' ' -f 1
 }
 assert_fixture() {
   test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM booking_manual_payment_rehearsals")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM booking_manual_payments")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM liveaboard_reservation_links WHERE confirmed_at IS NOT NULL")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM liveaboard_booking_cancellations")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM liveaboard_charter_claims WHERE confirmed_at IS NOT NULL")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) >= 3 FROM booking_payment_terms")" = 1
+  test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM booking_manual_payment_events WHERE kind = 'correction'")" = 1
   test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM booking_payment_requests WHERE captured_minor > 0 AND refunded_minor = captured_minor")" = 1
   test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM customer_booking_changes WHERE reviewed_at IS NOT NULL")" = 1
   test "$(db "$1" -NBe "SELECT COUNT(*) > 0 FROM admin_availability_departures")" = 1
@@ -83,8 +94,11 @@ done
 db "$restore_container" < "$scratch/booking.sql"
 assert_fixture "$restore_container"
 test "$(state_hash "$restore_container")" = "$expected"
+for table in booking_admin_sessions customer_booking_access; do
+  test "$(db "$restore_container" -NBe "SELECT COUNT(*) > 0 FROM $table")" = 1
+done
 db "$restore_container" -e 'DELETE FROM booking_admin_sessions; DELETE FROM customer_booking_access; DELETE FROM customer_login_limits;'
-test "$(db "$restore_container" -NBe 'SELECT (SELECT COUNT(*) FROM booking_admin_sessions)+(SELECT COUNT(*) FROM customer_booking_access)')" = 0
+test "$(db "$restore_container" -NBe 'SELECT (SELECT COUNT(*) FROM booking_admin_sessions)+(SELECT COUNT(*) FROM customer_booking_access)+(SELECT COUNT(*) FROM customer_login_limits)')" = 0
 test "$(state_hash "$restore_container")" = "$expected"
 elapsed=$(( $(date +%s) - started ))
 printf 'Isolated recovery passed in %ss. Verified %s archived files against Git catalog %s.\n' "$elapsed" "$files" "$revision"

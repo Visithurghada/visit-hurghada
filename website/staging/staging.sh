@@ -15,6 +15,11 @@ case "${1:-up}" in
     else
       export STAGING_ORIGIN=https://localhost:4321
     fi
+    export STAGING_SOURCE_REVISION
+    STAGING_SOURCE_REVISION=$(git rev-parse HEAD)
+    if [[ -n "$(git status --porcelain -- website compose.staging.yml)" ]]; then
+      STAGING_SOURCE_REVISION="${STAGING_SOURCE_REVISION}-dirty"
+    fi
     docker compose -p vh-staging --env-file .staging.env -f compose.staging.yml up -d --build --wait --wait-timeout 240
     printf 'Private staging origin: %s\nCredentials are in the local .staging.env file.\n' "$STAGING_ORIGIN"
     ;;

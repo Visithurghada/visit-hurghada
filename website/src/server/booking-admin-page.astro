@@ -1,7 +1,11 @@
 ---
 import { randomUUID } from "node:crypto";
 import { applySyntheticWebhook, createSyntheticPayment, getSyntheticPayment, signSyntheticEvent, syntheticPaymentsEnabled } from "./synthetic-payments";
-import { getManualPaymentRehearsal, manualPaymentRehearsalEnabled, recordManualPaymentRehearsal } from "./manual-payment-rehearsals";
+import { bookingTotalMinor, getManualPayment, manualPaymentNote, manualPaymentScope, manualPaymentWritesAllowed, recordManualPayment } from "./manual-payments";
+import { appendManualPaymentEvent, flexiblePaymentNote, getFlexiblePayment, paymentLabel, readManualPaymentEvent } from "./flexible-manual-payments";
+import { flexibleTermsEnabled } from "./payment-mode";
+import { paymentStatuses, resolvePaymentTerms } from "./payment-terms";
+import { getLiveaboardCurrent } from "./liveaboard-current";
 import AdminLayout from "../components/admin/AdminLayout.astro";
 import {
   adminHeaders as headers, adminResponse as respond, canReadBookings, canDecideBookings, adminCookie, allowAdminLogin, createAdminSession, deleteAdminSession, getAdminSession,
@@ -10,11 +14,12 @@ import {
 import { getAdminBooking, getAdminPool, getBookingOverview, listAdminBookings } from "./booking-admin-data.ts";
 import { getLocalizedExperience } from "../i18n/experience-registry";
 import { customerOrigin, getCustomerChanges, issueCustomerCode, reviewCustomerChange, revokeCustomerAccess } from "./customer-portal";
-import { isBookingReference, reviewBooking } from "./booking-review.ts";
+import { formatCustomerConfirmation, isBookingReference, reviewBooking } from "./booking-review.ts";
 
 export const prerender = false;
 
 const config = loadAdminConfig();
+const paymentScope = manualPaymentScope();
 if (!config || Astro.url.origin !== config.origin) return respond(404, "Not found");
 const cookieOptions = { secure: true, httpOnly: true, sameSite: "strict", path: "/", maxAge: sessionSeconds } as const;
 const token = Astro.cookies.get(adminCookie)?.value;
@@ -26,7 +31,10 @@ let customerChanges: Awaited<ReturnType<typeof getCustomerChanges>> = [];
 const method = Astro.request.method;
 let session: Awaited<ReturnType<typeof getAdminSession>> = null;
 let payment: Awaited<ReturnType<typeof getSyntheticPayment>> = null;
-let manualPayment: Awaited<ReturnType<typeof getManualPaymentRehearsal>> = null;
+let termsPreview: Awaited<ReturnType<typeof resolvePaymentTerms>> | null = null;
+let liveaboardStatus: Awaited<ReturnType<typeof getLiveaboardCurrent>> = null;
+let flexible: Awaited<ReturnType<typeof getFlexiblePayment>> = null;
+let manualPayment: Awaited<ReturnType<typeof getManualPayment>> = null;
 let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
 let results: Awaited<ReturnType<typeof listAdminBookings>> = null;
 let overview: Awaited<ReturnType<typeof getBookingOverview>> = [];
@@ -35,6 +43,7 @@ const filters = {
   query: Astro.url.searchParams.get("q")?.trim() ?? "",
   product: Astro.url.searchParams.get("product") ?? "",
   status: Astro.url.searchParams.get("status") ?? "",
+  payment: Astro.url.searchParams.get("payment") ?? "",
   page: Number(Astro.url.searchParams.get("page") ?? 1)
 };
 
@@ -67,12 +76,24 @@ try {
         Astro.cookies.delete(adminCookie, cookieOptions);
         return respond(303, null, root);
       }
-      if (action === "record-manual-payment-rehearsal") {
-        if (!manualPaymentRehearsalEnabled() || session.role !== "administrator") return respond(403, "Payment administration restricted");
-        if (form.get("received") !== "confirmed") return respond(422, "Attest receipt in the rehearsal");
-        const result = await recordManualPaymentRehearsal(pool, reference, session.id, form.get("amount") ?? "", form.get("evidence") ?? "");
-        if (result === "invalid") return respond(422, "Approved booking, exact amount and fixture evidence required");
-        if (result === "conflict") return respond(409, "A different reconciliation already exists");
+      if (action === "append-payment-event") {
+        if (!flexibleTermsEnabled() || !manualPaymentWritesAllowed("external") || session.role !== "administrator") {
+          return respond(403, "Payment administration restricted");
+        }
+        const event = readManualPaymentEvent(form);
+        if (!event) return respond(422, "Verified accounting evidence and valid transaction details are required");
+        const result = await appendManualPaymentEvent(pool, reference, event, session.id);
+        if (result === "invalid") return respond(422, "Transaction exceeds the reservation or cannot adjust the selected event");
+        if (result === "conflict") return respond(409, "Accounting evidence already belongs to a different transaction");
+        return respond(303, null, root + reference.toLowerCase() + "/");
+      }
+      if (action === "record-manual-payment-rehearsal" || action === "record-manual-payment") {
+        const scope = action === "record-manual-payment" ? "external" : "rehearsal";
+        if (paymentScope !== scope || !manualPaymentWritesAllowed(scope) || session.role !== "administrator") return respond(403, "Payment administration restricted");
+        if (form.get("received") !== "confirmed") return respond(422, "Verify that the full amount was received");
+        const result = await recordManualPayment(pool, reference, session.id, form.get("amount") ?? "", form.get("evidence") ?? "");
+        if (result === "invalid") return respond(422, "An approved booking, its exact EUR amount, and a valid evidence reference are required");
+        if (result === "conflict") return respond(409, "This evidence or booking has a conflicting payment record");
         return respond(303, null, root + reference.toLowerCase() + "/");
       }
       if (action === "request-synthetic-payment" || action === "synthetic-payment-event") {
@@ -114,16 +135,21 @@ try {
         if (!isBookingReference(reference)) return respond(404, "Booking not found");
         const result = await reviewBooking(pool, action, reference, {
           operatorId: session.id,
-          availabilityConfirmed: form.get("availability") === "confirmed"
+          availabilityConfirmed: form.get("availability") === "confirmed",
+          acceptedPaymentPolicy: form.get("payment_terms_accepted") === "yes" ? form.get("payment_policy") ?? undefined : undefined
         });
         if (result.status === "approved" || result.status === "declined") {
           return respond(303, null, root + reference.toLowerCase() + "/");
         }
         if (result.status === "not-found") return respond(404, "Booking not found");
         const inventoryErrors: Record<string, string> = {
+          "liveaboard-hold-unavailable": "The sailing needs supplier confirmation and the cabin hold must still be active.",
           "inventory-blocked": "The requested date is blocked in availability.",
           "inventory-full": "The departure has too few seats left for this party.",
           "inventory-cutoff": "The departure booking cutoff has passed.",
+          "payment-terms-required": result.status === "payment-terms-required" && result.reason === "review"
+            ? "Review the current payment terms and record the guest’s agreement before confirming this reservation."
+            : "Approve unambiguous product or supplier payment terms with valid deadlines before confirming this reservation.",
           "inventory-minimum": "The party is smaller than the departure minimum."
         };
         error = inventoryErrors[result.status] ?? (result.status === "availability-confirmation-required" ? "Confirm availability for the requested itinerary first."
@@ -144,12 +170,20 @@ try {
     if (reference) {
       booking = await getAdminBooking(pool, reference);
       if (!booking) return respond(404, "Booking not found");
-      if (session.role === "administrator") {
+      if (booking.status === "pending-approval" && flexibleTermsEnabled() && canDecideBookings(session.role)) {
+        termsPreview = await resolvePaymentTerms(pool, booking.request);
+      }
+      if (booking.status === "approved") {
+        liveaboardStatus = await getLiveaboardCurrent(pool, reference, booking.request);
         payment = await getSyntheticPayment(pool, reference);
-        manualPayment = await getManualPaymentRehearsal(pool, reference);
+        manualPayment = await getManualPayment(pool, reference);
+        flexible = await getFlexiblePayment(pool, reference, session.role === "administrator");
       }
       if (portal && canDecideBookings(session.role)) customerChanges = await getCustomerChanges(pool, reference);
     } else {
+      if (filters.payment && (paymentScope !== "external" || session.role !== "administrator")) {
+        return respond(403, "Payment administration restricted");
+      }
       results = await listAdminBookings(pool, filters);
       if (results) overview = await getBookingOverview(pool);
       if (!results) {
@@ -175,7 +209,7 @@ const amount = request?.product === "transfer" ? request.quotation.totalCents / 
 const currency = new Intl.NumberFormat("en", { style: "currency", currency: "EUR" });
 const statusLabels = { "pending-approval": "Pending approval", approved: "Approved", declined: "Declined" };
 const bookingPage = (page: number) => "?" + new URLSearchParams({
-  q: filters.query, product: filters.product, status: filters.status, page: String(page)
+  q: filters.query, product: filters.product, status: filters.status, payment: filters.payment, page: String(page)
 });
 const label = (value: string) => statusLabels[value as keyof typeof statusLabels] ?? value;
 ---
@@ -207,6 +241,11 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
             <dt>Payment preference</dt><dd>{request.draft.paymentPreference === "cash" ? "Cash on the day" : "Manual payment link"}</dd>
           </dl>
           <h2>Availability review</h2>
+          {liveaboardStatus?.status === "cancelled" && <p role="status">Cancelled · preserve existing payments and settle manually.</p>}
+          {liveaboardStatus?.status === "amended" && <p role="status">Approved amendments are available in the Liveaboard operations record.</p>}
+          {request.product === "experience" && request.liveaboard && <p>
+            Liveaboard · {request.liveaboard.vessel} · <a href={`/admin/liveaboard/?departure=${request.liveaboard.departureId}`}>Inspect cabin hold</a>
+          </p>}
           {experience && request.product === "experience" && <dl>
             <dt>Experience</dt><dd>{experienceTitle ?? experience.tourId} ({experience.tourId})</dd>
             <dt>Departure (Egypt time)</dt><dd>{experience.date} {request.quotation.departure}</dd>
@@ -230,6 +269,16 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
                   ? "I verified supplier availability for this departure, party, pickup and selected services."
                   : "I verified the vehicle, passenger and luggage capacity, and availability for every requested leg."}
               </label>
+              {termsPreview && (typeof termsPreview === "string"
+                ? termsPreview !== "simulated" && <p>Approved payment terms are missing, ambiguous or cannot meet the travel deadline.</p>
+                : <>
+                  <input type="hidden" name="payment_policy" value={termsPreview.policyId} />
+                  <p>Payment policy #{termsPreview.policyId} · {currency.format(termsPreview.totalMinor / 100)} total.
+                    {termsPreview.depositDue && ` Deposit ${currency.format(termsPreview.depositMinor / 100)} due ${termsPreview.depositDue.toISOString()}.`}
+                    {termsPreview.depositDue ? " Balance" : " Full payment"} due {termsPreview.balanceDue.toISOString()} (UTC).</p>
+                  <label class="attest"><input type="checkbox" name="payment_terms_accepted" value="yes" />
+                    I confirmed that the guest agreed to this payment policy and schedule.</label>
+                </>)}
               <div class="actions">
                 <button name="action" value="approve">Approve</button>
                 <button class="secondary" name="action" value="decline">Decline</button>
@@ -246,7 +295,7 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
               <button name="action" value="revoke-customer-access">Revoke customer access</button>
             </form>
             {customerChanges.length > 0 && <ul>
-              {customerChanges.map(change => <li>
+              {customerChanges.map(change => <li>{request.product === "experience" && request.liveaboard && <p>Request ID <code>{change.change_id}</code></p>}
                 <strong>{change.kind === "modify" ? "Modification" : "Cancellation"}</strong>
                 <p>{change.customer_note}</p>
                 {change.reviewed_at ? <p>Reviewed</p> : <form method="post">
@@ -284,25 +333,67 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
               <button name="action" value="request-synthetic-payment">Create synthetic payment request</button>
             </form>}
           </section>}
-          {manualPaymentRehearsalEnabled() && session.role === "administrator" && booking.status === "approved" && <section>
-            <h2>Manual payment rehearsal</h2>
-            <p>Use fixture evidence. This record never represents money received from a customer.</p>
-            {manualPayment ? <p>Reconciled in rehearsal · {currency.format(Number(manualPayment.amount_minor) / 100)} · {manualPayment.evidence_ref} · {manualPayment.recorded_by}</p> : <form method="post">
-              <input type="hidden" name="csrf" value={session.csrf} />
-              <label>Amount in EUR cents <input name="amount" inputmode="numeric" pattern="[0-9]{1,12}" required /></label>
-              <label>Fixture evidence reference <input name="evidence" pattern="fixture-[a-zA-Z0-9_\-]{1,56}" required /></label>
-              <label class="attest"><input type="checkbox" name="received" value="confirmed" required /> I verified receipt in the rehearsal</label>
-              <button name="action" value="record-manual-payment-rehearsal">Record rehearsal receipt</button>
-            </form>}
+          {flexible && <section aria-label="Reservation payment terms">
+            <h2>Reservation payments</h2>
+            <dl>
+              <dt>Payment status</dt><dd>{paymentLabel(flexible.summary.payment_status, "en")}</dd>
+              <dt>Net paid</dt><dd>{currency.format(Number(flexible.summary.net_minor) / 100)}</dd>
+              <dt>Outstanding</dt><dd>{currency.format(Number(flexible.summary.outstanding_minor) / 100)}</dd>
+              {flexible.summary.deposit_due && <><dt>Deposit due (UTC)</dt>
+                <dd>{currency.format(Number(flexible.summary.deposit_minor) / 100)} · {flexible.summary.deposit_due.toISOString()}</dd></>}
+              <dt>{flexible.summary.deposit_due ? "Balance due (UTC)" : "Full amount due (UTC)"}</dt><dd>{flexible.summary.balance_due.toISOString()}</dd>
+            </dl>
+            {session.role === "administrator" && <>
+              <h3>Payment history</h3>
+              <ol>{flexible.entries.map(entry => <li>
+                #{entry.event_id} · {paymentLabel(entry.kind, "en")} · {currency.format(Number(entry.delta_minor) / 100)}
+                · {entry.recorded_at.toISOString()} · {entry.recorded_by} · {entry.evidence_ref}
+                {entry.related_event && ` · Transaction #${entry.related_event}`}{entry.reason && ` · ${entry.reason}`}
+              </li>)}</ol>
+              {flexibleTermsEnabled() && manualPaymentWritesAllowed("external") && <form method="post" class="filters">
+                <input type="hidden" name="csrf" value={session.csrf} />
+                <label>Transaction type <select name="kind">{liveaboardStatus?.status !== "cancelled" && <option value="payment">Payment</option>}<option value="refund">Refund</option><option value="correction">Correction</option></select></label>
+                <label>Amount in EUR cents <input name="amount" inputmode="numeric" pattern="[0-9]{1,12}" /></label>
+                <label>Related transaction <select name="related"><option value="">None</option>
+                  {flexible.entries.filter(entry => entry.kind !== "correction").map(entry => <option value={entry.event_id}>#{entry.event_id} · {paymentLabel(entry.kind, "en")}</option>)}
+                </select></label>
+                <label>Accounting evidence reference <input name="evidence" maxlength="64" required /></label>
+                <label>Reason (required for refunds and corrections) <input name="reason" maxlength="300" /></label>
+                <label class="attest"><input name="verified" type="checkbox" value="yes" required /> I verified this accounting event</label>
+                <button name="action" value="append-payment-event">Record transaction</button>
+              </form>}
+            </>}
+          </section>}
+          {!flexible && paymentScope && session.role === "administrator" && booking.status === "approved" && <section>
+            <h2>{paymentScope === "rehearsal" ? "Manual payment rehearsal" : "Manual payments"}</h2>
+            <p>{paymentScope === "rehearsal" ? "Use fixture evidence. This record never represents money received from a customer."
+              : "Record a verified full payment received outside this platform. Use a unique accounting reference without personal or banking details."}</p>
+            {manualPayment ? <p>{paymentScope === "rehearsal" ? "Reconciled in rehearsal" : "Full payment verified"} · {currency.format(Number(manualPayment.amount_minor) / 100)} · {manualPayment.evidence_ref} · {manualPayment.recorded_by} · <time datetime={manualPayment.recorded_at.toISOString()}>{manualPayment.recorded_at.toISOString()}</time></p>
+              : manualPaymentWritesAllowed(paymentScope) ? <form method="post">
+                <input type="hidden" name="csrf" value={session.csrf} />
+                <label>Amount in EUR cents <input name="amount" inputmode="numeric" pattern="[0-9]{1,12}" required
+                  value={paymentScope === "external" ? bookingTotalMinor(request) : undefined} /></label>
+                <label>{paymentScope === "rehearsal" ? "Fixture evidence reference" : "Accounting evidence reference"}
+                  <input name="evidence" maxlength="64" required /></label>
+                <label class="attest"><input type="checkbox" name="received" value="confirmed" required />
+                  {paymentScope === "rehearsal" ? "I verified receipt in the rehearsal" : "I verified that the full amount was received"}</label>
+                <button name="action" value={paymentScope === "rehearsal" ? "record-manual-payment-rehearsal" : "record-manual-payment"}>
+                  {paymentScope === "rehearsal" ? "Record rehearsal receipt" : "Record verified payment"}
+                </button>
+              </form> : <p>Manual payment recording is paused.</p>}
           </section>}
           <h2>Status history</h2>
           <ol>
             <li>Received · <time datetime={booking.receivedAt.toISOString()}>{booking.receivedAt.toISOString()}</time></li>
             {booking.decidedAt && <li>{label(booking.status)} · <time datetime={booking.decidedAt.toISOString()}>{booking.decidedAt.toISOString()}</time> · {booking.operatorId ?? "Transfer CLI"}{booking.availabilityConfirmed && " · Availability attested"}</li>}
           </ol>
-          {booking.confirmation && <>
+          {booking.confirmation && liveaboardStatus?.status !== "cancelled" && <>
             <h2>Customer message preview</h2>
-            <p class="message" lang={request.draft.language}>{booking.confirmation}</p>
+            <p class="message" lang={request.draft.language}>{flexible
+              ? formatCustomerConfirmation(reference, liveaboardStatus?.booking ?? request, request.draft.language, flexiblePaymentNote(request.draft.language))
+              : manualPayment || payment ? formatCustomerConfirmation(reference, request, request.draft.language,
+                manualPaymentNote(manualPayment?.scope ?? "rehearsal", request.draft.language))
+              : booking.confirmation}</p>
           </>}
         </>
       ) : (
@@ -318,6 +409,13 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
             <div class="filter-field"><label for="booking-status">Status</label><select id="booking-status" name="status">
               {["", "pending-approval", "approved", "declined"].map(value => <option value={value} selected={value === filters.status}>{value ? label(value) : "All statuses"}</option>)}
             </select></div>
+            {paymentScope === "external" && session.role === "administrator" &&
+              <div class="filter-field"><label for="booking-payment">Manual payment</label><select id="booking-payment" name="payment">
+                <option value="" selected={!filters.payment}>Any</option>
+                <option value="recorded" selected={filters.payment === "recorded"}>Verified full payment</option>
+                <option value="unrecorded" selected={filters.payment === "unrecorded"}>Approved, no manual payment recorded</option>
+                {flexibleTermsEnabled() && paymentStatuses.map(value => <option value={value} selected={filters.payment === value}>{paymentLabel(value, "en")}</option>)}
+              </select></div>}
             <button type="submit">Filter bookings</button>
           </form>
           {results?.rows.length ? <ul class="bookings">

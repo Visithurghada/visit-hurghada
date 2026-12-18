@@ -3,6 +3,7 @@ import { initializeTransferRequest } from "./transfer-request-browser";
 import { convertPrice, formatPrice } from "./currency";
 import {
   getTransferExtrasCity,
+  getReviewedTransferPrice,
   quotePrivateTransfer,
   transferRoutes,
   transferVehicles,
@@ -131,7 +132,7 @@ export function initializeTransferCheckout() {
       } else {
         const lang = document.documentElement.lang;
         line(`${messages.review} · ${formatPrice(converted.amount, converted.currency, lang)}`);
-        showRequest?.(selection, currency);
+        showRequest?.(selection, getReviewedTransferPrice(quote.totalCents, converted.currency, converted.amount));
         if (contactPreview) contactPreview.hidden = false;
       }
     } catch {

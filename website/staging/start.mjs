@@ -1,3 +1,4 @@
+import migrations from "../database/migration-order.json" with { type: "json" };
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
 import { readFile, mkdtemp } from "node:fs/promises";
@@ -7,11 +8,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { connectBookingDatabase } from "../src/server/booking-database.ts";
-import { checkoutDependencies } from "../src/lib/checkout-dependencies.ts";
+import { Readable } from "node:stream";
+import { createBookingRequestHandler } from "../src/server/booking-request-http.ts";
+import { bookingFixture, fixtureDependencies, fixtureOnly } from "./booking-fixtures.mjs";
 import { createBookingRequestStore } from "../src/server/booking-request-store.ts";
 import { receiveBookingRequest } from "../src/server/booking-request-intake.ts";
 
 const origin = new URL(process.env.STAGING_ORIGIN);
+const suppliedRevision = process.env.STAGING_SOURCE_REVISION ?? "";
+const revision = /^[a-f0-9]{40}(?:-dirty)?$/.test(suppliedRevision) ? suppliedRevision : "unverified";
 const local = origin.origin === "https://localhost:4321";
 const loopbackDatabase = local && process.env.BOOKING_DB_HOST === "127.0.0.1";
 if (origin.origin !== process.env.STAGING_ORIGIN ||
@@ -25,40 +30,26 @@ if (![access, password].every(value => /^[a-f0-9]{48}$/.test(value)) || access =
   throw new Error("Separate generated staging passwords are required");
 }
 const pool = connectBookingDatabase();
-for (const migration of ["booking-requests", "transfer-booking-decisions", "booking-admin", "product-drafts", "pricing-revisions",
-  "availability", "liveaboard-inventory", "catalog-releases", "suppliers", "customer-portal", "synthetic-payments", "manual-payment-rehearsals"]) {
-  const sql = await readFile(new URL(`../database/${migration}.sql`, import.meta.url), "utf8");
+for (const migration of migrations.files) {
+  const sql = await readFile(new URL(`../database/${migration}`, import.meta.url), "utf8");
   for (const statement of sql.split(";").map(value => value.trim()).filter(Boolean)) await pool.query(statement);
 }
 
-const fingerprints = JSON.parse(await readFile(new URL("../src/data/legal/fingerprints.json", import.meta.url), "utf8"));
-const fixtures = structuredClone({ draft: checkoutDependencies, legalPolicy: checkoutDependencies.checkout.legalAcceptance, fingerprints });
-fixtures.draft.checkout.checkoutEnabled = true;
-fixtures.legalPolicy.submissionEnabled = true;
-fixtures.fingerprints.documentsApproved = true;
-const day = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
 const store = createBookingRequestStore(pool);
 for (const language of ["en", "de"]) {
   const key = "staging-synthetic-transfer-" + language;
   const [existing] = await pool.execute("SELECT reference FROM booking_requests WHERE request_key = ?", [key]);
   if (existing.length) continue;
-  const entries = [["terms", "accept"], ["privacy", "acknowledge"], ["cancellation", "display"]].map(([documentId, action]) => {
-    const document = fixtures.fingerprints.documents[documentId][language];
-    Object.assign(document, { effectiveDate: "2020-01-01", published: true, status: "published" });
-    return { ...document, documentId, language, action, confirmed: true };
-  });
-  const result = await receiveBookingRequest(fixtures, store, key, {
-    product: "transfer", language, legal: { language, entries }, currency: "EUR", paymentPreference: "cash",
-    customer: { firstName: "Synthetic", lastName: "Guest", email: "guest@example.test", phone: "+49 170 1234567" },
-    transfer: { from: "airport", to: "hurghada", trip: "one-way", vehicle: "sedan", passengers: 2, suitcases: 1,
-      outbound: { dateTime: day + "T13:00", pickup: "Airport terminal", dropoff: "Example Hotel", flightNumber: "EX123" } }
-  });
+  const result = await receiveBookingRequest(fixtureDependencies, store, key, bookingFixture("one-way", language));
   if (result.status !== "pending-approval") throw new Error("Synthetic transfer fixture failed validation");
 }
 
+// The private staging proxy accepts fixture customers only. The Astro public intake keeps its own release gates.
+const rehearsalCheckout = createBookingRequestHandler(fixtureDependencies, origin.origin, store, () => true, undefined, fixtureOnly);
+
 const salt = randomBytes(16);
 const env = { ...process.env, HOST: "127.0.0.1", PORT: "4322", ASTRO_TELEMETRY_DISABLED: "1",
-  BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin.origin, BOOKING_INVENTORY_ENABLED: "1",
+  BOOKING_PRIVATE_LIVEABOARD_ENABLED: "1", BOOKING_ADMIN_ENABLED: "1", BOOKING_ADMIN_ORIGIN: origin.origin, BOOKING_INVENTORY_ENABLED: "1",
   BOOKING_MANUAL_PAYMENT_REHEARSAL: "1", BOOKING_SYNTHETIC_PAYMENTS_ENABLED: "1", BOOKING_SYNTHETIC_PAYMENT_SECRET: randomBytes(32).toString("hex"),
   BOOKING_CUSTOMER_PORTAL_ENABLED: "1", BOOKING_CUSTOMER_ORIGIN: origin.origin,
   BOOKING_CATALOG_RELEASES_ENABLED: "1", BOOKING_SUPPLIERS_ENABLED: "1", VH_PRIVATE_STAGING: "1", PUBLIC_VH_EDITORIAL_REVIEW: "1",
@@ -81,12 +72,14 @@ if (!ready) {
 const digest = value => createHash("sha256").update(value).digest();
 const expected = digest("Basic " + Buffer.from("preview:" + access).toString("base64"));
 const forward = async (request, response) => {
-  response.setHeader("Cache-Control", "no-store");
+  response.setHeader("Cache-Control", "private, no-store");
+  response.setHeader("Vary", "Authorization");
   response.setHeader("X-Robots-Tag", "noindex, nofollow");
   if (!timingSafeEqual(expected, digest(request.headers.authorization ?? ""))) {
     response.writeHead(401, { "WWW-Authenticate": 'Basic realm="Visit Hurghada private staging"' }).end();
     return;
   }
+  response.setHeader("X-Visit-Hurghada-Revision", revision);
   if (request.url === "/_staging/health") {
     try {
       await pool.query("SELECT 1");
@@ -94,11 +87,27 @@ const forward = async (request, response) => {
     } catch { response.writeHead(503).end(); }
     return;
   }
+  if (request.url === "/_staging/booking-rehearsal") {
+    const body = request.method === "GET" || request.method === "HEAD" ? undefined : Readable.toWeb(request);
+    try {
+      const result = await rehearsalCheckout(new Request(origin.origin + request.url, {
+        method: request.method, headers: request.headers, body, duplex: "half"
+      }), request.socket.remoteAddress);
+      const headers = Object.fromEntries(result.headers);
+      response.writeHead(result.status, { ...headers, "cache-control": "private, no-store" }).end(await result.text());
+    } catch {
+      response.writeHead(400).end();
+    }
+    return;
+  }
   const headers = { ...request.headers, host: origin.host, "x-forwarded-host": origin.host,
     "x-forwarded-proto": "https", "x-forwarded-port": origin.port || "443" };
   for (const name of ["authorization", "forwarded", "x-forwarded-for", "x-real-ip", "connection", "upgrade"]) delete headers[name];
   const upstream = http.request({ hostname: "127.0.0.1", port: 4322, method: request.method, path: request.url, headers }, result => {
-    response.writeHead(result.statusCode, { ...result.headers, "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" });
+    const vary = String(result.headers.vary ?? "").split(",").map(value => value.trim()).filter(Boolean);
+    if (!vary.some(name => name === "*" || name.toLowerCase() === "authorization")) vary.push("Authorization");
+    response.writeHead(result.statusCode, { ...result.headers, vary: vary.join(", "),
+      "cache-control": "private, no-store", "x-robots-tag": "noindex, nofollow" });
     result.pipe(response);
   });
   upstream.on("error", () => response.destroy());

@@ -1,4 +1,7 @@
 import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
+import { flexibleTermsEnabled } from "./payment-mode.ts";
+import { decideLiveaboardHold } from "./liveaboard-reservations.ts";
+import { snapshotPaymentTerms } from "./payment-terms.ts";
 import { calculateCheckout } from "../lib/booking-checkout.ts";
 import { checkoutDependencies } from "../lib/checkout-dependencies.ts";
 import { quotePrivateTransfer } from "../lib/private-transfers.ts";
@@ -56,6 +59,17 @@ function experienceMessage(reference: string, decision: Decision, request: Exper
   const total = new Intl.NumberFormat(de ? "de-DE" : "en", { style: "currency", currency: "EUR" })
     .format(request.quotation.breakdown!.total);
   const date = [experience.date, request.quotation.departure].filter(Boolean).join(" ");
+  if (request.liveaboard) {
+    const trip = request.liveaboard;
+    return [
+      de ? `Private Tauchsafari-Probe bestätigt. Referenz ${reference}.` : `Private liveaboard rehearsal confirmed. Reference ${reference}.`,
+      `${trip.vessel} · ${trip.departurePort} → ${trip.arrivalPort}`,
+      `${date} – ${trip.endsOn}`,
+      de ? `Gesamtpreis: ${total}.` : `Total fare: ${total}.`,
+      trip.cancellation,
+      paymentNote ?? (de ? "Private Simulation. Es ist keine Zahlung fällig." : "Private simulation. No payment is due.")
+    ].join("\n");
+  }
   return [
     de ? `Erlebnis bestätigt. Referenz ${reference}.` : `Experience confirmed. Reference ${reference}.`,
     de ? `Termin (ägyptische Ortszeit): ${date}` : `Date (Egypt local time): ${date}`,
@@ -95,6 +109,7 @@ async function quoteStillValid(connection: PoolConnection, request: PendingBooki
 export async function reviewBooking(pool: Pool, action: BookingReviewAction, reference: string, options: {
   now?: Date;
   availabilityConfirmed?: boolean;
+  acceptedPaymentPolicy?: string;
   product?: PendingBookingRequest["product"];
   operatorId?: string;
 } = {}) {
@@ -133,11 +148,19 @@ export async function reviewBooking(pool: Pool, action: BookingReviewAction, ref
     if (!recorded && request.product === "experience" && !options.operatorId) {
       return { status: "operator-required" } as const;
     }
-    if (!recorded && decision === "approved" && !await quoteStillValid(connection, request, options.now ?? new Date())) {
+    const liveaboard = request.product === "experience" ? request.liveaboard : undefined;
+    if (!recorded && decision === "approved" && liveaboard && !flexibleTermsEnabled()) {
+      return { status: "payment-terms-required", reason: "missing", reference: normalizedReference } as const;
+    }
+    if (!recorded && liveaboard &&
+      !await decideLiveaboardHold(connection, row.request_key, liveaboard, decision, options.now ?? new Date())) {
+      return { status: "liveaboard-hold-unavailable", reference: normalizedReference } as const;
+    }
+    if (!recorded && !liveaboard && decision === "approved" && !await quoteStillValid(connection, request, options.now ?? new Date())) {
       return { status: "quote-no-longer-valid", reference: normalizedReference } as const;
     }
 
-    if (useInventory && !recorded && decision === "approved" && request.product === "experience") {
+    if (useInventory && !recorded && !liveaboard && decision === "approved" && request.product === "experience") {
       const issue = await checkInventoryForApproval(connection, request, options.now);
       if (issue) return { status: issue, reference: normalizedReference } as const;
     }
@@ -146,6 +169,12 @@ export async function reviewBooking(pool: Pool, action: BookingReviewAction, ref
       ? transferMessage(normalizedReference, decision, request)
       : experienceMessage(normalizedReference, decision, request);
     if (!recorded) {
+      if (decision === "approved" && flexibleTermsEnabled()) {
+        const terms = await snapshotPaymentTerms(connection, row.request_key, request, options.now ?? new Date(), options.acceptedPaymentPolicy);
+        if (terms !== "created" && terms !== "simulated") {
+          return { status: "payment-terms-required", reason: terms, reference: normalizedReference } as const;
+        }
+      }
       await connection.execute(
         `INSERT INTO ${table} (request_key, decision, availability_confirmed, decided_at) VALUES (?, ?, ?, UTC_TIMESTAMP(3))`,
         [row.request_key, decision, decision === "approved"]
