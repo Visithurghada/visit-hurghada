@@ -18,6 +18,12 @@ The public build audit rejects unlisted HTML and public editorial routes, protec
 6. On the same booking, issue a one-time code. In a separate private browser window, use the same private staging front-door login, then redeem the reference and code on `/en/manage-booking/`. Review the receipt and confirmation PDF, then open `/de/buchung-verwalten/` to verify the German version. Keep the one-time code out of screenshots and review records. CI uses the same seeded synthetic fixture.
 7. Review the [acceptance findings](final-acceptance.md) and the existing owner package across mobile, tablet and desktop. Record approval or requested corrections against the release commit. Stop the environment with `./website/staging/staging.sh down` when done. Reset only disposable synthetic data using the documented `reset --synthetic` command.
 
+### Recorded walkthrough evidence
+
+The owner confirmed completing all seven private walkthrough checks for PR #54 at `897b0387ac2bbf4aae5f7dca750ff287be86a274`. This is owner-reported evidence for that exact revision. Formal acceptance, approvals listed below and authorization for public deployment are separate and remain open. The integration candidate requires its own CI and environment evidence.
+
+The previous Codespaces image tag returned HTTP 404 from Microsoft Container Registry. The replacement pins the official Node 24.22.2 Bookworm image by OCI digest. The Codespaces workflow starts the devcontainer and exercises Docker and Compose as the workspace user. Rebuild an existing Codespace before retesting. Use the private port and separate application logins in the steps above.
+
 ### Owner approval checklist
 
 - [ ] Branding, image crops, navigation and booking journey in both languages and at three viewport sizes.
@@ -31,7 +37,7 @@ The public build audit rejects unlisted HTML and public editorial routes, protec
 
 | Priority | Release condition |
 | --- | --- |
-| P0 | **Go for private owner review only.** A signed-in owner still needs to verify the Codespaces URL and sign off on the specific revision. |
+| P0 | **Go for private owner review only.** The owner completed the walkthrough for PR #54. Formal sign-off and acceptance of the integrated revision remain open. |
 | P0 | **No-go for public cutover.** Production authorization, legal and commercial approvals, trusted ingress, operational ownership and recovery decisions, and customer identity delivery are open. Real payments require an approved provider and sandbox acceptance. |
 | P1 | The 35 unresolved WordPress decisions and 15 legacy trip dispositions remain proposed. Publish nothing from a preview gate until approved. Keep unresolved legacy handling, hreflang, canonicals, sitemap and redirects unchanged. |
 | P1 | Product imagery and rights, exact inclusions, supplier inventory and Liveaboard terms are incomplete. Keep them documented with each product. |

@@ -40,6 +40,10 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Validate registered tests
         run: npm run test:registration
+      - name: Validate Hostinger ingress response checks
+        run: python3 scripts/test_hostinger_ingress.py
+      - name: Validate commercial import preparation
+        run: node scripts/check-commercial-import.mjs
       - name: Check TypeScript
         run: npm run check:types
       - name: Run regression suite

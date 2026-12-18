@@ -1,0 +1,30 @@
+name: Codespaces devcontainer
+on:
+  pull_request:
+    paths:
+      - '.devcontainer/**'
+      - '.github/workflows/codespaces.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.22.2'
+      - run: npm install --global @devcontainers/cli@0.93.0
+      - run: devcontainer up --workspace-folder .
+      - run: |
+          devcontainer exec --workspace-folder . sh -eu -c '
+            test "$(id -un)" = node
+            test "$(node --version)" = v24.22.2
+            docker info --format "{{.ServerVersion}}"
+            docker compose version
+          '
