@@ -43,7 +43,8 @@ test('grants must include the exact schema and exclude global access and delegat
   assert.equal(grantsMatchDatabase([usage, scoped], 'u12345_vhbookingtest'), true);
   for (const grants of [
     [], [usage], [scoped + ' WITH GRANT OPTION'], [scoped, 'GRANT SELECT ON *.*' + suffix],
-    [scoped, 'GRANT SELECT ON `wordpress`.*' + suffix], ['GRANT admin' + suffix]
+    [scoped, 'GRANT SELECT ON `wordpress`.*' + suffix],
+    ['GRANT SELECT ON `u12345_vhbookingtest`.*' + suffix], ['GRANT admin' + suffix]
   ]) {
     assert.equal(grantsMatchDatabase(grants, 'u12345_vhbookingtest'), false);
   }

@@ -34,7 +34,8 @@ function grantsMatchDatabase(grants, database) {
     if (!match || /\bWITH GRANT OPTION\b/i.test(grant)) return false;
     const [, privileges, scope] = match;
     if (privileges.toUpperCase() === 'USAGE' && scope === '*.*') continue;
-    if (scope.replaceAll('\\_', '_') !== '`' + database + '`.*') return false;
+    // In database-level grants an unescaped underscore can match other schemas.
+    if (scope !== '`' + database.replaceAll('_', '\\_') + '`.*') return false;
     hasDatabaseGrant = true;
   }
   return hasDatabaseGrant;
