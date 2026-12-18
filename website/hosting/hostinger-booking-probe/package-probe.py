@@ -4,7 +4,7 @@ import hashlib
 from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
-FILES = ("package-lock.json", "package.json", "server.cjs")
+FILES = ("package-lock.json", "package.json", "probe.cjs", "server.cjs")
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("output", type=Path)
 output = parser.parse_args().output

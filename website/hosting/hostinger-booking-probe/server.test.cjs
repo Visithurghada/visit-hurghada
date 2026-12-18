@@ -1,11 +1,13 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawn, spawnSync } = require('node:child_process');
 const { once } = require('node:events');
+const { createServer } = require('node:net');
 const { request } = require('node:http');
 const { randomBytes } = require('node:crypto');
 const { test } = require('node:test');
-const { createProbe, grantsMatchDatabase, readConfig } = require('./server.cjs');
+const { createProbe, grantsMatchDatabase, readConfig } = require('./probe.cjs');
 
 const password = randomBytes(24).toString('hex');
 const auth = 'Basic ' + Buffer.from('probe:' + password).toString('base64');
@@ -133,4 +135,57 @@ test('forwarding headers never substitute for authentication or verified ingress
     hostMatches: true, httpsForwarded: true, forwardedHostMatches: true, forwardedPortMatches: true,
     clientMarkerSeen: false, forwardedMarkerSeen: false
   });
+});
+
+test('the managed loader starts the authenticated probe on its assigned PORT within three seconds', async t => {
+  const reservation = createServer().listen(0, '127.0.0.1');
+  await once(reservation, 'listening');
+  const { port } = reservation.address();
+  await new Promise((resolve, reject) => reservation.close(error => error ? reject(error) : resolve()));
+
+  const loader = `
+    const assert = require('node:assert/strict');
+    const net = require('node:net');
+    const listen = net.Server.prototype.listen;
+    let called = false;
+    net.Server.prototype.listen = function (port) {
+      assert.equal(port, Number(process.env.PORT));
+      called = true;
+      this.once('listening', () => process.send({ port: this.address().port }));
+      return listen.call(this, port);
+    };
+    require('./server.cjs');
+    assert.equal(called, true, 'Hostinger must find listen() called when require returns');
+  `;
+  const child = spawn(process.execPath, ['-e', loader], {
+    cwd: __dirname,
+    env: { ...process.env, ...env, PORT: String(port), VH_PROBE_DB_PASSWORD: '' },
+    stdio: ['ignore', 'ignore', 'inherit', 'ipc']
+  });
+  t.after(() => child.kill());
+  const message = once(child, 'message', { signal: AbortSignal.timeout(3000) });
+  const exited = once(child, 'exit').then(([code]) => {
+    throw new Error(`The managed entrypoint stopped before listening (exit ${code})`);
+  });
+  const [ready] = await Promise.race([message, exited]);
+  assert.equal(ready.port, port);
+
+  const base = `http://127.0.0.1:${port}`;
+  const anonymous = await fetch(base + '/', { signal: AbortSignal.timeout(3000) });
+  assert.equal(anonymous.status, 401);
+  assert.equal(anonymous.headers.get('cache-control'), 'private, no-store');
+  assert.equal(anonymous.headers.get('x-robots-tag'), 'noindex, nofollow');
+  const authorized = await fetch(base + '/', {
+    headers: { authorization: auth }, signal: AbortSignal.timeout(3000)
+  });
+  assert.equal(authorized.status, 200);
+  assert.equal((await authorized.json()).databaseConfigured, false);
+});
+
+test('the managed loader refuses to start without an assigned PORT', () => {
+  const { status, stderr } = spawnSync(process.execPath, ['-e', "require('./server.cjs')"], {
+    cwd: __dirname, env: { ...process.env, PORT: '' }, encoding: 'utf8', timeout: 3000
+  });
+  assert.equal(status, 1);
+  assert.match(stderr, /Managed PORT is required/);
 });

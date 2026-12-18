@@ -38,6 +38,7 @@ jobs:
           python3 package-probe.py "$output/visit-hurghada-booking-preflight-$GITHUB_SHA.zip" > "$output/SHA256SUMS"
           cd "$output"
           sha256sum --strict -c SHA256SUMS
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - name: Upload the credential-free probe and checksum
         uses: actions/upload-artifact@v4
         with:

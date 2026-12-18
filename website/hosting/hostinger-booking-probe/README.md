@@ -1,6 +1,6 @@
 # Hostinger booking infrastructure probe
 
-This standalone test checks the managed Node 24 listener and read-only access to an isolated local MariaDB schema. Its deployable ZIP contains three files. The probe serves no booking routes or customer data. Review the [production operations runbook](../../docs/engineering/production-operations.md) for the actual booking service.
+This standalone test checks the managed Node 24 listener and read-only access to an isolated local MariaDB schema. Its deployable ZIP contains four files, including the dedicated `server.cjs` entrypoint and the `probe.cjs` handler. The probe serves no booking routes or customer data. Review the [production operations runbook](../../docs/engineering/production-operations.md) for the actual booking service.
 
 From this directory, install with `npm ci`, run `npm run build` and `npm test`, then build a fresh archive with:
 
@@ -19,6 +19,14 @@ Set `VH_PROBE_PASSWORD` to a new 48-character lowercase hexadecimal password in 
 For the database check, create a dedicated schema and database user named `vhbookingtest`. A single hosting account prefix such as `u12345_` is accepted. Grant access only to that schema, without grant delegation. Set `VH_PROBE_DB_HOST` to the verified loopback endpoint, `localhost` or `127.0.0.1`, along with `VH_PROBE_DB_NAME`, `VH_PROBE_DB_USER` and `VH_PROBE_DB_PASSWORD`. A non-loopback provider endpoint needs a separately reviewed configuration.
 
 After signing in, use `/` to verify the running Node version and `/_probe/database` to check the engine version, UTC session time, InnoDB transaction support and account grant scope. The JSON omits connection settings and raw grant statements. A failed readiness check keeps the booking deployment gated. Hosted migration compatibility, end-to-end bookings, and recovery require separate checks against isolated data.
+
+## Managed Node.js startup findings
+
+The first isolated Hostinger deployment returned HTTP 503 with the runtime message “App did not call listen() within 3 seconds.” In that revision, the entrypoint waited for `require.main === module`. A provider wrapper that loads the entrypoint with `require()` takes a different startup path and never reaches that listener.
+
+The replacement `server.cjs` starts the listener as soon as the provider loads it and requires the numeric managed `PORT`. The app imports the MariaDB driver and opens a connection only during the authenticated database check, keeping startup independent of the database. Keep **Other → Node.js 24.x → Entry file: server.cjs** in hPanel. Keep the existing environment variables and use the exact checked ZIP with its matching `SHA256SUMS`.
+
+CI simulates the managed loader by importing the entrypoint as a module, checking the port and three-second deadline, and exercising anonymous and authenticated HTTP responses. The replacement still needs a Hostinger redeployment followed by direct HTTPS, authorization forwarding, and isolated database checks. Record the deployment result separately from CI evidence.
 
 ## Verify the Hostinger edge
 
