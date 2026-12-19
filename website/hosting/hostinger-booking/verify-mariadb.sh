@@ -8,7 +8,6 @@ migration_files=$(node -p "require('./database/migration-order.json').files.join
 root_sql=(docker exec -i -e MYSQL_PWD=fixture-root-only "$container_id" mariadb -uroot)
 gateway=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.Gateway}}{{end}}' "$container_id")
 [[ "$gateway" =~ ^[0-9]+(\.[0-9]+){3}$ ]]
-ln -s "$PWD/node_modules" "$package_dir/node_modules"
 
 for suffix in '' 2; do
   export BOOKING_DB_HOST=127.0.0.1

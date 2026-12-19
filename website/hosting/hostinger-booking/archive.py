@@ -22,8 +22,14 @@ assert any(hostname in f.read_text() for f in (dist / "server").rglob("*.mjs")),
 with zipfile.ZipFile(archive, "x", zipfile.ZIP_DEFLATED) as bundle:
     for name in ("server.cjs", "runtime.cjs"):
         bundle.write(runtime / name, name)
-    for name in ("package.json", "package-lock.json"):
-        bundle.write(name)
+    package = json.loads(Path("package.json").read_text())
+    package["scripts"] = {
+        "start": "node server.cjs",
+        "build": "node --check server.cjs && node --check runtime.cjs && node --check dist/server/entry.mjs",
+    }
+    package["engines"] = {"node": "24.x"}
+    bundle.writestr("package.json", json.dumps(package, indent=2) + "\n")
+    bundle.write("package-lock.json")
     for file in sorted(dist.rglob("*")):
         if file.is_file():
             assert not file.is_symlink() and not any(p.startswith(".") for p in file.relative_to(dist).parts)

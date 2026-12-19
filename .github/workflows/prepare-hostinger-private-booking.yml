@@ -57,6 +57,9 @@ jobs:
           sha256sum --strict -c SHA256SUMS
           cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
           unzip -q "visit-hurghada-hostinger-booking-$GITHUB_SHA.zip" -d ../hostinger-booking-install
+          cd ../hostinger-booking-install
+          npm ci --omit=dev
+          npm run build
       - name: Verify the installed archive with two isolated MariaDB accounts
         env:
           MARIADB_CONTAINER: ${{ job.services.mariadb.id }}
