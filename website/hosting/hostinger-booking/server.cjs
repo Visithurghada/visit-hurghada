@@ -21,25 +21,31 @@ Object.assign(process.env, {
 
 let ready;
 function loadHandler() {
-  ready ??= (async () => {
+  if (ready) return ready;
+  let stage = 'database connection';
+  ready = (async () => {
     const connection = await createConnection({
       host: '127.0.0.1', port: 3306, user: config.user, password: config.dbPassword,
       database: config.database, connectTimeout: 2500
     });
     try {
+      stage = 'isolated database identity';
       const [rows] = await connection.query('SELECT DATABASE() AS selected, VERSION() AS version');
       const [grants] = await connection.query('SHOW GRANTS FOR CURRENT_USER()');
       if (rows[0]?.selected !== config.database || !/MariaDB/i.test(rows[0]?.version ?? '')) {
         throw new Error('Unexpected MariaDB schema or engine');
       }
+      stage = 'isolated database grants';
       assertDatabaseGrants(grants.map(row => Object.values(row)[0]), config);
     } finally {
       await connection.end();
     }
+    stage = 'Astro handler import';
     const { handler } = await import('./dist/server/entry.mjs');
     return handler;
   })().catch(error => {
-    console.error('Hostinger private booking initialization failed');
+    const code = typeof error.code === 'string' && /^[A-Z0-9_]{1,48}$/.test(error.code) ? ' (' + error.code + ')' : '';
+    console.error('Hostinger private booking initialization failed during ' + stage + code);
     ready = undefined;
     throw error;
   });
