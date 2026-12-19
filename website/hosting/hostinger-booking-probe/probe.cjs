@@ -45,18 +45,43 @@ function grantsMatchDatabase(grants, database, readOnly = false) {
   return hasDatabaseGrant;
 }
 
-async function databaseCheck(database, readOnly) {
-  const { createConnection } = require('mysql2/promise');
-  const connection = await createConnection(database);
+// Never serialize driver messages, SQL, connection options, identities or grant text.
+const safeDriverCodes = new Map([
+  ['ER_ACCESS_DENIED_ERROR', 'ACCESS_DENIED'],
+  ['ER_DBACCESS_DENIED_ERROR', 'ACCESS_DENIED'],
+  ['ER_BAD_DB_ERROR', 'DATABASE_NOT_FOUND'],
+  ['ECONNREFUSED', 'CONNECTION_REFUSED'],
+  ['ETIMEDOUT', 'TIMEOUT'],
+  ['PROTOCOL_SEQUENCE_TIMEOUT', 'TIMEOUT'],
+  ['PROTOCOL_CONNECTION_LOST', 'CONNECTION_LOST'],
+  ['ECONNRESET', 'CONNECTION_LOST'],
+  ['ER_SPECIFIC_ACCESS_DENIED_ERROR', 'ACCESS_DENIED'],
+  ['ER_TABLEACCESS_DENIED_ERROR', 'ACCESS_DENIED']
+]);
+class DatabaseDiagnostic extends Error {
+  constructor(step, code) {
+    super('database-check-failed');
+    this.step = step;
+    this.code = code;
+  }
+}
+async function databaseCheck(database, readOnly, connect) {
+  let step = 'connection';
+  let connection;
   try {
+    connection = await connect(database);
+    step = 'session';
     await connection.query({ sql: 'SET SESSION time_zone = ?', timeout: 2500 }, ['+00:00']);
+    step = 'identity';
     const [[info]] = await connection.query({
       sql: 'SELECT DATABASE() AS db, VERSION() AS version, @@session.time_zone AS zone', timeout: 2500
     });
-    if (info.db !== database.database) throw new Error('Database identity differs');
+    if (info.db !== database.database) throw new DatabaseDiagnostic(step, 'IDENTITY_MISMATCH');
+    step = 'grants';
     const [grants] = await connection.query({ sql: 'SHOW GRANTS FOR CURRENT_USER()', timeout: 2500 });
     const databaseScopedGrants = grantsMatchDatabase(grants.flatMap(Object.values), info.db, readOnly);
-    if (readOnly && !databaseScopedGrants) throw new Error('Custom probe requires schema-only SELECT grants');
+    if (readOnly && !databaseScopedGrants) throw new DatabaseDiagnostic(step, 'GRANT_SCOPE_MISMATCH');
+    step = 'engine';
     const [engines] = await connection.query({ sql: 'SHOW ENGINES', timeout: 2500 });
     const engine = engines.find(row => row.Engine === 'InnoDB');
     return {
@@ -65,8 +90,12 @@ async function databaseCheck(database, readOnly) {
       utcSession: info.zone === '+00:00', transactionalInnoDB: engine?.Transactions === 'YES',
       databaseScopedGrants
     };
+  } catch (error) {
+    if (error instanceof DatabaseDiagnostic) throw error;
+    const code = safeDriverCodes.get(error?.code) ?? 'CHECK_FAILED';
+    throw new DatabaseDiagnostic(step, code);
   } finally {
-    connection.destroy();
+    connection?.destroy();
   }
 }
 
@@ -89,7 +118,7 @@ function inspectIngress(headers, expectedHost) {
   };
 }
 
-function createProbe(config) {
+function createProbe(config, connect = database => require('mysql2/promise').createConnection(database)) {
   return createServer(async (request, response) => {
     response.setHeader('Cache-Control', 'private, no-store');
     response.setHeader('Vary', 'Authorization, Accept-Encoding');
@@ -132,9 +161,10 @@ function createProbe(config) {
       return;
     }
     try {
-      reply(request, response, 200, await databaseCheck(config.database, config.customOrigin));
-    } catch {
-      reply(request, response, 503, { reason: 'database-check-failed' });
+      reply(request, response, 200, await databaseCheck(config.database, config.customOrigin, connect));
+    } catch (error) {
+      const diagnostic = error instanceof DatabaseDiagnostic ? error : new DatabaseDiagnostic('internal', 'CHECK_FAILED');
+      reply(request, response, 503, { reason: 'database-check-failed', step: diagnostic.step, code: diagnostic.code });
     }
   });
 }

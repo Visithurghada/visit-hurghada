@@ -25,6 +25,26 @@ EXPECTED_INGRESS = {
 }
 
 
+SAFE_DATABASE_STEPS = {"connection", "session", "identity", "grants", "engine", "internal"}
+SAFE_DATABASE_CODES = {"ACCESS_DENIED", "DATABASE_NOT_FOUND", "CONNECTION_REFUSED", "TIMEOUT",
+                       "CONNECTION_LOST", "CHECK_FAILED", "IDENTITY_MISMATCH", "GRANT_SCOPE_MISMATCH"}
+
+
+def database_diagnostic(raw):
+    try:
+        body = json.loads(raw)
+    except (ValueError, UnicodeError):
+        return "Isolated MariaDB readiness check failed (no safe diagnostic)"
+    if isinstance(body, dict):
+        if body.get("reason") == "isolated-database-configuration-required":
+            return "Isolated MariaDB configuration required"
+        step, code = body.get("step"), body.get("code")
+        if (body.get("reason") == "database-check-failed" and isinstance(step, str) and isinstance(code, str)
+            and step in SAFE_DATABASE_STEPS and code in SAFE_DATABASE_CODES):
+            return f"Isolated MariaDB readiness check failed: {step} / {code}"
+    return "Isolated MariaDB readiness check failed (no safe diagnostic)"
+
+
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
@@ -54,6 +74,9 @@ def verify(host, password):
         except HTTPError as exc:
             response = exc
         with response:
+            if path == '/_probe/database' and status == 200 and response.status == 503:
+                check_protection(response, 503, method, path)
+                raise SystemExit(database_diagnostic(response.read(8192)))
             check_protection(response, status, method, path)
             return response.read(8192)
 

@@ -13,6 +13,7 @@ probe = runpy.run_path(Path(__file__).with_name("check-hosted-probe.py"))
 check_protection = probe["check_protection"]
 allowed_hostname = probe["allowed_hostname"]
 verify = probe["verify"]
+database_diagnostic = probe["database_diagnostic"]
 
 
 def response(*vary, status=200, **extra):
@@ -27,6 +28,22 @@ def response(*vary, status=200, **extra):
 
 
 class ProbeTests(unittest.TestCase):
+    def test_database_diagnostic_only_displays_allowlisted_values(self):
+        for body, expected in (
+            ({"reason": "database-check-failed", "step": "connection", "code": "ACCESS_DENIED",
+              "message": "secret-fixture"}, "connection / ACCESS_DENIED"),
+            ({"reason": "database-check-failed", "step": "grants", "code": "GRANT_SCOPE_MISMATCH"},
+             "grants / GRANT_SCOPE_MISMATCH"),
+            ({"reason": "database-check-failed", "step": "secret-fixture", "code": "secret-fixture"},
+             "no safe diagnostic"),
+            ({"reason": "database-check-failed", "step": [], "code": {}}, "no safe diagnostic"),
+            ({"reason": "isolated-database-configuration-required"}, "configuration required"),
+        ):
+            result = database_diagnostic(json.dumps(body).encode())
+            self.assertIn(expected, result)
+            self.assertNotIn("secret-fixture", result)
+        self.assertIn("no safe diagnostic", database_diagnostic(b"secret-fixture"))
+
     def test_exact_or_split_vary_is_accepted(self):
         for vary in (("Authorization, Accept-Encoding",), ("accept-encoding", "AUTHORIZATION")):
             check_protection(response(*vary), 200, "GET", "/")
@@ -57,8 +74,9 @@ class ProbeTests(unittest.TestCase):
 
     def test_custom_probe_accepts_only_the_ignore_untrusted_ingress_report(self):
         class Fixture:
-            def __init__(self, ingress):
+            def __init__(self, ingress, database_failure=False):
                 self.ingress = ingress
+                self.database_failure = database_failure
                 self.forwarded_requests = []
 
             def open(self, request, timeout):
@@ -70,6 +88,9 @@ class ProbeTests(unittest.TestCase):
                 elif path == "/_probe/ingress":
                     self.forwarded_requests.append(request.get_header("X-forwarded-host"))
                     status, payload = 200, self.ingress
+                elif path == "/_probe/database" and self.database_failure:
+                    status, payload = 503, {"reason": "database-check-failed", "step": "connection",
+                                            "code": "ACCESS_DENIED", "message": "secret-fixture"}
                 elif path == "/_probe/database":
                     status, payload = 200, dict.fromkeys(
                         ("reachable", "mariadb", "utcSession", "transactionalInnoDB", "databaseScopedGrants"), True
@@ -86,6 +107,10 @@ class ProbeTests(unittest.TestCase):
         with patch.dict(verify.__globals__, {"build_opener": lambda *args: accepted, "print": lambda *args: None}):
             verify("booking-probe-test.visit-hurghada.de", "0" * 48)
         self.assertEqual(accepted.forwarded_requests, [None, "spoof.invalid"])
+
+        failure = Fixture(probe["EXPECTED_CUSTOM_INGRESS"], database_failure=True)
+        with patch.dict(verify.__globals__, {"build_opener": lambda *args: failure}), self.assertRaisesRegex(SystemExit, 'connection / ACCESS_DENIED'):
+            verify("booking-probe-test.visit-hurghada.de", "0" * 48)
 
         rejected = Fixture(probe["EXPECTED_INGRESS"])
         with patch.dict(verify.__globals__, {"build_opener": lambda *args: rejected}), self.assertRaises(SystemExit):

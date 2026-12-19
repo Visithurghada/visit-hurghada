@@ -18,8 +18,8 @@ const defaultHost = 'fixture.hostingersite.com';
 const customHost = 'booking-probe-test.visit-hurghada.de';
 const env = { PORT: '4321', VH_PROBE_PASSWORD: password, VH_PROBE_ORIGIN: 'https://' + defaultHost };
 
-async function start(t, config) {
-  const server = createProbe(config);
+async function start(t, config, connect) {
+  const server = createProbe(config, connect);
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => server.close());
@@ -308,4 +308,57 @@ test('the LiteSpeed loader starts on its supplied Unix socket with no numeric PO
   assert.equal(anonymous.headers['cache-control'], 'private, no-store');
   assert.equal(anonymous.headers['x-robots-tag'], 'noindex, nofollow');
   assert.equal((await get({ authorization: auth })).statusCode, 200);
+});
+
+test('database diagnostics are authenticated, allowlisted and contain no driver secrets', async t => {
+  const config = readConfig({ ...env, VH_PROBE_ORIGIN: 'https://' + customHost,
+    VH_PROBE_DB_HOST: '127.0.0.1', VH_PROBE_DB_NAME: 'u12345_vhbookingctest',
+    VH_PROBE_DB_USER: 'u12345_vhbookingctest', VH_PROBE_DB_PASSWORD: 'secret-fixture' });
+  assert.ok(config.database);
+  const failure = code => Object.assign(new Error('secret-fixture raw SQL and grants'), { code });
+  const fixtures = [
+    ['connection', 'ACCESS_DENIED', async () => { throw failure('ER_ACCESS_DENIED_ERROR'); }],
+    ['connection', 'CONNECTION_REFUSED', async () => { throw failure('ECONNREFUSED'); }],
+    ['connection', 'CHECK_FAILED', async () => { throw failure('secret-fixture'); }],
+    ['session', 'TIMEOUT', async () => connection('session')],
+    ['identity', 'IDENTITY_MISMATCH', async () => connection('identity')],
+    ['grants', 'GRANT_SCOPE_MISMATCH', async () => connection('grants')],
+    ['grants', 'ACCESS_DENIED', async () => connection('grant-query')],
+    ['engine', 'CONNECTION_LOST', async () => connection('engine')]
+  ];
+  let destroyed = 0;
+  function connection(fail) {
+    return {
+      async query({ sql }) {
+        if (sql.startsWith('SET')) {
+          if (fail === 'session') throw failure('PROTOCOL_SEQUENCE_TIMEOUT');
+          return [];
+        }
+        if (sql.startsWith('SELECT')) return [[{ db: fail === 'identity' ? 'wrong' : config.database.database,
+          version: '11.4.0-MariaDB', zone: '+00:00' }]];
+        if (sql.startsWith('SHOW GRANTS')) {
+          if (fail === 'grant-query') throw failure('ER_SPECIFIC_ACCESS_DENIED_ERROR');
+          return [[{ grant: fail === 'grants' ? 'GRANT ALL ON *.* TO fixture' :
+            'GRANT SELECT ON `u12345\\_vhbookingctest`.* TO fixture' }]];
+        }
+        throw failure('PROTOCOL_CONNECTION_LOST');
+      },
+      destroy() { destroyed++; }
+    };
+  }
+  for (const [step, code, connect] of fixtures) {
+    const get = await start(t, config, connect);
+    const anonymous = await get('/_probe/database');
+    assert.equal(anonymous.status, 401);
+    assert.equal(await anonymous.text(), '');
+    const response = await get('/_probe/database', { headers: { authorization: auth } });
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.equal(response.headers.get('vary'), 'Authorization, Accept-Encoding');
+    assert.deepEqual(await response.json(), { reason: 'database-check-failed', step, code });
+    const head = await get('/_probe/database', { method: 'HEAD', headers: { authorization: auth } });
+    assert.equal(head.status, 503);
+    assert.equal(await head.text(), '');
+  }
+  assert.equal(destroyed, 10);
 });

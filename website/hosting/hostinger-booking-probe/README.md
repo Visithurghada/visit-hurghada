@@ -18,7 +18,7 @@ Set `VH_PROBE_PASSWORD` to a new 48-character lowercase hexadecimal password in 
 
 For the database check, create a dedicated schema and database user named `vhbookingtest`. A single hosting account prefix such as `u12345_` is accepted. Grant access only to that schema, without grant delegation. Set `VH_PROBE_DB_HOST` to the verified loopback endpoint, `localhost` or `127.0.0.1`, along with `VH_PROBE_DB_NAME`, `VH_PROBE_DB_USER` and `VH_PROBE_DB_PASSWORD`. A non-loopback provider endpoint needs a separately reviewed configuration.
 
-After signing in, use `/` to verify the running Node version and `/_probe/database` to check the engine version, UTC session time, InnoDB transaction support and account grant scope. The JSON omits connection settings and raw grant statements. A failed readiness check keeps the booking deployment gated. Hosted migration compatibility, end-to-end bookings, and recovery require separate checks against isolated data.
+After signing in, use `/` to verify the running Node version and `/_probe/database` to check the engine version, UTC session time, InnoDB transaction support and account grant scope. The JSON omits connection settings and raw grant statements. An authenticated HTTP 503 reports only an allowlisted failing step and safe error code (for example `connection / ACCESS_DENIED` or `grants / GRANT_SCOPE_MISMATCH`); driver messages, SQL, credentials, raw grants and stack traces are never returned. The hosted verifier prints only validated diagnostic values and still fails closed. A failed readiness check keeps the booking deployment gated. Hosted migration compatibility, end-to-end bookings, and recovery require separate checks against isolated data.
 
 ## Managed Node.js startup findings
 
