@@ -53,6 +53,7 @@ jobs:
           VH_PROBE_DB_NAME: vhbookingtest
           VH_PROBE_DB_USER: vhbookingtest
           VH_PROBE_DB_PASSWORD: fixture-only-probe
+      - run: python3 test_hosted_probe.py
       - name: Verify identical packages
         run: |
           python3 package-probe.py "$RUNNER_TEMP/probe-a.zip"

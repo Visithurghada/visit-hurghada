@@ -4,6 +4,7 @@ const { createHash, timingSafeEqual } = require('node:crypto');
 const { createServer } = require('node:http');
 
 const temporaryOrigin = /^https:\/\/[a-z0-9][a-z0-9-]*\.hostingersite\.com$/;
+const customProbeOrigin = 'https://booking-probe-test.visit-hurghada.de';
 const isolatedName = /^(?:[a-zA-Z0-9]+_)?vhbookingtest$/;
 const digest = value => createHash('sha256').update(value).digest();
 
@@ -21,7 +22,8 @@ function readConfig(env) {
       connectTimeout: 2500, multipleStatements: false
     }
     : null;
-  const expectedHost = temporaryOrigin.test(VH_PROBE_ORIGIN ?? '') ? new URL(VH_PROBE_ORIGIN).host : null;
+  const allowedOrigin = VH_PROBE_ORIGIN === customProbeOrigin || temporaryOrigin.test(VH_PROBE_ORIGIN ?? '');
+  const expectedHost = allowedOrigin ? new URL(VH_PROBE_ORIGIN).host : null;
   return { authorization, database, expectedHost };
 }
 
@@ -84,7 +86,7 @@ function inspectIngress(headers, expectedHost) {
 function createProbe(config) {
   return createServer(async (request, response) => {
     response.setHeader('Cache-Control', 'private, no-store');
-    response.setHeader('Vary', 'Authorization');
+    response.setHeader('Vary', 'Authorization, Accept-Encoding');
     response.setHeader('X-Robots-Tag', 'noindex, nofollow');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     if (!config.authorization || !timingSafeEqual(config.authorization, digest(request.headers.authorization ?? ''))) {

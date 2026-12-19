@@ -49,6 +49,11 @@ test('configuration accepts only an isolated local database identity', () => {
   assert.equal(readConfig({ ...env, ...database, VH_PROBE_DB_NAME: 'wordpress' }).database, null);
   assert.equal(readConfig({ ...env, ...database, VH_PROBE_DB_USER: 'root' }).database, null);
   assert.equal(readConfig({ ...env, VH_PROBE_PASSWORD: 'bad-password' }).authorization, null);
+  const fallback = 'booking-probe-test.visit-hurghada.de';
+  assert.equal(readConfig({ ...env, VH_PROBE_ORIGIN: 'https://' + fallback }).expectedHost, fallback);
+  for (const origin of ['http://' + fallback, 'https://' + fallback + '/proxy', 'https://visit-hurghada.de']) {
+    assert.equal(readConfig({ ...env, VH_PROBE_ORIGIN: origin }).expectedHost, null);
+  }
 });
 
 test('grants must include the exact schema and exclude global access and delegation', () => {
@@ -79,16 +84,26 @@ test('probe is private for GET and HEAD and never accepts a booking', async t =>
       assert.match(response.headers.get('www-authenticate'), /^Basic /);
       assert.equal(response.headers.get('cache-control'), 'private, no-store');
       assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
-      assert.equal(response.headers.get('vary'), 'Authorization');
+      assert.equal(response.headers.get('vary'), 'Authorization, Accept-Encoding');
     }
   }
   assert.equal((await get('/', { headers: { authorization: 'Basic invalid' } })).status, 401);
   const headers = { authorization: auth };
   const authorized = await get('/', { headers });
   assert.equal((await authorized.json()).databaseConfigured, false);
-  assert.equal((await get('/_probe/database', { headers })).status, 503);
-  assert.equal((await get('/_probe/database', { headers, method: 'POST' })).status, 405);
-  assert.equal((await get('/api/booking-requests', { headers })).status, 404);
+  for (const [response, status] of [
+    [authorized, 200],
+    [await get('/', { headers, method: 'HEAD' }), 200],
+    [await get('/_probe/database', { headers }), 503],
+    [await get('/_probe/database', { headers, method: 'POST' }), 405],
+    [await get('/api/booking-requests', { headers }), 404],
+    [await get('/'), 401]
+  ]) {
+    assert.equal(response.status, status);
+    assert.equal(response.headers.get('vary'), 'Authorization, Accept-Encoding');
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex, nofollow');
+  }
 });
 
 test('reports MariaDB version, UTC, transactions, and isolated grants', {
