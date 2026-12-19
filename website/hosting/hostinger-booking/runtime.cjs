@@ -37,25 +37,26 @@ function readConfig(env, builtOrigin) {
   return { origin, password, database, user, dbPassword };
 }
 
-function assertDatabaseGrants(grants, { database, user }) {
-  // MariaDB escapes underscores in database-level GRANT patterns. An unescaped
-  // underscore would also match a different schema and is deliberately rejected.
+function assertDatabaseGrants(grants, { database, user }, account) {
+  // CURRENT_USER is the database-selected grant identity. A wildcard host
+  // account is never acceptable, even if its grants are schema-scoped.
+  const [name, host, extra] = String(account).split('@');
+  if (name !== user || extra !== undefined || (host !== 'localhost' && !isIP(host))) {
+    throw new Error('Unexpected MariaDB account');
+  }
+  // An unescaped underscore in a database-level grant is a wildcard.
   const schema = database.replaceAll('_', '\\_');
-  const account = /^'([a-z0-9_]+)'@'([^']+)'$/;
   let schemaAccess = false;
-  grants.forEach((grant) => {
-    const match = /^GRANT (.+) ON (.+) TO ('[a-z0-9_]+'@'[^']+')(?: IDENTIFIED BY PASSWORD '\*?[a-f0-9]+')?$/i.exec(grant);
-    const identity = match && account.exec(match[3]);
-    if (identity?.[1] !== user || (identity[2] !== 'localhost' && !isIP(identity[2]))) {
-      throw new Error('Unexpected MariaDB account grant');
-    }
-    if (match[1] === 'USAGE' && match[2] === '*.*') return;
+  for (const grant of grants) {
+    const match = /^GRANT (.+) ON (\S+) TO /i.exec(grant);
+    if (!match || /\bWITH GRANT OPTION\b/i.test(grant)) throw new Error('Unexpected MariaDB grant');
+    if (match[1] === 'USAGE' && match[2] === '*.*') continue;
     if (schemaAccess || match[2] !== '`' + schema + '`.*' ||
         match[1].split(', ').sort().join(',') !== 'DELETE,INSERT,SELECT,UPDATE') {
       throw new Error('Only schema-scoped application DML grants are permitted');
     }
     schemaAccess = true;
-  });
+  }
   if (!schemaAccess) throw new Error('Isolated MariaDB grants are missing');
 }
 

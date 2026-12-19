@@ -29,15 +29,17 @@ test('origin and database identities are pinned and cannot cross environments', 
 
 test('schema grants reject delegation, extra schemas, roles, and wildcard names', () => {
   const config = { database: 'u123_vhbookingstage2', user: 'u123_vhbookingapp2' };
-  const account = "'u123_vhbookingapp2'@'localhost'";
+  const identity = 'u123_vhbookingapp2@localhost';
+  const account = '`u123_vhbookingapp2`@`localhost`';
   const usage = 'GRANT USAGE ON *.* TO ' + account;
   const dml = 'GRANT SELECT, INSERT, UPDATE, DELETE ON `u123\\_vhbookingstage2`.* TO ' + account;
-  assert.doesNotThrow(() => assertDatabaseGrants([usage, dml], config));
+  assert.doesNotThrow(() => assertDatabaseGrants([usage, dml], config, identity));
   for (const extra of [dml + ' WITH GRANT OPTION', dml.replace('\\_', '_'), dml.replace('SELECT', 'ALL PRIVILEGES'),
     dml.replace('stage2', 'stage'), 'GRANT staff_role TO ' + account, 'GRANT SELECT ON *.* TO ' + account]) {
-    assert.throws(() => assertDatabaseGrants([usage, dml, extra], config));
+    assert.throws(() => assertDatabaseGrants([usage, dml, extra], config, identity));
   }
-  assert.throws(() => assertDatabaseGrants([usage], config));
+  assert.throws(() => assertDatabaseGrants([usage], config, identity));
+  assert.throws(() => assertDatabaseGrants([usage, dml], config, 'u123_vhbookingapp2@%'));
 });
 
 test('LiteSpeed loader receives the first listen call without a PORT; fallback binds loopback', () => {
@@ -116,6 +118,7 @@ test('auth covers GET, HEAD, assets and files; only configured origin reaches As
   assert.equal((await send('/en/', 'GET', { authorization, Host: 'outside.invalid' })).statusCode, 400);
   assert.equal((await send('//outside.invalid/', 'GET', { authorization })).statusCode, 400);
   assert.equal((await send('/api/booking-requests', 'POST', { authorization, Origin: origin.origin })).statusCode, 404);
+  assert.equal((await send('/%61pi/booking-requests', 'POST', { authorization, Origin: origin.origin })).statusCode, 404);
   assert.equal((await send('/dist/client/en/', 'GET', { authorization })).statusCode, 404);
   assert.equal((await send('/admin/bookings/', 'POST', { authorization, ...forwarded })).statusCode, 403);
   assert.equal((await send('/en/manage-booking/', 'POST', { authorization, Origin: 'https://outside.invalid' })).statusCode, 403);
