@@ -5,7 +5,8 @@ const { createServer } = require('node:http');
 
 const temporaryOrigin = /^https:\/\/[a-z0-9][a-z0-9-]*\.hostingersite\.com$/;
 const customProbeOrigin = 'https://booking-probe-test.visit-hurghada.de';
-const isolatedName = /^(?:[a-zA-Z0-9]+_)?vhbookingtest$/;
+const temporarySchema = /^(?:[a-zA-Z0-9]+_)?vhbookingtest$/;
+const customSchema = /^(?:[a-zA-Z0-9]+_)?vhbookingcustomtest$/;
 const digest = value => createHash('sha256').update(value).digest();
 
 function readConfig(env) {
@@ -15,25 +16,28 @@ function readConfig(env) {
   const authorization = /^[a-f0-9]{48}$/.test(VH_PROBE_PASSWORD ?? '')
     ? digest('Basic ' + Buffer.from('probe:' + VH_PROBE_PASSWORD, 'ascii').toString('base64'))
     : null;
-  const database = [VH_PROBE_DB_NAME, VH_PROBE_DB_USER].every(value => isolatedName.test(value ?? ''))
+  const customOrigin = VH_PROBE_ORIGIN === customProbeOrigin;
+  const allowedOrigin = customOrigin || temporaryOrigin.test(VH_PROBE_ORIGIN ?? '');
+  const expectedHost = allowedOrigin ? new URL(VH_PROBE_ORIGIN).host : null;
+  const allowedIdentity = customOrigin ? customSchema : temporarySchema;
+  const database = expectedHost && allowedIdentity.test(VH_PROBE_DB_NAME ?? '') && VH_PROBE_DB_USER === VH_PROBE_DB_NAME
     && Boolean(VH_PROBE_DB_PASSWORD && /^(localhost|127\.0\.0\.1)$/.test(VH_PROBE_DB_HOST ?? ''))
     ? {
       host: VH_PROBE_DB_HOST, port: 3306, database: VH_PROBE_DB_NAME, user: VH_PROBE_DB_USER, password: VH_PROBE_DB_PASSWORD,
       connectTimeout: 2500, multipleStatements: false
     }
     : null;
-  const allowedOrigin = VH_PROBE_ORIGIN === customProbeOrigin || temporaryOrigin.test(VH_PROBE_ORIGIN ?? '');
-  const expectedHost = allowedOrigin ? new URL(VH_PROBE_ORIGIN).host : null;
-  return { authorization, database, expectedHost };
+  return { authorization, database, expectedHost, customOrigin };
 }
 
-function grantsMatchDatabase(grants, database) {
+function grantsMatchDatabase(grants, database, readOnly = false) {
   let hasDatabaseGrant = false;
   for (const grant of grants) {
     const match = /^GRANT (.+) ON (\S+) TO /i.exec(grant);
     if (!match || /\bWITH GRANT OPTION\b/i.test(grant)) return false;
     const [, privileges, scope] = match;
     if (privileges.toUpperCase() === 'USAGE' && scope === '*.*') continue;
+    if (readOnly && privileges.toUpperCase() !== 'SELECT') return false;
     // In database-level grants an unescaped underscore can match other schemas.
     if (scope !== '`' + database.replaceAll('_', '\\_') + '`.*') return false;
     hasDatabaseGrant = true;
@@ -41,7 +45,7 @@ function grantsMatchDatabase(grants, database) {
   return hasDatabaseGrant;
 }
 
-async function databaseCheck(database) {
+async function databaseCheck(database, readOnly) {
   const { createConnection } = require('mysql2/promise');
   const connection = await createConnection(database);
   try {
@@ -51,13 +55,15 @@ async function databaseCheck(database) {
     });
     if (info.db !== database.database) throw new Error('Database identity differs');
     const [grants] = await connection.query({ sql: 'SHOW GRANTS FOR CURRENT_USER()', timeout: 2500 });
+    const databaseScopedGrants = grantsMatchDatabase(grants.flatMap(Object.values), info.db, readOnly);
+    if (readOnly && !databaseScopedGrants) throw new Error('Custom probe requires schema-only SELECT grants');
     const [engines] = await connection.query({ sql: 'SHOW ENGINES', timeout: 2500 });
     const engine = engines.find(row => row.Engine === 'InnoDB');
     return {
       reachable: true, mariadb: /mariadb/i.test(info.version),
       version: /^(?:5\.5\.5-)?(\d+\.\d+\.\d+)/.exec(info.version)?.[1] ?? null,
       utcSession: info.zone === '+00:00', transactionalInnoDB: engine?.Transactions === 'YES',
-      databaseScopedGrants: grantsMatchDatabase(grants.flatMap(Object.values), info.db)
+      databaseScopedGrants
     };
   } finally {
     connection.destroy();
@@ -94,6 +100,12 @@ function createProbe(config) {
       reply(request, response, 401);
       return;
     }
+    // Match the request authority to the configured HTTPS origin. Forwarded host, scheme,
+    // port and addresses never alter the authority or establish identity.
+    if (!config.expectedHost || request.headers.host !== config.expectedHost) {
+      reply(request, response, 421, { reason: 'unexpected-probe-authority' });
+      return;
+    }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.setHeader('Allow', 'GET, HEAD');
       reply(request, response, 405);
@@ -105,11 +117,10 @@ function createProbe(config) {
       return;
     }
     if (request.url === '/_probe/ingress') {
-      if (!config.expectedHost) {
-        reply(request, response, 503, { reason: 'temporary-origin-configuration-required' });
-      } else {
-        reply(request, response, 200, inspectIngress(request.headers, config.expectedHost));
-      }
+      const evidence = config.customOrigin
+        ? { hostMatches: true, forwardingPolicy: 'ignore-untrusted', clientIdentity: 'unavailable' }
+        : inspectIngress(request.headers, config.expectedHost);
+      reply(request, response, 200, evidence);
       return;
     }
     if (request.url !== '/_probe/database') {
@@ -121,7 +132,7 @@ function createProbe(config) {
       return;
     }
     try {
-      reply(request, response, 200, await databaseCheck(config.database));
+      reply(request, response, 200, await databaseCheck(config.database, config.customOrigin));
     } catch {
       reply(request, response, 503, { reason: 'database-check-failed' });
     }

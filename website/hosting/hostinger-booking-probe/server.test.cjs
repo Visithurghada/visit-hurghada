@@ -14,7 +14,9 @@ const { createProbe, grantsMatchDatabase, readConfig } = require('./probe.cjs');
 
 const password = randomBytes(24).toString('hex');
 const auth = 'Basic ' + Buffer.from('probe:' + password).toString('base64');
-const env = { PORT: '4321', VH_PROBE_PASSWORD: password };
+const defaultHost = 'fixture.hostingersite.com';
+const customHost = 'booking-probe-test.visit-hurghada.de';
+const env = { PORT: '4321', VH_PROBE_PASSWORD: password, VH_PROBE_ORIGIN: 'https://' + defaultHost };
 
 async function start(t, config) {
   const server = createProbe(config);
@@ -22,8 +24,14 @@ async function start(t, config) {
   await once(server, 'listening');
   t.after(() => server.close());
   const base = `http://127.0.0.1:${server.address().port}`;
-  return (path, options) => new Promise((resolve, reject) => {
-    const req = request(base + path, options, async response => {
+  return (path, options = {}) => send(base + path, {
+    ...options, headers: { host: config.expectedHost ?? defaultHost, ...options.headers }
+  });
+}
+
+function send(target, options) {
+  return new Promise((resolve, reject) => {
+    const req = request(target, options, async response => {
       try {
         const chunks = [];
         for await (const chunk of response) chunks.push(chunk);
@@ -49,7 +57,15 @@ test('configuration accepts only an isolated local database identity', () => {
   assert.equal(readConfig({ ...env, ...database, VH_PROBE_DB_NAME: 'wordpress' }).database, null);
   assert.equal(readConfig({ ...env, ...database, VH_PROBE_DB_USER: 'root' }).database, null);
   assert.equal(readConfig({ ...env, VH_PROBE_PASSWORD: 'bad-password' }).authorization, null);
-  const fallback = 'booking-probe-test.visit-hurghada.de';
+  const fallback = customHost;
+  const custom = { ...env, ...database, VH_PROBE_ORIGIN: 'https://' + fallback,
+    VH_PROBE_DB_NAME: 'u12345_vhbookingcustomtest', VH_PROBE_DB_USER: 'u12345_vhbookingcustomtest' };
+  assert.equal(readConfig(custom).database.database, custom.VH_PROBE_DB_NAME);
+  assert.equal(readConfig({ ...custom, ...database }).database, null);
+  assert.equal(readConfig({ ...custom, VH_PROBE_ORIGIN: env.VH_PROBE_ORIGIN }).database, null);
+  assert.equal(readConfig({ ...custom, VH_PROBE_DB_USER: 'u99999_vhbookingcustomtest' }).database, null);
+  assert.equal(readConfig({ ...custom, VH_PROBE_DB_NAME: 'u12345_vhbookingcustomtest2' }).database, null);
+  assert.equal(readConfig({ ...custom, VH_PROBE_ORIGIN: undefined }).database, null);
   assert.equal(readConfig({ ...env, VH_PROBE_ORIGIN: 'https://' + fallback }).expectedHost, fallback);
   for (const origin of ['http://' + fallback, 'https://' + fallback + '/proxy', 'https://visit-hurghada.de']) {
     assert.equal(readConfig({ ...env, VH_PROBE_ORIGIN: origin }).expectedHost, null);
@@ -61,6 +77,11 @@ test('grants must include the exact schema and exclude global access and delegat
   const usage = 'GRANT USAGE ON *.*' + suffix;
   const scoped = 'GRANT SELECT ON `u12345\\_vhbookingtest`.*' + suffix;
   assert.equal(grantsMatchDatabase([usage, scoped], 'u12345_vhbookingtest'), true);
+  const scope = ' ON `u12345\\_vhbookingcustomtest`.*' + suffix;
+  assert.equal(grantsMatchDatabase([usage, 'GRANT SELECT' + scope], 'u12345_vhbookingcustomtest', true), true);
+  for (const privileges of ['ALL PRIVILEGES', 'SELECT, INSERT', 'DELETE']) {
+    assert.equal(grantsMatchDatabase([usage, 'GRANT ' + privileges + scope], 'u12345_vhbookingcustomtest', true), false);
+  }
   for (const grants of [
     [], [usage], [scoped + ' WITH GRANT OPTION'], [scoped, 'GRANT SELECT ON *.*' + suffix],
     [scoped, 'GRANT SELECT ON `wordpress`.*' + suffix],
@@ -109,7 +130,7 @@ test('probe is private for GET and HEAD and never accepts a booking', async t =>
 test('reports MariaDB version, UTC, transactions, and isolated grants', {
   skip: process.env.VH_PROBE_INTEGRATION !== '1' ? 'requires the isolated MariaDB fixture' : false
 }, async t => {
-  const config = readConfig({ ...process.env, ...env });
+  const config = readConfig({ ...env, ...process.env, VH_PROBE_PASSWORD: password });
   assert.ok(config.database);
   const get = await start(t, config);
   const response = await get('/_probe/database', { headers: { authorization: auth } });
@@ -121,6 +142,15 @@ test('reports MariaDB version, UTC, transactions, and isolated grants', {
   }
   assert.deepEqual(Object.keys(body).sort(),
     ['databaseScopedGrants', 'mariadb', 'reachable', 'transactionalInnoDB', 'utcSession', 'version']);
+  if (config.customOrigin) {
+    const { createConnection } = require('mysql2/promise');
+    const connection = await createConnection(config.database);
+    try {
+      await assert.rejects(connection.query('USE vhbookingtest'), { code: 'ER_DBACCESS_DENIED_ERROR' });
+    } finally {
+      connection.destroy();
+    }
+  }
 });
 
 test('forwarding headers never substitute for authentication or verified ingress', async t => {
@@ -150,6 +180,30 @@ test('forwarding headers never substitute for authentication or verified ingress
     hostMatches: true, httpsForwarded: true, forwardedHostMatches: true, forwardedPortMatches: true,
     clientMarkerSeen: false, forwardedMarkerSeen: false
   });
+});
+
+test('custom-domain authority and authentication are independent of forwarding claims', async t => {
+  const get = await start(t, readConfig({ ...env, VH_PROBE_ORIGIN: 'https://' + customHost }));
+  const spoofed = {
+    forwarded: 'for=203.0.113.254;host=spoof.invalid;proto=http',
+    'x-forwarded-host': 'spoof.invalid', 'x-forwarded-proto': 'http', 'x-forwarded-port': '81',
+    'x-forwarded-for': '203.0.113.254', 'x-real-ip': '203.0.113.254'
+  };
+  assert.equal((await get('/_probe/ingress', { headers: spoofed })).status, 401);
+  for (const headers of [{ authorization: auth }, { ...spoofed, authorization: auth }]) {
+    const ingress = await get('/_probe/ingress', { headers });
+    assert.equal(ingress.status, 200);
+    assert.deepEqual(await ingress.json(), {
+      hostMatches: true, forwardingPolicy: 'ignore-untrusted', clientIdentity: 'unavailable'
+    });
+    assert.equal((await get('/', { headers })).status, 200);
+  }
+  const rejected = await get('/', {
+    headers: { authorization: auth, host: 'spoof.invalid', 'x-forwarded-host': customHost }
+  });
+  assert.equal(rejected.status, 421);
+  assert.equal(rejected.headers.get('cache-control'), 'private, no-store');
+  assert.equal(rejected.headers.get('vary'), 'Authorization, Accept-Encoding');
 });
 
 test('a Node loader starts the authenticated probe on its numeric PORT within three seconds', async t => {
@@ -190,8 +244,8 @@ test('a Node loader starts the authenticated probe on its numeric PORT within th
   assert.equal(anonymous.status, 401);
   assert.equal(anonymous.headers.get('cache-control'), 'private, no-store');
   assert.equal(anonymous.headers.get('x-robots-tag'), 'noindex, nofollow');
-  const authorized = await fetch(base + '/', {
-    headers: { authorization: auth }, signal: AbortSignal.timeout(3000)
+  const authorized = await send(base + '/', {
+    headers: { authorization: auth, host: defaultHost }, signal: AbortSignal.timeout(3000)
   });
   assert.equal(authorized.status, 200);
   assert.equal((await authorized.json()).databaseConfigured, false);
@@ -242,7 +296,7 @@ test('the LiteSpeed loader starts on its supplied Unix socket with no numeric PO
   ]);
   assert.equal(message, 'listening');
   const get = headers => new Promise((resolve, reject) => {
-    const req = request({ socketPath, path: '/', headers, signal: AbortSignal.timeout(3000) },
+    const req = request({ socketPath, path: '/', headers: { host: defaultHost, ...headers }, signal: AbortSignal.timeout(3000) },
       response => { response.resume(); resolve(response); });
     req.on('error', reject);
     req.end();

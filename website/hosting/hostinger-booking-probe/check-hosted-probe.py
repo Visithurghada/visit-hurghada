@@ -16,6 +16,9 @@ SPOOF_HEADERS = {
     "X-Real-IP": "203.0.113.254",
     "Forwarded": "for=203.0.113.254;host=spoof.invalid;proto=http",
 }
+EXPECTED_CUSTOM_INGRESS = {
+    "hostMatches": True, "forwardingPolicy": "ignore-untrusted", "clientIdentity": "unavailable",
+}
 EXPECTED_INGRESS = {
     "hostMatches": True, "httpsForwarded": True, "forwardedHostMatches": True,
     "forwardedPortMatches": True, "clientMarkerSeen": False, "forwardedMarkerSeen": False,
@@ -60,9 +63,12 @@ def verify(host, password):
     for path in ("/", "/_probe/ingress", "/_probe/database", "/api/booking-requests"):
         request(path, 401, headers=SPOOF_HEADERS)
         request(path, 401, method="HEAD")
+    expected_ingress = EXPECTED_CUSTOM_INGRESS if host == CUSTOM_PROBE_HOST else EXPECTED_INGRESS
     for headers in (auth, {**auth, **SPOOF_HEADERS}):
-        if json.loads(request("/_probe/ingress", 200, headers=headers)) != EXPECTED_INGRESS:
-            raise SystemExit("HTTPS forwarding is missing or the edge preserved spoofed ingress headers")
+        if json.loads(request("/_probe/ingress", 200, headers=headers)) != expected_ingress:
+            raise SystemExit("Ingress did not verify the configured authority and required forwarding policy")
+        if host == CUSTOM_PROBE_HOST:
+            request("/", 200, headers=headers)
     database = json.loads(request("/_probe/database", 200, headers=auth))
     if not all(database.get(key) is True for key in
                ("reachable", "mariadb", "utcSession", "transactionalInnoDB", "databaseScopedGrants")):
@@ -71,7 +77,9 @@ def verify(host, password):
     request("/_probe/ingress", 401)
     request("/api/booking-requests", 404, headers=auth)
     print("Verified Node.js 24, HTTPS, Authorization forwarding, anonymous access denial, cache protection and MariaDB grants.")
-    print("Repeat on the authorized temporary hostname after ingress, cache or database changes.")
+    if host == CUSTOM_PROBE_HOST:
+        print("Custom-domain probe ignores untrusted forwarding headers. Client IP identity remains unverified.")
+    print("Repeat on the authorized probe hostname after ingress, cache or database changes.")
 
 
 def main():
