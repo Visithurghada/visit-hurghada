@@ -9,11 +9,8 @@ const digest = value => createHash('sha256').update(value).digest();
 
 function readConfig(env) {
   const {
-    PORT, VH_PROBE_ORIGIN, VH_PROBE_PASSWORD, VH_PROBE_DB_HOST, VH_PROBE_DB_NAME, VH_PROBE_DB_USER, VH_PROBE_DB_PASSWORD
+    VH_PROBE_ORIGIN, VH_PROBE_PASSWORD, VH_PROBE_DB_HOST, VH_PROBE_DB_NAME, VH_PROBE_DB_USER, VH_PROBE_DB_PASSWORD
   } = env;
-  const port = Number(PORT);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Managed PORT is required');
-
   const authorization = /^[a-f0-9]{48}$/.test(VH_PROBE_PASSWORD ?? '')
     ? digest('Basic ' + Buffer.from('probe:' + VH_PROBE_PASSWORD, 'ascii').toString('base64'))
     : null;
@@ -25,7 +22,7 @@ function readConfig(env) {
     }
     : null;
   const expectedHost = temporaryOrigin.test(VH_PROBE_ORIGIN ?? '') ? new URL(VH_PROBE_ORIGIN).host : null;
-  return { port, authorization, database, expectedHost };
+  return { authorization, database, expectedHost };
 }
 
 function grantsMatchDatabase(grants, database) {

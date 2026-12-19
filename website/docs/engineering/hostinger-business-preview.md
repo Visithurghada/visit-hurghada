@@ -35,7 +35,7 @@ The hPanel MySQL label and phpMyAdmin access establish dashboard facilities. Ver
 
 ## Managed Node.js startup for the booking probe
 
-The first isolated booking probe deployment returned HTTP 503 with “App did not call listen() within 3 seconds.” Use the replacement probe package and keep hPanel set to **Other**, **Node.js 24.x**, and entry file `server.cjs`. Its separate entrypoint starts the managed listener immediately when the provider loads it as a module. Database work runs only on the authenticated database endpoint. CI verifies the loader behavior; repeat live HTTPS and MariaDB checks after deploying the replacement to the authorized test app. [Probe installation and verification](../../hosting/hostinger-booking-probe/README.md)
+The first isolated booking probe deployment returned HTTP 503 with “App did not call listen() within 3 seconds.” The next deployment reached the entrypoint under LiteSpeed but supplied no usable numeric `PORT`. Keep **Other**, **Node.js 24.x**, and entry file `server.cjs`. The updated entrypoint delegates the listener to the installed LiteSpeed hook and still requires a numeric port during standalone startup. The upstream loader and CI tests verify startup without `PORT` and preserve authentication and the deferred database check. Repeat live HTTPS and MariaDB checks after deploying the replacement to the authorized test app. [Probe installation and verification](../../hosting/hostinger-booking-probe/README.md)
 
 ## Inactive exact-path WordPress overlay
 

@@ -6,6 +6,9 @@ const { once } = require('node:events');
 const { createServer } = require('node:net');
 const { request } = require('node:http');
 const { randomBytes } = require('node:crypto');
+const { mkdtemp, rm } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
 const { test } = require('node:test');
 const { createProbe, grantsMatchDatabase, readConfig } = require('./probe.cjs');
 
@@ -34,10 +37,7 @@ async function start(t, config) {
   });
 }
 
-test('configuration accepts only the managed port and isolated local database identity', () => {
-  for (const port of ['', '0', '-1', '65536', 'abc']) {
-    assert.throws(() => readConfig({ ...env, PORT: port }), /Managed PORT/);
-  }
+test('configuration accepts only an isolated local database identity', () => {
   const database = {
     VH_PROBE_DB_HOST: 'localhost',
     VH_PROBE_DB_NAME: 'u12345_vhbookingtest',
@@ -137,7 +137,7 @@ test('forwarding headers never substitute for authentication or verified ingress
   });
 });
 
-test('the managed loader starts the authenticated probe on its assigned PORT within three seconds', async t => {
+test('a Node loader starts the authenticated probe on its numeric PORT within three seconds', async t => {
   const reservation = createServer().listen(0, '127.0.0.1');
   await once(reservation, 'listening');
   const { port } = reservation.address();
@@ -182,10 +182,59 @@ test('the managed loader starts the authenticated probe on its assigned PORT wit
   assert.equal((await authorized.json()).databaseConfigured, false);
 });
 
-test('the managed loader refuses to start without an assigned PORT', () => {
-  const { status, stderr } = spawnSync(process.execPath, ['-e', "require('./server.cjs')"], {
-    cwd: __dirname, env: { ...process.env, PORT: '' }, encoding: 'utf8', timeout: 3000
+test('a standalone loader requires a valid numeric PORT and ignores a bare LiteSpeed flag', () => {
+  for (const port of ['', '0', '-1', '65536', 'abc', '1e3']) {
+    const { status, stderr } = spawnSync(process.execPath, ['-e',
+      "globalThis.LsNode = { listenDone: false }; require('./server.cjs')"
+    ], { cwd: __dirname, env: { ...process.env, PORT: port }, encoding: 'utf8', timeout: 3000 });
+    assert.equal(status, 1);
+    assert.match(stderr, /numeric PORT is required outside the LiteSpeed loader/);
+  }
+});
+
+test('the LiteSpeed loader starts on its supplied Unix socket with no numeric PORT', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'vh-probe-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const socketPath = join(dir, 'probe.sock');
+  const loader = `
+    const assert = require('node:assert/strict');
+    const { Server } = require('node:http');
+    globalThis.LsNode = { listenDone: false };
+    Server.prototype.realListen = Server.prototype.listen;
+    Server.prototype.listen = function (...args) {
+      assert.deepEqual(args, []);
+      assert.equal(LsNode.listenDone, false);
+      LsNode.listenDone = true;
+      return this.realListen({ path: process.env.LSNODE_SOCKET }, () => process.send('listening'));
+    };
+    require('./server.cjs');
+    assert.equal(LsNode.listenDone, true);
+  `;
+  const childEnv = { ...process.env, ...env, LSNODE_SOCKET: socketPath, VH_PROBE_DB_PASSWORD: '' };
+  delete childEnv.PORT;
+  const child = spawn(process.execPath, ['-e', loader], {
+    cwd: __dirname, env: childEnv, stdio: ['ignore', 'ignore', 'inherit', 'ipc']
   });
-  assert.equal(status, 1);
-  assert.match(stderr, /Managed PORT is required/);
+  const exited = once(child, 'exit');
+  t.after(async () => {
+    child.kill();
+    await exited;
+  });
+
+  const [message] = await Promise.race([
+    once(child, 'message', { signal: AbortSignal.timeout(3000) }),
+    exited.then(([code]) => { throw new Error(`The LiteSpeed entrypoint stopped before listening (exit ${code})`); })
+  ]);
+  assert.equal(message, 'listening');
+  const get = headers => new Promise((resolve, reject) => {
+    const req = request({ socketPath, path: '/', headers, signal: AbortSignal.timeout(3000) },
+      response => { response.resume(); resolve(response); });
+    req.on('error', reject);
+    req.end();
+  });
+  const anonymous = await get({ 'x-forwarded-proto': 'https' });
+  assert.equal(anonymous.statusCode, 401);
+  assert.equal(anonymous.headers['cache-control'], 'private, no-store');
+  assert.equal(anonymous.headers['x-robots-tag'], 'noindex, nofollow');
+  assert.equal((await get({ authorization: auth })).statusCode, 200);
 });
