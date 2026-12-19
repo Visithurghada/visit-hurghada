@@ -58,9 +58,9 @@ jobs:
           FIXTURE_CONTAINER: ${{ job.services.mariadb.id }}
         run: |
           docker exec -i -e MYSQL_PWD=fixture-only-probe-root "$FIXTURE_CONTAINER" mariadb -uroot <<'SQL'
-          CREATE DATABASE vhbookingcustomtest;
-          CREATE USER 'vhbookingcustomtest'@'%' IDENTIFIED BY 'fixture-only-custom-probe';
-          GRANT SELECT ON vhbookingcustomtest.* TO 'vhbookingcustomtest'@'%';
+          CREATE DATABASE vhbookingctest;
+          CREATE USER 'vhbookingctest'@'%' IDENTIFIED BY 'fixture-only-custom-probe';
+          GRANT SELECT ON vhbookingctest.* TO 'vhbookingctest'@'%';
           SQL
       - name: Test the custom-domain probe with its own SELECT-only database user
         run: npm test
@@ -68,8 +68,8 @@ jobs:
           VH_PROBE_INTEGRATION: '1'
           VH_PROBE_ORIGIN: https://booking-probe-test.visit-hurghada.de
           VH_PROBE_DB_HOST: 127.0.0.1
-          VH_PROBE_DB_NAME: vhbookingcustomtest
-          VH_PROBE_DB_USER: vhbookingcustomtest
+          VH_PROBE_DB_NAME: vhbookingctest
+          VH_PROBE_DB_USER: vhbookingctest
           VH_PROBE_DB_PASSWORD: fixture-only-custom-probe
       - run: python3 test_hosted_probe.py
       - name: Verify identical packages

@@ -59,12 +59,14 @@ test('configuration accepts only an isolated local database identity', () => {
   assert.equal(readConfig({ ...env, VH_PROBE_PASSWORD: 'bad-password' }).authorization, null);
   const fallback = customHost;
   const custom = { ...env, ...database, VH_PROBE_ORIGIN: 'https://' + fallback,
-    VH_PROBE_DB_NAME: 'u12345_vhbookingcustomtest', VH_PROBE_DB_USER: 'u12345_vhbookingcustomtest' };
+    VH_PROBE_DB_NAME: 'u12345_vhbookingctest', VH_PROBE_DB_USER: 'u12345_vhbookingctest' };
   assert.equal(readConfig(custom).database.database, custom.VH_PROBE_DB_NAME);
+  assert.ok('vhbookingctest'.length <= 14, 'Hostinger dashboard suffix length');
+  assert.equal(readConfig({ ...custom, VH_PROBE_DB_NAME: 'u12345_vhbookingcustomtest', VH_PROBE_DB_USER: 'u12345_vhbookingcustomtest' }).database, null);
   assert.equal(readConfig({ ...custom, ...database }).database, null);
   assert.equal(readConfig({ ...custom, VH_PROBE_ORIGIN: env.VH_PROBE_ORIGIN }).database, null);
-  assert.equal(readConfig({ ...custom, VH_PROBE_DB_USER: 'u99999_vhbookingcustomtest' }).database, null);
-  assert.equal(readConfig({ ...custom, VH_PROBE_DB_NAME: 'u12345_vhbookingcustomtest2' }).database, null);
+  assert.equal(readConfig({ ...custom, VH_PROBE_DB_USER: 'u99999_vhbookingctest' }).database, null);
+  assert.equal(readConfig({ ...custom, VH_PROBE_DB_NAME: 'u12345_vhbookingctest2' }).database, null);
   assert.equal(readConfig({ ...custom, VH_PROBE_ORIGIN: undefined }).database, null);
   assert.equal(readConfig({ ...env, VH_PROBE_ORIGIN: 'https://' + fallback }).expectedHost, fallback);
   for (const origin of ['http://' + fallback, 'https://' + fallback + '/proxy', 'https://visit-hurghada.de']) {
@@ -77,10 +79,10 @@ test('grants must include the exact schema and exclude global access and delegat
   const usage = 'GRANT USAGE ON *.*' + suffix;
   const scoped = 'GRANT SELECT ON `u12345\\_vhbookingtest`.*' + suffix;
   assert.equal(grantsMatchDatabase([usage, scoped], 'u12345_vhbookingtest'), true);
-  const scope = ' ON `u12345\\_vhbookingcustomtest`.*' + suffix;
-  assert.equal(grantsMatchDatabase([usage, 'GRANT SELECT' + scope], 'u12345_vhbookingcustomtest', true), true);
+  const scope = ' ON `u12345\\_vhbookingctest`.*' + suffix;
+  assert.equal(grantsMatchDatabase([usage, 'GRANT SELECT' + scope], 'u12345_vhbookingctest', true), true);
   for (const privileges of ['ALL PRIVILEGES', 'SELECT, INSERT', 'DELETE']) {
-    assert.equal(grantsMatchDatabase([usage, 'GRANT ' + privileges + scope], 'u12345_vhbookingcustomtest', true), false);
+    assert.equal(grantsMatchDatabase([usage, 'GRANT ' + privileges + scope], 'u12345_vhbookingctest', true), false);
   }
   for (const grants of [
     [], [usage], [scoped + ' WITH GRANT OPTION'], [scoped, 'GRANT SELECT ON *.*' + suffix],

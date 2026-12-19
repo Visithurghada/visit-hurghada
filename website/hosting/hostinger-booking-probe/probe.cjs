@@ -6,7 +6,7 @@ const { createServer } = require('node:http');
 const temporaryOrigin = /^https:\/\/[a-z0-9][a-z0-9-]*\.hostingersite\.com$/;
 const customProbeOrigin = 'https://booking-probe-test.visit-hurghada.de';
 const temporarySchema = /^(?:[a-zA-Z0-9]+_)?vhbookingtest$/;
-const customSchema = /^(?:[a-zA-Z0-9]+_)?vhbookingcustomtest$/;
+const customSchema = /^(?:[a-zA-Z0-9]+_)?vhbookingctest$/;
 const digest = value => createHash('sha256').update(value).digest();
 
 function readConfig(env) {
