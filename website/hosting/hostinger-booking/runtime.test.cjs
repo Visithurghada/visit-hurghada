@@ -13,10 +13,12 @@ const authorization = 'Basic ' + Buffer.from('preview:' + password).toString('ba
 test('origin and database identities are pinned and cannot cross environments', () => {
   const env = {
     HOSTINGER_BOOKING_ORIGIN: origin.origin, HOSTINGER_BOOKING_PASSWORD: password,
-    BOOKING_DB_HOST: '127.0.0.1', BOOKING_DB_NAME: 'u12345_vhbookingstage2',
+    BOOKING_DB_HOST: '127.0.0.1', BOOKING_DB_NAME: 'u12345_vhbookingstag2',
     BOOKING_DB_USER: 'u12345_vhbookingapp2', BOOKING_DB_PASSWORD: 'local-db-fixture-password'
   };
   assert.equal(readConfig(env, origin.origin).database, env.BOOKING_DB_NAME);
+  assert.equal(readConfig({ ...env, BOOKING_DB_NAME: 'vhbookingstag2', BOOKING_DB_USER: 'vhbookingapp2' }, origin.origin).database, 'vhbookingstag2');
+  assert.throws(() => readConfig({ ...env, BOOKING_DB_NAME: 'u12345_vhbookingstage2' }, origin.origin));
   assert.equal(readConfig({ ...env, BOOKING_DB_NAME: 'vhbookingstage', BOOKING_DB_USER: 'vhbookingapp' }, origin.origin).user, 'vhbookingapp');
   assert.throws(() => readConfig({ ...env, BOOKING_DB_USER: 'u12345_vhbookingapp' }, origin.origin));
   assert.throws(() => readConfig({ ...env, BOOKING_DB_NAME: 'u12345_wordpress' }, origin.origin));
@@ -28,14 +30,14 @@ test('origin and database identities are pinned and cannot cross environments', 
 });
 
 test('schema grants reject delegation, extra schemas, roles, and wildcard names', () => {
-  const config = { database: 'u123_vhbookingstage2', user: 'u123_vhbookingapp2' };
+  const config = { database: 'u123_vhbookingstag2', user: 'u123_vhbookingapp2' };
   const identity = 'u123_vhbookingapp2@localhost';
   const account = '`u123_vhbookingapp2`@`localhost`';
   const usage = 'GRANT USAGE ON *.* TO ' + account;
-  const dml = 'GRANT SELECT, INSERT, UPDATE, DELETE ON `u123\\_vhbookingstage2`.* TO ' + account;
+  const dml = 'GRANT SELECT, INSERT, UPDATE, DELETE ON `u123\\_vhbookingstag2`.* TO ' + account;
   assert.doesNotThrow(() => assertDatabaseGrants([usage, dml], config, identity));
   for (const extra of [dml + ' WITH GRANT OPTION', dml.replace('\\_', '_'), dml.replace('SELECT', 'ALL PRIVILEGES'),
-    dml.replace('stage2', 'stage'), 'GRANT staff_role TO ' + account, 'GRANT SELECT ON *.* TO ' + account]) {
+    dml.replace('stag2', 'stage'), 'GRANT staff_role TO ' + account, 'GRANT SELECT ON *.* TO ' + account]) {
     assert.throws(() => assertDatabaseGrants([usage, dml, extra], config, identity));
   }
   assert.throws(() => assertDatabaseGrants([usage], config, identity));

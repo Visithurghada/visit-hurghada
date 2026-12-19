@@ -9,10 +9,10 @@ root_sql=(docker exec -i -e MYSQL_PWD=fixture-root-only "$container_id" mariadb 
 gateway=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.Gateway}}{{end}}' "$container_id")
 [[ "$gateway" =~ ^[0-9]+(\.[0-9]+){3}$ ]]
 
-for suffix in '' 2; do
+for suffix in e 2; do
   export BOOKING_DB_HOST=127.0.0.1
-  export BOOKING_DB_NAME="vhbookingstage${suffix}"
-  export BOOKING_DB_USER="vhbookingapp${suffix}"
+  export BOOKING_DB_NAME="vhbookingstag${suffix}"
+  export BOOKING_DB_USER="vhbookingapp${suffix#e}"
   export BOOKING_DB_PASSWORD="synthetic-booking-account-${suffix}-fixture"
   "${root_sql[@]}" <<SQL
 CREATE DATABASE \`$BOOKING_DB_NAME\`;

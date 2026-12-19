@@ -28,8 +28,8 @@ function readConfig(env, builtOrigin) {
   if (!password || password.length < 24 || /[^\x21-\x7e]/.test(password) || password === dbPassword) {
     throw new Error('A distinct preview password of at least 24 printable ASCII characters is required');
   }
-  const prefix = database?.match(/^(u\d+_)?vhbookingstage(2)?$/);
-  const expectedUser = prefix && (prefix[1] ?? '') + 'vhbookingapp' + (prefix[2] ?? '');
+  const schema = database?.match(/^(u\d+_)?vhbookingstag(e|2)$/);
+  const expectedUser = schema && (schema[1] ?? '') + (schema[2] === '2' ? 'vhbookingapp2' : 'vhbookingapp');
   if (!expectedUser || user !== expectedUser || env.BOOKING_DB_HOST !== '127.0.0.1' ||
       (env.BOOKING_DB_PORT && env.BOOKING_DB_PORT !== '3306') || !dbPassword) {
     throw new Error('Select one allowlisted isolated MariaDB schema and its dedicated application account');
