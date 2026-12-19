@@ -1,0 +1,77 @@
+name: Prepare Hostinger private booking
+
+on:
+  push:
+    branches:
+      - feature/hostinger-private-booking-runtime
+  workflow_dispatch:
+    inputs:
+      origin:
+        description: Exact HTTPS origin of the authorized independent private application
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: website
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: fixture-root-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      CI: 'true'
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.22.2'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: node --test hosting/hostinger-booking/runtime.test.cjs
+      - name: Package the exact source revision
+        env:
+          PREVIEW_ORIGIN: ${{ inputs.origin || 'https://booking-staging-test.visit-hurghada.de' }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node hosting/hostinger-booking/package.cjs "$PREVIEW_ORIGIN" "$RUNNER_TEMP/hostinger-booking"
+          cd "$RUNNER_TEMP/hostinger-booking"
+          sha256sum --strict -c SHA256SUMS
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+          unzip -q "visit-hurghada-hostinger-booking-$GITHUB_SHA.zip" -d ../hostinger-booking-install
+      - name: Verify the installed archive with two isolated MariaDB accounts
+        env:
+          MARIADB_CONTAINER: ${{ job.services.mariadb.id }}
+          BOOKING_DB_HOST: '127.0.0.1'
+        run: |
+          bash hosting/hostinger-booking/verify-mariadb.sh "$MARIADB_CONTAINER" "$RUNNER_TEMP/hostinger-booking-install"
+      - name: Record public repository protection
+        if: ${{ github.event.repository.private != true }}
+        run: echo "Private booking ZIP verified on the runner. Upload requires an authorized private repository." >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload packages only from a private repository
+        if: ${{ github.event.repository.private == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostinger-booking-${{ github.sha }}
+          path: ${{ runner.temp }}/hostinger-booking/
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0

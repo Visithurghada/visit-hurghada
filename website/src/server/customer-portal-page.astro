@@ -4,7 +4,7 @@ import { getAdminPool, getAdminBooking } from "./booking-admin-data";
 import { formatCustomerConfirmation } from "./booking-review";
 import {
   allowCustomerAttempt, customerCookie, customerCookieOptions, customerCsrf, customerOrigin,
-  customerReference, endCustomerSession, getCustomerChanges, redeemCustomerCode, submitCustomerChange
+  customerReference, endCustomerSession, managedBookingOrigin, getCustomerChanges, redeemCustomerCode, submitCustomerChange
 } from "./customer-portal";
 import { getLocalizedExperience } from "../i18n/experience-registry";
 import { bookingPdfModel, isBookingPdfKind, renderBookingPdf } from "./booking-pdfs";
@@ -47,7 +47,7 @@ try {
     if (!form) return respond(400, "Invalid form");
     const action = form.get("action");
     if (action === "login" && !reference) {
-      if (!await allowCustomerAttempt(pool, Astro.clientAddress)) return respond(429, label("Try again later.", "Bitte versuche es später erneut."));
+      if (!await allowCustomerAttempt(pool, managedBookingOrigin() ? "hostinger-customer" : Astro.clientAddress)) return respond(429, label("Try again later.", "Bitte versuche es später erneut."));
       const session = await redeemCustomerCode(pool, form.get("reference")?.trim() ?? "", form.get("code")?.trim() ?? "");
       if (session) {
         Astro.cookies.set(customerCookie, session, customerCookieOptions);
