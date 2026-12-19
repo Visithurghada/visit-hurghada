@@ -1,0 +1,49 @@
+name: Package Hostinger booking readiness probe
+
+on:
+  push:
+    branches:
+      - feature/hostinger-booking-preflight
+    paths:
+      - 'website/hosting/hostinger-booking-probe/**'
+      - '.github/workflows/package-hostinger-booking-probe.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: website/hosting/hostinger-booking-probe
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24.22.2'
+          cache: npm
+          cache-dependency-path: website/hosting/hostinger-booking-probe/package-lock.json
+      - run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - run: npm ci && npm run build && npm test
+      - name: Make and verify the source-only deployment ZIP
+        run: |
+          output="$RUNNER_TEMP/hostinger-booking-probe"
+          mkdir "$output"
+          python3 package-probe.py "$output/visit-hurghada-booking-preflight-$GITHUB_SHA.zip" > "$output/SHA256SUMS"
+          cd "$output"
+          sha256sum --strict -c SHA256SUMS
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the credential-free probe and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: hostinger-booking-preflight-${{ github.sha }}
+          path: ${{ runner.temp }}/hostinger-booking-probe/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

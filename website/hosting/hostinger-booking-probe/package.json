@@ -1,0 +1,16 @@
+{
+  "name": "visit-hurghada-hostinger-booking-probe",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node --check server.cjs && node --check probe.cjs",
+    "start": "node server.cjs",
+    "test": "node --test server.test.cjs"
+  },
+  "dependencies": {
+    "mysql2": "3.26.1"
+  }
+}
