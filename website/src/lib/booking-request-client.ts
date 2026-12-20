@@ -4,13 +4,17 @@ import type { TransferBookingRequestInput } from "./transfer-booking-request";
 
 interface Attempt {
   key: string;
-  pending?: Promise<string | null>;
+  pending?: Promise<SubmissionResult>;
 }
+
+type SubmissionResult =
+  | { status: "received"; reference: string }
+  | { status: "quote-changed" | "unavailable" };
 
 export function createBookingRequestSender() {
   const attempts = new Map<string, Attempt>();
 
-  async function submit(body: string, key: string): Promise<string | null> {
+  async function submit(body: string, key: string): Promise<SubmissionResult> {
     try {
       const response = await fetch("/api/booking-requests", {
         method: "POST",
@@ -22,11 +26,12 @@ export function createBookingRequestSender() {
         signal: AbortSignal.timeout(15000)
       });
       const result = await response.json();
-      return response.ok && result.status === "pending-approval"
-        && typeof result.reference === "string" ? result.reference : null;
-    } catch {
-      return null;
-    }
+      if (response.ok && result.status === "pending-approval" && typeof result.reference === "string") {
+        return { status: "received", reference: result.reference };
+      }
+      if (response.status === 409 && result.status === "quote-changed") return { status: "quote-changed" };
+    } catch { /* A retry keeps the original idempotency key. */ }
+    return { status: "unavailable" };
   }
 
   return (input: BookingRequestInput | TransferBookingRequestInput) => {

@@ -42,4 +42,4 @@ Before any future authorized switch, snapshot the complete routing revision, Wor
 
 ## Decision
 
-**Go for private review. No-go for public rollout pending evidence.** The December 21, 2026 target remains conditional on a successful Hostinger routing and rollback rehearsal, recorded media rights and applicable legal approvals, and explicit authorization for the exact revision, routes, indexing policy and release window. Keep WordPress serving if the controls cannot be verified in time. Booking, accounts and payments stay out of Phase A.
+**Private rehearsal only.** The owner withdrew the December 21, 2026 rollout. A future release needs a successful routing and rollback rehearsal, recorded media rights and applicable legal approvals, and explicit authorization for the exact revision, routes, indexing policy and release window. WordPress continues serving the public domain. [Issue #45](https://github.com/Visithurghada/visit-hurghada/issues/45)

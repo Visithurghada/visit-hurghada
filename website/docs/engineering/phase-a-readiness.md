@@ -1,6 +1,6 @@
 # Phase A static storefront readiness
 
-**The original storefront design is approved. Whole-domain cutover is a no-go.** The December 21, 2026 target remains conditional on approval of a route-scoped rollout, legal review and a successful private rehearsal of the actual ingress and rollback. Keep WordPress serving while those conditions are unresolved. [Owner decision register](owner-commercial-direction.md)
+**The original storefront design is approved for continuing development.** The owner withdrew the December 21, 2026 rollout. Keep WordPress serving while private booking-platform implementation and acceptance continue. [Issue #45](https://github.com/Visithurghada/visit-hurghada/issues/45)
 
 ## Candidate page inventory
 

@@ -44,7 +44,7 @@ export function initializeTransferRequest() {
 
     busy = true;
     updateButton();
-    const reference = await send({
+    const submission = await send({
       ...quoted,
       product: "transfer",
       language: lang,
@@ -62,11 +62,11 @@ export function initializeTransferRequest() {
     });
 
     busy = false;
-    sent = Boolean(reference);
-    message.textContent = reference
-      ? getBookingRequestReceipt(lang, reference)
+    sent = submission.status === "received";
+    message.textContent = submission.status === "received"
+      ? getBookingRequestReceipt(lang, submission.reference)
       : lang === "de" ? "Der Eingang konnte nicht bestätigt werden." : "We could not confirm receipt. Try again.";
-    message.dataset.state = reference ? "success" : "error";
+    message.dataset.state = sent ? "success" : "error";
     updateButton();
   });
 
