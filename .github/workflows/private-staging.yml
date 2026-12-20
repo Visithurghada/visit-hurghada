@@ -6,6 +6,9 @@ on:
       - '.github/workflows/private-staging.yml'
       - 'compose.staging.yml'
       - 'website/staging/**'
+      - 'website/database/**'
+      - 'website/src/server/**'
+      - 'website/src/components/admin/**'
       - 'website/.dockerignore'
       - 'website/astro.config.mjs'
       - 'website/integrations/development-routes.mjs'
@@ -18,6 +21,9 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v5
         with:
           node-version: '24.22.3'
@@ -25,6 +31,7 @@ jobs:
           cache-dependency-path: website/package-lock.json
       - working-directory: website
         run: npm ci && npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: ./website/staging/staging.sh up
       - working-directory: website
         run: node staging/smoke.mjs

@@ -1,5 +1,7 @@
+import type { LiveaboardSnapshot } from "./liveaboard-reservations.ts";
 import business from "../data/business-config.json" with { type: "json" };
 import {
+  getReviewedExperiencePrice,
   validateBookingRequest,
   type BookingRequestDependencies,
   type BookingRequestInput,
@@ -9,10 +11,12 @@ import {
   validateTransferBookingRequest,
   type TransferBookingRequestInput
 } from "../lib/transfer-booking-request.ts";
+import { getReviewedTransferPrice } from "../lib/private-transfers.ts";
 
 type ExperienceIntake = {
   product: "experience";
   privateCatalogReleaseId?: string;
+  liveaboard?: LiveaboardSnapshot;
   draft: NonNullable<NonNullable<BookingRequestResult["draft"]>["draft"]>;
   quotation: NonNullable<NonNullable<BookingRequestResult["draft"]>["quotation"]>;
   legalAcceptance: NonNullable<BookingRequestResult["legal"]>["entries"];
@@ -28,10 +32,12 @@ export type PendingBookingRequest = (ExperienceIntake |
 
 export type StorePendingBookingRequest = (
   requestKey: string,
-  request: PendingBookingRequest
+  request: PendingBookingRequest,
+  mode?: "create-or-replay" | "replay-only"
 ) => Promise<
   | { status: "created" | "replayed"; reference: string }
   | { status: "conflict" }
+  | { status: "quote-changed" }
 >;
 
 function validateExperienceIntake(
@@ -76,6 +82,23 @@ export async function receiveBookingRequest(
     return { status: "invalid" } as const;
   }
 
+  const currentPrice = data.product === "transfer"
+    ? getReviewedTransferPrice(data.quotation.totalCents, data.quotation.requestedCurrency, data.quotation.convertedTotal)
+    : data.quotation.status === "inquiry" ? null : getReviewedExperiencePrice(data.quotation);
+  const reviewedPrice = input.reviewedPrice;
+  if (currentPrice === undefined || reviewedPrice === undefined || (data.product === "transfer" && reviewedPrice === null)) {
+    return { status: "invalid" } as const;
+  }
+  if (reviewedPrice !== null && (typeof reviewedPrice.currency !== "string"
+    || !Number.isSafeInteger(reviewedPrice.baseTotalMinor) || reviewedPrice.baseTotalMinor < 0
+    || !Number.isSafeInteger(reviewedPrice.displayTotalMinor) || reviewedPrice.displayTotalMinor < 0)) {
+    return { status: "invalid" } as const;
+  }
+
+  // A retry can recover a receipt even if the price changed after the first request.
+  const priceMatches = currentPrice?.currency === reviewedPrice?.currency
+    && currentPrice?.baseTotalMinor === reviewedPrice?.baseTotalMinor
+    && currentPrice?.displayTotalMinor === reviewedPrice?.displayTotalMinor;
   // The adapter stores the request and its pending notification atomically.
   const stored = await store(requestKey, {
     ...data,
@@ -84,10 +107,10 @@ export async function receiveBookingRequest(
       recipient: business.contact.email,
       type: "booking-request-received"
     }
-  });
+  }, priceMatches ? "create-or-replay" : "replay-only");
 
-  if (stored.status === "conflict") {
-    return { status: "conflict" } as const;
+  if (stored.status === "conflict" || stored.status === "quote-changed") {
+    return stored;
   }
   return {
     status: "pending-approval",

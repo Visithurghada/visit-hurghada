@@ -1,5 +1,7 @@
 # Visit Hurghada launch readiness
 
+The owner withdrew the December 21 informational rollout on December 17, 2026. WordPress continues to serve the public site. The next release decision requires private end-to-end booking evidence and explicit owner authorization for the exact revision and scope. [Issue #45](https://github.com/Visithurghada/visit-hurghada/issues/45)
+
 ## Decision register
 
 | Priority | Decision | Status and acceptance evidence |

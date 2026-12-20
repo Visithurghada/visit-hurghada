@@ -30,6 +30,7 @@ services:
       STAGING_ACCESS_PASSWORD: ${STAGING_ACCESS_PASSWORD:?Run the staging launcher}
       STAGING_ADMIN_PASSWORD: ${STAGING_ADMIN_PASSWORD:?Run the staging launcher}
       STAGING_ORIGIN: ${STAGING_ORIGIN:?Run the staging launcher}
+      STAGING_SOURCE_REVISION: ${STAGING_SOURCE_REVISION:-unverified}
     healthcheck:
       test: ["CMD", "node", "staging/health.mjs"]
       interval: 5s

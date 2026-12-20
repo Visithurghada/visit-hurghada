@@ -1,0 +1,288 @@
+---
+import { amendLiveaboardBooking, amendSailing, readSailingOperations } from "./liveaboard-operations";
+import { changeCharterClaim, publishCharterRule, readCharterOperations } from "./liveaboard-charters";
+import { randomUUID } from "node:crypto";
+import AdminLayout from "../components/admin/AdminLayout.astro";
+import { adminCookie, adminHeaders, adminResponse as respond, canDecideBookings, getAdminSession,
+  loadAdminConfig, readAdminForm, validAdminCsrf } from "./booking-admin-auth";
+import { getAdminPool } from "./booking-admin-data";
+import { dbJson, liveaboardEnabled, readJson, readSailing } from "./liveaboard-configuration";
+import { updateSailingStatus, createSailing, liveaboardDashboard, recordCharterInquiry,
+  reserveLiveaboard, revisePassengerManifest, reviewCharterInquiry, saveVessel } from "./liveaboard-reservations";
+
+export const prerender = false;
+const root = "/admin/liveaboard/";
+const config = loadAdminConfig();
+if (!liveaboardEnabled() || !config || Astro.url.origin !== config.origin) return respond(404, "Not found");
+const method = Astro.request.method;
+if (method !== "GET" && method !== "POST") return respond(405, "Method not allowed");
+if (method === "POST" && Astro.request.headers.get("origin") !== config.origin) return respond(403, "Invalid request origin");
+for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
+const pool = getAdminPool();
+const session = await getAdminSession(pool, config.accounts, Astro.cookies.get(adminCookie)?.value);
+if (!session) return method === "GET" ? respond(303, null, "/admin/bookings/") : respond(403, "Forbidden");
+if (!canDecideBookings(session.role)) return respond(403, "Liveaboard reviewer access required");
+const administrator = session.role === "administrator";
+let selected = Astro.url.searchParams.get("departure") ?? "";
+let quote: Extract<Awaited<ReturnType<typeof reserveLiveaboard>>, { status: "quote" }> | null = null;
+let quotedValues: [string, string][] = [];
+let operations: Awaited<ReturnType<typeof readSailingOperations>> | undefined;
+let charters: Awaited<ReturnType<typeof readCharterOperations>> | undefined;
+let dashboard: Awaited<ReturnType<typeof liveaboardDashboard>>;
+try {
+  if (method === "POST") {
+    const form = await readAdminForm(Astro.request, 32768);
+    if (!form) return respond(400, "Invalid form");
+    if (!validAdminCsrf(session.csrf, form.get("csrf") ?? "")) return respond(403, "Forbidden");
+    const action = form.get("action");
+    selected = form.get("departure") ?? "";
+    const redirect = () => respond(303, null, root + (selected ? "?departure=" + encodeURIComponent(selected) : ""));
+    if (action === "quote" || action === "hold") {
+      const result = await reserveLiveaboard(pool, form);
+      if (result.status === "held") return respond(303, null, "/admin/bookings/" + result.reference + "/");
+      if (result.status !== "quote") return respond(result.status === "invalid" ? 422 : 409,
+        result.status === "quote-changed" ? "The reviewed fare changed. Requote the selection." : "This reservation selection is invalid or unavailable.");
+      quote = result;
+      quotedValues = [...form].filter(([key]) => !["csrf", "action", "reviewed_total", "reviewed_fingerprint", "accepted"].includes(key));
+    } else {
+      let result: string;
+      if (action === "charter") result = await recordCharterInquiry(pool, form, session.id);
+      else if (action === "review-charter") result = await reviewCharterInquiry(pool, form, session.id);
+      else if (action === "revise-passengers") result = await revisePassengerManifest(pool, form, session.id);
+      else if (action === "propose-sailing-amendment" || action === "approve-sailing-amendment" || action === "reject-sailing-amendment") {
+        result = await amendSailing(pool, form, session.id, administrator);
+      } else {
+        if (!administrator) return respond(403, "Liveaboard administration restricted");
+        if (action === "reassign-cabin" || action === "cancel-liveaboard") result = await amendLiveaboardBooking(pool, form, session.id);
+        else if (action === "charter-rule") result = await publishCharterRule(pool, form, session.id);
+        else if (action === "hold-charter" || action === "confirm-charter" || action === "release-charter") {
+          result = await changeCharterClaim(pool, form, session.id);
+        } else if (action === "vessel") result = await saveVessel(pool, form);
+        else if (action === "confirm-sailing" || action === "pause" || action === "resume") result = await updateSailingStatus(pool, form, session.id);
+        else if (action === "sailing") {
+          const sailing = readSailing(readJson(form.get("manifest") ?? ""));
+          if (!sailing || form.get("verified") !== "yes") return respond(422, "Approved supplier evidence and a valid departure manifest are required");
+          result = await createSailing(pool, sailing, session.id);
+          selected = sailing.id;
+        } else return respond(400, "Unknown action");
+      }
+      if (result !== "saved") return respond(result === "forbidden" ? 403 : result === "conflict" ? 409 : 422,
+        result === "forbidden" ? "A different authorized administrator must approve this action." : "The change conflicts with inventory or is incomplete.");
+      return redirect();
+    }
+  }
+  dashboard = await liveaboardDashboard(pool, selected);
+  if (dashboard.departure) [operations, charters] = await Promise.all([readSailingOperations(pool, selected), readCharterOperations(pool, selected)]);
+} catch {
+  return respond(503, "Liveaboard administration is temporarily unavailable");
+}
+const { vessels, departures, departure, cabins, reservations, inquiries } = dashboard;
+if (selected && !departure) return respond(404, "Sailing not found");
+const currency = new Intl.NumberFormat("en", { style: "currency", currency: "EUR" });
+const key = randomUUID();
+---
+<AdminLayout title="Private liveaboard operations" section="liveaboard" {session} detail={departure?.departure_id}>
+  <h1>Liveaboard operations</h1>
+  <p>Private rehearsal. Enter synthetic guest and passenger information only.</p>
+  <h2>Vessels</h2>
+  <ul>{vessels.map(vessel => <li><strong>{vessel.vessel_name}</strong> · {vessel.vessel_id}
+    {vessel.specifications && <span> · {dbJson<{notes: string}>(vessel.specifications).notes}</span>}</li>)}</ul>
+  {administrator && <details>
+    <summary>Vessel and departure settings</summary>
+    <form method="post">
+      <input type="hidden" name="csrf" value={session.csrf} />
+      <label>Vessel ID <input name="vessel" required maxlength="63" /></label>
+      <label>Vessel name <input name="name" required maxlength="160" /></label>
+      <label>Vessel specifications <textarea name="specifications" required maxlength="1500"></textarea></label>
+      <button name="action" value="vessel">Save vessel profile</button>
+    </form>
+    <form method="post">
+      <input type="hidden" name="csrf" value={session.csrf} />
+      <label>Departure manifest (JSON) <textarea name="manifest" required rows="12"></textarea></label>
+      <label><input type="checkbox" name="verified" value="yes" required /> I verified the supplier, inventory, rates and terms</label>
+      <button name="action" value="sailing">Register departure</button>
+    </form>
+  </details>}
+  <h2>Departures</h2>
+  <ul>{departures.map(sailing => <li><a href={root + "?departure=" + sailing.departure_id}>{sailing.departure_id}</a>
+    · {sailing.vessel_name} · {sailing.starts_on} · {sailing.status}</li>)}</ul>
+  {departure && <>
+    <h2>{departure.vessel_name} · {departure.starts_on}</h2>
+    <p>{departure.departure_port} → {departure.arrival_port} · {departure.returns_on} · {departure.status}</p>
+    <ol>{dbJson<string[]>(departure.route).map(stop => <li>{stop}</li>)}</ol>
+    <p>{departure.cancellation_terms}</p>
+    {administrator && departure.status === "open" && <form method="post">
+      <input type="hidden" name="csrf" value={session.csrf} />
+      <input type="hidden" name="departure" value={departure.departure_id} />
+      <label>Supplier-verified participant count <input name="participants" type="number" min={departure.minimum_guests} max={departure.guest_capacity} required /></label>
+      <label>Supplier confirmation evidence <input name="evidence" required maxlength="300" /></label>
+      <button name="action" value="confirm-sailing">Confirm departure status</button>
+    </form>}
+    {administrator && <form method="post">
+      <input type="hidden" name="csrf" value={session.csrf} />
+      <input type="hidden" name="departure" value={departure.departure_id} />
+      <label>Reason or supplier evidence <input name="evidence" required maxlength="300" /></label>
+      <button name="action" value={departure.sales_paused ? "resume" : "pause"}>
+        {departure.sales_paused ? "Resume new holds" : "Pause new holds"}
+      </button>
+    </form>}
+    <details>
+      <summary>Sailing amendments</summary>
+      <form method="post">
+        <input type="hidden" name="csrf" value={session.csrf} /><input type="hidden" name="departure" value={departure.departure_id} />
+        <label>New departure date <input name="starts" type="date" value={departure.starts_on} required /></label>
+        <label>New return date <input name="returns" type="date" value={departure.returns_on} required /></label>
+        <label>Egypt local boarding time <input name="boarding" type="time" value={departure.boarding_time} required /></label>
+        <label>Departure port <input name="from" value={departure.departure_port} required maxlength="120" /></label>
+        <label>Arrival port <input name="to" value={departure.arrival_port} required maxlength="120" /></label>
+        <label>Itinerary (one stop per line) <textarea name="itinerary" required>{dbJson<string[]>(departure.route).join("\n")}</textarea></label>
+        <label>Supplier evidence <input name="evidence" required maxlength="300" /></label>
+        <button name="action" value="propose-sailing-amendment">Propose sailing amendment</button>
+      </form>
+      <ul>{operations?.amendments.map(item => <li>
+        {item.status} · {item.after_details.starts} {item.after_details.boarding} to {item.after_details.returns} · {item.after_details.from} → {item.after_details.to}
+        <p>Itinerary: {item.after_details.itinerary.join(" · ")}</p>
+        <p>Impact at review: {item.impact.holds} held bookings · {item.impact.bookings} confirmed bookings · {item.impact.charters} charter claims · {item.impact.earlierThanBalance} payment deadline conflicts.</p>
+        <p>{item.proposed_by} · {item.supplier_evidence}{item.decided_by && ` · ${item.decided_by} · ${item.decision_evidence}`}</p>
+        {administrator && item.status === "pending" && <form method="post">
+          <input type="hidden" name="csrf" value={session.csrf} /><input type="hidden" name="departure" value={departure.departure_id} />
+          <input type="hidden" name="amendment" value={item.amendment_id} />
+          <label>Decision evidence <input name="evidence" required maxlength="300" /></label>
+          <label><input type="checkbox" name="guest_agreement" value="yes" /> All affected confirmed guests agreed</label>
+          <button name="action" value="approve-sailing-amendment">Approve sailing amendment</button>
+          <button name="action" value="reject-sailing-amendment">Reject proposal</button>
+        </form>}
+      </li>)}</ul>
+    </details>
+    <h3>Cabin occupancy</h3>
+    <p>{departure.sales_paused ? "New holds are paused. " : ""}{dashboard.available} guest places before cabin and sharing checks. Expired holds release automatically.</p>
+    <ul>{cabins.map(cabin => <li>{cabin.cabin_id} · {cabin.category_id} · {cabin.deck} · {cabin.free} free berths of {cabin.berths_per_cabin} · {cabin.sharing}
+      {cabin.bookings.length > 0 && <span> · Hold IDs {cabin.bookings.map(booking => booking.hold_id).join(", ")}</span>}</li>)}</ul>
+    <h3>Reservations and passenger list</h3>
+    <ul>{reservations.map(reservation => <li><a href={`/admin/bookings/${reservation.reference}/`}>{reservation.reference}</a>
+      · {reservation.reservation_type} · {reservation.guest_count} guests · {reservation.released_at ? "Released" :
+        reservation.confirmed_at ? "Confirmed" : reservation.expires_at <= new Date() ? "Expired" : "Held until " + reservation.expires_at.toISOString()}
+      · {dbJson<string[]>(reservation.passengers).join(", ")}
+      {!reservation.released_at && (reservation.confirmed_at || reservation.expires_at > new Date()) && <details>
+        <summary>Correct passenger names</summary>
+        <form method="post">
+          <input type="hidden" name="csrf" value={session.csrf} />
+          <input type="hidden" name="departure" value={departure.departure_id} />
+          <input type="hidden" name="reference" value={reservation.reference} />
+          <label>Passenger names (keep the same guest count) <textarea name="passengers" required>{dbJson<string[]>(reservation.passengers).join("\n")}</textarea></label>
+          <label>Correction reason or evidence <input name="evidence" required maxlength="300" /></label>
+          <button name="action" value="revise-passengers">Save passenger correction</button>
+        </form>
+      </details>}
+      {administrator && reservation.confirmed_at && !reservation.released_at && <details>
+        <summary>Amend or cancel confirmed reservation</summary>
+        <form method="post">
+          <input type="hidden" name="csrf" value={session.csrf} /><input type="hidden" name="departure" value={departure.departure_id} />
+          <input type="hidden" name="reference" value={reservation.reference} />
+          <label>Current cabin <select name="from_cabin"><option value="">Select</option>
+            {cabins.filter(cabin => cabin.bookings.some(entry => entry.hold_id === reservation.hold_id)).map(cabin => <option>{cabin.cabin_id}</option>)}
+          </select></label>
+          <label>New cabin <select name="to_cabin"><option value="">Select</option>{cabins.map(cabin => <option>{cabin.cabin_id}</option>)}</select></label>
+          <label>Customer request ID (if applicable) <input name="change" maxlength="36" /></label>
+          <label>Supplier or cancellation evidence <input name="evidence" required maxlength="300" /></label>
+          <label><input name="guest_agreement" type="checkbox" value="yes" required /> I verified the guest’s agreement or cancellation request</label>
+          <button name="action" value="reassign-cabin">Approve cabin move</button>
+          <button name="action" value="cancel-liveaboard">Approve cancellation</button>
+        </form>
+      </details>}</li>)}</ul>
+    {operations?.bookings.length ? <details>
+      <summary>Booking amendment history</summary>
+      <ul>{operations.bookings.map(change => <li>{change.reference} · {change.action} · {change.before_details} → {change.after_details}
+        · {change.decided_by} · {change.decided_at.toISOString()} · {change.supplier_evidence}</li>)}</ul>
+    </details> : null}
+    {quote && <form method="post" id="liveaboard-quote">
+      <h3>Reviewed reservation quote</h3>
+      <ul>{quote.price.items.map(item => <li>{item.label} · {currency.format(item.minor / 100)}</li>)}</ul>
+      <p>Cabin fare {currency.format(quote.price.fare / 100)} · Single supplements {currency.format(quote.price.supplement / 100)} · Discount {currency.format(quote.price.discount / 100)}</p>
+      <p>Total <strong>{currency.format(quote.price.total / 100)}</strong></p>
+      <input type="hidden" name="csrf" value={session.csrf} />
+      {quotedValues.map(([name,value]) => <input type="hidden" {name} {value} />)}
+      <input type="hidden" name="reviewed_total" value={quote.price.total} />
+      <input type="hidden" name="reviewed_fingerprint" value={quote.fingerprint} />
+      <label><input type="checkbox" name="accepted" value="yes" required /> I reviewed the quoted total and supplier terms for this rehearsal</label>
+      <button name="action" value="hold">Create inventory hold</button>
+    </form>}
+    <form method="post" id="liveaboard-reserve">
+      <h3>Quote an individual or group booking</h3>
+      <input type="hidden" name="csrf" value={session.csrf} />
+      <input type="hidden" name="key" value={key} />
+      <input type="hidden" name="departure" value={departure.departure_id} />
+      <label>Party <select name="type"><option value="individual">Individual</option><option value="group">Group</option></select></label>
+      <label>Cabin category <select name="category">{[...new Set(cabins.map(cabin => cabin.category_id))].map(category => <option>{category}</option>)}</select></label>
+      <label>Preferred cabin ID (optional) <input name="cabin" maxlength="63" /></label>
+      <label>Occupancy <select name="occupancy"><option value="private">Private cabin</option><option value="shared">Shared cabin</option></select></label>
+      <label>Shared cabin preference <select name="sharing_group"><option value="any">Unrestricted</option><option value="women">Women only</option><option value="men">Men only</option></select></label>
+      <label>Passengers (one name per line) <textarea name="passengers" required></textarea></label>
+      <label>Extra or equipment IDs (comma-separated) <input name="extras" /></label>
+      <label>Offer code <input name="offer" /></label>
+      <label>First name <input name="first_name" required /></label><label>Last name <input name="last_name" required /></label>
+      <label>Email (.test only) <input name="email" type="email" required /></label><label>Phone <input name="phone" type="tel" required /></label>
+      <label>Document language <select name="language"><option value="en">English</option><option value="de">Deutsch</option></select></label>
+      <button name="action" value="quote">Review quote</button>
+    </form>
+    <form method="post">
+      <h3>Charter inquiries</h3>
+      <p>Staff can place a separate inventory hold for an eligible inquiry once the supplier’s rules are recorded.</p>
+      <input type="hidden" name="csrf" value={session.csrf} />
+      <input type="hidden" name="departure" value={departure.departure_id} />
+      <label>Charter request <select name="type"><option value="half-charter">Half charter</option><option value="full-charter">Full charter</option></select></label>
+      <label>Guest count <input name="count" type="number" min="1" max={departure.guest_capacity} required /></label>
+      <label>First name <input name="first_name" required /></label><label>Last name <input name="last_name" required /></label>
+      <label>Email (.test only) <input name="email" type="email" required /></label><label>Phone <input name="phone" type="tel" required /></label>
+      <button name="action" value="charter">Record charter inquiry</button>
+    </form>
+    {administrator && <details>
+      <summary>Supplier charter rules and allocation history</summary>
+      <form method="post">
+        <input type="hidden" name="csrf" value={session.csrf} /><input type="hidden" name="departure" value={departure.departure_id} />
+        <label>Allocation type <select name="type"><option value="half-charter">Half charter</option><option value="full-charter">Full charter</option></select></label>
+        <label>Exclusive cabin IDs for half charter (comma-separated) <input name="cabins" /></label>
+        <label>Minimum guests <input name="minimum" type="number" min="1" required /></label>
+        <label>Maximum guests <input name="maximum" type="number" min="1" required /></label>
+        <label>Hold duration (minutes) <input name="hold_minutes" type="number" min="1" max="10080" required /></label>
+        <label>Supplier rule evidence <input name="evidence" required maxlength="300" /></label>
+        <label><input type="checkbox" name="verified" value="yes" required /> I verified this rule with the supplier</label>
+        <button name="action" value="charter-rule">Record approved charter rule</button>
+      </form>
+      <ul>{charters?.rules.map(rule => <li>{rule.charter_type} · {rule.cabins.join(", ")} · {rule.min_guests}–{rule.max_guests} · {rule.hold_minutes} min
+        · {rule.supplier_evidence} · {rule.recorded_by}</li>)}</ul>
+      <ul>{charters?.history.map(entry => <li>{entry.inquiry_id} · {entry.action} · {entry.recorded_at.toISOString()} · {entry.recorded_by} · {entry.evidence}</li>)}</ul>
+    </details>}
+    <ul>{inquiries.map(inquiry => {
+      const claim = charters?.claims.find(item => item.inquiry_id === inquiry.inquiry_id);
+      return <li>{inquiry.charter_type} · {inquiry.guest_count} guests · {inquiry.contact_name} · {inquiry.resolution ?? "Pending"}
+      {!inquiry.resolution && <form method="post">
+        <input type="hidden" name="csrf" value={session.csrf} /><input type="hidden" name="action" value="review-charter" />
+        <input type="hidden" name="departure" value={departure.departure_id} /><input type="hidden" name="inquiry" value={inquiry.inquiry_id} />
+        <button name="resolution" value="reviewed">Mark reviewed</button><button name="resolution" value="declined">Decline inquiry</button>
+      </form>}
+      {administrator && inquiry.resolution !== "declined" && <form method="post">
+        <input type="hidden" name="csrf" value={session.csrf} /><input type="hidden" name="departure" value={departure.departure_id} />
+        <input type="hidden" name="inquiry" value={inquiry.inquiry_id} />
+        <label>Charter allocation evidence <input name="evidence" required maxlength="300" /></label>
+        {claim ? <>
+          <input type="hidden" name="claim" value={claim.claim_id} />
+          <p>{claim.confirmed_at ? "Exclusive allocation confirmed" : "Held until " + claim.expires_at.toISOString()}</p>
+          {!claim.confirmed_at && <>
+            <label><input name="guest_agreement" type="checkbox" value="yes" /> I verified agreement for this exclusive allocation</label>
+            <button name="action" value="confirm-charter">Confirm charter allocation</button>
+          </>}
+          <button name="action" value="release-charter">Release charter allocation</button>
+        </> : <button name="action" value="hold-charter">Hold charter inventory</button>}
+      </form>}</li>;
+    })}</ul>
+  </>}
+</AdminLayout>
+<style>
+  form { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .75rem; background: white; padding: 1rem; margin-block: 1rem; border: 1px solid #d5dce7; }
+  h3, form > p, form > ul { grid-column: 1 / -1; }
+  label { display: grid; align-content: start; gap: .3rem; }
+  input, select, textarea, button { font: inherit; max-width: 100%; }
+  button, summary { cursor: pointer; min-height: 44px; }
+  li { overflow-wrap: anywhere; }
+</style>

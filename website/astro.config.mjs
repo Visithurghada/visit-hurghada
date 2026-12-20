@@ -15,6 +15,18 @@ const allowedDomains = [process.env.BOOKING_ADMIN_ORIGIN, process.env.BOOKING_CU
 export default defineConfig({
   ...(allowedDomains.length ? { security: { allowedDomains } } : {}),
   ...(bookingServer ? { adapter: node({ mode: 'standalone' }) } : {}),
+  vite: {
+    plugins: [{
+      name: 'visit-hurghada-astro-actions-build-mode',
+      enforce: 'pre',
+      transform(source, id) {
+        if (!/\/node_modules\/astro\/dist\/actions\/runtime\/(?:client|server)\.js$/.test(id)) return;
+        // Direct Vite flag reads prevent the actions runtime from embedding ambient variables in SSR output.
+        const code = source.replace(/import\.meta\.env\?\.(PROD|DEV)\b/g, 'import.meta.env.$1');
+        if (code !== source) return { code, map: null };
+      }
+    }]
+  },
   integrations: [
     developmentRoutes({ editorialReview: process.env.PUBLIC_VH_EDITORIAL_REVIEW === "1" && !bookingServer,
       privateStaging: bookingServer && process.env.VH_PRIVATE_STAGING === "1" }),
@@ -56,6 +68,7 @@ export default defineConfig({
               entrypoint: './src/server/supplier-admin-page.astro',
               prerender: false
             });
+            injectRoute({ pattern: '/admin/liveaboard/', entrypoint: './src/server/liveaboard-admin-page.astro', prerender: false });
             injectRoute({ pattern: '/api/synthetic-payment-events', entrypoint: './src/server/synthetic-payment-endpoint.ts', prerender: false });
             injectRoute({
               pattern: '/api/booking-requests',

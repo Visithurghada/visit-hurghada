@@ -3,8 +3,8 @@ import checkout from "../data/checkout-config.json" with { type: "json" };
 import fingerprints from "../data/legal/fingerprints.json" with { type: "json" };
 import { checkoutDependencies } from "../lib/checkout-dependencies.ts";
 import type { LegalFingerprint } from "../lib/legal-acceptance.ts";
-import type { CheckoutInput } from "../lib/booking-checkout.ts";
-import type { BookingRequestDependencies } from "../lib/booking-request.ts";
+import { calculateCheckout, type CheckoutInput } from "../lib/booking-checkout.ts";
+import { getReviewedExperiencePrice, type BookingRequestDependencies } from "../lib/booking-request.ts";
 import { receiveBookingRequest, type BookingSubmission } from "./booking-request-intake.ts";
 import { createBookingRequestStore } from "./booking-request-store.ts";
 import { releasedCatalogRates } from "./private-catalog-rates.ts";
@@ -36,6 +36,7 @@ export async function submitSyntheticReleaseBooking(pool: Pool, version: { id: s
   } satisfies BookingRequestDependencies;
   const submission: BookingSubmission = {
     product: "experience",
+    reviewedPrice: getReviewedExperiencePrice(calculateCheckout(dependencies.draft, selection, now)) ?? null,
     legal: {
       language,
       entries: ([
@@ -53,7 +54,7 @@ export async function submitSyntheticReleaseBooking(pool: Pool, version: { id: s
     }
   };
   const store = createBookingRequestStore(pool);
-  return receiveBookingRequest(dependencies, (requestKey, request) => request.product === "experience"
-    ? store(requestKey, { ...request, privateCatalogReleaseId: version.id })
+  return receiveBookingRequest(dependencies, (requestKey, request, mode) => request.product === "experience"
+    ? store(requestKey, { ...request, privateCatalogReleaseId: version.id }, mode)
     : Promise.resolve({ status: "conflict" }), key, submission, now);
 }
