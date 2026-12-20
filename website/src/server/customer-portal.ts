@@ -36,9 +36,13 @@ export async function allowCustomerAttempt(pool: Pool, address: string) {
   }
 }
 
+export function managedBookingOrigin() {
+  return process.env.VH_HOSTINGER_BOOKING_RUNTIME || null;
+}
+
 export function customerOrigin() {
   const configured = process.env.BOOKING_CUSTOMER_ORIGIN;
-  const isolated = (process.env.BOOKING_DB_HOST === "127.0.0.1" && process.env.BOOKING_DB_NAME === "booking_ci") ||
+  const isolated = (configured && configured === managedBookingOrigin()) || (process.env.BOOKING_DB_HOST === "127.0.0.1" && process.env.BOOKING_DB_NAME === "booking_ci") ||
     (process.env.VH_PRIVATE_STAGING === "1" && process.env.BOOKING_DB_NAME === "booking_preview" &&
       ["database", "127.0.0.1"].includes(process.env.BOOKING_DB_HOST ?? ""));
   if (!isolated || process.env.BOOKING_CUSTOMER_PORTAL_ENABLED !== "1" || !configured || !URL.canParse(configured)) return null;

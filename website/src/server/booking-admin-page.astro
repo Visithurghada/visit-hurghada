@@ -13,7 +13,7 @@ import {
 } from "./booking-admin-auth.ts";
 import { getAdminBooking, getAdminPool, getBookingOverview, listAdminBookings } from "./booking-admin-data.ts";
 import { getLocalizedExperience } from "../i18n/experience-registry";
-import { customerOrigin, getCustomerChanges, issueCustomerCode, reviewCustomerChange, revokeCustomerAccess } from "./customer-portal";
+import { allowCustomerAttempt, customerOrigin, getCustomerChanges, issueCustomerCode, managedBookingOrigin, reviewCustomerChange, revokeCustomerAccess } from "./customer-portal";
 import { formatCustomerConfirmation, isBookingReference, reviewBooking } from "./booking-review.ts";
 
 export const prerender = false;
@@ -59,7 +59,10 @@ try {
     if (!form) return respond(400, "Invalid form");
     const action = form.get("action");
     if (action === "login" && !session && !reference) {
-      if (!allowAdminLogin(Astro.clientAddress)) return respond(429, "Try again later");
+      const allowed = managedBookingOrigin()
+        ? await allowCustomerAttempt(pool, "hostinger-admin")
+        : allowAdminLogin(Astro.clientAddress);
+      if (!allowed) return respond(429, "Try again later");
       const login = await createAdminSession(pool, config.accounts, form.get("operator") ?? "", form.get("password") ?? "");
       if (login) {
         Astro.cookies.set(adminCookie, login, cookieOptions);
