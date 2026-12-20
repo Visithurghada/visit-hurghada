@@ -29,9 +29,15 @@ async function verify() {
     env: { ...process.env, HOSTINGER_BOOKING_ORIGIN: origin, HOSTINGER_BOOKING_PASSWORD: previewPassword,
       PORT: String(port), BOOKING_ADMIN_ENABLED: '1', BOOKING_CUSTOMER_PORTAL_ENABLED: '1',
       BOOKING_ADMIN_ACCOUNTS: JSON.stringify(accounts) },
-    stdio: 'inherit'
+    stdio: ['ignore', 'pipe', 'inherit']
   });
   const done = once(child, 'exit');
+  let startupLog = '';
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', chunk => {
+    startupLog += chunk;
+    process.stdout.write(chunk);
+  });
   try {
     const send = (path, method, headers = {}, body) => new Promise((resolve, reject) => {
       request({ host: '127.0.0.1', port, path, method, headers: { Host: hostname, ...headers }, timeout: 5000 },
@@ -85,6 +91,11 @@ async function verify() {
         { ...browser, 'X-Forwarded-For': '192.0.2.' + (i + 1) }, form)).status, 303);
     }
     assert.equal((await send('/admin/bookings/', 'POST', { ...browser, 'X-Forwarded-For': '192.0.2.99' }, form)).status, 429);
+    assert.match(startupLog, /startup: entrypoint loaded/);
+    assert.match(startupLog, /startup: configuration accepted, calling listen/);
+    assert.match(startupLog, /startup: listener ready/);
+    assert.match(startupLog, /startup: first request received/);
+    assert.ok(!startupLog.includes(previewPassword), 'startup logs exclude the preview password');
     console.log('Packaged storefront, staff session, shared login limit, bilingual portal and closed APIs passed.');
   } finally {
     child.kill('SIGTERM');

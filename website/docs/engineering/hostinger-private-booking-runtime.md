@@ -22,3 +22,12 @@ The configured HTTPS origin does not attest that transport was encrypted. **Dire
 8. Test rollback to the identified prior deployment for this application only. Treat database restoration independently from deployment rollback. Export the isolated schema before migrations, restore into another isolated schema with separate credentials, invalidate staff and customer sessions with the existing recovery procedure, and recheck permissions and application behavior. Never restore over WordPress or a production database.
 
 Public booking, production payments, fiscal invoices, WordPress redirect activation and public cutover require separate approval.
+
+## Diagnose HTTP 503 before authentication
+
+Startup logs record configuration acceptance, the listening event and receipt of the first request. They contain no request or environment values. An anonymous request with the configured hostname should receive HTTP 401 before the MariaDB driver is loaded.
+
+- If Hostinger records entrypoint load without configuration acceptance, read the accompanying startup error and check the isolated application settings.
+- If Hostinger records configuration acceptance without a listening event, ask Hostinger to confirm the LiteSpeed listener and the startup contract for that deployment.
+- If the listener is ready but an anonymous HTTPS request receives an upstream 503 and no first request is logged, ask Hostinger to trace HTTPS routing to the application. Provide the hostname, deployment ID and UTC request time.
+- Once HTTP 401 is verified, use an authenticated request to verify the database connection, grants and Astro handler. Their failure stages appear separately in runtime logs.

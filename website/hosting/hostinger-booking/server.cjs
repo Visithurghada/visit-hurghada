@@ -1,6 +1,6 @@
 'use strict';
 
-const { createConnection } = require('mysql2/promise');
+console.info('Hostinger private booking startup: entrypoint loaded');
 const { assertDatabaseGrants, createBookingServer, listen, readConfig } = require('./runtime.cjs');
 const release = require('./release.json');
 const config = readConfig(process.env, release.origin);
@@ -22,8 +22,10 @@ Object.assign(process.env, {
 let ready;
 function loadHandler() {
   if (ready) return ready;
-  let stage = 'database connection';
+  let stage = 'database driver import';
   ready = (async () => {
+    const { createConnection } = require('mysql2/promise');
+    stage = 'database connection';
     const connection = await createConnection({
       host: '127.0.0.1', port: 3306, user: config.user, password: config.dbPassword,
       database: config.database, connectTimeout: 2500
@@ -53,4 +55,8 @@ function loadHandler() {
 }
 
 // LiteSpeed requires the first listen call during entrypoint loading.
-listen(createBookingServer(config, loadHandler));
+const server = createBookingServer(config, loadHandler);
+server.once('listening', () => console.info('Hostinger private booking startup: listener ready'));
+server.prependOnceListener('request', () => console.info('Hostinger private booking startup: first request received'));
+console.info('Hostinger private booking startup: configuration accepted, calling listen');
+listen(server);
