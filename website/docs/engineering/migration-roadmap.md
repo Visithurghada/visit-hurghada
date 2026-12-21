@@ -8,6 +8,10 @@ Liveaboard reservations will use a separate booking system. The Visit Hurghada b
 
 Ordinary checkout and server booking intake reject the registered Liveaboard identity and any tour explicitly tagged with its booking module, regardless of accidentally enabled rates or availability. Hostinger already forces the private Liveaboard feature flag off. Historical notes below describe preserved development, not new launch requirements. Continue supplier and pricing verification, bilingual documents, customer portal and notification review, hosted protection and restore before requesting exact-revision public authorization.
 
+## Commercial amount entry
+
+Staff retail price revisions and confidential supplier cost forms use major currency amounts (e.g. EUR 123.45) with dot or comma decimals. Supplier costs respect the selected ISO currency precision (e.g. JPY whole units, KWD three decimals). Amounts are converted exactly at the HTTP boundary; legacy minor-unit and mixed/duplicate money fields are rejected, and legitimate zero amounts and existing storage limits are preserved. Internal minor-unit parsers, approved commercial import schemas, ledger and database tables are unchanged. Existing cost-role access, revision checks, evidence and pricing approval/promotion rules still apply. Reload old staff pages before submitting. No new supplier values or tariffs are approved by this work.
+
 ## Implemented
 
 - Astro serves the existing international routing and SEO architecture. The approved English and German Transfers and Contact pages have public routes. Other content and redirects use independent gates. Hosting-level HTTP redirects remain a cutover task.

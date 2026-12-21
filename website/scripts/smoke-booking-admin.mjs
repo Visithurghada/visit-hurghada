@@ -429,13 +429,13 @@ try {
   const baseRevision = Number(await pricingForm.locator("input[name=revision]").inputValue());
   const syntheticRate = {
     action: "save", csrf: pricingCsrf, revision: String(baseRevision), catalogFingerprint: fingerprint, currency: "EUR",
-    minorUnits: "12345", effectiveFrom: day, effectiveThrough: day, departureTime: "05:00"
+    amount_eur: "123.45", effectiveFrom: day, effectiveThrough: day, departureTime: "05:00"
   };
   const submitRate = (context, url, form) => context.request.post(url, {
     headers: { Origin: origin }, form, maxRedirects: 0
   });
   for (const patch of [
-    { minorUnits: "12.34" }, { minorUnits: "-1" }, { minorUnits: "1000000000000000" },
+    { minorUnits: "12345" }, { amount_eur: "12.345" }, { amount_eur: "-1" }, { amount_eur: "10000000000000" },
     { currency: "USD" }, { effectiveFrom: "2027-02-30" }, { effectiveThrough: "1900-01-01" }, { departureTime: "04:23" }
   ]) {
     assert.equal((await submitRate(priceContext, rateUrl, { ...syntheticRate, ...patch })).status(), 422);
@@ -478,7 +478,7 @@ try {
   const transferRateUrl = pricingRoot + encodeURIComponent("transfer:airport:hurghada:sedan") + "/";
   await pricingEditor.goto(transferRateUrl);
   const transferForm = pricingEditor.locator("form").filter({ has: pricingEditor.getByRole("button", { name: "Save price draft" }) });
-  await transferForm.locator("input[name=minorUnits]").fill("1400");
+  await transferForm.locator("input[name=amount_eur]").fill("14.00");
   await transferForm.locator("input[name=effectiveFrom]").fill(day);
   await transferForm.getByRole("button", { name: "Save price draft" }).click();
   await pricingEditor.getByRole("status").filter({ hasText: "Saved revision" }).waitFor();
@@ -683,16 +683,20 @@ try {
   assert.equal((await editSupplier(supplierContext, { ...assignment, revision: "2", mode: "private", date: day, departure: "05:00" })).status(), 303);
   assert.equal((await editSupplier(supplierContext, { ...assignment, revision: "3", product: draftId })).status(), 303);
   const confidential = { action: "cost", revision: "4", key: "3072",
-    currency: "EUR", minor_units: "4321", basis: "Per synthetic guest", evidence: "SYNTHETIC-COST-REFERENCE", verified: "yes" };
+    currency: "EUR", cost_amount: "43.21", basis: "Per synthetic guest", evidence: "SYNTHETIC-COST-REFERENCE", verified: "yes" };
   assert.equal((await editSupplier(supplierContext, { ...confidential, csrf: supplierCsrf })).status(), 403);
   await approver.goto(supplierUrl.href);
   const supplierAdminCsrf = await approver.locator("main input[name=csrf]").first().inputValue();
   assert.equal((await editSupplier(approverContext, { ...confidential, verified: "", csrf: supplierAdminCsrf })).status(), 422);
+  assert.equal((await editSupplier(approverContext, { ...confidential, minor_units: "4321", csrf: supplierAdminCsrf })).status(), 422);
+  assert.equal((await editSupplier(approverContext, { ...confidential, cost_amount: "43.211", csrf: supplierAdminCsrf })).status(), 422);
   assert.equal((await editSupplier(approverContext, { ...confidential, csrf: supplierAdminCsrf })).status(), 303);
   await approver.goto(supplierUrl.href);
-  assert.match(await approver.locator("main").textContent(), /SYNTHETIC-COST-REFERENCE/);
+  assert.match(await approver.locator("main").textContent(), /EUR 43\.21.*SYNTHETIC-COST-REFERENCE/s);
+  const [[savedCost]] = await pool.execute("SELECT minor_units FROM admin_supplier_costs WHERE supplier_id = ? AND assignment_key = ?", [supplierId, "3072"]);
+  assert.equal(Number(savedCost.minor_units), 4321);
   await supplierEditor.goto(supplierUrl.href);
-  assert.doesNotMatch(await supplierEditor.locator("main").textContent(), /Confidential supplier costs|SYNTHETIC-COST-REFERENCE|4321/);
+  assert.doesNotMatch(await supplierEditor.locator("main").textContent(), /Confidential supplier costs|SYNTHETIC-COST-REFERENCE|4321|43\.21/);
   assert.match(await supplierEditor.locator("main").textContent(), /05:00 · private · Active/);
   assert.equal((await editSupplier(supplierContext, { action: "unassign", csrf: supplierCsrf, key: draftId, revision: "5" })).status(), 303);
   await supplierEditor.goto(suppliers + "?q=Synthetic&status=active");
