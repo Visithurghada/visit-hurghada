@@ -26,10 +26,10 @@ export function fixtureOnly(input) {
     Object.entries(customer).every(([key, value]) => guest[key] === value);
 }
 
-export function bookingFixture(kind, language, now = new Date()) {
+export function bookingFixture(kind, language, now = new Date(), options = {}) {
   const travelDay = new Date(now.getTime() + 7 * 86400000);
   while (travelDay.getUTCDay() !== 1) travelDay.setUTCDate(travelDay.getUTCDate() + 1);
-  const day = travelDay.toISOString().slice(0, 10);
+  const day = options.day ?? travelDay.toISOString().slice(0, 10);
   const legal = {
     language,
     entries: documents.map(([documentId, action]) => ({
@@ -56,7 +56,7 @@ export function bookingFixture(kind, language, now = new Date()) {
   }
 
   const transfer = {
-    from: "airport", to: "hurghada", trip: kind, vehicle: "sedan", passengers: 2, suitcases: 1,
+    from: "airport", to: options.destination ?? "hurghada", trip: kind, vehicle: "sedan", passengers: 2, suitcases: 1,
     outbound: { dateTime: day + "T13:00", pickup: "Airport terminal", dropoff: "Example Hotel", flightNumber: "EX123" },
     ...(kind === "round-trip" && {
       returning: { dateTime: day + "T19:00", pickup: "Example Hotel", dropoff: "Airport terminal", flightNumber: "EX456" }

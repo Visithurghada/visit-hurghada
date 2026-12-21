@@ -1,0 +1,110 @@
+---
+import AdminLayout from "../components/admin/AdminLayout.astro";
+import AdminTable from "../components/admin/AdminTable.astro";
+import { adminCookie, adminHeaders, adminResponse as respond, getAdminSession, loadAdminConfig } from "./booking-admin-auth";
+import { getAdminPool } from "./booking-admin-data";
+import { suppliersEnabled } from "./private-suppliers";
+import { inventoryEnabled } from "./admin-availability";
+import { flexibleTermsEnabled } from "./payment-mode";
+import { commercialMinorToAmount } from "./commercial-money";
+import { commercialProducts, loadCommercialReadiness, type Policy } from "./commercial-readiness";
+
+export const prerender = false;
+const config = loadAdminConfig();
+if (!suppliersEnabled() || !config || Astro.url.origin !== config.origin) return respond(404, "Not found");
+if (Astro.request.method !== "GET") return respond(405, "Method not allowed");
+const pool = getAdminPool();
+const session = await getAdminSession(pool, config.accounts, Astro.cookies.get(adminCookie)?.value).catch(() => undefined);
+if (session === undefined) return respond(503, "Administration is temporarily unavailable");
+if (!session) return respond(303, null, "/admin/bookings/");
+if (session.role !== "administrator") return respond(403, "Administrator access required");
+for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
+const q = (Astro.url.searchParams.get("q") ?? "").trim();
+const kind = Astro.url.searchParams.get("kind") ?? "";
+const gapsOnly = Astro.url.searchParams.get("gaps") ?? "";
+const categories = { activities: "Activities", tours: "Excursions", diving: "Day diving", transfers: "Transfers" };
+if (q.length > 100 || (kind && !Object.hasOwn(categories, kind)) || !["", "yes"].includes(gapsOnly)) return respond(400, "Invalid filter");
+const catalog = commercialProducts().filter(product => (!kind || product.kind === kind) &&
+  (product.id + " " + product.title).toLowerCase().includes(q.toLowerCase()));
+let report: Awaited<ReturnType<typeof loadCommercialReadiness>>;
+try { report = await loadCommercialReadiness(pool, catalog); }
+catch { return respond(503, "Commercial evidence is temporarily unavailable. Narrow the filter or retry."); }
+const rows = report.rows.filter(row => gapsOnly !== "yes" || row.gaps.length > 0);
+const amount = (minor: number | string, currency = "EUR") => currency + " " + commercialMinorToAmount(Number(minor), currency);
+function terms(policy: Policy) {
+  return (policy.kind === "full" ? "Full payment" :
+    (policy.kind === "percentage" ? Number(policy.deposit_value) / 100 + "%" : amount(policy.deposit_value)) +
+    " deposit · due " + policy.deposit_after_days + " days after confirmation") +
+    " · balance due " + policy.balance_before_days + " days before travel";
+}
+---
+<AdminLayout title="Commercial readiness" section="commercial" {session}>
+  <h1>Commercial readiness</h1>
+  <p>Review recorded commercial evidence for activities, excursions and directional transfers. This page does not approve or activate anything. Liveaboard is excluded. Synthetic records are not commercial approval.</p>
+  {report.rehearsalEnvironment && <p class="notice simulation"><strong>PRIVATE SIMULATION</strong> — All records in this isolated payment rehearsal are test data. No product can satisfy real commercial evidence requirements here.</p>}
+  <p class="notice">Dated assignments and inventory: {report.start} through {report.end} (Egypt dates, excluding today). Configured capacity is not remaining seats or confirmed supplier availability. Base rates and approved revisions are not a booking quote. { !inventoryEnabled() && "Inventory management is currently disabled. " }{ !flexibleTermsEnabled() && "Flexible payment terms are currently disabled." }</p>
+  <form method="get" class="filters">
+    <label>Product or route <input name="q" value={q} maxlength="100" placeholder="Name, ID or route" /></label>
+    <label>Category <select name="kind"><option value="">All categories</option>{Object.entries(categories).map(([id, title]) => <option value={id} selected={kind === id}>{title}</option>)}</select></label>
+    <label><input type="checkbox" name="gaps" value="yes" checked={gapsOnly === "yes"} /> Only products with evidence gaps</label>
+    <button>Filter</button>
+  </form>
+  <p role="status">{rows.length} of {report.rows.length} matching products · {report.rows.filter(row => row.gaps.length).length} with evidence gaps</p>
+  {rows.length ? <AdminTable columns={["Product / route", "Selling rates", "Supplier and cost", "Availability", "Payment terms", "Evidence gaps"]} label="Commercial evidence by product">
+    {rows.map(row => <tr data-product={row.id}>
+      <td><strong>{row.title}</strong><span>{row.id} · {categories[row.kind]}</span>{row.rehearsalEvidence && <strong class="simulation">Rehearsal evidence</strong>}</td>
+      <td>
+        <span>{row.rates.length} base rates</span>
+        {row.rates.length > 0 && <details><summary>View rates and revisions</summary>
+          <ul>{row.priceRevisions.map(({ rate, revision, currentSource, released }) => <li>
+            <a href={"/admin/pricing/" + encodeURIComponent(rate.id) + "/"}>{rate.label}</a>
+            <span>{amount(rate.minorUnits)} · base</span>
+            <span>{revision ? (currentSource ? revision.status : "Source changed") + " revision " + revision.revision : "No pricing revision"}</span>
+            {released.map(r => <span>Git release: {amount(r.minorUnits)} · {r.effectiveFrom} to {r.effectiveThrough ?? "open-ended"}{r.departureTime && " · " + r.departureTime}</span>)}
+          </li>)}</ul>
+        </details>}
+      </td>
+      <td>
+        {row.suppliers.length ? <details open={row.suppliers.length <= 1}><summary>{row.suppliers.length} active assignments</summary>
+          <ul>{row.suppliers.map(a => <li><a href={"/admin/suppliers/" + a.supplier_id + "/"}>{a.name}</a>
+            <span>{a.travel_date ? a.travel_date + " · " + a.departure + " · " + a.booking_mode : "Product default"}</span>
+            <span>{a.currency && a.minor_units !== null ? amount(a.minor_units, a.currency) + " · " + a.charging_basis : "No recorded cost"}</span>
+            {!row.productPolicy && <span>{row.supplierPolicies.has(a.supplier_id) ? terms(row.supplierPolicies.get(a.supplier_id)!) : "No supplier default policy"}</span>}
+          </li>)}</ul></details> : <span>No active assignments</span>}
+        <a href="/admin/suppliers/">Manage suppliers</a>
+      </td>
+      <td>{row.kind === "transfers" ? <span>Manual vehicle and driver verification required; no dated transfer capacity ledger.</span> : <>
+        <span>{Number(row.capacity?.capacity_slots ?? 0)} configured capacity slots</span>
+        <span>{Number(row.capacity?.manual_slots ?? 0)} manual verification slots</span>
+        <span>{Number(row.capacity?.blocked_slots ?? 0)} blocked slots</span>
+        {inventoryEnabled() && <a href={"/admin/availability/?product=" + encodeURIComponent(row.id) + "&date=" + report.start}>Review calendar</a>}
+      </>}</td>
+      <td>{row.productPolicy ? <><strong>Product override</strong><span>{terms(row.productPolicy)}</span></> :
+        row.defaultPolicy ? <><strong>Supplier default</strong><span>{terms(row.defaultPolicy)}</span></> :
+        <span>No unambiguous default</span>}
+        {!row.productPolicy && row.datedOnly && <span>Verify dated assignment precedence for each reservation.</span>}
+        <a href="/admin/suppliers/">Review payment policies</a>
+      </td>
+      <td>{row.gaps.length ? <ul class="gaps">{row.gaps.map(gap => <li>{gap}</li>)}</ul> : <span>No listed evidence gaps; approval still required.</span>}</td>
+    </tr>)}
+  </AdminTable> : <p>No matching products.</p>}
+</AdminLayout>
+<style>
+  .notice { padding: .8rem 1rem; border: 1px solid #d5dce7; border-radius: .5rem; background: white; }
+  .filters { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+  .filters label { display: grid; gap: .25rem; }
+  .filters label:has(input[type=checkbox]) { display: flex; align-items: center; padding-bottom: .65rem; }
+  .filters input:not([type=checkbox]), select, button { font: inherit; min-height: 44px; padding: .4rem .6rem; border-radius: .35rem; border: 1px solid #64748b; max-width: 100%; }
+  button { background: #082762; color: white; cursor: pointer; }
+  td { vertical-align: top; min-width: 10rem; font-size: .9rem; }
+  td:first-child { min-width: 12rem; }
+  td span, td strong, td > a { display: block; }
+  td span + span, td > a { margin-top: .25rem; }
+  td ul { margin: .25rem 0; padding-left: 1.15rem; }
+  td li + li { margin-top: .5rem; }
+  summary { cursor: pointer; color: #0038b5; }
+  .simulation { color: #8a3512; }
+  .gaps { color: #8a3512; }
+  a { color: #0038b5; }
+  :is(a, summary, input, select, button):focus-visible { outline: 3px solid #b54800; outline-offset: 3px; }
+</style>

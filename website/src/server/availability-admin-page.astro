@@ -4,7 +4,8 @@ import { getCategoryExperienceIds } from "../i18n/category-routes.mjs";
 import { addCalendarDays, getLocalDate, getSchedule, getWeekday } from "../lib/booking-availability";
 import { checkoutDependencies } from "../lib/checkout-dependencies";
 import { catalogProduct, productCategories } from "./admin-product-catalog";
-import { inventoryEnabled, listAvailabilityAudit, loadAvailability, parseAvailabilityEdit, saveAvailability } from "./admin-availability";
+import { hostingerPaymentRehearsalEnabled } from "./payment-mode";
+import { rehearsalAvailabilityProduct, inventoryEnabled, listAvailabilityAudit, loadAvailability, parseAvailabilityEdit, saveAvailability } from "./admin-availability";
 import {
   adminCookie, adminHeaders, adminResponse as respond, canEditAvailability, canReadAvailability,
   getAdminSession, loadAdminConfig, readAdminForm, validAdminCsrf
@@ -24,6 +25,7 @@ if (session === undefined) return respond(503, "Administration is temporarily un
 if (!session) return method === "GET" ? respond(303, null, "/admin/bookings/") : respond(403, "Forbidden");
 if (!canReadAvailability(session.role)) return respond(403, "Availability access required");
 const canEdit = canEditAvailability(session.role);
+const rehearsal = hostingerPaymentRehearsalEnabled();
 if (method === "POST" && !canEdit) return respond(403, "Availability editing access required");
 for (const [key, value] of Object.entries(adminHeaders)) Astro.response.headers.set(key, value);
 
@@ -75,6 +77,7 @@ try {
     const edit = selected && parseAvailabilityEdit(dayKey, form, now);
     if (!edit) return respond(422, "Enter valid settings, a source, and a configured departure where applicable.");
     const result = await saveAvailability(pool, dayKey, edit, session.id);
+    if (result === "rehearsal-scope") return respond(403, "Private simulation edits are restricted to seeded dates and REHEARSAL- references.");
     if (result !== "saved") return respond(409, result === "stale"
       ? "The departure changed. Reload the calendar before editing."
       : "Capacity cannot be lower than the number of confirmed guests.");
@@ -116,11 +119,13 @@ const dayCards = dates.map(date => {
   return { date, states, rows, legs };
 });
 const revision = data.days.find(item => item.product_id === product && item.booking_mode === mode && item.travel_date === anchor)?.revision ?? 0;
+const rehearsalEditable = !rehearsal || (rehearsalAvailabilityProduct(product, mode) && data.days.some(item => item.product_id === product && item.booking_mode === mode && item.travel_date === anchor));
 const configuredTimes = selected ? getSchedule(selected, mode)?.departureTimes ?? [] : [];
 ---
 <AdminLayout title="Availability calendar" section="availability" {session}>
   <h1>Availability calendar</h1>
   <p>Egypt local dates and times. Manual departures and transfer legs require a supplier or driver check before approval.</p>
+  {rehearsal && <p class="notice"><strong>PRIVATE SIMULATION</strong> — No actual availability or supplier confirmation. Only seeded shared Parasailing and Luxor dates can be edited. Use a REHEARSAL- reference; no other dates or departures can be created.</p>}
   {saved && <p role="status">Availability change recorded.</p>}
   <form method="get" class="controls">
     <label>Date <input name="date" type="date" value={anchor} required /></label>
@@ -145,9 +150,9 @@ const configuredTimes = selected ? getSchedule(selected, mode)?.departureTimes ?
     {next <= addCalendarDays(today, 730) && <a href={dateLink(next)}>Next {view}</a>}
   </nav>
 
-  {view === "day" && selected && canEdit && anchor >= today && <details class="editor">
+  {view === "day" && selected && canEdit && rehearsalEditable && anchor >= today && <details class="editor">
     <summary>Edit availability</summary>
-    <p>Enter total capacity only if the supplier confirms it for this product and booking mode. Use manual verification for capacity shared across products or modes.</p>
+    <p>{rehearsal ? "Use invented capacity only for the existing simulated departure. Never record actual supplier evidence here." : "Enter total capacity only if the supplier confirms it for this product and booking mode. Use manual verification for capacity shared across products or modes."}</p>
     <nav class="period" aria-label="Booking mode">
       {(["shared", "private"] as const).filter(type => selected[type].enabled).map(type =>
         <a aria-current={type === mode ? "page" : undefined} href={dateLink(anchor, view, product, type)}>{type}</a>)}
@@ -156,20 +161,20 @@ const configuredTimes = selected ? getSchedule(selected, mode)?.departureTimes ?
       <input type="hidden" name="csrf" value={session.csrf} />
       <input type="hidden" name="revision" value={revision} />
       <label>Change for {mode} bookings <select name="action">
-        {configuredTimes.length > 0 && <option value="capacity">Set authoritative capacity</option>}
+        {configuredTimes.length > 0 && <option value="capacity">{rehearsal ? "Set test capacity" : "Set authoritative capacity"}</option>}
         <option value="manual">Require manual supplier verification</option>
         <option value="block">Block the date</option>
         <option value="unblock">Unblock the date</option>
       </select></label>
       <label>Departure <input name="departure" type="time" value={configuredTimes[0]} list="catalog-departures" /></label>
       <datalist id="catalog-departures">{configuredTimes.map(time => <option value={time} />)}</datalist>
-      <label>Return date, if confirmed <input name="return_date" type="date" min={anchor} max={addCalendarDays(anchor, 90)} /></label>
+      {!rehearsal && <label>Return date, if confirmed <input name="return_date" type="date" min={anchor} max={addCalendarDays(anchor, 90)} /></label>}
       {configuredTimes.length > 0 && <>
         <label>Total guest capacity <input name="capacity" type="number" min="1" max="999" /></label>
         <label>Minimum guests per party <input name="minimum_party" type="number" min="1" max="999" /></label>
         <label>Booking cutoff in hours <input name="cutoff_hours" type="number" min="0" max="999" /></label>
       </>}
-      <label class="source">Supplier confirmation reference or reason <input name="source" required minlength="3" maxlength="300" aria-describedby="source-help" /><small id="source-help">Leave customer details out of operational notes.</small></label>
+      <label class="source">{rehearsal ? "Synthetic REHEARSAL- reference" : "Supplier confirmation reference or reason"} <input name="source" required minlength="3" maxlength="300" aria-describedby="source-help" /><small id="source-help">Leave customer details out of operational notes.</small></label>
       <button>Save change</button>
     </form>}
   </details>}
@@ -196,7 +201,7 @@ const configuredTimes = selected ? getSchedule(selected, mode)?.departureTimes ?
           <p>{item.departure ?? "Time to confirm"} · {item.type}</p>
           {item.state?.return_date && <p>Returns <time datetime={item.state.return_date}>{titleDate(item.state.return_date)}</time></p>}
           <strong class:list={["status", { blocked: item.blocked }]}>
-            {item.blocked ? "Blocked" : item.state?.capacity ? "Authoritative inventory" : "Manual supplier verification"}
+            {item.blocked ? "Blocked" : item.state?.capacity ? (rehearsal ? "Synthetic configured inventory" : "Authoritative inventory") : "Manual supplier verification"}
           </strong>
           {item.state?.capacity && <p>{item.counts?.allocated ?? 0} allocated · {item.blocked ? 0 : item.state.capacity - (item.counts?.allocated ?? 0)} available of {item.state.capacity}
             <br />Minimum party {item.state.minimum_party} · cutoff {item.state.cutoff_hours} h</p>}

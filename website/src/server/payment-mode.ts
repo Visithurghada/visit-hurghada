@@ -30,9 +30,33 @@ export const flexiblePaymentWritesAllowed = () => flexibleTermsEnabled() &&
   (hostingerPaymentRehearsalEnabled() || manualPaymentWritesAllowed("external"));
 
 export function syntheticPaymentRehearsalBooking(key: unknown, payload: unknown) {
-  if (!Buffer.isBuffer(key) || !/^hostinger-payment-rehearsal-(full|percentage|fixed)$/.test(key.toString("utf8"))) return false;
-  const booking = typeof payload === "string" ? JSON.parse(payload) : payload;
-  return booking?.product === "transfer" && booking.draft?.transfer?.from === "airport" &&
-    booking.draft?.transfer?.to === "hurghada" && booking.draft?.customer?.email === "guest@example.test" &&
-    booking.notification?.recipient === "guest@example.test";
+  if (!Buffer.isBuffer(key)) return false;
+  const id = key.toString("utf8");
+  let booking: any;
+  try { booking = typeof payload === "string" ? JSON.parse(payload) : payload; } catch { return false; }
+  if (booking?.draft?.customer?.email !== "guest@example.test" ||
+      booking.notification?.recipient !== "guest@example.test") return false;
+  if (/^hostinger-payment-rehearsal-(full|percentage|fixed)$/.test(id)) {
+    return booking.product === "transfer" && booking.draft?.transfer?.from === "airport" &&
+      booking.draft?.transfer?.to === "hurghada";
+  }
+  const fixture = /^hostinger-commercial-rehearsal-(parasail-[123]|luxor|sahl)-(\d{4}-\d{2}-\d{2})$/.exec(id);
+  if (!fixture || booking.draft.customer.firstName !== "Synthetic" ||
+      booking.draft.customer.lastName !== "Guest" ||
+      booking.draft.customer.phone?.replace(/\s/g, "") !== "+491701234567" ||
+      booking.liveaboard || booking.privateCatalogReleaseId ||
+      booking.quotation?.requestedCurrency !== "EUR") return false;
+  const [, scenario, date] = fixture;
+  if (scenario === "sahl") {
+    const t = booking.draft.transfer;
+    return booking.product === "transfer" && t?.from === "airport" && t.to === "sahl-hasheesh" &&
+      t.trip === "one-way" && t.vehicle === "sedan" && t.passengers === 2 &&
+      t.outbound?.dateTime === date + "T13:00" && !t.returning;
+  }
+  const e = booking.draft.experience;
+  const parasail = scenario.startsWith("parasail-");
+  return booking.product === "experience" && e?.tourId === (parasail ? "11809" : "3072") &&
+    e.mode === "shared" && e.date === date && e.departure === (parasail ? "09:00" : "05:00") &&
+    booking.quotation.departure === e.departure && e.participants?.adults === 2 &&
+    e.participants.children === 0 && e.participants.infants === 0;
 }

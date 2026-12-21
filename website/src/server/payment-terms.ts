@@ -1,3 +1,4 @@
+import { hostingerPaymentRehearsalEnabled } from "./payment-mode.ts";
 import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
 import { addCalendarDays, localDepartureToUtc } from "../lib/booking-availability.ts";
 import type { PendingBookingRequest } from "./booking-request-intake.ts";
@@ -121,7 +122,7 @@ export async function resolvePaymentTerms(connection: Pool | PoolConnection, boo
         [first.supplier_id]);
     }
   }
-  if (!rule) return "missing" as const;
+  if (!rule || (hostingerPaymentRehearsalEnabled() && !rule.approval_evidence.startsWith("REHEARSAL-"))) return "missing" as const;
   const calculated = time && calculatePaymentTerms({
     kind: rule.kind, depositValue: Number(rule.deposit_value), depositAfterDays: rule.deposit_after_days,
     balanceBeforeDays: rule.balance_before_days

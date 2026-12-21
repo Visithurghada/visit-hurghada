@@ -30,6 +30,7 @@ SQL
   if [[ "$suffix" == pay ]]; then
     node hosting/hostinger-booking/seed-payment-rehearsal.mjs "$BOOKING_DB_NAME" | "${root_sql[@]}" "$BOOKING_DB_NAME"
     node hosting/hostinger-booking/verify-payment-rehearsal.mjs
+    node hosting/hostinger-booking/verify-commercial-rehearsal.mjs
   fi
 
   node hosting/hostinger-booking/verify.cjs "$package_dir"

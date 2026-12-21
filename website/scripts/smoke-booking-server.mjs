@@ -34,7 +34,7 @@ try {
   assert.equal((await fetch(origin + "/dev/transfers-en/")).status, 404);
   const protectedRoutes = [
     "/admin/bookings/", "/admin/products/", "/admin/pricing/", "/admin/availability/",
-    "/admin/catalog-releases/", "/admin/suppliers/", "/admin/liveaboard/",
+    "/admin/catalog-releases/", "/admin/suppliers/", "/admin/commercial/", "/admin/liveaboard/",
     "/en/manage-booking/", "/de/buchung-verwalten/"
   ];
   for (const pathname of protectedRoutes) {

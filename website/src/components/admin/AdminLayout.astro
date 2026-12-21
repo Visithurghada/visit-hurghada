@@ -6,7 +6,7 @@ import { privateReleasesEnabled } from "../../server/private-catalog-releases";
 import { suppliersEnabled } from "../../server/private-suppliers";
 interface Props {
   title: string;
-  section: "bookings" | "products" | "pricing" | "availability" | "releases" | "suppliers" | "liveaboard";
+  section: "bookings" | "products" | "pricing" | "availability" | "releases" | "suppliers" | "commercial" | "liveaboard";
   detail?: string;
   session: { id: string; role: AdminRole; csrf: string } | null;
 }
@@ -19,6 +19,7 @@ const links = session ? [
   { title: "Availability", href: "/admin/availability/", visible: inventoryEnabled() && canReadAvailability(session.role), id: "availability" },
   { title: "Catalog releases", href: "/admin/catalog-releases/", visible: privateReleasesEnabled() && session.role === "administrator", id: "releases" },
   { title: "Suppliers", href: "/admin/suppliers/", visible: suppliersEnabled() && canEditSuppliers(session.role), id: "suppliers" },
+  { title: "Commercial readiness", href: "/admin/commercial/", visible: suppliersEnabled() && session.role === "administrator", id: "commercial" },
   { title: "Liveaboard", href: "/admin/liveaboard/", visible: liveaboardEnabled() && canDecideBookings(session.role), id: "liveaboard" }
 ].filter(item => item.visible) : [];
 const active = links.find(item => item.id === section);
