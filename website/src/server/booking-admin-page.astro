@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { applySyntheticWebhook, createSyntheticPayment, getSyntheticPayment, signSyntheticEvent, syntheticPaymentsEnabled } from "./synthetic-payments";
 import { bookingTotalMinor, getManualPayment, manualPaymentNote, manualPaymentScope, manualPaymentWritesAllowed, recordManualPayment } from "./manual-payments";
 import { appendManualPaymentEvent, flexiblePaymentNote, getFlexiblePayment, paymentLabel, readManualPaymentEvent } from "./flexible-manual-payments";
-import { flexibleTermsEnabled } from "./payment-mode";
+import { flexiblePaymentWritesAllowed, flexibleTermsEnabled, hostingerPaymentRehearsalEnabled, syntheticPaymentRehearsalBooking } from "./payment-mode";
 import { paymentStatuses, resolvePaymentTerms } from "./payment-terms";
 import { getLiveaboardCurrent } from "./liveaboard-current";
 import AdminLayout from "../components/admin/AdminLayout.astro";
@@ -80,7 +80,7 @@ try {
         return respond(303, null, root);
       }
       if (action === "append-payment-event") {
-        if (!flexibleTermsEnabled() || !manualPaymentWritesAllowed("external") || session.role !== "administrator") {
+        if (!flexiblePaymentWritesAllowed() || session.role !== "administrator") {
           return respond(403, "Payment administration restricted");
         }
         const event = readManualPaymentEvent(form);
@@ -173,7 +173,8 @@ try {
     if (reference) {
       booking = await getAdminBooking(pool, reference);
       if (!booking) return respond(404, "Booking not found");
-      if (booking.status === "pending-approval" && flexibleTermsEnabled() && canDecideBookings(session.role)) {
+      if (booking.status === "pending-approval" && flexibleTermsEnabled() && canDecideBookings(session.role) &&
+        (!hostingerPaymentRehearsalEnabled() || syntheticPaymentRehearsalBooking(booking.requestKey, booking.request))) {
         termsPreview = await resolvePaymentTerms(pool, booking.request);
       }
       if (booking.status === "approved") {
@@ -348,12 +349,13 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
             </dl>
             {session.role === "administrator" && <>
               <h3>Payment history</h3>
+              {flexible.rehearsal && <p>Private simulation. Use REHEARSAL- evidence references. No money changes hands.</p>}
               <ol>{flexible.entries.map(entry => <li>
                 #{entry.event_id} · {paymentLabel(entry.kind, "en")} · {currency.format(Number(entry.delta_minor) / 100)}
                 · {entry.recorded_at.toISOString()} · {entry.recorded_by} · {entry.evidence_ref}
                 {entry.related_event && ` · Transaction #${entry.related_event}`}{entry.reason && ` · ${entry.reason}`}
               </li>)}</ol>
-              {flexibleTermsEnabled() && manualPaymentWritesAllowed("external") && <form method="post" class="filters">
+              {flexiblePaymentWritesAllowed() && <form method="post" class="filters">
                 <input type="hidden" name="csrf" value={session.csrf} />
                 <label>Transaction type <select name="kind">{liveaboardStatus?.status !== "cancelled" && <option value="payment">Payment</option>}<option value="refund">Refund</option><option value="correction">Correction</option></select></label>
                 <label>Amount in EUR cents <input name="amount" inputmode="numeric" pattern="[0-9]{1,12}" /></label>

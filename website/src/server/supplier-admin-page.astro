@@ -10,7 +10,7 @@ import {
   getAdminSession, loadAdminConfig, readAdminForm, validAdminCsrf
 } from "./booking-admin-auth";
 import { getAdminPool } from "./booking-admin-data";
-import { flexibleTermsEnabled, manualPaymentWritesAllowed } from "./payment-mode";
+import { flexiblePaymentWritesAllowed, flexibleTermsEnabled, hostingerPaymentRehearsalEnabled } from "./payment-mode";
 import { publishPaymentPolicy, readPaymentPolicy, recentPaymentPolicies } from "./payment-terms";
 import { listSuppliers, loadSupplier, parseSupplierAction, saveSupplier, suppliersEnabled } from "./private-suppliers";
 
@@ -58,10 +58,12 @@ try {
     if (!form) return respond(400, "Invalid form");
     if (!validAdminCsrf(session.csrf, form.get("csrf") ?? "")) return respond(403, "Forbidden");
     if (form.get("action") === "approve-payment-policy") {
-      if (!flexibleTermsEnabled() || !manualPaymentWritesAllowed("external") || session.role !== "administrator") return respond(403, "Payment policy administration restricted");
+      if (!flexiblePaymentWritesAllowed() || session.role !== "administrator") return respond(403, "Payment policy administration restricted");
       const draft = readPaymentPolicy(form);
       const product = form.get("product")?.trim() ?? "";
       const supplier = id && !isNew ? await loadSupplier(pool, id, false) : null;
+      if (hostingerPaymentRehearsalEnabled() && (id || product !== "airport:hurghada" ||
+        !draft?.approvalEvidence.startsWith("REHEARSAL-"))) return respond(422, "Use a synthetic Hurghada Airport transfer policy with REHEARSAL- evidence");
       if (!draft || (id ? supplier?.profile.status !== "active" : !catalogIds.has(product))) {
         return respond(422, "Approved payment values and a valid product or active supplier are required");
       }
@@ -101,7 +103,7 @@ const activeAssignments = record?.assignments.filter(item => item.active) ?? [];
   {flexibleTermsEnabled() && session.role === "administrator" && !isNew && <section>
     <h2>{id ? "Supplier default payment policy" : "Product payment policy overrides"}</h2>
     {Astro.url.searchParams.get("policy-saved") === "1" && <p role="status">Approved revision recorded for future reservations.</p>}
-    {manualPaymentWritesAllowed("external") && (!id || profile?.status === "active") && <form method="post" class="fields">
+    {flexiblePaymentWritesAllowed() && (!id || profile?.status === "active") && <form method="post" class="fields">
       <input type="hidden" name="csrf" value={session.csrf} />
       <input type="hidden" name="action" value="approve-payment-policy" />
       {!id && <label>Product or transfer route ID <input name="product" required list="payment-policy-products" />

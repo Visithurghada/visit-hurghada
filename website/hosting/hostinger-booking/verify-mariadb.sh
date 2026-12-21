@@ -9,10 +9,14 @@ root_sql=(docker exec -i -e MYSQL_PWD=fixture-root-only "$container_id" mariadb 
 gateway=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.Gateway}}{{end}}' "$container_id")
 [[ "$gateway" =~ ^[0-9]+(\.[0-9]+){3}$ ]]
 
-for suffix in e 2; do
+for suffix in e 2 pay; do
   export BOOKING_DB_HOST=127.0.0.1
   export BOOKING_DB_NAME="vhbookingstag${suffix}"
   export BOOKING_DB_USER="vhbookingapp${suffix#e}"
+  unset HOSTINGER_BOOKING_PAYMENT_REHEARSAL
+  if [[ "$suffix" == pay ]]; then
+    export BOOKING_DB_NAME=vhbookingpay BOOKING_DB_USER=vhbookingpay HOSTINGER_BOOKING_PAYMENT_REHEARSAL=1
+  fi
   export BOOKING_DB_PASSWORD="synthetic-booking-account-${suffix}-fixture"
   "${root_sql[@]}" <<SQL
 CREATE DATABASE \`$BOOKING_DB_NAME\`;
@@ -22,6 +26,11 @@ SQL
   while IFS= read -r migration; do
     "${root_sql[@]}" "$BOOKING_DB_NAME" < "database/$migration"
   done <<< "$migration_files"
+
+  if [[ "$suffix" == pay ]]; then
+    node hosting/hostinger-booking/seed-payment-rehearsal.mjs "$BOOKING_DB_NAME" | "${root_sql[@]}" "$BOOKING_DB_NAME"
+    node hosting/hostinger-booking/verify-payment-rehearsal.mjs
+  fi
 
   node hosting/hostinger-booking/verify.cjs "$package_dir"
 done

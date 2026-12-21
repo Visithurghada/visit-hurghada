@@ -28,13 +28,17 @@ function readConfig(env, builtOrigin) {
   if (!password || password.length < 24 || /[^\x21-\x7e]/.test(password) || password === dbPassword) {
     throw new Error('A distinct preview password of at least 24 printable ASCII characters is required');
   }
+  const paymentRehearsal = env.HOSTINGER_BOOKING_PAYMENT_REHEARSAL === '1';
   const schema = database?.match(/^(u\d+_)?vhbookingstag(e|2)$/);
-  const expectedUser = schema && (schema[1] ?? '') + (schema[2] === '2' ? 'vhbookingapp2' : 'vhbookingapp');
+  const paymentSchema = database?.match(/^(u\d+_)?vhbookingpay$/);
+  const expectedUser = paymentRehearsal
+    ? paymentSchema && (paymentSchema[1] ?? '') + 'vhbookingpay'
+    : schema && (schema[1] ?? '') + (schema[2] === '2' ? 'vhbookingapp2' : 'vhbookingapp');
   if (!expectedUser || user !== expectedUser || env.BOOKING_DB_HOST !== '127.0.0.1' ||
       (env.BOOKING_DB_PORT && env.BOOKING_DB_PORT !== '3306') || !dbPassword) {
     throw new Error('Select one allowlisted isolated MariaDB schema and its dedicated application account');
   }
-  return { origin, password, database, user, dbPassword };
+  return { origin, password, database, user, dbPassword, paymentRehearsal };
 }
 
 function assertDatabaseGrants(grants, { database, user }, account) {

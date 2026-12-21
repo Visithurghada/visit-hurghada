@@ -48,7 +48,7 @@ export async function getBookingOverview(pool: Pool) {
 export async function getAdminBooking(pool: Pool, reference: string) {
   if (!isBookingReference(reference)) return null;
   const [rows] = await pool.execute<RowDataPacket[]>(
-    `SELECT r.payload, r.received_at, ${status} AS status,
+    `SELECT r.request_key, r.payload, r.received_at, ${status} AS status,
        COALESCE(t.decided_at, e.decided_at) AS decided_at,
        COALESCE(t.availability_confirmed, e.availability_confirmed) AS availability_confirmed,
        a.operator_id
@@ -61,6 +61,7 @@ export async function getAdminBooking(pool: Pool, reference: string) {
   const review = row.status === "pending-approval" ? null : await reviewBooking(pool, "status", reference);
   return {
     request,
+    requestKey: row.request_key as Buffer,
     receivedAt: row.received_at as Date,
     status: row.status as string,
     decidedAt: row.decided_at as Date | null,

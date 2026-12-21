@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/hostinger-private-booking-runtime
+      - feature/hostinger-synthetic-manual-payments
   workflow_dispatch:
     inputs:
       origin:
@@ -46,6 +47,7 @@ jobs:
           cache: npm
           cache-dependency-path: website/package-lock.json
       - run: npm ci
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: node --test hosting/hostinger-booking/runtime.test.cjs
       - name: Package the exact source revision
         env:
@@ -60,7 +62,7 @@ jobs:
           cd ../hostinger-booking-install
           npm ci --omit=dev
           npm run build
-      - name: Verify the installed archive with two isolated MariaDB accounts
+      - name: Verify the installed archive with isolated MariaDB review and rehearsal accounts
         env:
           MARIADB_CONTAINER: ${{ job.services.mariadb.id }}
           BOOKING_DB_HOST: '127.0.0.1'
