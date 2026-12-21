@@ -6,6 +6,7 @@ on:
       - feature/hostinger-private-booking-runtime
       - feature/hostinger-synthetic-manual-payments
       - feature/staff-eur-payment-input
+      - feature/customer-document-layout
   workflow_dispatch:
     inputs:
       origin:

@@ -20,7 +20,22 @@ type Payment = Awaited<ReturnType<typeof getSyntheticPayment>>;
 type Language = "en" | "de";
 
 export const isBookingPdfKind = (kind: string): kind is BookingPdfKind => Object.hasOwn(titles, kind);
-const localDateTime = (value: string) => value.replace("T", " ");
+// Travel values are wall-clock dates in Egypt. Never reinterpret them in the host timezone.
+export function bookingPdfLocalDate(value: string, language: Language) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?$/.exec(value);
+  if (!match) return value;
+  const [, year, month, day, time] = match;
+  const parsed = new Date(`${year}-${month}-${day}T00:00:00Z`);
+  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== `${year}-${month}-${day}`) return value;
+  const date = language === "de" ? `${day}.${month}.${year}`
+    : new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" })
+      .format(parsed);
+  return date + (time ? ` · ${time}` : "");
+}
+// Deadlines and audit events are instants; keep UTC explicit, but omit technical ISO syntax.
+function instant(value: Date, language: Language) {
+  return bookingPdfLocalDate(value.toISOString().slice(0, 16), language);
+}
 const clean = (value: string) => value.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
 
 export function bookingPdfModel(kind: BookingPdfKind, language: Language, reference: string,
@@ -38,6 +53,7 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
   const current = liveaboard && "status" in liveaboard ? liveaboard : undefined;
   const original = liveaboard && "original" in liveaboard;
   const cancelled = current?.status === "cancelled";
+  const transactions: [string, string, string][] = [];
   const rows: [string, string][] = [
     [text("Booking reference", "Buchungsnummer"), reference],
     [text("Guest", "Gast"), `${booking.draft.customer.firstName} ${booking.draft.customer.lastName}`]
@@ -53,26 +69,26 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
     const { outbound, returning, passengers, suitcases } = booking.draft.transfer;
     rows.push(
       [text("Product", "Produkt"), text("Private transfer", "Privattransfer")],
-      [text("Outbound pickup", "Abholung für die Hinfahrt"), `${localDateTime(outbound.dateTime)} · ${outbound.pickup}`],
+      [text("Outbound pickup", "Abholung für die Hinfahrt"), `${bookingPdfLocalDate(outbound.dateTime, language)} · ${outbound.pickup}`],
       [text("Drop-off", "Ziel"), outbound.dropoff],
       [text("Passengers / suitcases", "Fahrgäste / Koffer"), `${passengers} / ${suitcases}`]
     );
     if (returning) rows.push([text("Return pickup", "Abholung für die Rückfahrt"),
-      `${localDateTime(returning.dateTime)} · ${returning.pickup} → ${returning.dropoff}`]);
+      `${bookingPdfLocalDate(returning.dateTime, language)} · ${returning.pickup} - ${returning.dropoff}`]);
   } else {
     const { experience, accommodation } = booking.draft;
     const { adults, children, infants } = experience.participants;
     rows.push(
       [text("Experience ID", "Erlebnisnummer"), experience.tourId],
-      [text("Travel date", "Reisedatum"), [experience.date, booking.quotation.departure].filter(Boolean).join(" ")],
+      [text("Travel date", "Reisedatum"), [bookingPdfLocalDate(experience.date, language), booking.quotation.departure].filter(Boolean).join(" · ")],
       [text("Adults / children / infants", "Erwachsene / Kinder / Kleinkinder"), `${adults} / ${children} / ${infants}`]
     );
     if (booking.liveaboard) {
       const trip = booking.liveaboard;
       rows.push(
         [text("Vessel", "Schiff"), trip.vessel],
-        [text("Departure and arrival ports", "Abfahrts- und Ankunftshafen"), `${trip.departurePort} → ${trip.arrivalPort}`],
-        [text("Return date", "Rückkehrdatum"), trip.endsOn],
+        [text("Departure and arrival ports", "Abfahrts- und Ankunftshafen"), `${trip.departurePort} - ${trip.arrivalPort}`],
+        [text("Return date", "Rückkehrdatum"), bookingPdfLocalDate(trip.endsOn, language)],
         [text("Cabin category", "Kabinenkategorie"), trip.cabinCategory],
         [text("Itinerary", "Reiseroute"), trip.itinerary.join(" · ")],
         [text("Cancellation terms", "Stornierungsbedingungen"), trip.cancellation]
@@ -81,6 +97,7 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
     if (accommodation.hotelName) rows.push([text("Hotel supplied for pickup", "Für die Abholung angegebenes Hotel"), accommodation.hotelName]);
   }
 
+  const paymentStart = rows.length;
   rows.push([text("Confirmed amount", "Bestätigter Betrag"), amount(minor)]);
   if (cancelled) rows.push([text("Settlement", "Abrechnung"), cancelledPaymentNote(language)]);
   else if (flexible) {
@@ -91,15 +108,15 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
       [text("Outstanding", "Offener Betrag"), amount(Number(summary.outstanding_minor))]
     );
     if (summary.deposit_due) rows.push([text("Deposit due (UTC)", "Anzahlung fällig (UTC)"),
-      `${amount(Number(summary.deposit_minor))} · ${summary.deposit_due.toISOString()}`]);
+      `${amount(Number(summary.deposit_minor))} · ${instant(summary.deposit_due, language)}`]);
     rows.push([summary.deposit_due ? text("Balance due (UTC)", "Restbetrag fällig (UTC)")
-      : text("Full amount due (UTC)", "Gesamtbetrag fällig (UTC)"), summary.balance_due.toISOString()]);
+      : text("Full amount due (UTC)", "Gesamtbetrag fällig (UTC)"), instant(summary.balance_due, language)]);
     if (kind === "receipt") {
       const reversed = new Set(entries.filter(entry => entry.kind === "correction").map(entry => Number(entry.related_event)));
       for (const entry of (selected ? [selected] : entries)) {
         const correction = reversed.has(Number(entry.event_id)) ? text(" · Corrected", " · Korrigiert") : "";
-        rows.push([`${paymentLabel(entry.kind, language)} #${entry.event_id}${correction}`,
-          `${amount(Number(entry.delta_minor))} · ${entry.recorded_at.toISOString()}`]);
+        transactions.push([`${paymentLabel(entry.kind, language)} #${entry.event_id}${correction}`,
+          instant(entry.recorded_at, language), amount(Number(entry.delta_minor))]);
       }
     }
   } else if (manual) {
@@ -107,7 +124,7 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
       ? text("Simulated manual payment recorded", "Simulierter manueller Zahlungseingang erfasst")
       : text("Verified manual payment", "Bestätigter manueller Zahlungseingang");
     rows.push([recorded, amount(Number(manual.amount_minor))],
-      [text("Recorded at (UTC)", "Erfasst am (UTC)"), manual.recorded_at.toISOString()]);
+      [text("Recorded at (UTC)", "Erfasst am (UTC)"), instant(manual.recorded_at, language)]);
   } else if (payment) {
     const paymentStatus = payment.status === "paid" ? text("Paid", "Bezahlt")
       : payment.status === "refunded" ? text("Refunded", "Erstattet")
@@ -119,7 +136,7 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
       [text("Simulation payment status", "Simulierter Zahlungsstatus"), paymentStatus],
       [text("Amount requested", "Angeforderter Betrag"), amount(Number(payment.amount_minor))]
     );
-    if (kind === "payment-request") rows.push([text("Deadline (UTC)", "Frist (UTC)"), payment.expires_at.toISOString()]);
+    if (kind === "payment-request") rows.push([text("Deadline (UTC)", "Frist (UTC)"), instant(payment.expires_at, language)]);
     if (Number(payment.captured_minor)) rows.push(
       [text("Captured", "Eingegangen"), amount(Number(payment.captured_minor))],
       [text("Refunded", "Erstattet"), amount(Number(payment.refunded_minor))],
@@ -139,6 +156,13 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
       : text("Travel times are local to Egypt.", "Reisezeiten sind ägyptische Ortszeit."),
     watermark: flexible?.rehearsal || payment || manual?.scope === "rehearsal" || (booking.product === "experience" && (booking.privateCatalogReleaseId || booking.liveaboard))
       ? "PRIVATE SIMULATION" : null,
+    paymentStart,
+    bookingHeading: text("Reservation details", "Buchungsdetails"),
+    paymentHeading: text("Payment summary", "Zahlungsübersicht"),
+    transactionHeading: text("Transaction history", "Zahlungsverlauf"),
+    transactionColumns: [text("Transaction", "Transaktion"), text("Recorded (UTC)", "Erfasst (UTC)"), text("Amount", "Betrag")] as const,
+    transactions: transactions.map(row => row.map(clean) as [string, string, string]),
+    outstandingLabel: text("Outstanding", "Offener Betrag"),
     rows: rows.map(([key, value]) => [key, clean(value)] as const)
   };
 }
@@ -151,7 +175,11 @@ async function logo() {
   return null;
 }
 
-export async function renderBookingPdf(model: NonNullable<ReturnType<typeof bookingPdfModel>>) {
+type PdfModel = NonNullable<ReturnType<typeof bookingPdfModel>>;
+type RenderModel = Pick<PdfModel, "title" | "continued" | "watermark" | "note" | "rows"> &
+  Partial<Omit<PdfModel, "title" | "continued" | "watermark" | "note" | "rows">>;
+
+export async function renderBookingPdf(model: RenderModel) {
   const mark = await logo();
   const pdf = new PDFDocument({ size: "A4", margin: 52, info: { Title: model.title, Author: business.legalName } });
   const result = new Promise<Buffer>((resolve, reject) => {
@@ -162,30 +190,136 @@ export async function renderBookingPdf(model: NonNullable<ReturnType<typeof book
   });
   const ink = "#102d3c";
   const accent = "#176477";
+  const muted = "#526674";
+  const margin = 52;
+  const width = pdf.page.width - 2 * margin;
+  const bottom = pdf.page.height - 92;
+  let y = 0;
+  let pageNumber = 0;
+
+  // Explicit positions and measured line heights prevent PDFKit's automatic pagination
+  // from placing a table row or simulation notice outside the content area.
   function header(continued = false) {
+    pageNumber++;
     pdf.rect(0, 0, pdf.page.width, 9).fill(accent);
-    if (mark) pdf.image(mark, 52, 33, { fit: [118, 52] });
-    pdf.font("Helvetica-Bold").fontSize(13).fillColor(ink).text(business.legalName, 185, 42, { align: "right" });
-    pdf.font("Helvetica").fontSize(10).text(business.contact.email, 185, 61, { align: "right" });
+    if (mark) pdf.image(mark, margin, 29, { fit: [118, 52] });
+    pdf.font("Helvetica-Bold").fontSize(13).fillColor(ink).text(business.legalName, 185, 36, { width: pdf.page.width - 185 - margin, align: "right" });
+    pdf.font("Helvetica").fontSize(10).fillColor(muted).text(business.contact.email, 185, 54, { width: pdf.page.width - 185 - margin, align: "right" });
     const heading = continued ? `${model.title} · ${model.continued}` : model.title;
-    pdf.font("Helvetica-Bold").fontSize(continued ? 18 : 26).text(heading, 52, 105);
-    if (model.watermark) pdf.font("Helvetica-Bold").fontSize(10).fillColor(accent).text(model.watermark);
-    pdf.moveDown(0.7);
+    pdf.font("Helvetica-Bold").fontSize(continued ? 18 : 25).fillColor(ink).text(heading, margin, 91, { width });
+    y = pdf.y + 9;
+    if (model.watermark) {
+      pdf.roundedRect(margin, y, width, 23, 3).fill("#E8F4F6");
+      pdf.font("Helvetica-Bold").fontSize(10).fillColor(accent).text(model.watermark, margin + 9, y + 6, { width: width - 18, lineBreak: false });
+      y += 33;
+    }
+    pdf.moveTo(margin, bottom + 12).lineTo(margin + width, bottom + 12).strokeColor("#CBD7DC").stroke();
+    pdf.font("Helvetica").fontSize(8).fillColor(muted)
+      .text(business.website, margin, bottom + 22, { lineBreak: false })
+      .text(String(pageNumber), margin, bottom + 22, { width, align: "right", lineBreak: false });
+    y += 5;
   }
-  header();
-  pdf.on("pageAdded", () => {
+  function newPage() {
+    pdf.addPage();
     header(true);
-    pdf.font("Helvetica").fontSize(11).fillColor(ink);
-  });
-  for (const [label, value] of model.rows) {
-    pdf.font("Helvetica").fontSize(11);
-    const height = pdf.heightOfString(value, { width: pdf.page.width - 104 });
-    if (pdf.y + height + 44 > pdf.page.height - pdf.page.margins.bottom) pdf.addPage();
-    pdf.font("Helvetica-Bold").fontSize(10).fillColor(accent).text(label);
-    pdf.font("Helvetica").fontSize(11).fillColor(ink).text(value);
-    pdf.moveDown(0.45);
   }
-  pdf.moveDown(0.7).fontSize(9).fillColor(ink).text(model.note);
+  function ensure(height: number) {
+    if (y + height > bottom) newPage();
+  }
+  function section(title: string) {
+    ensure(54);
+    pdf.font("Helvetica-Bold").fontSize(12).fillColor(accent).text(title, margin, y, { width });
+    y = pdf.y + 7;
+    pdf.moveTo(margin, y).lineTo(margin + width, y).strokeColor("#CBD7DC").stroke();
+    y += 5;
+  }
+  // Wrap words, including unusually long unbroken customer-supplied values, before
+  // drawing lines. Very long itinerary/terms rows can flow over multiple pages.
+  function lines(value: string, available: number, bold = false, size = 10) {
+    pdf.font(bold ? "Helvetica-Bold" : "Helvetica").fontSize(size);
+    const result: string[] = [];
+    let line = "";
+    for (const word of value.split(/\s+/)) {
+      if (line && pdf.widthOfString(line + " " + word) <= available) { line += " " + word; continue; }
+      if (line) { result.push(line); line = ""; }
+      for (const character of word) {
+        if (line && pdf.widthOfString(line + character) > available) { result.push(line); line = ""; }
+        line += character;
+      }
+    }
+    if (line || !result.length) result.push(line);
+    return result;
+  }
+  const lineHeight = 14;
+  function row(label: string, value: string, emphasize: boolean) {
+    const labelWidth = 160;
+    const valueWidth = width - labelWidth - 24;
+    const left = lines(label, labelWidth - 12, true);
+    const right = lines(value, valueWidth, emphasize, emphasize ? 12 : 10);
+    const count = Math.max(left.length, right.length);
+    let offset = 0;
+    while (offset < count) {
+      ensure(28);
+      const n = Math.min(count - offset, Math.floor((bottom - y - 10) / lineHeight));
+      const height = n * lineHeight + 10;
+      if (emphasize) pdf.roundedRect(margin, y, width, height, 3).fill("#E8F4F6");
+      else pdf.moveTo(margin, y + height).lineTo(margin + width, y + height).strokeColor("#E2E9EC").lineWidth(0.5).stroke();
+      for (let i = 0; i < n; i++) {
+        const yy = y + 5 + i * lineHeight;
+        if (left[offset + i] !== undefined) pdf.font("Helvetica-Bold").fontSize(10).fillColor(accent)
+          .text(left[offset + i], margin + 8, yy, { width: labelWidth - 12, lineBreak: false });
+        if (right[offset + i] !== undefined) pdf.font(emphasize ? "Helvetica-Bold" : "Helvetica").fontSize(emphasize ? 12 : 10).fillColor(ink)
+          .text(right[offset + i], margin + labelWidth + 8, yy, { width: valueWidth, lineBreak: false });
+      }
+      y += height;
+      offset += n;
+      if (offset < count) newPage();
+    }
+  }
+
+  header();
+  if (model.bookingHeading) section(model.bookingHeading);
+  for (const [index, [label, value]] of model.rows.entries()) {
+    if (index === model.paymentStart && model.paymentHeading) {
+      y += 14;
+      section(model.paymentHeading);
+    }
+    row(label, value, label === model.outstandingLabel);
+  }
+  if (model.transactions?.length && model.transactionColumns && model.transactionHeading) {
+    const headings = model.transactionColumns;
+    const columns = [width * .40, width * .36, width * .24];
+    const starts = [margin, margin + columns[0], margin + columns[0] + columns[1]];
+    function tableHeader() {
+      pdf.rect(margin, y, width, 25).fill(accent);
+      headings.forEach((label, index) => pdf.font("Helvetica-Bold").fontSize(9).fillColor("#FFFFFF")
+        .text(label, starts[index] + 8, y + 7, { width: columns[index] - 16, align: index === 2 ? "right" : "left", lineBreak: false }));
+      y += 25;
+    }
+    y += 14;
+    ensure(90);
+    section(model.transactionHeading);
+    tableHeader();
+    for (const [index, entry] of model.transactions.entries()) {
+      const wrapped = entry.map((cell, i) => lines(cell, columns[i] - 16, i === 2));
+      const count = Math.max(...wrapped.map(cell => cell.length));
+      const height = count * lineHeight + 12;
+      if (y + height > bottom) {
+        newPage();
+        section(model.transactionHeading);
+        tableHeader();
+      }
+      if (index % 2 === 0) pdf.rect(margin, y, width, height).fill("#F3F7F9");
+      wrapped.forEach((cell, i) => cell.forEach((line, j) => pdf.font(i === 2 ? "Helvetica-Bold" : "Helvetica").fontSize(10).fillColor(ink)
+        .text(line, starts[i] + 8, y + 6 + j * lineHeight, { width: columns[i] - 16, align: i === 2 ? "right" : "left", lineBreak: false })));
+      y += height;
+      pdf.moveTo(margin, y).lineTo(margin + width, y).strokeColor("#E2E9EC").lineWidth(0.5).stroke();
+    }
+  }
+  y += 14;
+  pdf.font("Helvetica").fontSize(9);
+  ensure(pdf.heightOfString(model.note, { width }) + 8);
+  pdf.fillColor(muted).text(model.note, margin, y, { width });
   pdf.end();
   return result;
 }
