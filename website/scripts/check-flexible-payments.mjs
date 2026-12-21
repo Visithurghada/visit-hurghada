@@ -16,7 +16,7 @@ export async function checkFlexiblePayments({ pool, origin, admin, reviewer, bro
   const supplierPost = async (path, form) => {
     await admin.goto(path);
     const csrf = await admin.locator('form:has(input[value="approve-payment-policy"]) input[name=csrf]').inputValue();
-    return formPost(admin, path, { action: "approve-payment-policy", ...form }, csrf);
+    return formPost(admin, path, { action: "approve-payment-policy", deposit_eur: "", ...form }, csrf);
   };
   const approve = async (reference, overrides = {}) => {
     const url = root + reference + "/";
@@ -44,6 +44,9 @@ export async function checkFlexiblePayments({ pool, origin, admin, reviewer, bro
   assert.equal((await approve(percentage)).status(), 303);
   assert.equal((await supplierPost(suppliers, {
     ...approvedPolicy, kind: "fixed", product: "airport:hurghada", deposit_minor: "600"
+  })).status(), 422, "stale cents policy must fail");
+  assert.equal((await supplierPost(suppliers, {
+    ...approvedPolicy, kind: "fixed", product: "airport:hurghada", deposit_eur: "6.00"
   })).status(), 303);
   assert.equal((await approve(fixed, { payment_policy: "1" })).status(), 409);
   assert.equal((await approve(fixed)).status(), 303);
@@ -97,7 +100,7 @@ export async function checkFlexiblePayments({ pool, origin, admin, reviewer, bro
   assert.equal(historic.recorded_at.toISOString(), "2020-01-01T12:00:00.000Z");
 
   const fixedPage = root + fixed + "/";
-  const eventForm = { action: "append-payment-event", kind: "payment", amount: "600",
+  const eventForm = { action: "append-payment-event", kind: "payment", amount_eur: "6.00",
     evidence: "ci-flex-deposit", reason: "", verified: "yes" };
   await admin.goto(fixedPage);
   await reviewer.goto(fixedPage);
@@ -106,15 +109,17 @@ export async function checkFlexiblePayments({ pool, origin, admin, reviewer, bro
   const event = (overrides = {}, url = fixedPage) => formPost(admin, url, { ...eventForm, ...overrides }, csrf);
   assert.equal((await formPost(reviewer, fixedPage, eventForm, reviewerCsrf)).status(), 403);
   assert.equal((await event({ csrf: "invalid" })).status(), 403);
+  assert.equal((await event({ amount: "600" })).status(), 422, "stale cents form must fail");
+  assert.equal((await event({ amount_eur: "6.001" })).status(), 422);
   assert.equal((await event({ evidence: "CI-LEDGER-0001" })).status(), 409, "legacy accounting reference cannot be reused");
   assert.equal((await event({ evidence: "CI-HISTORIC-RECEIPT" })).status(), 409, "migrated accounting reference cannot be reused");
   const duplicate = await Promise.all([event(), event({ evidence: "CI-FLEX-DEPOSIT" })]);
   assert.deepEqual(duplicate.map(response => response.status()), [303, 303]);
-  assert.equal((await event({ amount: "601" })).status(), 409);
+  assert.equal((await event({ amount_eur: "6.01" })).status(), 409);
   assert.equal((await summary(fixed)).payment_status, "partially-paid");
   const balance = Number(fixedTerms.total_minor) - 600;
   assert.equal(Number((await summary(fixed)).outstanding_minor), balance);
-  const races = await Promise.all(["a", "b"].map(suffix => event({ amount: String(balance), evidence: "ci-flex-balance-" + suffix })));
+  const races = await Promise.all(["a", "b"].map(suffix => event({ amount_eur: (balance / 100).toFixed(2), evidence: "ci-flex-balance-" + suffix })));
   assert.deepEqual(races.map(response => response.status()).sort(), [303, 422]);
   assert.equal((await summary(fixed)).payment_status, "fully-paid");
 
@@ -122,19 +127,19 @@ export async function checkFlexiblePayments({ pool, origin, admin, reviewer, bro
     FROM booking_requests r JOIN booking_manual_payment_events e USING(request_key) WHERE r.reference=? ORDER BY event_id`, [fixed]);
   assert.equal(history.length, 2, "duplicate and overpayment races cannot add ledger rows");
   const [depositEvent, balanceEvent] = history;
-  const refund = { kind: "refund", related: String(depositEvent.event_id), amount: "600", reason: "Synthetic return",
+  const refund = { kind: "refund", related: String(depositEvent.event_id), amount_eur: "6,00", reason: "Synthetic return",
     evidence: "ci-flex-refund-deposit" };
   assert.equal((await event({ ...refund, related: String(balanceEvent.event_id) }, root + full + "/")).status(), 422);
   assert.equal((await event(refund)).status(), 303);
   assert.equal((await event({ ...refund, evidence: "ci-flex-refund-again" })).status(), 422);
   const [[refundRow]] = await pool.execute("SELECT event_id FROM booking_manual_payment_events WHERE evidence_ref=?", ["CI-FLEX-REFUND-DEPOSIT"]);
-  const correction = { kind: "correction", related: String(refundRow.event_id), reason: "Synthetic duplicate refund correction",
+  const correction = { kind: "correction", amount_eur: "", related: String(refundRow.event_id), reason: "Synthetic duplicate refund correction",
     evidence: "ci-flex-correction" };
   assert.equal((await event(correction)).status(), 303);
   assert.equal((await event({ ...correction, evidence: "ci-flex-correction-again" })).status(), 422);
   assert.equal((await summary(fixed)).payment_status, "fully-paid");
   assert.equal((await event({ ...refund, evidence: "ci-flex-final-deposit-refund" })).status(), 303);
-  assert.equal((await event({ ...refund, related: String(balanceEvent.event_id), amount: String(balance),
+  assert.equal((await event({ ...refund, related: String(balanceEvent.event_id), amount_eur: (balance / 100).toFixed(2),
     evidence: "ci-flex-final-balance-refund" })).status(), 303);
   assert.equal((await summary(fixed)).payment_status, "refunded");
   assert.equal(Number((await summary(fixed)).outstanding_minor), 0);

@@ -147,7 +147,7 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
   await admin.goto(booking + reference + "/");
   const paymentCsrf = await admin.locator('form:has(button[value="append-payment-event"]) input[name=csrf]').inputValue();
   assert.equal((await post(admin, booking + reference + "/", { action: "append-payment-event", kind: "payment",
-    evidence: "CI-BOAT-DEPOSIT", verified: "yes", amount: String(terms.deposit_minor) }, paymentCsrf)).status(), 303);
+    evidence: "CI-BOAT-DEPOSIT", verified: "yes", amount_eur: (Number(terms.deposit_minor) / 100).toFixed(2) }, paymentCsrf)).status(), 303);
   await admin.reload();
   await admin.getByRole("button", { name: "Issue one-time code" }).click();
   const code = await admin.locator("#customer-access-code").textContent();
@@ -251,7 +251,7 @@ export async function checkLiveaboard({ pool, origin, admin, reviewer, browser, 
   assert.equal((await customer.request.get(englishPortal + "?pdf=voucher")).status(), 404);
   assert.match(await pdfText(await customer.request.get(portal + "?pdf=confirmation&version=original")), /Synthetic departure port/);
   assert.equal((await post(admin, booking + reference + "/", { action: "append-payment-event", kind: "payment",
-    evidence: "CI-BOAT-AFTER-CANCELLATION", verified: "yes", amount: "1" }, paymentCsrf)).status(), 422);
+    evidence: "CI-BOAT-AFTER-CANCELLATION", verified: "yes", amount_eur: "0.01" }, paymentCsrf)).status(), 422);
   assert.equal((await charterHold(full.inquiry_id)).status(), 303);
   assert.equal((await hold(roster("Synthetic blocked after full charter"), 1275)).status(), 409);
   const [[fullClaim]] = await pool.execute("SELECT claim_id FROM liveaboard_charter_claims WHERE inquiry_id=?", [full.inquiry_id]);

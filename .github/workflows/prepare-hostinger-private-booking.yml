@@ -5,6 +5,7 @@ on:
     branches:
       - feature/hostinger-private-booking-runtime
       - feature/hostinger-synthetic-manual-payments
+      - feature/staff-eur-payment-input
   workflow_dispatch:
     inputs:
       origin:

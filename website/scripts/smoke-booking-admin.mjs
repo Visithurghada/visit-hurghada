@@ -405,10 +405,10 @@ try {
   const [manualQuote] = await pool.execute("SELECT payload FROM booking_requests WHERE reference = ?", [transfer]);
   const manualPayload = typeof manualQuote[0].payload === "string" ? JSON.parse(manualQuote[0].payload) : manualQuote[0].payload;
   const manual = { action: "record-manual-payment-rehearsal", csrf: manualCsrf, received: "confirmed",
-    amount: String(manualPayload.quotation.totalCents), evidence: "fixture-owner-reconciliation" };
+    amount_eur: (manualPayload.quotation.totalCents / 100).toFixed(2), evidence: "fixture-owner-reconciliation" };
   assert.equal((await decision(reviewerContext, transfer, { ...manual, csrf })).status(), 403);
   assert.equal((await decision(approverContext, aged, manual)).status(), 422);
-  assert.equal((await decision(approverContext, transfer, { ...manual, amount: "1" })).status(), 422);
+  assert.equal((await decision(approverContext, transfer, { ...manual, amount_eur: "0.01" })).status(), 422);
   assert.equal((await decision(approverContext, transfer, { ...manual, received: "" })).status(), 422);
   assert.deepEqual((await Promise.all([decision(approverContext, transfer, manual), decision(approverContext, transfer, manual)]))
     .map(response => response.status()), [303, 303]);
@@ -902,8 +902,8 @@ try {
   const paymentForm = settlementPage.locator("form").filter({ has: settlementPage.getByRole("button", { name: "Record verified payment" }) });
   const settlementCsrf = await paymentForm.locator("input[name=csrf]").inputValue();
   const readCsrf = await readonlyPage.locator("input[name=csrf]").first().inputValue();
-  const amount = await paymentForm.locator("input[name=amount]").inputValue();
-  const form = { csrf: settlementCsrf, action: "record-manual-payment", amount, received: "confirmed", evidence: "ci-ledger-0001" };
+  const amount_eur = await paymentForm.locator("input[name=amount_eur]").inputValue();
+  const form = { csrf: settlementCsrf, action: "record-manual-payment", amount_eur, received: "confirmed", evidence: "ci-ledger-0001" };
   const settle = (reference, override = {}, context = settlementAdmin) => context.request.post(settlementBase + reference + "/", {
     headers: { Origin: peerOrigin }, form: { ...form, ...override }, maxRedirects: 0
   });
@@ -912,7 +912,7 @@ try {
   assert.equal((await decision(approverContext, unpaid, { ...form, csrf: manualCsrf })).status(), 403);
   assert.equal((await settle(aged)).status(), 422);
   assert.equal((await settle(unpaid, { received: "" })).status(), 422);
-  assert.equal((await settle(unpaid, { amount: "1" })).status(), 422);
+  assert.equal((await settle(unpaid, { amount_eur: "0.01" })).status(), 422);
   assert.equal((await settle(transfer)).status(), 409);
   const race = await Promise.all(manualReferences.map(reference => settle(reference)));
   assert.deepEqual(race.map(response => response.status()).sort(), [303, 409]);
@@ -933,7 +933,7 @@ try {
   assert.equal(await createSyntheticPayment(pool, settled, "synthetic fixture", new Date(Date.now() + 86400000)), null);
   const [ledger] = await pool.query("SELECT amount_minor, currency, evidence_ref, recorded_by FROM booking_manual_payments");
   assert.deepEqual({ ...ledger[0], amount_minor: Number(ledger[0].amount_minor) }, {
-    amount_minor: Number(amount), currency: "EUR", evidence_ref: "CI-LEDGER-0001", recorded_by: "administrator"
+    amount_minor: Math.round(Number(amount_eur) * 100), currency: "EUR", evidence_ref: "CI-LEDGER-0001", recorded_by: "administrator"
   });
   assert.equal(ledger.length, 1);
   await settlementPage.goto(settlementBase + settled + "/");
