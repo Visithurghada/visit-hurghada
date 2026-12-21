@@ -22,6 +22,14 @@ import {
   isValidExperienceId
 } from './experience-id.ts';
 
+import liveaboard from '../data/liveaboard-config.json' with { type: 'json' };
+
+// The stable product identity is protected even if a future catalog revision
+// accidentally enables booking; newly tagged Liveaboard products are excluded too.
+export function isSeparateLiveaboard(tourId: string, config?: Pick<AvailabilityConfig, 'bookingModule'>) {
+  return tourId === liveaboard.experienceId || config?.bookingModule === 'liveaboard';
+}
+
 interface CheckoutEligibilityInput {
   tourId: string;
   mode: string;
@@ -43,6 +51,7 @@ export function createEligibleCheckoutSelection(
       !config ||
       !input ||
       !isValidExperienceId(input.tourId) ||
+      isSeparateLiveaboard(input.tourId, config) ||
       config.inquiryOnly === true ||
       !Number.isFinite(now.getTime()) ||
       !['EUR', 'USD', 'GBP'].includes(input.currency) ||

@@ -14,6 +14,7 @@ export interface Schedule {
 export interface AvailabilityConfig {
   bookingEnabled: boolean;
   inquiryOnly?: boolean;
+  bookingModule?: string;
   private: { enabled: boolean };
   shared: { enabled: boolean };
   availability?: Schedule & {

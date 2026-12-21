@@ -155,6 +155,13 @@ test('Liveaboard remains inquiry-only', () => {
   );
 });
 
+test('Liveaboard stays outside ordinary checkout even if pricing is enabled', () => {
+  const ordinary = structuredClone(configs['3072']);
+  assert.equal(evaluate({ tourId: '11911' }, ordinary), null);
+  ordinary.bookingModule = 'liveaboard';
+  assert.equal(evaluate({ tourId: '3072' }, ordinary), null);
+});
+
 test('Disabled booking mode is rejected', () => {
 
   const config = structuredClone(configs['3072']);

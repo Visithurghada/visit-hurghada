@@ -11,7 +11,7 @@ The owner withdrew the December 21 informational rollout on December 17, 2026. W
 | P0 | Legal content and policies | Open. Record approved bilingual terms, privacy, cancellation, effective dates and publication sign-off. |
 | P1 | WordPress URL mappings | Open. Record each approved action in the [15 trip register](legacy-trip-decisions.csv) or [35 additional dispositions](legacy-url-decisions.csv). The owner approved the M.Y. TOPAZ and Orange Bay replacement identities. Publication and redirect authorizations remain open. |
 | P1 | Media rights and photography | Open. Confirm usage rights, approvals and final media for each product. Five of the legacy trip candidates lack approved images. |
-| P1 | Liveaboard commercial information | Open. Confirm vessel and supplier identity, departure-specific rates, inclusions, and charter allocation. |
+| Separate project | Liveaboard reservations | Excluded from Visit Hurghada booking launch; preserve informational pages and existing protected source. Verify promotion-specific content and media rights before publication. |
 | P0 when payments are in scope | Payment provider | Open. Approve an eligible provider and contract, commercial terms, finance controls and sandbox evidence. Current payments are synthetic. Initial commercial operation uses manual arrangements; an online provider is not a storefront prerequisite. |
 | P0 for production customer access | Customer contact verification | Open. Approve the identity procedure, delivery channel, staff controls and revocation path. Current access codes remain isolated. |
 | P0 | Production hosting | Hostinger Business is confirmed. Actual exact-path routing, WordPress fallback and rollback remain open for the Phase A overlay. [Phase A hosting verification](phase-a-hostinger-acceptance.md) |
@@ -35,7 +35,7 @@ Verify English and German navigation, media, contact details and inquiry behavio
 
 ## Commercial information required
 
-Confirm liveaboard photography and usage rights, departure-specific rates, inclusions and charter allocation rules. Confirm any proposed deposit policy, cancellation conditions, approved supplier details and commercial terms before those fields appear in customer checkout or booking documents.
+Confirm approved activity, excursion and transfer supplier data, inventory, rates, deposit policies, cancellation conditions and commercial terms before those fields appear in checkout or booking documents. Liveaboard promotion still requires verified content and media rights, but sailing inventory, cabin rates and charter operations belong to the separate booking system.
 
 ## Legal review required
 

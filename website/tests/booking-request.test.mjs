@@ -526,6 +526,31 @@ test("an experience with inquiry pricing still creates a pending request when re
   assert.deepEqual(result, { status: "pending-approval", reference: "VH-INQUIRY", paymentDueNow: false });
 });
 
+test("ordinary intake cannot store Liveaboard bookings even with checkout and legal gates enabled", async () => {
+  const { receiveBookingRequest } = await import("../src/server/booking-request-intake.ts");
+  const config = structuredClone(dependencies);
+  config.draft.checkout.checkoutEnabled = true;
+  config.legalPolicy.submissionEnabled = true;
+  config.fingerprints.documentsApproved = true;
+  const input = createInput();
+  for (const entry of input.legal.entries) {
+    entry.effectiveDate = "2027-01-01";
+    Object.assign(config.fingerprints.documents[entry.documentId].en, {
+      effectiveDate: entry.effectiveDate, published: true, status: "published"
+    });
+  }
+  assert.equal(validateBookingRequest(config, input, { now }).valid, true);
+  const store = async () => assert.fail("Liveaboard must not reach the ordinary booking store");
+  config.draft.tours["3072"].bookingModule = "liveaboard";
+  assert.deepEqual(await receiveBookingRequest(config, store, "test_request_key_202706010001", input, now), { status: "invalid" });
+  delete config.draft.tours["3072"].bookingModule;
+  config.draft.tours["11911"] = structuredClone(config.draft.tours["3072"]);
+  config.draft.pickup["11911"] = structuredClone(config.draft.pickup["3072"]);
+  config.draft.extras["11911"] = structuredClone(config.draft.extras["3072"]);
+  input.draft.experience.tourId = "11911";
+  assert.deepEqual(await receiveBookingRequest(config, store, "test_request_key_202706010001", input, now), { status: "invalid" });
+});
+
 test("database adapter returns the original reference for identical retries and rejects altered intent", async () => {
   const { createBookingRequestStore } = await import("../src/server/booking-request-store.ts");
   let stored;

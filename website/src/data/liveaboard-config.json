@@ -4,7 +4,7 @@
   "enabled": false,
   "experienceId": "11911",
   "currentBookingModel": "inquiry-only",
-  "targetBookingModel": "internal-liveaboard",
+  "targetBookingModel": "separate-liveaboard-system",
   "inquirySubmissionEnabled": false,
   "directReservationsEnabled": false,
   "onlinePaymentsEnabled": false,
