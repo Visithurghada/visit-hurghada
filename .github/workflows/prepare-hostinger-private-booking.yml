@@ -9,6 +9,7 @@ on:
       - feature/customer-document-layout
       - feature/separate-liveaboard-scope
       - feature/commercial-amount-entry
+      - feature/commercial-readiness-dashboard
   workflow_dispatch:
     inputs:
       origin:

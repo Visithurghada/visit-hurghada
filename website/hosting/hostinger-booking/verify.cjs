@@ -100,6 +100,14 @@ async function verify() {
         const policies = await send('/admin/suppliers/', 'GET', staffHeaders);
         assert.equal(policies.status, 200);
         assert.match(policies.text, /approve-payment-policy/);
+        assert.equal((await send('/admin/commercial/', 'GET')).status, 401);
+        const commercial = await send('/admin/commercial/?q=airport%3Ahurghada', 'GET', staffHeaders);
+        assert.equal(commercial.status, 200);
+        assert.match(commercial.headers['cache-control'], /no-store/);
+        assert.match(commercial.text, /Commercial readiness/);
+        assert.match(commercial.text, /airport:hurghada/);
+        assert.match(commercial.text, /No active assignments/);
+        assert.equal((await send('/admin/commercial/', 'POST', { ...staffHeaders, Origin: origin })).status, 405);
       } finally {
         await database.end();
       }

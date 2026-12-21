@@ -15,7 +15,7 @@ const assertPrivateHeaders = response => {
 };
 const unauthenticated = await request.newContext({ ignoreHTTPSErrors: true });
 try {
-  for (const route of ["/en/", "/dev/content/en/index/", "/admin/bookings/", "/admin/liveaboard/", "/_staging/booking-rehearsal"]) {
+  for (const route of ["/en/", "/dev/content/en/index/", "/admin/bookings/", "/admin/commercial/", "/admin/liveaboard/", "/_staging/booking-rehearsal"]) {
     for (const method of ["GET", "HEAD"]) {
       const response = await unauthenticated.fetch(origin + route, { method, maxRedirects: 0 });
       assert.equal(response.status(), 401, method + " " + route);
