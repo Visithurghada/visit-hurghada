@@ -22,3 +22,33 @@ test("reject stale, missing, mixed and ambiguous form fields", () => {
   assert.equal(normalizeEuroForm(new URLSearchParams("deposit_eur="),"deposit_eur","deposit_minor",true).get("deposit_minor"), "");
   assert.equal(normalizeEuroForm(new URLSearchParams("deposit_eur=5"),"deposit_eur","deposit_minor").get("deposit_minor"), "500");
 });
+
+import { commercialAmountToMinor, commercialMinorToAmount, normalizeCommercialMoneyForm } from "../src/server/commercial-money.ts";
+
+test("commercial amounts use exact currency precision, preserve zero and the existing storage limit", () => {
+  for (const [value, currency, minor] of [
+    ["123.45", "EUR", 12345], ["43,21", "EUR", 4321], ["0", "EUR", 0], ["0.00", "EUR", 0],
+    ["100", "JPY", 100], ["1.234", "KWD", 1234], ["1.2", "KWD", 1200],
+    ["9999999999999.99", "EUR", 999999999999999]
+  ]) {
+    assert.equal(commercialAmountToMinor(value, currency), minor);
+    assert.equal(commercialAmountToMinor(commercialMinorToAmount(minor, currency), currency), minor);
+  }
+  for (const [value, currency] of [
+    ["1.00", "JPY"], ["1.234", "EUR"], ["1.2345", "KWD"], ["10000000000000", "EUR"],
+    ["1e2", "EUR"], ["-1", "EUR"], ["1,000.00", "EUR"], [" 1", "EUR"], ["1", "ZZZ"], ["", "EUR"]
+  ]) assert.equal(commercialAmountToMinor(value,currency), null);
+});
+
+test("commercial forms reject stale cents, duplicates and mixed values", () => {
+  for (const query of [
+    "currency=EUR&minorUnits=12345", "currency=EUR&amount_eur=123.45&minorUnits=12345",
+    "currency=EUR&amount_eur=12&amount_eur=13", "currency=EUR&currency=USD&amount_eur=12"
+  ]) assert.equal(normalizeCommercialMoneyForm(new URLSearchParams(query), "amount_eur", "minorUnits"), null);
+  const normalized = normalizeCommercialMoneyForm(new URLSearchParams("currency=EUR&amount_eur=123,45&effectiveFrom=2027-01-01"), "amount_eur", "minorUnits");
+  assert.equal(normalized.get("minorUnits"), "12345");
+  assert.equal(normalized.get("effectiveFrom"), "2027-01-01");
+  assert.equal(normalized.has("amount_eur"), false);
+  assert.equal(normalizeCommercialMoneyForm(new URLSearchParams("currency=KWD&cost_amount=1.234"), "cost_amount", "minor_units").get("minor_units"), "1234");
+  assert.equal(normalizeCommercialMoneyForm(new URLSearchParams("currency=EUR&minor_units=4321"), "cost_amount", "minor_units"), null);
+});

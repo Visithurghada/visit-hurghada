@@ -8,6 +8,7 @@ on:
       - feature/staff-eur-payment-input
       - feature/customer-document-layout
       - feature/separate-liveaboard-scope
+      - feature/commercial-amount-entry
   workflow_dispatch:
     inputs:
       origin:

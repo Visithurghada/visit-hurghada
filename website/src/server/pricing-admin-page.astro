@@ -7,6 +7,7 @@ import {
 } from "./booking-admin-auth";
 import { getAdminPool } from "./booking-admin-data";
 import { getCatalogRate, getCatalogRates, parseRateProposal, rateFingerprint, type CatalogRate } from "./admin-pricing-catalog";
+import { commercialMinorToAmount, normalizeCommercialMoneyForm } from "./commercial-money";
 import { listRateHistory, recordRateRevision } from "./admin-pricing-revisions";
 
 export const prerender = false;
@@ -55,12 +56,13 @@ try {
     if (action === "save" && form.get("catalogFingerprint") !== rateFingerprint(rate)) {
       return respond(409, "Catalog rate changed. Reload the current rate before saving.");
     }
-    const proposal = action === "save" ? parseRateProposal(form, rate) : null;
+    const normalized = action === "save" ? normalizeCommercialMoneyForm(form, "amount_eur", "minorUnits") : null;
+    const proposal = normalized ? parseRateProposal(normalized, rate) : null;
     if (!/^\d{1,10}$/.test(expected) || (action === "save" && !proposal)
       || (action === "approve" && form.get("confirm") !== "yes")) {
       Astro.response.status = 422;
       message = action === "approve" ? "Confirm the comparison before approving."
-        : "Enter an amount in EUR cents, valid effective dates and an applicable departure.";
+        : "Enter an amount in EUR (for example 123.45), valid effective dates and an applicable departure. Reload outdated forms.";
       posted = action === "save" ? form : null;
     } else {
       const result = await recordRateRevision(pool, rate, Number(expected),
@@ -110,7 +112,7 @@ const saved = Astro.url.searchParams.get("saved") === "1";
         <dt>Product or route</dt><dd>{rate.product}</dd>
         <dt>Pricing basis</dt><dd>{rate.basis}</dd>
         <dt>Minimum participants</dt><dd>{rate.minimumGuests ?? "See catalog rules"}</dd>
-        <dt>Current catalog price</dt><dd>{format(rate.minorUnits)} · {rate.minorUnits} EUR cents</dd>
+        <dt>Current catalog price</dt><dd>{format(rate.minorUnits)}</dd>
         {rate.minimumAdults !== undefined && <><dt>Minimum adults</dt><dd>{rate.minimumAdults}</dd></>}
         <dt>Catalog source</dt><dd>{rate.source}</dd>
         {latest && <>
@@ -135,9 +137,9 @@ const saved = Astro.url.searchParams.get("saved") === "1";
         <input type="hidden" name="revision" value={latest?.revision ?? 0} />
         <input type="hidden" name="currency" value="EUR" />
         <input type="hidden" name="catalogFingerprint" value={rateFingerprint(rate)} />
-        <label>Amount in EUR cents
-          <input name="minorUnits" type="number" step="1" min={rate.minimumMinorUnits ?? 0} max="999999999999999"
-            value={posted?.get("minorUnits") ?? latest?.minor_units ?? rate.minorUnits} required />
+        <label>Amount (EUR)
+          <input name="amount_eur" inputmode="decimal" pattern="[0-9]{1,15}([.,][0-9]{1,2})?" maxlength="18"
+            value={posted?.get("amount_eur") ?? commercialMinorToAmount(Number(latest?.minor_units ?? rate.minorUnits), "EUR")} required />
         </label>
         <label>Effective from <input type="date" name="effectiveFrom" value={posted?.get("effectiveFrom") ?? latest?.effective_from ?? ""} required /></label>
         <label>Effective through <input type="date" name="effectiveThrough" value={posted?.get("effectiveThrough") ?? latest?.effective_through ?? ""} /></label>
