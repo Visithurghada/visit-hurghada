@@ -2,6 +2,12 @@
 
 Updated 2026-12-08. See [migration evidence](wordpress-astro-migration.md) for architectural decisions, feature history and cutover checks.
 
+## Owner scope decision — 2026-12-21
+
+Liveaboard reservations will use a separate booking system. The Visit Hurghada booking release covers activities, excursions and private transfers only. Keep the existing Liveaboard informational/inquiry content, SEO identities, source and isolated synthetic regression coverage; do not activate or extend Liveaboard operational booking on this hosting target. Once a separate application and its customer-facing URL are approved, promotion may link to it. Do not invent a URL or share customer databases, credentials, sessions or payment ledgers. The separate project needs its own release, supplier and security acceptance.
+
+Ordinary checkout and server booking intake reject the registered Liveaboard identity and any tour explicitly tagged with its booking module, regardless of accidentally enabled rates or availability. Hostinger already forces the private Liveaboard feature flag off. Historical notes below describe preserved development, not new launch requirements. Continue supplier and pricing verification, bilingual documents, customer portal and notification review, hosted protection and restore before requesting exact-revision public authorization.
+
 ## Implemented
 
 - Astro serves the existing international routing and SEO architecture. The approved English and German Transfers and Contact pages have public routes. Other content and redirects use independent gates. Hosting-level HTTP redirects remain a cutover task.

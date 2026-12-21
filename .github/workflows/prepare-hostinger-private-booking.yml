@@ -7,6 +7,7 @@ on:
       - feature/hostinger-synthetic-manual-payments
       - feature/staff-eur-payment-input
       - feature/customer-document-layout
+      - feature/separate-liveaboard-scope
   workflow_dispatch:
     inputs:
       origin:

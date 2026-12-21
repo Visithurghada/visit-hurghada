@@ -1,3 +1,4 @@
+import { isSeparateLiveaboard } from "../lib/booking-checkout-eligibility.ts";
 import type { LiveaboardSnapshot } from "./liveaboard-reservations.ts";
 import business from "../data/business-config.json" with { type: "json" };
 import {
@@ -45,6 +46,8 @@ function validateExperienceIntake(
   input: BookingRequestInput,
   now: Date
 ): ExperienceIntake | null {
+  const tourId = input?.draft?.experience?.tourId;
+  if (typeof tourId === "string" && isSeparateLiveaboard(tourId, dependencies.draft.tours[tourId])) return null;
   const result = validateBookingRequest(dependencies, input, { now });
   if (!result.valid || result.legal?.status !== "verified" || !result.draft?.draft || !result.draft.quotation) {
     return null;

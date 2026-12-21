@@ -25,7 +25,7 @@ test("Liveaboard module remains inactive", () => {
 
 test("Liveaboard uses dedicated reservation model", () => {
   assert.equal(config.currentBookingModel, "inquiry-only");
-  assert.equal(config.targetBookingModel, "internal-liveaboard");
+  assert.equal(config.targetBookingModel, "separate-liveaboard-system");
   assert.equal(booking.bookingModule, "liveaboard");
   assert.equal(booking.inquiryOnly, true);
   assert.equal(booking.bookingEnabled, false);
