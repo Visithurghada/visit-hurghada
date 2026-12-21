@@ -112,8 +112,8 @@ async function verify() {
         assert.equal((await send('/admin/commercial/', 'POST', { ...staffHeaders, Origin: origin })).status, 405);
         // Only the isolated synthetic payment profile can manage existing commercial rehearsal slots.
         const [[baseline]] = await database.query("SELECT (SELECT COUNT(*) FROM admin_availability_days) AS days,(SELECT COUNT(*) FROM admin_availability_audit) AS audits,(SELECT COUNT(*) FROM booking_requests) AS bookings,(SELECT COUNT(*) FROM booking_manual_payment_events) AS payment_events");
-        const future = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
-        const unseeded = new Date(Date.now() + 8 * 86400000).toISOString().slice(0, 10);
+        const future = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+        const unseeded = new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10);
         const day = ['11809', 'shared', future];
         await database.execute("INSERT INTO admin_availability_days (product_id,booking_mode,travel_date,blocked,revision) VALUES (?,?,?,0,1)", day);
         await database.execute("INSERT INTO admin_availability_departures (product_id,booking_mode,travel_date,departure,capacity,minimum_party,cutoff_hours) VALUES (?,?,?,'09:00',6,1,24)", day);

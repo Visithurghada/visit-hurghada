@@ -50,15 +50,27 @@ export async function checkInventoryForApproval(connection: PoolConnection,
   const day: Day = [tourId, mode, date];
   // The reviewer owns this day lock until the decision commits. All capacity edits take
   // the same lock, and READ COMMITTED lets the allocation query see the previous winner.
-  const state = await lockDay(connection, day);
+  const rehearsal = hostingerPaymentRehearsalEnabled();
+  const state = rehearsal
+    ? (await connection.execute<RowDataPacket[]>(
+      `SELECT blocked, revision FROM admin_availability_days WHERE ${dayKey} FOR UPDATE`, day))[0][0]
+    : await lockDay(connection, day);
+  if (rehearsal) {
+    if (!state || !rehearsalAvailabilityProduct(tourId, mode)) return "inventory-blocked";
+    const [[seed]] = await connection.execute<RowDataPacket[]>(
+      `SELECT operator_id, JSON_VALUE(change_data, '$.source') AS source
+       FROM admin_availability_audit WHERE ${dayKey} AND revision = 1`, day);
+    if (seed?.operator_id !== "synthetic-commercial-fixture" || !/^REHEARSAL-COMMERCIAL-/.test(seed.source ?? ""))
+      return "inventory-blocked";
+  }
   if (state.blocked) return "inventory-blocked";
   const departure = request.quotation.departure;
-  if (!departure) return;
+  if (!departure) return rehearsal ? "inventory-blocked" : undefined;
   const slot: Slot = [...day, departure];
   const [[capacity]] = await connection.execute<(Departure & RowDataPacket)[]>(
     `SELECT capacity, minimum_party, cutoff_hours FROM admin_availability_departures
      WHERE ${dayKey} AND departure = ? AND capacity IS NOT NULL FOR UPDATE`, slot);
-  if (!capacity) return;
+  if (!capacity) return rehearsal ? "inventory-blocked" : undefined;
   const departureAt = localDepartureToUtc(date, departure, checkoutDependencies.policies.timezone);
   if (!departureAt || departureAt.getTime() <= (quoteTime ?? new Date()).getTime() + capacity.cutoff_hours * 3600000) {
     return "inventory-cutoff";
