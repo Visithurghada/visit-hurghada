@@ -1,5 +1,6 @@
 ---
 import { randomUUID } from "node:crypto";
+import { minorToEuro, normalizeEuroForm } from "./admin-euro-input";
 import { applySyntheticWebhook, createSyntheticPayment, getSyntheticPayment, signSyntheticEvent, syntheticPaymentsEnabled } from "./synthetic-payments";
 import { bookingTotalMinor, getManualPayment, manualPaymentNote, manualPaymentScope, manualPaymentWritesAllowed, recordManualPayment } from "./manual-payments";
 import { appendManualPaymentEvent, flexiblePaymentNote, getFlexiblePayment, paymentLabel, readManualPaymentEvent } from "./flexible-manual-payments";
@@ -83,7 +84,8 @@ try {
         if (!flexiblePaymentWritesAllowed() || session.role !== "administrator") {
           return respond(403, "Payment administration restricted");
         }
-        const event = readManualPaymentEvent(form);
+        const normalized = normalizeEuroForm(form, "amount_eur", "amount", form.get("kind") === "correction");
+        const event = normalized && readManualPaymentEvent(normalized);
         if (!event) return respond(422, "Verified accounting evidence and valid transaction details are required");
         const result = await appendManualPaymentEvent(pool, reference, event, session.id);
         if (result === "invalid") return respond(422, "Transaction exceeds the reservation or cannot adjust the selected event");
@@ -94,7 +96,9 @@ try {
         const scope = action === "record-manual-payment" ? "external" : "rehearsal";
         if (paymentScope !== scope || !manualPaymentWritesAllowed(scope) || session.role !== "administrator") return respond(403, "Payment administration restricted");
         if (form.get("received") !== "confirmed") return respond(422, "Verify that the full amount was received");
-        const result = await recordManualPayment(pool, reference, session.id, form.get("amount") ?? "", form.get("evidence") ?? "");
+        const normalized = normalizeEuroForm(form, "amount_eur", "amount");
+        if (!normalized) return respond(422, "Enter a valid EUR amount with at most two decimal places");
+        const result = await recordManualPayment(pool, reference, session.id, normalized.get("amount") ?? "", form.get("evidence") ?? "");
         if (result === "invalid") return respond(422, "An approved booking, its exact EUR amount, and a valid evidence reference are required");
         if (result === "conflict") return respond(409, "This evidence or booking has a conflicting payment record");
         return respond(303, null, root + reference.toLowerCase() + "/");
@@ -358,7 +362,7 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
               {flexiblePaymentWritesAllowed() && <form method="post" class="filters">
                 <input type="hidden" name="csrf" value={session.csrf} />
                 <label>Transaction type <select name="kind">{liveaboardStatus?.status !== "cancelled" && <option value="payment">Payment</option>}<option value="refund">Refund</option><option value="correction">Correction</option></select></label>
-                <label>Amount in EUR cents <input name="amount" inputmode="numeric" pattern="[0-9]{1,12}" /></label>
+                <label>Amount (EUR) <input name="amount_eur" inputmode="decimal" pattern="[0-9]{1,10}([.,][0-9]{1,2})?" placeholder="12.00" maxlength="13" /><small>Enter euros, e.g. 12.00. Leave blank for corrections.</small></label>
                 <label>Related transaction <select name="related"><option value="">None</option>
                   {flexible.entries.filter(entry => entry.kind !== "correction").map(entry => <option value={entry.event_id}>#{entry.event_id} · {paymentLabel(entry.kind, "en")}</option>)}
                 </select></label>
@@ -376,8 +380,8 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
             {manualPayment ? <p>{paymentScope === "rehearsal" ? "Reconciled in rehearsal" : "Full payment verified"} · {currency.format(Number(manualPayment.amount_minor) / 100)} · {manualPayment.evidence_ref} · {manualPayment.recorded_by} · <time datetime={manualPayment.recorded_at.toISOString()}>{manualPayment.recorded_at.toISOString()}</time></p>
               : manualPaymentWritesAllowed(paymentScope) ? <form method="post">
                 <input type="hidden" name="csrf" value={session.csrf} />
-                <label>Amount in EUR cents <input name="amount" inputmode="numeric" pattern="[0-9]{1,12}" required
-                  value={paymentScope === "external" ? bookingTotalMinor(request) : undefined} /></label>
+                <label>Amount (EUR) <input name="amount_eur" inputmode="decimal" pattern="[0-9]{1,10}([.,][0-9]{1,2})?" placeholder="12.00" maxlength="13" required
+                  value={paymentScope === "external" ? minorToEuro(bookingTotalMinor(request)) : undefined} /></label>
                 <label>{paymentScope === "rehearsal" ? "Fixture evidence reference" : "Accounting evidence reference"}
                   <input name="evidence" maxlength="64" required /></label>
                 <label class="attest"><input type="checkbox" name="received" value="confirmed" required />
