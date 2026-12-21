@@ -110,9 +110,59 @@ async function verify() {
         assert.match(commercial.text, /airport:hurghada/);
         assert.match(commercial.text, /No active assignments/);
         assert.equal((await send('/admin/commercial/', 'POST', { ...staffHeaders, Origin: origin })).status, 405);
+        // Only the isolated synthetic payment profile can manage existing commercial rehearsal slots.
+        const [[baseline]] = await database.query("SELECT (SELECT COUNT(*) FROM admin_availability_days) AS days,(SELECT COUNT(*) FROM admin_availability_audit) AS audits,(SELECT COUNT(*) FROM booking_requests) AS bookings,(SELECT COUNT(*) FROM booking_manual_payment_events) AS payment_events");
+        const future = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+        const unseeded = new Date(Date.now() + 8 * 86400000).toISOString().slice(0, 10);
+        const day = ['11809', 'shared', future];
+        await database.execute("INSERT INTO admin_availability_days (product_id,booking_mode,travel_date,blocked,revision) VALUES (?,?,?,0,1)", day);
+        await database.execute("INSERT INTO admin_availability_departures (product_id,booking_mode,travel_date,departure,capacity,minimum_party,cutoff_hours) VALUES (?,?,?,'09:00',6,1,24)", day);
+        await database.execute("INSERT INTO admin_availability_audit (product_id,booking_mode,travel_date,revision,operator_id,occurred_at,change_data) VALUES (?,?,?,1,'synthetic-commercial-fixture',UTC_TIMESTAMP(3),?)",
+          [...day, JSON.stringify({ action: 'capacity', source: 'REHEARSAL-COMMERCIAL-CI', departure: '09:00' })]);
+        const calendar = '/admin/availability/?view=day&product=11809&mode=shared&date=' + future;
+        assert.equal((await send(calendar, 'GET')).status, 401);
+        const view = await send(calendar, 'GET', staffHeaders);
+        assert.equal(view.status, 200);
+        assert.match(view.text, /PRIVATE SIMULATION/);
+        assert.match(view.text, /Synthetic configured inventory/);
+        assert.match(view.text, /6 available of 6/);
+        const csrf = /name="csrf" value="([^"]+)"/.exec(view.text)?.[1];
+        assert.ok(csrf);
+        const edit = (values, path = calendar, requestOrigin = origin) => {
+          const body = new URLSearchParams({ csrf, revision: '1', action: 'capacity', departure: '09:00', capacity: '5',
+            minimum_party: '1', cutoff_hours: '24', source: 'REHEARSAL-CALENDAR-CI', ...values }).toString();
+          return send(path, 'POST', { ...staffHeaders, Origin: requestOrigin, 'Content-Type': 'application/x-www-form-urlencoded',
+            'Content-Length': Buffer.byteLength(body) }, body);
+        };
+        assert.equal((await edit({ csrf: 'invalid' })).status, 403);
+        assert.equal((await edit({}, calendar, 'https://other.example.test')).status, 403);
+        assert.equal((await edit({ source: 'Real supplier evidence' })).status, 403);
+        assert.equal((await edit({ action: 'manual', departure: '10:00' })).status, 403);
+        assert.equal((await edit({}, calendar.replace(future, unseeded))).status, 403);
+        assert.equal((await edit({ departure: '05:00' }, calendar.replace('11809', '3072').replace('shared', 'private'))).status, 403);
+        assert.equal((await edit({})).status, 303);
+        assert.equal((await edit({})).status, 409);
+        assert.equal((await edit({ action: 'block', revision: '2' })).status, 303);
+        const blocked = await send(calendar, 'GET', staffHeaders);
+        assert.match(blocked.text, /Blocked/);
+        assert.equal((await edit({ action: 'unblock', revision: '3' })).status, 303);
+        assert.equal((await edit({ action: 'manual', revision: '4' })).status, 303);
+        assert.equal((await edit({ revision: '5', capacity: '6' })).status, 303);
+        const [[saved]] = await database.execute("SELECT d.revision,d.blocked,s.capacity FROM admin_availability_days d JOIN admin_availability_departures s USING(product_id,booking_mode,travel_date) WHERE d.product_id=? AND d.booking_mode=? AND d.travel_date=?", day);
+        assert.equal(Number(saved.revision), 6);
+        assert.equal(Number(saved.blocked), 0);
+        assert.equal(Number(saved.capacity), 6);
+        const [[counts]] = await database.query("SELECT (SELECT COUNT(*) FROM admin_availability_days) AS days,(SELECT COUNT(*) FROM admin_availability_audit) AS audits,(SELECT COUNT(*) FROM booking_requests) AS bookings,(SELECT COUNT(*) FROM booking_manual_payment_events) AS payment_events");
+        assert.equal(Number(counts.days), Number(baseline.days) + 1);
+        assert.equal(Number(counts.audits), Number(baseline.audits) + 6);
+        assert.equal(Number(counts.bookings), Number(baseline.bookings));
+        assert.equal(Number(counts.payment_events), Number(baseline.payment_events));
+
       } finally {
         await database.end();
       }
+    } else {
+      assert.equal((await send('/admin/availability/', 'GET', { ...spoof, Cookie: cookie.split(';')[0] })).status, 404);
     }
     // Spoofed client addresses cannot reset the persisted login limit.
     for (let i = 1; i < 8; i++) {

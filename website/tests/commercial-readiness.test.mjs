@@ -104,3 +104,46 @@ test("synthetic supplier, cost, terms or inventory remain commercial evidence ga
   assert.ok(isolated.gaps.includes("Private simulation only; verified commercial evidence required"));
   assert.equal(isolated.rehearsalEvidence, false);
 });
+
+test("hosted inventory permits only pre-seeded rehearsal slots; ordinary hosted staging stays closed", async () => {
+  const { inventoryEnabled, rehearsalAvailabilityProduct, saveAvailability } = await import("../src/server/admin-availability.ts");
+  const env = {
+    VH_HOSTINGER_BOOKING_RUNTIME: "https://booking-payment-test.example.test",
+    VH_HOSTINGER_PAYMENT_REHEARSAL: "0", BOOKING_DB_HOST: "127.0.0.1",
+    BOOKING_DB_NAME: "vhbookingpay", BOOKING_INVENTORY_ENABLED: "1"
+  };
+  const old = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
+  Object.assign(process.env, env);
+  try {
+    assert.equal(inventoryEnabled(), false);
+    process.env.VH_HOSTINGER_PAYMENT_REHEARSAL = "1";
+    assert.equal(inventoryEnabled(), true);
+    assert.ok(rehearsalAvailabilityProduct("11809", "shared"));
+    assert.ok(rehearsalAvailabilityProduct("3072", "shared"));
+    assert.ok(!rehearsalAvailabilityProduct("3072", "private"));
+    assert.ok(!rehearsalAvailabilityProduct("11911", "shared"));
+    const edit = { action: "capacity", revision: 1, source: "REHEARSAL-TEST", departure: "09:00", returnDate: null,
+      settings: { capacity: 6, minimum_party: 1, cutoff_hours: 24 } };
+    const day = ["11809", "shared", "2026-12-28"];
+    for (const [name, rows, patch, selection] of [
+      ["non-rehearsal source", [], { source: "Real supplier" }, day],
+      ["other product", [], {}, ["11911", "shared", day[2]]],
+      ["missing day", [[]], {}, day],
+      ["missing audit provenance", [[{ blocked: 0, revision: 1 }], []], {}, day],
+      ["different seed actor", [[{ blocked: 0, revision: 1 }], [{ operator_id: "other", source: "REHEARSAL-COMMERCIAL-CI" }]], {}, day],
+      ["unseeded departure", [[{ blocked: 0, revision: 1 }], [{ operator_id: "synthetic-commercial-fixture", source: "REHEARSAL-COMMERCIAL-CI" }], []], {}, day]
+    ]) {
+      const statements = [];
+      let released = false;
+      const connection = { async query() {}, async beginTransaction() {}, async rollback() {}, release() { released = true; },
+        async execute(sql) { statements.push(sql); return [rows.shift() ?? []]; } };
+      assert.equal(await saveAvailability({ async getConnection() { return connection; } }, selection, { ...edit, ...patch }, "fixture-admin"), "rehearsal-scope", name);
+      assert.ok(statements.every(statement => statement.startsWith("SELECT")), name);
+      assert.ok(released);
+    }
+  } finally {
+    for (const [key, value] of Object.entries(old)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});

@@ -1,3 +1,4 @@
+import { hostingerPaymentRehearsalEnabled } from "./payment-mode.ts";
 import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
 import {
   addCalendarDays, getLocalDate, getSchedule, getWeekday, localDepartureToUtc, type BookingMode
@@ -5,13 +6,19 @@ import {
 import { checkoutDependencies } from "../lib/checkout-dependencies.ts";
 import type { PendingBookingRequest } from "./booking-request-intake.ts";
 
-export const inventoryEnabled = () => process.env.BOOKING_INVENTORY_ENABLED === "1";
+export const inventoryEnabled = () => hostingerPaymentRehearsalEnabled() ||
+  (!process.env.VH_HOSTINGER_BOOKING_RUNTIME && process.env.BOOKING_INVENTORY_ENABLED === "1");
 
 type Day = [product: string, mode: BookingMode, date: string];
 type Slot = [...Day, departure: string];
 type Departure = { capacity: number; minimum_party: number; cutoff_hours: number };
 type Edit = { action: "block" | "unblock" | "manual" | "capacity"; revision: number; source: string;
   departure: string; returnDate: string | null; settings: Departure };
+
+const rehearsalProducts = new Set(["11809", "3072"]);
+export function rehearsalAvailabilityProduct(product: string, mode: BookingMode) {
+  return rehearsalProducts.has(product) && mode === "shared";
+}
 
 const dayKey = "product_id = ? AND booking_mode = ? AND travel_date = ?";
 const selection = (field: string) => `JSON_VALUE(r.payload, '$.draft.experience.${field}')`;
@@ -99,8 +106,30 @@ export async function saveAvailability(pool: Pool, day: Day, edit: Edit, operato
   try {
     await connection.query("SET TRANSACTION ISOLATION LEVEL READ COMMITTED");
     await connection.beginTransaction();
-    const current = await lockDay(connection, day);
-    if (current.revision !== edit.revision) return "stale";
+    const rehearsal = hostingerPaymentRehearsalEnabled();
+    if (rehearsal && (!rehearsalAvailabilityProduct(day[0], day[1]) ||
+        !/^REHEARSAL-[A-Z0-9-]{1,100}$/.test(edit.source) || edit.returnDate !== null)) return "rehearsal-scope";
+    const current = rehearsal
+      ? (await connection.execute<RowDataPacket[]>(
+        `SELECT blocked, revision FROM admin_availability_days WHERE ${dayKey} FOR UPDATE`, day))[0][0]
+      : await lockDay(connection, day);
+    if (rehearsal) {
+      // Only a pre-seeded, explicitly synthetic day can be edited. The lock makes
+      // the provenance and revision checks part of the same transaction.
+      if (!current) return "rehearsal-scope";
+      const [[seed]] = await connection.execute<RowDataPacket[]>(
+        `SELECT operator_id, JSON_VALUE(change_data, '$.source') AS source
+          FROM admin_availability_audit WHERE ${dayKey} AND revision = 1`, day);
+      if (seed?.operator_id !== "synthetic-commercial-fixture" ||
+          !/^REHEARSAL-COMMERCIAL-/.test(seed.source ?? "")) return "rehearsal-scope";
+      if (edit.action === "capacity" || edit.action === "manual") {
+        const [[departure]] = await connection.execute<RowDataPacket[]>(
+          `SELECT departure FROM admin_availability_departures WHERE ${dayKey} AND departure = ? FOR UPDATE`,
+          [...day, edit.departure]);
+        if (!departure) return "rehearsal-scope";
+      }
+    }
+    if (!current || current.revision !== edit.revision) return "stale";
     const slot: Slot = [...day, edit.departure];
     if (edit.action === "capacity" || edit.action === "manual") {
       const { capacity, minimum_party, cutoff_hours } = edit.settings;
