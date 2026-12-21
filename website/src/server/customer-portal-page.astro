@@ -37,7 +37,9 @@ let booking: Awaited<ReturnType<typeof getAdminBooking>> = null;
 let changes: Awaited<ReturnType<typeof getCustomerChanges>> = [];
 let reference: string | null = null;
 let error = "";
-const paymentNote = () => flexible ? flexiblePaymentNote(language) : manual ? manualPaymentNote(manual.scope, language)
+const paymentNote = () => flexible?.rehearsal
+  ? label("Simulation only. No payment is due.", "Nur Simulation. Es ist keine Zahlung fällig.")
+  : flexible ? flexiblePaymentNote(language) : manual ? manualPaymentNote(manual.scope, language)
   : payment ? manualPaymentNote("rehearsal", language) : undefined;
 try {
   const pool = getAdminPool();
@@ -177,6 +179,7 @@ const printable = liveaboard?.status === "cancelled" ? cancelledPaymentNote(lang
         </dl>
         {flexible && <section aria-label={label("Agreed payment terms", "Vereinbarte Zahlungsbedingungen")}>
           <h2>{label("Agreed payment terms", "Vereinbarte Zahlungsbedingungen")}</h2>
+          {flexible.rehearsal && <p>{paymentNote()}</p>}
           <dl>
             <dt>{label("Status", "Status")}</dt><dd>{paymentLabel(flexible.summary.payment_status, language)}</dd>
             <dt>{label("Net paid", "Netto bezahlt")}</dt><dd>{paymentAmount(flexible.summary.net_minor)}</dd>

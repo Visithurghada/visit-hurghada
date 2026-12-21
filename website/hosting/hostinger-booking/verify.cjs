@@ -85,6 +85,25 @@ async function verify() {
     for (const attribute of [/; Secure/i, /; HttpOnly/i, /; SameSite=Strict/i, /; Path=\/(?:;|$)/i]) assert.match(cookie, attribute);
     assert.ok(!/; Domain=/i.test(cookie));
     assert.equal((await send('/admin/bookings/', 'GET', { ...spoof, Cookie: cookie.split(';')[0] })).status, 200);
+    if (process.env.HOSTINGER_BOOKING_PAYMENT_REHEARSAL === '1') {
+      const { createConnection } = require('mysql2/promise');
+      const database = await createConnection({ host: '127.0.0.1', user: process.env.BOOKING_DB_USER,
+        database: process.env.BOOKING_DB_NAME, password: process.env.BOOKING_DB_PASSWORD });
+      try {
+        const [[{ reference }]] = await database.execute('SELECT reference FROM booking_requests WHERE request_key=?',
+          ['hostinger-payment-rehearsal-full']);
+        const staffHeaders = { ...spoof, Cookie: cookie.split(';')[0] };
+        const detail = await send('/admin/bookings/' + reference + '/', 'GET', staffHeaders);
+        assert.equal(detail.status, 200);
+        assert.match(detail.text, /Private simulation/);
+        assert.match(detail.text, /Record transaction/);
+        const policies = await send('/admin/suppliers/', 'GET', staffHeaders);
+        assert.equal(policies.status, 200);
+        assert.match(policies.text, /approve-payment-policy/);
+      } finally {
+        await database.end();
+      }
+    }
     // Spoofed client addresses cannot reset the persisted login limit.
     for (let i = 1; i < 8; i++) {
       assert.equal((await send('/admin/bookings/', 'POST',

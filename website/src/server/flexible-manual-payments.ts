@@ -1,6 +1,6 @@
 import type { Pool, RowDataPacket } from "mysql2/promise";
 import { isBookingReference } from "./booking-review.ts";
-import { flexibleTermsEnabled, manualPaymentScope, manualPaymentWritesAllowed } from "./payment-mode.ts";
+import { flexiblePaymentWritesAllowed, hostingerPaymentRehearsalEnabled, manualPaymentScope, syntheticPaymentRehearsalBooking } from "./payment-mode.ts";
 import type { PaymentStatus } from "./payment-terms.ts";
 
 type Kind = "payment" | "refund" | "correction";
@@ -23,7 +23,7 @@ type Entry = RowDataPacket & {
   recorded_by: string;
   recorded_at: Date;
 };
-export type FlexiblePayment = { summary: Summary; entries: Entry[] };
+export type FlexiblePayment = { summary: Summary; entries: Entry[]; rehearsal: boolean };
 type EventInput = { kind: Kind; amount: number; related: number | null; evidence: string; reason: string };
 
 export function readManualPaymentEvent(form: URLSearchParams): EventInput | null {
@@ -42,16 +42,20 @@ export function readManualPaymentEvent(form: URLSearchParams): EventInput | null
 }
 
 export async function getFlexiblePayment(pool: Pool, reference: string, staff = false): Promise<FlexiblePayment | null> {
-  if (manualPaymentScope() !== "external" || !isBookingReference(reference)) return null;
+  const rehearsal = hostingerPaymentRehearsalEnabled();
+  if ((!rehearsal && manualPaymentScope() !== "external") || !isBookingReference(reference)) return null;
   // Fetch balances and history in one consistent MariaDB read. Public document models never receive internal audit fields.
   const audit = staff ? ",e.evidence_ref,e.reason,e.recorded_by" : "";
+  const fixture = rehearsal ? ",r.payload AS rehearsal_payload" : "";
   const [rows] = await pool.execute<(Summary & Entry)[]>(
-    `SELECT p.*,e.event_id,e.kind,e.delta_minor,e.related_event,e.recorded_at${audit}
+    `SELECT p.*,e.event_id,e.kind,e.delta_minor,e.related_event,e.recorded_at${audit}${fixture}
       FROM booking_requests r JOIN booking_flexible_payment_summary p USING(request_key)
       LEFT JOIN booking_manual_payment_events e USING(request_key)
       WHERE r.reference = ? ORDER BY e.event_id`, [reference.toLowerCase()]);
   const [summary] = rows;
-  return summary ? { summary, entries: rows.filter(row => row.event_id !== null) } : null;
+  if (!summary || (rehearsal && !syntheticPaymentRehearsalBooking(summary.request_key, summary.rehearsal_payload))) return null;
+  if (rehearsal) for (const row of rows) delete row.rehearsal_payload;
+  return { summary, entries: rows.filter(row => row.event_id !== null), rehearsal };
 }
 
 function computeDelta(event: EventInput, entries: Entry[]) {
@@ -68,13 +72,15 @@ function computeDelta(event: EventInput, entries: Entry[]) {
 }
 
 export async function appendManualPaymentEvent(pool: Pool, reference: string, event: EventInput, operator: string) {
-  if (!flexibleTermsEnabled() || !manualPaymentWritesAllowed("external") || !isBookingReference(reference)) return "invalid";
+  const rehearsal = hostingerPaymentRehearsalEnabled();
+  if (!flexiblePaymentWritesAllowed() || !isBookingReference(reference) ||
+    (rehearsal !== /^REHEARSAL-[A-Z0-9._/-]+$/.test(event.evidence))) return "invalid";
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
     const [[booking]] = await connection.execute<RowDataPacket[]>(
-      "SELECT request_key, JSON_QUERY(payload,'$.liveaboard') IS NOT NULL AS liveaboard FROM booking_requests WHERE reference = ? FOR UPDATE", [reference.toLowerCase()]);
-    if (!booking) return "invalid";
+      "SELECT request_key, payload, JSON_QUERY(payload,'$.liveaboard') IS NOT NULL AS liveaboard FROM booking_requests WHERE reference = ? FOR UPDATE", [reference.toLowerCase()]);
+    if (!booking || (rehearsal && !syntheticPaymentRehearsalBooking(booking.request_key, booking.payload))) return "invalid";
     const [[summary]] = await connection.execute<Summary[]>(
       "SELECT * FROM booking_flexible_payment_summary WHERE request_key = ?", [booking.request_key]);
     if (!summary) return "invalid";

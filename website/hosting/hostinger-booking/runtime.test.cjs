@@ -29,6 +29,21 @@ test('origin and database identities are pinned and cannot cross environments', 
   }
 });
 
+test('payment rehearsal is opt-in and requires its own database and application account', () => {
+  const ordinary = {
+    HOSTINGER_BOOKING_ORIGIN: origin.origin, HOSTINGER_BOOKING_PASSWORD: password,
+    BOOKING_DB_HOST: '127.0.0.1', BOOKING_DB_NAME: 'u12345_vhbookingstag2',
+    BOOKING_DB_USER: 'u12345_vhbookingapp2', BOOKING_DB_PASSWORD: 'local-db-fixture-password'
+  };
+  const isolated = { ...ordinary, BOOKING_DB_NAME: 'u12345_vhbookingpay', BOOKING_DB_USER: 'u12345_vhbookingpay' };
+  const enabled = { HOSTINGER_BOOKING_PAYMENT_REHEARSAL: '1' };
+  assert.equal(readConfig(ordinary, origin.origin).paymentRehearsal, false);
+  assert.throws(() => readConfig(isolated, origin.origin));
+  assert.throws(() => readConfig({ ...ordinary, ...enabled }, origin.origin));
+  assert.throws(() => readConfig({ ...isolated, ...enabled, BOOKING_DB_USER: ordinary.BOOKING_DB_USER }, origin.origin));
+  assert.equal(readConfig({ ...isolated, ...enabled }, origin.origin).paymentRehearsal, true);
+});
+
 test('schema grants reject delegation, extra schemas, roles, and wildcard names', () => {
   const config = { database: 'u123_vhbookingstag2', user: 'u123_vhbookingapp2' };
   const identity = 'u123_vhbookingapp2@localhost';

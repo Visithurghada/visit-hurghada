@@ -134,8 +134,10 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
     note: kind === "invoice-specimen"
       ? text("Test document only. No amount is due and no tax invoice has been issued.",
         "Nur ein Testdokument. Es ist kein Betrag fällig und es wurde keine Steuerrechnung ausgestellt.")
+      : flexible?.rehearsal ? text("Simulation only. No payment is due. Travel times are local to Egypt.",
+        "Nur Simulation. Es ist keine Zahlung fällig. Reisezeiten sind ägyptische Ortszeit.")
       : text("Travel times are local to Egypt.", "Reisezeiten sind ägyptische Ortszeit."),
-    watermark: payment || manual?.scope === "rehearsal" || (booking.product === "experience" && (booking.privateCatalogReleaseId || booking.liveaboard))
+    watermark: flexible?.rehearsal || payment || manual?.scope === "rehearsal" || (booking.product === "experience" && (booking.privateCatalogReleaseId || booking.liveaboard))
       ? "PRIVATE SIMULATION" : null,
     rows: rows.map(([key, value]) => [key, clean(value)] as const)
   };

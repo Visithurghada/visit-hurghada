@@ -1,5 +1,5 @@
 import type { Pool, PoolConnection, RowDataPacket } from "mysql2/promise";
-import { flexibleTermsEnabled } from "./payment-mode.ts";
+import { flexibleTermsEnabled, hostingerPaymentRehearsalEnabled, syntheticPaymentRehearsalBooking } from "./payment-mode.ts";
 import { decideLiveaboardHold } from "./liveaboard-reservations.ts";
 import { snapshotPaymentTerms } from "./payment-terms.ts";
 import { calculateCheckout } from "../lib/booking-checkout.ts";
@@ -133,6 +133,8 @@ export async function reviewBooking(pool: Pool, action: BookingReviewAction, ref
     if (!request || (options.product && request.product !== options.product)) {
       return { status: "not-found" } as const;
     }
+    if (action !== "status" && hostingerPaymentRehearsalEnabled() &&
+        !syntheticPaymentRehearsalBooking(row.request_key, request)) return { status: "not-found" } as const;
     const table = request.product === "transfer" ? "transfer_booking_decisions" : "experience_booking_decisions";
     const [decisions] = await connection.execute<RowDataPacket[]>(
       `SELECT decision FROM ${table} WHERE request_key = ? FOR UPDATE`, [row.request_key]
