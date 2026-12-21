@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { connectBookingDatabase } from "../src/server/booking-database.ts";
-import { renderBookingPdf } from "../src/server/booking-pdfs.ts";
+import { bookingPdfLocalDate, renderBookingPdf } from "../src/server/booking-pdfs.ts";
 import { receiveBookingRequest } from "../src/server/booking-request-intake.ts";
 import { createBookingRequestStore } from "../src/server/booking-request-store.ts";
 import { getCatalogRate, getCatalogRates } from "../src/server/admin-pricing-catalog.ts";
@@ -803,14 +803,15 @@ try {
   await pdfText(germanPortal, "voucher", /Reisegutschein/);
   const enConfirmation = await pdfText(portal, "confirmation", /Booking confirmation/);
   assert.match(enConfirmation, /256[.]90/);
-  assert.ok(enConfirmation.includes(day));
+  assert.ok(enConfirmation.includes(bookingPdfLocalDate(day, "en")));
   for (const [title, continued] of [["Booking confirmation", "continued"], ["Buchungsbestätigung", "Fortsetzung"]]) {
     const longDocument = await renderBookingPdf({ title, continued, watermark: "PRIVATE SIMULATION",
       note: "Synthetic end marker", rows: Array.from({ length: 30 }, (_, index) =>
         ["Synthetic service entry " + index, "Long synthetic service description ä ö ü. ".repeat(12)]) });
     const pages = execFileSync("pdftotext", ["-", "-"], { input: longDocument, encoding: "utf8" }).split("\f").filter(page => page.trim());
     assert.ok(pages.length > 1);
-    assert.ok(pages.slice(1).every(page => page.includes(continued) && page.includes("PRIVATE SIMULATION")));
+    assert.ok(pages.every(page => page.includes("PRIVATE SIMULATION")));
+    assert.ok(pages.slice(1).every(page => page.includes(continued)));
     assert.ok(pages.at(-1).includes("Synthetic end marker"));
   }
 
@@ -953,7 +954,7 @@ try {
     const receipt = await settlementCustomer.request.get(locale + "?pdf=receipt");
     assert.equal(receipt.status(), 200);
     const receiptText = execFileSync("pdftotext", ["-", "-"], { input: await receipt.body(), encoding: "utf8" });
-    assert.match(receiptText, /Verified manual payment|Bestätigter manueller Zahlungseingang/);
+    assert.match(receiptText.replace(/\s+/g, " "), /Verified manual payment|Bestätigter manueller Zahlungseingang/);
     assert.doesNotMatch(receiptText, /CI-LEDGER-0001|PRIVATE SIMULATION/);
     assert.ok(receiptText.includes(settled));
   }

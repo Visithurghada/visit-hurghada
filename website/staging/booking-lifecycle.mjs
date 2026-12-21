@@ -45,10 +45,10 @@ export async function rehearseBookingLifecycle({ origin, page, browser, previewO
 
     const receiptButton = page.getByRole("button", { name: "Record rehearsal receipt" });
     await receiptButton.waitFor();
-    const amount = String(submission.reviewedPrice.baseTotalMinor);
+    const amount_eur = (submission.reviewedPrice.baseTotalMinor / 100).toFixed(2);
     const evidence = "fixture-" + randomUUID();
-    const manual = { action: "record-manual-payment-rehearsal", received: "confirmed", amount, evidence };
-    assert.equal((await adminPost({ ...manual, amount: "1" })).status(), 422);
+    const manual = { action: "record-manual-payment-rehearsal", received: "confirmed", amount_eur, evidence };
+    assert.equal((await adminPost({ ...manual, amount_eur: "0.01" })).status(), 422);
     const duplicates = await Promise.all([adminPost(manual), adminPost(manual)]);
     assert.deepEqual(duplicates.map(response => response.status()), [303, 303]);
     assert.equal((await adminPost({ ...manual, evidence: evidence + "-other" })).status(), 409);
@@ -87,7 +87,7 @@ export async function rehearseBookingLifecycle({ origin, page, browser, previewO
         assert.match(pdf, title);
         assert.match(pdf, /PRIVATE SIMULATION/);
         assert.ok(pdf.includes(reference));
-        assert.ok(pdf.includes((Number(amount) / 100).toFixed(2).replace(".", decimal)));
+        assert.ok(pdf.includes(amount_eur.replace(".", decimal)));
         assert.ok(!pdf.includes(evidence), "Internal staff evidence must stay private");
         if (kind === "round-trip") assert.match(pdf, /19:00/);
       }
