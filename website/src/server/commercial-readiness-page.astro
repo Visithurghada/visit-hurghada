@@ -41,6 +41,7 @@ function terms(policy: Policy) {
 <AdminLayout title="Commercial readiness" section="commercial" {session}>
   <h1>Commercial readiness</h1>
   <p>Review recorded commercial evidence for activities, excursions and directional transfers. This page does not approve or activate anything. Liveaboard is excluded. Synthetic records are not commercial approval.</p>
+  {report.rehearsalEnvironment && <p class="notice simulation"><strong>PRIVATE SIMULATION</strong> — All records in this isolated payment rehearsal are test data. No product can satisfy real commercial evidence requirements here.</p>}
   <p class="notice">Dated assignments and inventory: {report.start} through {report.end} (Egypt dates, excluding today). Configured capacity is not remaining seats or confirmed supplier availability. Base rates and approved revisions are not a booking quote. { !inventoryEnabled() && "Inventory management is currently disabled. " }{ !flexibleTermsEnabled() && "Flexible payment terms are currently disabled." }</p>
   <form method="get" class="filters">
     <label>Product or route <input name="q" value={q} maxlength="100" placeholder="Name, ID or route" /></label>
@@ -51,7 +52,7 @@ function terms(policy: Policy) {
   <p role="status">{rows.length} of {report.rows.length} matching products · {report.rows.filter(row => row.gaps.length).length} with evidence gaps</p>
   {rows.length ? <AdminTable columns={["Product / route", "Selling rates", "Supplier and cost", "Availability", "Payment terms", "Evidence gaps"]} label="Commercial evidence by product">
     {rows.map(row => <tr data-product={row.id}>
-      <td><strong>{row.title}</strong><span>{row.id} · {categories[row.kind]}</span></td>
+      <td><strong>{row.title}</strong><span>{row.id} · {categories[row.kind]}</span>{row.rehearsalEvidence && <strong class="simulation">Rehearsal evidence</strong>}</td>
       <td>
         <span>{row.rates.length} base rates</span>
         {row.rates.length > 0 && <details><summary>View rates and revisions</summary>
@@ -102,6 +103,7 @@ function terms(policy: Policy) {
   td ul { margin: .25rem 0; padding-left: 1.15rem; }
   td li + li { margin-top: .5rem; }
   summary { cursor: pointer; color: #0038b5; }
+  .simulation { color: #8a3512; }
   .gaps { color: #8a3512; }
   a { color: #0038b5; }
   :is(a, summary, input, select, button):focus-visible { outline: 3px solid #b54800; outline-offset: 3px; }

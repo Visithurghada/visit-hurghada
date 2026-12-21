@@ -704,6 +704,7 @@ try {
   assert.match(commercial.headers()["cache-control"], /no-store/);
   const commercialText = await commercial.text();
   assert.match(commercialText, /Synthetic Supplier Cooperative/);
+  assert.match(commercialText, /Private simulation only; verified commercial evidence required/);
   assert.match(commercialText, /EUR 43\.21/);
   assert.match(commercialText, /No unambiguous default payment policy/);
   assert.doesNotMatch(commercialText, /SYNTHETIC-COST-REFERENCE|operations@example.test/);

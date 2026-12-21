@@ -7,7 +7,7 @@ import { transferRoutes } from "../src/lib/private-transfers.ts";
 const products = commercialProducts();
 const activity = products.find(p => p.id === "3072");
 const transfer = products.find(p => p.id === "airport:hurghada");
-const assignment = { product_id: "3072", supplier_id: "supplier-a", name: "Synthetic A", assignment_key: "3072",
+const assignment = { product_id: "3072", supplier_id: "supplier-a", name: "Supplier A", assignment_key: "3072",
   travel_date: null, booking_mode: null, departure: null, currency: "EUR", minor_units: "4321", charging_basis: "per guest" };
 const policy = { scope: "supplier", subject_id: "supplier-a", kind: "percentage",
   deposit_value: 2500, deposit_after_days: 0, balance_before_days: 1 };
@@ -39,7 +39,7 @@ test("recorded product evidence shows gaps without treating missing data as zero
 });
 
 test("payment-policy override takes precedence, and ambiguous or dated assignments require review", () => {
-  const other = { ...assignment, supplier_id: "supplier-b", name: "Synthetic B" };
+  const other = { ...assignment, supplier_id: "supplier-b", name: "Supplier B" };
   const ambiguous = summarizeCommercialProduct(activity, [assignment, other], [capacity], [policy], []);
   assert.ok(ambiguous.gaps.includes("Multiple default suppliers"));
   assert.ok(ambiguous.gaps.includes("No unambiguous default payment policy"));
@@ -85,4 +85,22 @@ test("query is read-only, scoped to selected products and bounded 30-day future 
   assert.ok(calls[1].values.includes("supplier-a"));
   const oversized = { async execute() { return [Array(3001).fill(assignment)]; } };
   await assert.rejects(loadCommercialReadiness(oversized, [activity]), /narrow the review/);
+});
+
+test("synthetic supplier, cost, terms or inventory remain commercial evidence gaps", () => {
+  const cases = [
+    [[{ ...assignment, name: "PRIVATE SIMULATION - Parasailing supplier" }], [capacity], [policy]],
+    [[{ ...assignment, rehearsal_cost: 1 }], [capacity], [policy]],
+    [[assignment], [capacity], [{ ...policy, rehearsal_policy: 1 }]],
+    [[assignment], [{ ...capacity, rehearsal_slots: 1 }], [policy]]
+  ];
+  for (const [suppliers, inventory, policies] of cases) {
+    const row = summarizeCommercialProduct(activity, suppliers, inventory, policies, []);
+    assert.equal(row.rehearsalEvidence, true);
+    assert.ok(row.gaps.includes("Private simulation only; verified commercial evidence required"));
+    assert.equal(row.defaultPolicy.kind, "percentage");
+  }
+  const isolated = summarizeCommercialProduct(activity, [assignment], [capacity], [policy], [], true);
+  assert.ok(isolated.gaps.includes("Private simulation only; verified commercial evidence required"));
+  assert.equal(isolated.rehearsalEvidence, false);
 });
