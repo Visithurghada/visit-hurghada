@@ -32,9 +32,22 @@ export function bookingPdfLocalDate(value: string, language: Language) {
       .format(parsed);
   return date + (time ? ` · ${time}` : "");
 }
-// Deadlines and audit events are instants; keep UTC explicit, but omit technical ISO syntax.
-function instant(value: Date, language: Language) {
-  return bookingPdfLocalDate(value.toISOString().slice(0, 16), language);
+// Stored deadlines and ledger events are absolute instants. Render them in the
+// same Egypt timezone as the customer portal (including seasonal clock changes).
+const egyptClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+});
+export function bookingPdfEgyptInstant(value: Date, language: Language) {
+  const parts = Object.fromEntries(egyptClock.formatToParts(value).map(({ type, value }) => [type, value]));
+  return bookingPdfLocalDate(`${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`, language);
+}
+
+export function bookingPdfFilename(kind: BookingPdfKind, language: Language, transaction: string | null = null) {
+  if (transaction !== null && (kind !== "receipt" || !/^\d{1,15}$/.test(transaction))) {
+    throw new Error("Invalid receipt transaction");
+  }
+  return `visit-hurghada-${kind}${transaction === null ? "" : "-transaction-" + transaction}-${language}.pdf`;
 }
 const clean = (value: string) => value.replace(/[\u0000-\u001f\u007f]/g, " ").trim();
 
@@ -48,7 +61,7 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
   if (kind === "payment-request" && (!payment || manual || flexible || payment.expired || Number(payment.captured_minor))) return null;
   if (kind === "receipt" && !manual && !flexible?.entries.length && !Number(payment?.captured_minor)) return null;
   const selected = transaction ? flexible?.entries.find(entry => String(entry.event_id) === transaction) : null;
-  if (transaction && !selected) return null;
+  if (transaction !== null && (kind !== "receipt" || !selected)) return null;
   if (kind === "invoice-specimen" && manual?.scope !== "rehearsal") return null;
   const current = liveaboard && "status" in liveaboard ? liveaboard : undefined;
   const original = liveaboard && "original" in liveaboard;
@@ -107,16 +120,16 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
       [text("Net paid", "Netto bezahlt"), amount(Number(summary.net_minor))],
       [text("Outstanding", "Offener Betrag"), amount(Number(summary.outstanding_minor))]
     );
-    if (summary.deposit_due) rows.push([text("Deposit due (UTC)", "Anzahlung fällig (UTC)"),
-      `${amount(Number(summary.deposit_minor))} · ${instant(summary.deposit_due, language)}`]);
-    rows.push([summary.deposit_due ? text("Balance due (UTC)", "Restbetrag fällig (UTC)")
-      : text("Full amount due (UTC)", "Gesamtbetrag fällig (UTC)"), instant(summary.balance_due, language)]);
+    if (summary.deposit_due) rows.push([text("Deposit due (Egypt time)", "Anzahlung fällig (Ägypten)"),
+      `${amount(Number(summary.deposit_minor))} · ${bookingPdfEgyptInstant(summary.deposit_due, language)}`]);
+    rows.push([summary.deposit_due ? text("Balance due (Egypt time)", "Restbetrag fällig (Ägypten)")
+      : text("Full amount due (Egypt time)", "Gesamtbetrag fällig (Ägypten)"), bookingPdfEgyptInstant(summary.balance_due, language)]);
     if (kind === "receipt") {
       const reversed = new Set(entries.filter(entry => entry.kind === "correction").map(entry => Number(entry.related_event)));
       for (const entry of (selected ? [selected] : entries)) {
         const correction = reversed.has(Number(entry.event_id)) ? text(" · Corrected", " · Korrigiert") : "";
         transactions.push([`${paymentLabel(entry.kind, language)} #${entry.event_id}${correction}`,
-          instant(entry.recorded_at, language), amount(Number(entry.delta_minor))]);
+          bookingPdfEgyptInstant(entry.recorded_at, language), amount(Number(entry.delta_minor))]);
       }
     }
   } else if (manual) {
@@ -124,7 +137,7 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
       ? text("Simulated manual payment recorded", "Simulierter manueller Zahlungseingang erfasst")
       : text("Verified manual payment", "Bestätigter manueller Zahlungseingang");
     rows.push([recorded, amount(Number(manual.amount_minor))],
-      [text("Recorded at (UTC)", "Erfasst am (UTC)"), instant(manual.recorded_at, language)]);
+      [text("Recorded at (Egypt time)", "Erfasst am (Ägypten)"), bookingPdfEgyptInstant(manual.recorded_at, language)]);
   } else if (payment) {
     const paymentStatus = payment.status === "paid" ? text("Paid", "Bezahlt")
       : payment.status === "refunded" ? text("Refunded", "Erstattet")
@@ -136,7 +149,7 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
       [text("Simulation payment status", "Simulierter Zahlungsstatus"), paymentStatus],
       [text("Amount requested", "Angeforderter Betrag"), amount(Number(payment.amount_minor))]
     );
-    if (kind === "payment-request") rows.push([text("Deadline (UTC)", "Frist (UTC)"), instant(payment.expires_at, language)]);
+    if (kind === "payment-request") rows.push([text("Deadline (Egypt time)", "Frist (Ägypten)"), bookingPdfEgyptInstant(payment.expires_at, language)]);
     if (Number(payment.captured_minor)) rows.push(
       [text("Captured", "Eingegangen"), amount(Number(payment.captured_minor))],
       [text("Refunded", "Erstattet"), amount(Number(payment.refunded_minor))],
@@ -146,6 +159,8 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
   return {
     title: cancelled ? text("Cancellation confirmation", "Stornierungsbestätigung")
       : original ? text("Original booking confirmation", "Ursprüngliche Buchungsbestätigung")
+      : kind === "receipt" && selected ? text(`Payment receipt #${selected.event_id}`, `Zahlungsbeleg #${selected.event_id}`)
+      : kind === "receipt" && flexible ? text("Payment receipt - history", "Zahlungsbeleg - Verlauf")
       : titles[kind][de ? 1 : 0],
     continued: text("continued", "Fortsetzung"),
     note: kind === "invoice-specimen"
@@ -158,9 +173,11 @@ export function bookingPdfModel(kind: BookingPdfKind, language: Language, refere
       ? "PRIVATE SIMULATION" : null,
     paymentStart,
     bookingHeading: text("Reservation details", "Buchungsdetails"),
-    paymentHeading: text("Payment summary", "Zahlungsübersicht"),
-    transactionHeading: text("Transaction history", "Zahlungsverlauf"),
-    transactionColumns: [text("Transaction", "Transaktion"), text("Recorded (UTC)", "Erfasst (UTC)"), text("Amount", "Betrag")] as const,
+    paymentHeading: selected ? text("Current booking payment summary", "Aktuelle Zahlungsübersicht")
+      : text("Payment summary", "Zahlungsübersicht"),
+    transactionHeading: selected ? text("Selected transaction", "Ausgewählte Transaktion")
+      : text("Transaction history", "Zahlungsverlauf"),
+    transactionColumns: [text("Transaction", "Transaktion"), text("Recorded (Egypt time)", "Erfasst (Ägypten)"), text("Amount", "Betrag")] as const,
     transactions: transactions.map(row => row.map(clean) as [string, string, string]),
     outstandingLabel: text("Outstanding", "Offener Betrag"),
     rows: rows.map(([key, value]) => [key, clean(value)] as const)
