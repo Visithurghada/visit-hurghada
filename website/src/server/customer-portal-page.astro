@@ -7,7 +7,7 @@ import {
   customerReference, endCustomerSession, managedBookingOrigin, getCustomerChanges, redeemCustomerCode, submitCustomerChange
 } from "./customer-portal";
 import { getLocalizedExperience } from "../i18n/experience-registry";
-import { bookingPdfModel, isBookingPdfKind, renderBookingPdf } from "./booking-pdfs";
+import { bookingPdfFilename, bookingPdfModel, isBookingPdfKind, renderBookingPdf } from "./booking-pdfs";
 import { getManualPayment, manualPaymentNote } from "./manual-payments";
 import { getSyntheticPayment } from "./synthetic-payments";
 import { flexiblePaymentNote, getFlexiblePayment, paymentLabel } from "./flexible-manual-payments";
@@ -92,7 +92,8 @@ try {
   if (kind) {
     if (!reference || !booking || booking.status !== "approved" || !isBookingPdfKind(kind)) return respond(404, "Not found");
     const transaction = Astro.url.searchParams.get("transaction");
-    if (transaction && (!flexible || kind !== "receipt" || !/^\d{1,15}$/.test(transaction))) return respond(404, "Not found");
+    if (Astro.url.searchParams.getAll("transaction").length > 1 ||
+      (transaction !== null && (!flexible || kind !== "receipt" || !/^\d{1,15}$/.test(transaction)))) return respond(404, "Not found");
     const original = Astro.url.searchParams.get("version") === "original";
     if (original && (!liveaboard || kind !== "confirmation")) return respond(404, "Not found");
     if (liveaboard?.status === "cancelled" && kind !== "confirmation" && kind !== "receipt") return respond(404, "Not found");
@@ -104,7 +105,7 @@ try {
     if (!model) return respond(404, "Not found");
     return new Response(new Uint8Array(await renderBookingPdf(model)), {
       headers: { ...adminHeaders, "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="visit-hurghada-${kind}-${language}.pdf"` }
+        "Content-Disposition": `attachment; filename="${bookingPdfFilename(kind, language, transaction)}"` }
     });
   }
   if (Astro.url.searchParams.get("document") === "confirmation") {
@@ -195,7 +196,7 @@ const printable = liveaboard?.status === "cancelled" ? cancelledPaymentNote(lang
           {flexible.entries.length > 0 && <ul aria-label={label("Payment history", "Zahlungsverlauf")}>
             {flexible.entries.map(entry => <li>
               {paymentLabel(entry.kind, language)} · {paymentAmount(entry.delta_minor)} · {paymentDate(entry.recorded_at)}
-              {" · "}<a href={`?pdf=receipt&transaction=${entry.event_id}`}>{label("Download transaction receipt", "Transaktionsbeleg herunterladen")}</a>
+              {" · "}<a href={`?pdf=receipt&transaction=${entry.event_id}`}>{label(`Download transaction receipt #${entry.event_id}`, `Transaktionsbeleg #${entry.event_id} herunterladen`)}</a>
             </li>)}
           </ul>}
         </section>}
@@ -210,7 +211,8 @@ const printable = liveaboard?.status === "cancelled" ? cancelledPaymentNote(lang
             {liveaboard?.status !== "cancelled" && payment && !manual && !payment.expired && !Number(payment.captured_minor) && (
               <li><a href="?pdf=payment-request">{label("Download payment request", "Zahlungsaufforderung herunterladen")}</a></li>)}
             {(manual || flexible?.entries.length || Number(payment?.captured_minor) > 0) && (
-              <li><a href="?pdf=receipt">{label("Download payment receipt", "Zahlungsbeleg herunterladen")}</a></li>)}
+              <li><a href="?pdf=receipt">{flexible ? label("Download complete payment history (PDF)", "Vollständigen Zahlungsverlauf herunterladen (PDF)")
+                : label("Download payment receipt", "Zahlungsbeleg herunterladen")}</a></li>)}
             {manual?.scope === "rehearsal" && <li><a href="?pdf=invoice-specimen">{label("Download invoice specimen", "Musterrechnung herunterladen")}</a></li>}
           </ul>
         </section>}

@@ -158,20 +158,34 @@ export async function checkFlexiblePayments({ pool, origin, admin, reviewer, bro
   const english = await (await customer.request.get(portal)).text();
   assert.match(english, /Agreed payment terms/);
   assert.match(english, /Refunded/);
+  assert.match(english, /Download complete payment history/);
   assert.doesNotMatch(english, /CI-FLEX|Synthetic duplicate refund correction|pay in cash/);
   for (const [locale, title] of [[portal, /Payment receipt/], [origin + "/de/buchung-verwalten/", /Zahlungsbeleg/]]) {
     const receiptUrl = locale + "?pdf=receipt&transaction=" + refundRow.event_id;
     const receipt = await customer.request.get(receiptUrl);
     assert.equal(receipt.status(), 200);
     assert.match(receipt.headers()["cache-control"], /no-store/);
+    const language = locale.includes("/de/") ? "de" : "en";
+    assert.equal(receipt.headers()["content-disposition"],
+      `attachment; filename="visit-hurghada-receipt-transaction-${refundRow.event_id}-${language}.pdf"`);
     const content = execFileSync("pdftotext", ["-", "-"], { input: await receipt.body(), encoding: "utf8" });
     assert.match(content, title);
+    assert.match(content, /Selected transaction|Ausgewählte Transaktion/);
+    assert.match(content, /Recorded \(Egypt time\)|Erfasst \(Ägypten\)/);
+    assert.ok(content.includes("#" + refundRow.event_id));
+    assert.equal([...content.matchAll(/(?:Payment|Refund|Correction|Zahlung|Erstattung|Korrektur) #\d+/g)].length, 1);
     assert.match(content, /Corrected|Korrigiert/);
     assert.doesNotMatch(content, /CI-FLEX|Synthetic duplicate refund correction/);
     assert.ok(content.includes(fixed));
   }
   assert.equal((await customer.request.get(portal + "?pdf=invoice-specimen")).status(), 404);
   assert.equal((await customer.request.get(portal + "?pdf=receipt&transaction=999999")).status(), 404);
+  assert.equal((await customer.request.get(portal + "?pdf=receipt&transaction=")).status(), 404);
+  assert.equal((await customer.request.get(portal + "?pdf=receipt&transaction=" + refundRow.event_id + "&transaction=" + refundRow.event_id)).status(), 404);
+  const cumulative = await customer.request.get(portal + "?pdf=receipt");
+  assert.equal(cumulative.status(), 200);
+  assert.equal(cumulative.headers()["content-disposition"], 'attachment; filename="visit-hurghada-receipt-en.pdf"');
+  assert.match(execFileSync("pdftotext", ["-", "-"], { input: await cumulative.body(), encoding: "utf8" }), /Payment receipt - history/);
   await customer.close();
   console.log("Flexible manual payments passed: approved policy precedence and snapshot, deposit deadlines, concurrent payments, refunds, corrections, localized portal and receipts.");
 }

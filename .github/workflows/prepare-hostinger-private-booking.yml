@@ -10,6 +10,7 @@ on:
       - feature/separate-liveaboard-scope
       - feature/commercial-amount-entry
       - feature/commercial-readiness-dashboard
+      - feature/customer-receipt-clarity
   workflow_dispatch:
     inputs:
       origin:

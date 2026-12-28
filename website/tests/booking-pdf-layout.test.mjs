@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { bookingPdfLocalDate, bookingPdfModel, renderBookingPdf } from "../src/server/booking-pdfs.ts";
+import { bookingPdfEgyptInstant, bookingPdfFilename, bookingPdfLocalDate, bookingPdfModel, renderBookingPdf } from "../src/server/booking-pdfs.ts";
 import { receiveBookingRequest } from "../src/server/booking-request-intake.ts";
 import { bookingFixture, fixtureDependencies } from "../staging/booking-fixtures.mjs";
 
@@ -30,6 +30,26 @@ test("localized travel wall times do not shift by server timezone", () => {
   assert.equal(bookingPdfLocalDate("2026-12-28T13:00", "de"), "28.12.2026 · 13:00");
 });
 
+test("Payment instants use Egypt local time in winter, summer and across midnight", () => {
+  for (const [iso, en, de] of [
+    ["2026-12-28T11:00:00Z", "28 Dec 2026 · 13:00", "28.12.2026 · 13:00"],
+    ["2027-07-14T11:00:00Z", "14 Jul 2027 · 14:00", "14.07.2027 · 14:00"],
+    ["2027-07-14T21:15:00Z", "15 Jul 2027 · 00:15", "15.07.2027 · 00:15"]
+  ]) {
+    assert.equal(bookingPdfEgyptInstant(new Date(iso), "en"), en);
+    assert.equal(bookingPdfEgyptInstant(new Date(iso), "de"), de);
+  }
+});
+
+test("Receipt filenames distinguish individual transactions from complete payment history", () => {
+  assert.equal(bookingPdfFilename("receipt", "en"), "visit-hurghada-receipt-en.pdf");
+  assert.equal(bookingPdfFilename("receipt", "en", "7"), "visit-hurghada-receipt-transaction-7-en.pdf");
+  assert.equal(bookingPdfFilename("receipt", "de", "5"), "visit-hurghada-receipt-transaction-5-de.pdf");
+  assert.throws(() => bookingPdfFilename("receipt", "en", ""));
+  assert.throws(() => bookingPdfFilename("receipt", "en", '7"'));
+  assert.throws(() => bookingPdfFilename("voucher", "en", "7"));
+});
+
 test("bilingual payment summaries and table preserve payments and refunds; do not leak audit fields", async () => {
   for (const language of ["en", "de"]) {
     const request = await booking(language);
@@ -39,11 +59,21 @@ test("bilingual payment summaries and table preserve payments and refunds; do no
     assert.equal(model.transactions.length, 3);
     assert.ok(model.rows.some(([label, amount]) => label === model.outstandingLabel && /2[.,]00/.test(amount)));
     assert.match(model.transactions[2][2], /-.*2[.,]00/);
+    const balance = model.rows.find(([label]) => label === (language === "en" ? "Balance due (Egypt time)" : "Restbetrag fällig (Ägypten)"));
+    assert.deepEqual(balance?.[1], language === "en" ? "28 Dec 2026 · 13:00" : "28.12.2026 · 13:00");
+    assert.equal(model.transactions[2][1], language === "en" ? "21 Dec 2026 · 13:00" : "21.12.2026 · 13:00");
+    assert.match(model.title, /history|Verlauf/);
+    assert.doesNotMatch(json, /\(UTC\)/);
     assert.doesNotMatch(json, /PRIVATE-INTERNAL|2026-12-28T11:00:00/);
     assert.match(json, language === "en" ? /28 Dec 2026 · 13:00/ : /28\.12\.2026 · 13:00/);
     const selected = bookingPdfModel("receipt", language, reference, request, null, null, payment, "7");
     assert.equal(selected.transactions.length, 1);
     assert.match(selected.transactions[0][0], /#7/);
+    assert.match(selected.title, /#7$/);
+    assert.match(selected.transactionHeading, /Selected transaction|Ausgewählte Transaktion/);
+    assert.match(selected.paymentHeading, /Current booking payment summary|Aktuelle Zahlungsübersicht/);
+    assert.equal(bookingPdfModel("receipt", language, reference, request, null, null, payment, ""), null);
+    assert.equal(bookingPdfModel("voucher", language, reference, request, null, null, payment, "7"), null);
     assert.equal(bookingPdfModel("receipt", language, reference, request, null, null, payment, "999"), null);
     assert.equal(bookingPdfModel("invoice-specimen", language, reference, request, null, null, payment), null);
     assert.equal(bookingPdfModel("payment-request", language, reference, request, null, null, payment), null);
