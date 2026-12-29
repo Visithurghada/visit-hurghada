@@ -167,11 +167,8 @@ const altTexts = images.map((_, index) =>
 
       <div class="viewer-toolbar">
 
-        <span
-          data-gallery-counter
-          aria-live="polite"
-          aria-atomic="true"
-        ></span>
+        <span data-gallery-counter aria-hidden="true"></span>
+        <span class="gallery-status" data-gallery-status role="status" aria-atomic="true"></span>
 
         <button
           type="button"
@@ -237,7 +234,9 @@ const altTexts = images.map((_, index) =>
         '[data-gallery-counter]'
       );
 
-    if (!dialog || !active || !counter) return;
+    const status = root.querySelector<HTMLElement>('[data-gallery-status]');
+
+    if (!dialog || !active || !counter || !status) return;
 
     const images: string[] =
       JSON.parse(root.dataset.images || '[]');
@@ -289,8 +288,9 @@ const altTexts = images.map((_, index) =>
 
       element.src = image?.src ?? images[current];
 
-      counter!.textContent =
-        `${current + 1} / ${images.length}`;
+      const position = `${current + 1} / ${images.length}`;
+      counter!.textContent = position;
+      status!.textContent = `${position}. ${element.alt}`;
     }
 
     root.querySelectorAll<HTMLButtonElement>(
@@ -474,6 +474,16 @@ const altTexts = images.map((_, index) =>
     align-items: center;
     justify-content: space-between;
     padding: 16px 24px;
+  }
+
+  .gallery-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .viewer-stage {
