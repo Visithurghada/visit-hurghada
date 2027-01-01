@@ -227,7 +227,7 @@ const printable = liveaboard?.status === "cancelled" ? cancelledPaymentNote(lang
           </form>}
           {changes.length > 0 && <ul>
             {changes.map(change => <li>{change.kind === "modify" ? label("Modification", "Änderung") : label("Cancellation", "Stornierung")}
-              {" · "}{change.reviewed_at ? label("Reviewed", "Geprüft") : label("Awaiting review", "Wird geprüft")}</li>)}
+              {" · "}{change.reviewed_at ? label("Reviewed — contact us for the outcome", "Geprüft — kontaktiere uns zum Ergebnis") : label("Awaiting review", "Wird geprüft")}</li>)}
           </ul>}
         </section>
         <form method="post">

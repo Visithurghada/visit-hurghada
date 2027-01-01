@@ -11,6 +11,7 @@ on:
       - feature/commercial-amount-entry
       - feature/commercial-readiness-dashboard
       - feature/customer-receipt-clarity
+      - feature/customer-change-work-queue
   workflow_dispatch:
     inputs:
       origin:

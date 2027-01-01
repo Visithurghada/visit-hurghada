@@ -127,19 +127,20 @@ export async function submitCustomerChange(pool: Pool, token: string, kind: "mod
 
 export async function getCustomerChanges(pool: Pool, reference: string) {
   const [rows] = await pool.execute<RowDataPacket[]>(
-    `SELECT c.change_id, c.kind, c.customer_note, c.requested_at, c.reviewed_at
+    `SELECT c.change_id, c.kind, c.customer_note, c.requested_at, c.reviewed_at, c.reviewed_by
       FROM customer_booking_changes c JOIN booking_requests r USING (request_key)
-      WHERE r.reference=? ORDER BY c.requested_at DESC LIMIT 50`, [reference.toLowerCase()]
+      WHERE r.reference=? ORDER BY (c.reviewed_at IS NOT NULL), c.requested_at DESC, c.change_id LIMIT 50`, [reference.toLowerCase()]
   );
   return rows;
 }
 
 export async function reviewCustomerChange(pool: Pool, reference: string, changeId: string, operator: string) {
-  if (!isBookingReference(changeId)) return;
-  await pool.execute(
+  if (!isBookingReference(reference) || !isBookingReference(changeId)) return false;
+  const [result] = await pool.execute<ResultSetHeader>(
     `UPDATE customer_booking_changes c JOIN booking_requests r USING (request_key)
       SET c.reviewed_at=UTC_TIMESTAMP(3), c.reviewed_by=?
       WHERE r.reference=? AND c.change_id=? AND c.reviewed_at IS NULL`,
-    [operator, reference.toLowerCase(), changeId]
+    [operator, reference.toLowerCase(), changeId.toLowerCase()]
   );
+  return result.affectedRows === 1;
 }

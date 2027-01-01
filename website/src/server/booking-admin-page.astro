@@ -45,6 +45,7 @@ const filters = {
   product: Astro.url.searchParams.get("product") ?? "",
   status: Astro.url.searchParams.get("status") ?? "",
   payment: Astro.url.searchParams.get("payment") ?? "",
+  changes: Astro.url.searchParams.get("changes") ?? "",
   page: Number(Astro.url.searchParams.get("page") ?? 1)
 };
 
@@ -133,7 +134,11 @@ try {
           if (!issuedCode) return respond(404, "Booking not found");
         } else {
           if (action === "revoke-customer-access") await revokeCustomerAccess(pool, reference);
-          else await reviewCustomerChange(pool, reference, form.get("change") ?? "", session.id);
+          else {
+            if (form.getAll("change").length !== 1 || !await reviewCustomerChange(pool, reference, form.get("change") ?? "", session.id)) {
+              return respond(409, "This request is not open for this booking. Reload the booking to review its current status.");
+            }
+          }
           return respond(303, null, root + reference.toLowerCase() + "/");
         }
       } else {
@@ -192,6 +197,8 @@ try {
       if (filters.payment && (paymentScope !== "external" || session.role !== "administrator")) {
         return respond(403, "Payment administration restricted");
       }
+      if (Astro.url.searchParams.getAll("changes").length > 1) return respond(400, "Invalid change request filter");
+      if (filters.changes && (!portal || !canDecideBookings(session.role))) return respond(403, "Reviewer access required");
       results = await listAdminBookings(pool, filters);
       if (results) overview = await getBookingOverview(pool);
       if (!results) {
@@ -217,7 +224,7 @@ const amount = request?.product === "transfer" ? request.quotation.totalCents / 
 const currency = new Intl.NumberFormat("en", { style: "currency", currency: "EUR" });
 const statusLabels = { "pending-approval": "Pending approval", approved: "Approved", declined: "Declined" };
 const bookingPage = (page: number) => "?" + new URLSearchParams({
-  q: filters.query, product: filters.product, status: filters.status, payment: filters.payment, page: String(page)
+  q: filters.query, product: filters.product, status: filters.status, payment: filters.payment, changes: filters.changes, page: String(page)
 });
 const label = (value: string) => statusLabels[value as keyof typeof statusLabels] ?? value;
 ---
@@ -302,11 +309,17 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
               <button name="action" value="issue-customer-code">Issue one-time code</button>
               <button name="action" value="revoke-customer-access">Revoke customer access</button>
             </form>
+          </section>}
+          {portal && canDecideBookings(session.role) && <section id="customer-change-requests">
+            <h2>Customer change requests</h2>
+            <p>Review and contact the guest through an approved channel. Marking a request as reviewed does not amend or cancel the booking, release capacity or change payments.</p>
+            {customerChanges.length === 0 && <p>No customer change requests.</p>}
             {customerChanges.length > 0 && <ul>
               {customerChanges.map(change => <li>{request.product === "experience" && request.liveaboard && <p>Request ID <code>{change.change_id}</code></p>}
                 <strong>{change.kind === "modify" ? "Modification" : "Cancellation"}</strong>
                 <p>{change.customer_note}</p>
-                {change.reviewed_at ? <p>Reviewed</p> : <form method="post">
+                <p>Requested <time datetime={change.requested_at.toISOString()}>{change.requested_at.toISOString()}</time> (UTC)</p>
+                {change.reviewed_at ? <p>Reviewed by {change.reviewed_by} · <time datetime={change.reviewed_at.toISOString()}>{change.reviewed_at.toISOString()}</time> (UTC)</p> : <form method="post">
                   <input type="hidden" name="csrf" value={session.csrf} />
                   <input type="hidden" name="change" value={change.change_id} />
                   <button name="action" value="review-customer-change">Mark as reviewed</button>
@@ -410,6 +423,8 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
           {overview.length > 0 && <ul class="overview" aria-label="Booking totals">
             {overview.map(row => <li><strong>{row.count}</strong> {label(row.status)}</li>)}
           </ul>}
+          {portal && canDecideBookings(session.role) && <p><a href={root + "?changes=all"}>Open customer change requests</a>{filters.changes && <> · <a href={root}>All bookings</a></>}</p>}
+          {filters.changes && <p role="status">Open requests for ordinary bookings, oldest first. Review each booking before taking action.</p>}
           <form method="get" class="filters">
             <label>Booking reference <input name="q" value={filters.query} maxlength="36" placeholder="Reference or prefix" /></label>
             <div class="filter-field"><label for="booking-product">Product</label><select id="booking-product" name="product">
@@ -425,15 +440,23 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
                 <option value="unrecorded" selected={filters.payment === "unrecorded"}>Approved, no manual payment recorded</option>
                 {flexibleTermsEnabled() && paymentStatuses.map(value => <option value={value} selected={filters.payment === value}>{paymentLabel(value, "en")}</option>)}
               </select></div>}
+            {portal && canDecideBookings(session.role) && <div class="filter-field"><label for="booking-changes">Customer requests</label><select id="booking-changes" name="changes">
+              {[["", "All bookings"], ["all", "All open requests"], ["modify", "Open modifications"], ["cancel", "Open cancellations"]].map(([value, name]) =>
+                <option value={value} selected={value === filters.changes}>{name}</option>)}
+            </select></div>}
             <button type="submit">Filter bookings</button>
           </form>
           {results?.rows.length ? <ul class="bookings">
             {results.rows.map(row => <li>
-              <a href={root + row.reference + "/"}>{row.reference}</a>
+              <a href={root + row.reference + "/" + (filters.changes ? "#customer-change-requests" : "")}>{row.reference}</a>
               <span>{row.product} · {label(row.status)}</span>
-              <time datetime={row.received_at.toISOString()}>{row.received_at.toISOString()}</time>
+              {filters.changes ? <span class="change-summary">
+                {Number(row.modifications) > 0 && <span>{row.modifications} open modification</span>}
+                {Number(row.cancellations) > 0 && <span>{row.cancellations} open cancellation</span>}
+                <span>Oldest request: <time datetime={row.oldest_request.toISOString()}>{row.oldest_request.toISOString()}</time> (UTC)</span>
+              </span> : <time datetime={row.received_at.toISOString()}>{row.received_at.toISOString()}</time>}
             </li>)}
-          </ul> : <p>No matching bookings.</p>}
+          </ul> : <p>{filters.changes ? "No matching open customer requests." : "No matching bookings."}</p>}
           {results && (filters.page > 1 || results.more) && <nav class="overview" aria-label="Booking pages">
             {filters.page > 1 && <a href={bookingPage(filters.page - 1)}>Previous page</a>}
             {results.more && <a href={bookingPage(filters.page + 1)}>Next page</a>}
@@ -459,6 +482,8 @@ const label = (value: string) => statusLabels[value as keyof typeof statusLabels
   .attest { flex-wrap: nowrap; padding-block: .5rem; }
   .error { background: #fff1ee; border-left: 4px solid #9a2617; padding: .75rem; }
   .overview { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+  .change-summary { display: grid; gap: .25rem; overflow-wrap: anywhere; }
+  #customer-change-requests li { margin-block: 1rem; overflow-wrap: anywhere; }
   .bookings { list-style: none; padding: 0; display: grid; gap: .5rem; }
   .bookings li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; background: white; border: 1px solid #d5dce7; padding: .75rem; border-radius: .5rem; }
   dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: .5rem; }

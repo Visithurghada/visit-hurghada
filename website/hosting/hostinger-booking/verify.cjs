@@ -93,6 +93,12 @@ async function verify() {
         const [[{ reference }]] = await database.execute('SELECT reference FROM booking_requests WHERE request_key=?',
           ['hostinger-payment-rehearsal-full']);
         const staffHeaders = { ...spoof, Cookie: cookie.split(';')[0] };
+        assert.equal((await send('/admin/bookings/?changes=all', 'GET')).status, 401);
+        const queue = await send('/admin/bookings/?changes=all', 'GET', staffHeaders);
+        assert.equal(queue.status, 200);
+        assert.match(queue.headers['cache-control'], /no-store/);
+        assert.match(queue.text, /Open customer change requests/);
+        assert.match(queue.text, /No matching open customer requests/);
         const detail = await send('/admin/bookings/' + reference + '/', 'GET', staffHeaders);
         assert.equal(detail.status, 200);
         assert.match(detail.text, /Private simulation/);
