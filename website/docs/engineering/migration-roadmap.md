@@ -28,6 +28,12 @@ Customer PDF deadlines and ledger timestamps now display Egypt local time (Afric
 
 Owner-approved airport meeting instructions, emergency contact details, real supplier rates, availability and cancellation/payment rules remain prerequisites for commercial use. No new hosting deployment, production release, real payments, fiscal invoicing, or Liveaboard activation is authorized.
 
+## Ordinary customer request work queue — 2027-01-01
+
+The protected Bookings dashboard provides reviewer/administrator access to open modification and cancellation requests (all or by kind), ordered by oldest matching request, with existing reference/product/status filters and pagination. It joins request metadata only, never customer names, notes or payment evidence. Separate Liveaboard snapshots and registered/tagged Liveaboard identities are excluded. The detail page shows the request time, review operator and time, and prioritizes open requests over the bounded reviewed history. Stale, duplicate or wrong-booking reviews return 409 and do not overwrite the original reviewer or timestamp. Customers see that reviewed requests still need a separately communicated outcome. This adds no schema change and reuses the already protected customer portal/booking-admin gates.
+
+Acknowledgement is not execution: no approved booking, fare, inventory, supplier assignment, ledger or payment is changed by a review. Actual cancellation/amendment execution needs a separate audited confirmation workflow, supplier/guest agreement and approved settlement policies. No live data or production release is authorized. Tests cover filter validation/parameter binding, privacy, permissions, stale/wrong-booking reviews, and queue removal after acknowledgement in the isolated integration suite.
+
 ## Commercial amount entry
 
 Staff retail price revisions and confidential supplier cost forms use major currency amounts (e.g. EUR 123.45) with dot or comma decimals. Supplier costs respect the selected ISO currency precision (e.g. JPY whole units, KWD three decimals). Amounts are converted exactly at the HTTP boundary; legacy minor-unit and mixed/duplicate money fields are rejected, and legitimate zero amounts and existing storage limits are preserved. Internal minor-unit parsers, approved commercial import schemas, ledger and database tables are unchanged. Existing cost-role access, revision checks, evidence and pricing approval/promotion rules still apply. Reload old staff pages before submitting. No new supplier values or tariffs are approved by this work.
